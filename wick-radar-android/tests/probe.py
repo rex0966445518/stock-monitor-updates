@@ -33,9 +33,23 @@ if optional:
   'otc_foreign':'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&id=&response=json&date='+str(int(date[:4])-1911)+'%2F'+date[4:6]+'%2F'+date[6:],
   'tse_margin':'https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+date,
   'otc_margin':'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance',
-  'tdcc':'https://smart.tdcc.com.tw/opendata/getOD.ashx?id=1-5',
-  'mis':'https://mis.twse.com.tw/stock/api/getStockInfo.jsp?json=1&delay=0&ex_ch=tse_2330.tw%7Cotc_6488.tw',
+  'tdcc':'https://opendata.tdcc.com.tw/getOD.ashx?id=1-5',
  }
 else: sources=mandatory
 with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool: results=list(pool.map(fetch,sources.items()))
 if not optional and not all(results):sys.exit('Official daily source missing')
+if optional:
+ cal=json.loads((root/'calendar.json').read_bytes())
+ def fmt(s):
+  y,m,d=s.split('/')
+  return f'{int(y)+1911:04d}{int(m):02d}{int(d):02d}'
+ dates=sorted(set(fmt(r[0]) for r in cal['data'] if fmt(r[0])<=date),reverse=True)[:3]
+ if len(dates)!=3 or dates[0]!=date:sys.exit('Three trading sessions unavailable')
+ additional={}
+ for d in dates[1:]:
+  additional['tse_foreign_'+d]='https://www.twse.com.tw/rwd/zh/fund/T86?response=json&selectType=ALLBUT0999&date='+d
+  additional['otc_foreign_'+d]='https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&id=&response=json&date='+str(int(d[:4])-1911)+'%2F'+d[4:6]+'%2F'+d[6:]
+ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool: ok=list(pool.map(fetch,additional.items()))
+ (root/'dates.json').write_text(json.dumps(dates))
+ if not all(ok):sys.exit('Foreign history missing')
+

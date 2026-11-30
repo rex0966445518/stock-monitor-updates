@@ -18,9 +18,10 @@ jobs:
         run: |
           python3 wick-radar-android/tests/probe.py
           node wick-radar-android/tests/live.cjs
-      - name: Additional free sources diagnostic
-        if: always()
-        run: python3 wick-radar-android/tests/probe.py --optional
+      - name: Three-day foreign and credit balance integration
+        run: |
+          python3 wick-radar-android/tests/probe.py --optional
+          node wick-radar-android/tests/chips.cjs
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -54,7 +55,7 @@ jobs:
           sha256sum "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: wick-radar-2.0.0-dev1-test-apk
+          name: wick-radar-2.0.0-dev2-test-apk
           path: wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
   gate:
     needs: [data, build]
