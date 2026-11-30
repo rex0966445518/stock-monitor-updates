@@ -1,0 +1,26 @@
+package tw.leiyunze.wick;
+import android.app.Activity;
+import android.os.Bundle;
+import android.os.Vibrator;
+import android.os.VibrationEffect;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.*;
+import android.speech.tts.TextToSpeech;
+import org.json.JSONObject;
+import java.net.*;
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+public class MainActivity extends Activity {
+ WebView web; TextToSpeech tts; boolean ready=false; ExecutorService pool=Executors.newFixedThreadPool(3);
+ final Set<String> hosts=new HashSet<>(Arrays.asList("openapi.twse.com.tw","www.twse.com.tw","www.tpex.org.tw","smart.tdcc.com.tw","mis.twse.com.tw","api.github.com"));
+ @Override public void onCreate(Bundle b){super.onCreate(b);web=new WebView(this);setContentView(web);web.setBackgroundColor(0xff0b1420);WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);web.setWebViewClient(new WebViewClient(){@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}});web.addJavascriptInterface(new Bridge(),"Native");web.loadUrl("file:///android_asset/index.html");tts=new TextToSpeech(this,status->{if(status==TextToSpeech.SUCCESS&&tts!=null){ready=tts.setLanguage(Locale.TAIWAN)>=0;}});}
+ void reply(String id,boolean ok,String msg){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())web.evaluateJavascript("window.nativeReply("+JSONObject.quote(id)+","+ok+","+JSONObject.quote(msg)+")",null);});}
+ class Bridge {
+ @JavascriptInterface public void get(String id,String raw){pool.execute(()->{HttpURLConnection c=null;try{URL u=new URL(raw);if(!u.getProtocol().equals("https")||!hosts.contains(u.getHost())||u.getUserInfo()!=null||u.getPort()!=-1)throw new IOException("禁止網址");c=(HttpURLConnection)u.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(22000);c.setRequestProperty("User-Agent","Mozilla/5.0 WickRadar/2.0");c.setRequestProperty("Accept","application/json,text/csv,*/*");if(u.getHost().equals("mis.twse.com.tw"))c.setRequestProperty("Referer","https://mis.twse.com.tw/stock/index.jsp");int status=c.getResponseCode();if(status!=200)throw new IOException("HTTP "+status);try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(out.size()+n>25000000)throw new IOException("資料過大");out.write(buf,0,n);}reply(id,true,out.toString("UTF-8"));}}catch(Exception e){reply(id,false,String.valueOf(e.getMessage()));}finally{if(c!=null)c.disconnect();}});}
+ @JavascriptInterface public void alert(String msg){runOnUiThread(()->{if(ready&&tts!=null)tts.speak(msg,TextToSpeech.QUEUE_ADD,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
+ @JavascriptInterface public void releases(){runOnUiThread(()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/rex0966445518/stock-monitor-updates/releases"))));}
+ }
+ @Override protected void onDestroy(){pool.shutdownNow();if(tts!=null)tts.shutdown();web.destroy();super.onDestroy();}
+}

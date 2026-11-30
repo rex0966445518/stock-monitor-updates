@@ -1,0 +1,2 @@
+# AI 弱勢股做空雷達 2.0.0-dev1
+Development build. Free official day feeds; stock master filter, red/green upper wick, optional volume/foreign/holdings/margin/short filters (missing excludes), foreground MIS quote polling and simple observation notification. No automatic trading. No verified real-time feed or background service yet. No stable release signature, full 30 conditions, 8-signal strategy, backtest, or on-device test. Update link is repository releases, not yet an in-app version installer. This must not be treated as a finished production release.
