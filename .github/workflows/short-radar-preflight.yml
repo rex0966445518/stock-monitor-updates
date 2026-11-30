@@ -1,0 +1,38 @@
+name: Short radar free API preflight
+on:
+  push:
+    paths:
+      - '.github/workflows/short-radar-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate free daily data
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, concurrent.futures
+          sources = {
+              "TWSE": ("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", ["Code","OpeningPrice","HighestPrice","LowestPrice","ClosingPrice","TradeVolume"]),
+              "TPEx": ("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes", ["SecuritiesCompanyCode","Open","High","Low","Close","TradingShares"]),
+          }
+          def check(pair):
+              name,(url,fields)=pair
+              try:
+                  req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"})
+                  with urllib.request.urlopen(req,timeout=25) as r:
+                      rows=json.load(r)
+                  valid=[x for x in rows if isinstance(x,dict) and all(k in x for k in fields)]
+                  print(name, "rows", len(rows), "schema-valid", len(valid), "sample", str(valid[:1])[:500], flush=True)
+                  return len(valid)>100
+              except Exception as e:
+                  print(name, type(e).__name__,str(e),flush=True)
+                  return False
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              ok=list(pool.map(check,sources.items()))
+          if not all(ok): raise SystemExit("Official daily feed validation failed; do not release.")
+          PY
