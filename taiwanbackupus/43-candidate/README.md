@@ -1,0 +1,2 @@
+# v2.33 source candidate (not published)
+Based on v2.32 / code 42. Changes: fix breadth numeric parsing; prefer TWSE index series; preserve valid same-session Taiwan rows during refresh; retry missing due data every minute after a completed query; US equity final cutoff uses exchange closing calendar and DST; retain NQ 05:00 and Asian 08:55. Existing version manifest and signed APK untouched. Requires JS/device tests, live provider checks, native build, signing certificate verification and release before installation. Historical replay cache separated for revised US cutoff.
