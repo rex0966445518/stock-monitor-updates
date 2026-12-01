@@ -1,0 +1,88 @@
+package tw.leiyunze.wick;
+import android.app.*;
+import android.content.*;
+import android.os.*;
+import android.speech.tts.TextToSpeech;
+import org.json.*;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+import java.util.concurrent.*;
+public class RadarService extends Service {
+ static final String CHANNEL="wick_radar_service", ACTION_STOP="tw.leiyunze.wick.STOP";
+ static final int ID=203;
+ static volatile String state="{\"running\":false,\"status\":\"停止\",\"rows\":{}}";
+ static volatile boolean active=false;
+ static String stagedKey="",stagedRows="";
+ static synchronized boolean prepare(String key,String rows) throws JSONException {
+  if(active||!stagedKey.isEmpty())return false;
+  if(!QuoteRules.canRun(System.currentTimeMillis())){notice("可於交易日 08:55–13:30 啟動");return false;}
+  JSONArray a=new JSONArray(rows);if(a.length()<1||a.length()>5)throw new JSONException("監控數量");
+  Set<String> seen=new HashSet<>();for(int i=0;i<a.length();i++){JSONObject s=a.getJSONObject(i);String code=s.getString("code"),m=s.getString("m");if(!code.matches("[0-9]{4}")||!(m.equals("tse")||m.equals("otc"))||!seen.add(m+"_"+code))throw new JSONException("標的格式");}
+  stagedKey=key;stagedRows=rows;return true;
+ }
+ static synchronized void notice(String msg){if(!active){stagedKey="";stagedRows="";publish(false,msg,new JSONObject());}}
+ static String snapshot(){return state;}
+ static void publish(boolean run,String msg,JSONObject rows){try{state=new JSONObject().put("running",run).put("status",msg).put("rows",rows).toString();}catch(JSONException ignored){}}
+ static class Baseline {double price;long vol,trade,alertAt;String day;Baseline(double p,long v,long t,String d,long a){price=p;vol=v;trade=t;day=d;alertAt=a;}}
+ final Map<String,Baseline> old=new HashMap<>();
+ final Map<String,Long> alertTimes=new HashMap<>();
+ final Handler main=new Handler(Looper.getMainLooper());
+ final ScheduledExecutorService executor=Executors.newSingleThreadScheduledExecutor();
+ volatile boolean ended=false; String key="";JSONArray symbols;TextToSpeech tts;volatile boolean voiceReady=false;PowerManager.WakeLock wake;String finalStatus="監控已停止";
+ @Override public IBinder onBind(Intent i){return null;}
+ @Override public void onCreate(){super.onCreate();NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel(CHANNEL,"做空雷達監控狀態",NotificationManager.IMPORTANCE_LOW));tts=new TextToSpeech(this,status->{if(status==TextToSpeech.SUCCESS&&tts!=null)voiceReady=tts.setLanguage(Locale.TAIWAN)>=0;});}
+ Notification notification(String text){
+  PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+  PendingIntent stop=PendingIntent.getService(this,1,new Intent(this,RadarService.class).setAction(ACTION_STOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+  return new Notification.Builder(this,CHANNEL).setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("AI 弱勢股做空雷達｜測試").setContentText(text).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true).addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,"停止監控",stop).build()).build();
+ }
+ @Override public int onStartCommand(Intent i,int flags,int startId){
+  if(i!=null&&ACTION_STOP.equals(i.getAction())){finish("使用者停止");return START_NOT_STICKY;}
+  if(active)return START_NOT_STICKY;
+  startForeground(ID,notification("正在啟動免費行情監控"));
+  synchronized(RadarService.class){key=stagedKey;String rows=stagedRows;stagedKey="";stagedRows="";try{symbols=new JSONArray(rows);}catch(Exception e){symbols=null;}active=true;}
+  if(key.isEmpty()||symbols==null||!QuoteRules.canRun(System.currentTimeMillis())){finish("金鑰或交易時段不符");return START_NOT_STICKY;}
+  try{wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"WickRadar:Session");wake.setReferenceCounted(false);wake.acquire(4*60*60*1000L+40*60*1000L);}catch(Exception e){finish("無法啟動熄屏服務");return START_NOT_STICKY;}
+  publish(true,"背景服務啟動，等待第一輪",new JSONObject());executor.execute(this::round);return START_NOT_STICKY;
+ }
+ void finish(String reason){if(ended)return;finalStatus=reason;ended=true;main.post(()->stopSelf());}
+ void schedule(long seconds){if(!ended)try{executor.schedule(this::round,seconds,TimeUnit.SECONDS);}catch(RejectedExecutionException ignored){}}
+ JSONObject query(String symbol) throws Exception{
+  HttpURLConnection c=(HttpURLConnection)new URL("https://api.fugle.tw/marketdata/v1.0/stock/intraday/quote/"+symbol).openConnection();
+  try{c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(8000);c.setRequestProperty("X-API-KEY",key);c.setRequestProperty("Accept","application/json");c.setRequestProperty("User-Agent","WickRadar/2.0");int status=c.getResponseCode();if(status!=200)throw new IOException("HTTP "+status);try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){if(out.size()+n>1000000)throw new IOException("response too large");out.write(b,0,n);}return new JSONObject(out.toString("UTF-8"));}}finally{c.disconnect();}
+ }
+ static double positive(JSONObject j,String k){Object v=j.opt(k);if(!(v instanceof Number))return Double.NaN;double n=((Number)v).doubleValue();return Double.isFinite(n)&&n>0?n:Double.NaN;}
+ static long integer(JSONObject j,String k){Object v=j.opt(k);if(!(v instanceof Number))return -1;double d=((Number)v).doubleValue();long l=((Number)v).longValue();return Double.isFinite(d)&&d==l&&l>=0?l:-1;}
+ void speak(String name){main.post(()->{if(ended)return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
+ void round(){
+  if(ended)return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
+  if(!QuoteRules.trading(now)){old.clear();publish(true,"等待 09:00 正常交易",new JSONObject());schedule(15);return;}
+  JSONObject output=new JSONObject();int valid=0;
+  for(int idx=0;idx<symbols.length();idx++){
+   if(ended)return;if(!QuoteRules.trading(System.currentTimeMillis())){finish("收盤，監控停止");return;}
+   JSONObject s=symbols.optJSONObject(idx);String code=s.optString("code"),market=s.optString("m"),id=market+"_"+code;JSONObject r=new JSONObject();
+   try{
+    JSONObject q=query(code);now=System.currentTimeMillis();if(ended)return;
+    if(!code.equals(q.optString("symbol"))||!"EQUITY".equals(q.optString("type"))||!(market.equals("tse")?"TSE":"OTC").equals(q.optString("market")))throw new IOException("標的或市場不符");
+    JSONObject t=q.getJSONObject("lastTrade"),total=q.getJSONObject("total");double p=positive(t,"price"),avg=positive(q,"avgPrice"),open=positive(q,"openPrice");long vol=integer(total,"tradeVolume"),trade=integer(t,"time"),totalTime=integer(total,"time"),updated=integer(q,"lastUpdated");String d=q.optString("date");
+    if(!Double.isFinite(p)||vol<0)throw new IOException("價格或成交量缺失");
+    boolean blocked=q.optBoolean("isTrial")||q.optBoolean("isClose")||q.optBoolean("isDelayedOpen")||q.optBoolean("isDelayedClose")||q.optBoolean("isLimitUpHalt")||q.optBoolean("isLimitDownHalt")||(q.optJSONObject("tradingHalt")!=null&&q.optJSONObject("tradingHalt").optBoolean("isHalted"));
+    boolean fresh=QuoteRules.fresh(now,d,trade,totalTime,updated,blocked);
+    r.put("price",p).put("volume",vol);if(trade>=1000000000000000L&&trade<10000000000000000L)r.put("time",QuoteRules.local(trade/1000).toLocalTime().toString());
+    if(!fresh){old.remove(id);r.put("status","過期／試撮／暫停，禁止提示");}
+    else{valid++;if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
+     Baseline b=old.get(id);boolean falling=b!=null&&d.equals(b.day)&&QuoteRules.weak(p,vol,trade,b.price,b.vol,b.trade);
+     boolean belowAvg=Double.isFinite(avg)&&p<avg,belowOpen=Double.isFinite(open)&&p<open;
+     int score=(falling?1:0)+(belowAvg?1:0)+(belowOpen?1:0);r.put("weak",score+"/3").put("status",score==3?"三項轉弱觀察（非進場指令）":"報價更新");
+     if(score==3&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);speak(s.optString("name",code));}
+     old.put(id,new Baseline(p,vol,trade,d,0));
+    }
+   }catch(Exception e){old.remove(id);String msg=e.getMessage()==null?"來源錯誤":e.getMessage();if(msg.matches("HTTP (401|403|429)")){finish("金鑰、權限或速率受限："+msg);return;}try{r.put("status","報價失敗，禁止提示");}catch(Exception ignored){}}
+   try{output.put(id,r);}catch(JSONException ignored){}
+  }
+  if(ended)return;String summary="富果｜有效 "+valid+"/"+symbols.length()+"｜"+QuoteRules.local(System.currentTimeMillis()).toLocalTime().withNano(0)+"｜15秒以上輪詢";
+  publish(true,summary,output);main.post(()->{if(!ended)getSystemService(NotificationManager.class).notify(ID,notification(summary));});schedule(15);
+ }
+ @Override public void onDestroy(){ended=true;executor.shutdownNow();key="";if(wake!=null&&wake.isHeld())wake.release();if(tts!=null)tts.shutdown();synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+}
