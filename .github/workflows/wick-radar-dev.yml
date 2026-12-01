@@ -14,6 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node wick-radar-android/tests/test.cjs
+      - name: Watch list browser UI regression
+        run: node wick-radar-android/tests/watch-ui.cjs
       - run: python3 wick-radar-android/tests/probe.py --self-test
       - name: Official daily feeds and stock master integration test
         id: daily
@@ -68,7 +70,7 @@ jobs:
           sha256sum "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: wick-radar-2.0.0-dev11-test-apk
+          name: wick-radar-2.0.0-dev12-test-apk
           path: wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
   gate:
     needs: [data, build]
