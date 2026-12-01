@@ -4,7 +4,7 @@ let seq=0,pending=new Map(),all=[],matches=[],watch={},running=false,timer=null,
 try{watch=JSON.parse(localStorage.getItem('watch')||'{}')}catch{}
 window.nativeReply=(id,ok,msg)=>{let p=pending.get(id);if(p){pending.delete(id);ok?p[0](msg):p[1](Error(msg))}};
 const requestOnce=url=>new Promise((res,rej)=>{if(!window.Native){rej(Error('需 Android App'));return}let id=String(++seq),timer=setTimeout(()=>{if(pending.delete(id))rej(Error('逾時'))},65000);pending.set(id,[v=>{clearTimeout(timer);res(v)},e=>{clearTimeout(timer);rej(e)}]);try{Native.get(id,url)}catch(e){clearTimeout(timer);pending.delete(id);rej(e)}});
-function retryableRead(e){return /逾時|timed?\s*out|timeout|connection reset|connection refused|failed to connect|^HTTP (500|502|503|504)$/i.test(String(e?.message??e))}
+function retryableRead(e){return /逾時|timed?\s*out|timeout|connection reset|connection refused|failed to connect|^HTTP (500|502|503|504|520)$/i.test(String(e?.message??e))}
 async function request(url){try{return await requestOnce(url)}catch(e){if(!retryableRead(e))throw e;await new Promise(r=>setTimeout(r,3000));return requestOnce(url)}}
 const json=async u=>JSON.parse(await request(u));
 const n=x=>{let s=String(x??'').replace(/,/g,'').trim();return /^[-+]?\d+(\.\d+)?$/.test(s)?Number(s):null};
