@@ -1,6 +1,5 @@
-import concurrent.futures, json, pathlib, sys, urllib.request
-from datetime import datetime
-from zoneinfo import ZoneInfo
+import concurrent.futures, json, pathlib, sys, urllib.request, urllib.error, urllib.parse, threading, time, socket, re
+from datetime import datetime, timedelta
 root=pathlib.Path('/tmp/wick-radar-probe');root.mkdir(exist_ok=True)
 mandatory={
  'tse_quote':'https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL',
@@ -8,50 +7,80 @@ mandatory={
  'otc_quote':'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes',
  'otc_master':'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O',
 }
+holdings={
+ 'tdcc':'https://opendata.tdcc.com.tw/getOD.ashx?id=1-5',
+ 'tdcc_archive_20261120':'https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/147fc2697f3e63cf95e3249b18530777830f27bb/snapshots/2026/2026-11-20.csv',
+ 'tdcc_archive_20261127':'https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/ca7c30917ec8002e5e93e18da631e1914249e472/snapshots/2026/2026-11-27.csv',
+}
+locks={}
+guard=threading.Lock()
+def fmt(value):
+ s=re.sub(r'\D','',str(value))
+ if len(s)==7:s=str(int(s[:3])+1911)+s[3:]
+ if len(s)!=8:raise ValueError('invalid date')
+ return datetime.strptime(s,'%Y%m%d').strftime('%Y%m%d')
+def sessions(rows,d):
+ return sorted({fmt(r[0]) for r in rows if fmt(r[0])<=d},reverse=True)[:3]
+def retryable(e):
+ if isinstance(e,urllib.error.HTTPError):return e.code in (500,502,503,504)
+ if isinstance(e,urllib.error.URLError):return isinstance(e.reason,(TimeoutError,socket.timeout,ConnectionResetError))
+ return isinstance(e,(TimeoutError,ConnectionResetError))
 def fetch(pair):
  name,url=pair
- try:
-  req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 WickRadar/2.0','Accept':'application/json,text/csv,*/*','Referer':'https://mis.twse.com.tw/stock/index.jsp'})
-  with urllib.request.urlopen(req,timeout=25) as r: raw=r.read(25000001)
-  if len(raw)>25000000: raise ValueError('response too large')
-  (root/(name+'.json')).write_bytes(raw)
-  try:
-   data=json.loads(raw)
-   first=data[0] if isinstance(data,list) and data else data
-   print(name,'bytes',len(raw),'count',len(data),'sample',str(first)[:1000],flush=True)
-  except ValueError: print(name,'bytes',len(raw),'header',raw[:300],flush=True)
-  return True
- except Exception as e:
-  print(name,'FAILED',repr(e),flush=True);return False
-optional='--optional' in sys.argv
-if optional:
- date=json.loads((root/'tse_quote.json').read_bytes())[0]['Date']
- date=str(int(date[:3])+1911)+date[3:] if len(date)==7 else date
- sources={
-  'calendar':'https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='+date,
-  'tse_foreign':'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&selectType=ALLBUT0999&date='+date,
-  'otc_foreign':'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&id=&response=json&date='+str(int(date[:4])-1911)+'%2F'+date[4:6]+'%2F'+date[6:],
-  'tse_margin':'https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+date,
-  'otc_margin':'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance',
-  'tdcc':'https://opendata.tdcc.com.tw/getOD.ashx?id=1-5',
-  'tdcc_archive_20261120':'https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/147fc2697f3e63cf95e3249b18530777830f27bb/snapshots/2026/2026-11-20.csv',
-  'tdcc_archive_20261127':'https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/ca7c30917ec8002e5e93e18da631e1914249e472/snapshots/2026/2026-11-27.csv',
- }
-else: sources=mandatory
-with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool: results=list(pool.map(fetch,sources.items()))
-if not optional and not all(results):sys.exit('Official daily source missing')
-if optional:
- cal=json.loads((root/'calendar.json').read_bytes())
- def fmt(s):
-  y,m,d=s.split('/')
-  return f'{int(y)+1911:04d}{int(m):02d}{int(d):02d}'
- dates=sorted(set(fmt(r[0]) for r in cal['data'] if fmt(r[0])<=date),reverse=True)[:3]
- if len(dates)!=3 or dates[0]!=date:sys.exit('Three trading sessions unavailable')
- additional={}
- for d in dates[1:]:
-  additional['tse_foreign_'+d]='https://www.twse.com.tw/rwd/zh/fund/T86?response=json&selectType=ALLBUT0999&date='+d
-  additional['otc_foreign_'+d]='https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&id=&response=json&date='+str(int(d[:4])-1911)+'%2F'+d[4:6]+'%2F'+d[6:]
- with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool: ok=list(pool.map(fetch,additional.items()))
+ path=root/(name+'.json')
+ path.unlink(missing_ok=True)
+ host=urllib.parse.urlparse(url).hostname
+ with guard:lock=locks.setdefault(host,threading.Lock())
+ with lock:
+  for attempt in range(2):
+   try:
+    req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 WickRadar/2.0','Accept':'application/json,text/csv,*/*'})
+    with urllib.request.urlopen(req,timeout=25) as r:raw=r.read(25000001)
+    if len(raw)>25000000:raise ValueError('response too large')
+    if name.startswith('tdcc'):
+     if not raw.decode('utf-8-sig').splitlines()[0].startswith('資料日期,證券代號,持股分級,'):raise ValueError('TDCC header mismatch')
+    else:json.loads(raw)
+    path.write_bytes(raw)
+    print(name,'bytes',len(raw),'attempt',attempt+1,flush=True)
+    return True
+   except Exception as e:
+    print(name,'attempt',attempt+1,'FAILED',repr(e),flush=True)
+    if attempt or not retryable(e):return False
+    time.sleep(3)
+ return False
+def required(sources):
+ with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(fetch,sources.items()))
+ failed=[k for k,ok in zip(sources,results) if not ok]
+ if failed:sys.exit('Required source unavailable: '+', '.join(failed))
+def foreign(m,d):
+ if m=='tse':return 'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&selectType=ALLBUT0999&date='+d
+ return 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&id=&response=json&date='+str(int(d[:4])-1911)+'%2F'+d[4:6]+'%2F'+d[6:]
+def main():
+ if '--self-test' in sys.argv:
+  assert sessions([['115/12/01'],['115/12/02'],['115/11/30'],['115/11/27']],'20261201')==['20261201','20261130','20261127']
+  assert fmt('1151130')=='20261130'
+  assert retryable(TimeoutError())
+  assert retryable(urllib.error.HTTPError('',503,'',{},None))
+  assert not retryable(urllib.error.HTTPError('',429,'',{},None))
+  assert not retryable(urllib.error.HTTPError('',403,'',{},None))
+  print('6 calendar and retry-policy assertions passed')
+  return
+ if '--holdings' in sys.argv:required(holdings);return
+ if '--chips' not in sys.argv and '--optional' not in sys.argv:required(mandatory);return
+ d=max(fmt(x['Date']) for x in json.loads((root/'tse_quote.json').read_bytes()))
+ base='https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='
+ required({'calendar':base+d})
+ rows=json.loads((root/'calendar.json').read_bytes())['data']
+ dates=sessions(rows,d)
+ if len(dates)<3:
+  prev=(datetime.strptime(d,'%Y%m%d').replace(day=1)-timedelta(days=1)).strftime('%Y%m%d')
+  required({'calendar_previous':base+prev})
+  dates=sessions(rows+json.loads((root/'calendar_previous.json').read_bytes())['data'],d)
+ if len(dates)!=3 or dates[0]!=d:sys.exit('Three actual trading sessions unavailable')
+ sources={'tse_margin':'https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+d,'otc_margin':'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance'}
+ for i,day in enumerate(dates):
+  for m in ('tse','otc'):sources[m+'_foreign'+('_'+day if i else '')]=foreign(m,day)
+ required(sources)
  (root/'dates.json').write_text(json.dumps(dates))
- if not all(ok):sys.exit('Foreign history missing')
-
+ if '--optional' in sys.argv:required(holdings)
+if __name__=='__main__':main()

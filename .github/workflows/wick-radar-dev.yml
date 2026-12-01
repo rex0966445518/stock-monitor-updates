@@ -10,18 +10,24 @@ permissions:
 jobs:
   data:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - run: node wick-radar-android/tests/test.cjs
+      - run: python3 wick-radar-android/tests/probe.py --self-test
       - name: Official daily feeds and stock master integration test
+        id: daily
         run: |
           python3 wick-radar-android/tests/probe.py
           node wick-radar-android/tests/live.cjs
       - name: Three-day foreign and credit balance integration
         run: |
-          python3 wick-radar-android/tests/probe.py --optional
+          python3 wick-radar-android/tests/probe.py --chips
           node wick-radar-android/tests/chips.cjs
+      - name: Independent TDCC weekly integration
+        if: ${{ !cancelled() && steps.daily.outcome == 'success' }}
+        run: |
+          python3 wick-radar-android/tests/probe.py --holdings
           node wick-radar-android/tests/holdings.cjs
   build:
     runs-on: ubuntu-latest
@@ -62,7 +68,7 @@ jobs:
           sha256sum "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: wick-radar-2.0.0-dev8-test-apk
+          name: wick-radar-2.0.0-dev9-test-apk
           path: wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
   gate:
     needs: [data, build]
