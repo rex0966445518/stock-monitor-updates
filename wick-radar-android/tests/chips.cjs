@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');global.window={};global.localStorage={getItem:()=>null};
-const {normalize,qualify,table,otcMargin,fugleQuote}=require('../app/src/main/assets/radar.js');
+const {normalize,qualify,table,tseMargin,otcMargin,fugleQuote}=require('../app/src/main/assets/radar.js');
 const get=k=>JSON.parse(fs.readFileSync('/tmp/wick-radar-probe/'+k+'.json','utf8'));
 const ds=get('dates'),d=ds[0],failures=[];
 function check(label,fn){try{return fn()}catch(e){const msg=label+': '+e.message;failures.push(msg);console.error(msg);return null}}
@@ -14,8 +14,7 @@ for(const m of ['tse','otc']){
  });
  const mm=check(m+' credit '+d,()=>{
   const raw=get(m+'_margin');
-  if(m==='tse'&&raw.stat&&raw.stat!=='OK')throw Error('official response stat='+String(raw.stat).slice(0,160)+'; same-day credit not verified');
-  const map=m==='tse'?table(raw,'margin',m,d):otcMargin(raw,d);
+  const map=m==='tse'?tseMargin(raw,d):otcMargin(raw,d);
   for(const x of rows)if(map[x.code])Object.assign(x,map[x.code]);
   const credit=rows.filter(x=>x.margin!==undefined).length;
   console.log(m,d,'credit coverage',credit+'/'+rows.length);

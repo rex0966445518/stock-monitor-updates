@@ -47,9 +47,29 @@ function table(j,kind,m,d){for(let t of j.tables||[j]){if(d&&date(t.date??j.date
  else {let p=f.map((x,i)=>/前日餘額|前餘額|昨餘額/.test(x)?i:-1).filter(i=>i>=0),a=f.map((x,i)=>/今日餘額|今餘額/.test(x)?i:-1).filter(i=>i>=0);if(p.length!==2||a.length!==2)continue;for(let x of r){let z=[p[0],a[0],p[1],a[1]].map(i=>n(x[i]));if(z.every(v=>v!==null))out[String(x[ci]).trim()]={margin:z[1]-z[0],short:z[3]-z[2]}}}
  if(Object.keys(out).length>100)return out}throw Error(kind+' 欄位未驗證')}
 async function foreignDay(m,d){let u=m==='tse'?'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&selectType=ALLBUT0999&date='+d:'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&id=&response=json&date='+encodeURIComponent((Number(d.slice(0,4))-1911)+'/'+d.slice(4,6)+'/'+d.slice(6));let j=await json(u);if(j.date&&date(j.date)!==d)throw Error('日期不符');return table(j,'foreign',m,d)}
-function otcMargin(a,d){let mm={};if(!Array.isArray(a))throw Error('上櫃資券格式');for(let x of a){if(date(x.Date)!==d)continue;let v=['MarginPurchaseBalancePreviousDay','MarginPurchaseBalance','ShortSaleBalancePreviousDay','ShortSaleBalance'].map(k=>n(x[k]));if(v.every(z=>z!==null&&z>=0))mm[String(x.SecuritiesCompanyCode).trim()]={margin:v[1]-v[0],short:v[3]-v[2]}}if(Object.keys(mm).length<100)throw Error('上櫃資券欄位或日期未驗證');return mm}
+function tseMargin(j,d){
+ if(!j||typeof j!=='object')throw Error('上市資券格式未驗證');
+ if(j.stat&&j.stat!=='OK')throw Error('上市資券 '+d+' 官方回覆：'+String(j.stat).slice(0,120)+'；本日資料未驗證，請稍後重掃');
+ if(date(j.date)!==d)throw Error('上市資券日期不符：要求 '+d+'，實際 '+(date(j.date)||'缺日期')+'；禁止使用舊資料');
+ return table(j,'margin','tse',d);
+}
+function otcMargin(a,d){
+ if(!Array.isArray(a))throw Error('上櫃資券格式未驗證');
+ const dates=[...new Set(a.map(x=>date(x?.Date)).filter(Boolean))].sort();
+ if(!dates.includes(d))throw Error('上櫃資券日期不符：要求 '+d+'，實際 '+(dates.join('、')||'缺日期')+'；禁止使用舊資料');
+ let mm={};
+ for(let x of a){
+  if(date(x?.Date)!==d)continue;
+  let code=String(x.SecuritiesCompanyCode??'').trim();
+  if(!/^\d{4}$/.test(code))continue;
+  let v=['MarginPurchaseBalancePreviousDay','MarginPurchaseBalance','ShortSaleBalancePreviousDay','ShortSaleBalance'].map(k=>n(x[k]));
+  if(v.every(z=>z!==null&&Number.isFinite(z)&&z>=0))mm[code]={margin:v[1]-v[0],short:v[3]-v[2]};
+ }
+ if(Object.keys(mm).length<100)throw Error('上櫃資券 '+d+' 欄位或有效筆數不足：'+Object.keys(mm).length+'；本日資料未驗證');
+ return mm;
+}
 async function enrich(rows,m,d){if($('foreign').checked)try{let ds=await calendar(d),fs=[];for(let q of ds)fs.push(await foreignDay(m,q));for(let x of rows){let a=fs.map(f=>f[x.code]);if(a.every(v=>v!==undefined))x.foreign=a}log(m+' 外資 '+rows.filter(x=>x.foreign).length+' 檔')}catch(e){log(m+' 外資：'+e.message)}
- if($('margin').checked||$('short').checked)try{let mm={};if(m==='tse'){let j=await json('https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+d);if(j.date&&date(j.date)!==d)throw Error('日期不符');mm=table(j,'margin',m,d)}else{let a=await json('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance');mm=otcMargin(a,d)}for(let x of rows)if(mm[x.code])Object.assign(x,mm[x.code]);log(m+' 資券 '+rows.filter(x=>x.margin!==undefined).length+' 檔')}catch(e){log(m+' 資券：'+e.message)}}
+ if($('margin').checked||$('short').checked)try{let mm={};if(m==='tse'){let j=await json('https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+d);mm=tseMargin(j,d)}else{let a=await json('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance');mm=otcMargin(a,d)}for(let x of rows)if(mm[x.code])Object.assign(x,mm[x.code]);log(m+' 資券 '+rows.filter(x=>x.margin!==undefined).length+' 檔')}catch(e){log(m+' 資券：'+e.message)}}
 function csv(s){let out=[],r=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(q&&s[i+1]==='"'){v+='"';i++}else q=!q}else if(!q&&c===','){r.push(v);v=''}else if(!q&&c==='\n'){r.push(v.replace(/\r$/,''));out.push(r);r=[];v=''}else v+=c}if(v||r.length){r.push(v);out.push(r)}return out}
 function parseHoldings(raw){
  const a=csv(raw.replace(/^\uFEFF/,'')),by=Object.create(null);
@@ -167,4 +187,4 @@ let lastWatchRender='';
 function renderWatch(){let root=$('watch');let fingerprint=JSON.stringify([liveWasRunning,watch]);if(fingerprint===lastWatchRender)return;lastWatchRender=fingerprint;root.replaceChildren();for(let [key,x] of Object.entries(watch)){let a=element('article',x.code+' '+x.name+'｜'+(x.status||'等待報價')+'｜價格 '+(x.price??'—')+'｜累計量 '+(x.vol??'—')+' 張｜'+(x.time??'—')+'｜均價 '+(x.avg??'—')+'｜開盤 '+(x.open??'—')+'｜觀察條件 '+(x.weak??'—'));let b=element('button','移除');b.disabled=liveWasRunning;b.onclick=()=>{if(liveWasRunning)return;let previous=watch[key];delete watch[key];try{save()}catch(e){watch[key]=previous;$('liveStatus').textContent='無法儲存清單';return}renderWatch();syncWatchButtons()};if(Array.isArray(x.signals)){let details=element('div','');for(let item of x.signals){let line=element('div',(item.state===1?'✓ ':item.state===0?'－ ':'? ')+item.label+(item.state===-1?'（資料不足）':''));line.className=item.state===1?'good':item.state===-1?'muted':'';details.append(line)}a.append(details)}a.append(document.createElement('br'),b);root.append(a)}}
 function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live'}
 if(typeof document!=='undefined'){$('red').onchange=syncWick;$('green').onchange=syncWick;syncWick();$('scanBtn').onclick=scan;$('apply').onclick=render;$('addAll').onclick=()=>{if(liveWasRunning||scanning)return;let count=0;for(const x of matches){if(Object.keys(watch).length>=WATCH_MAX)break;if(add(x,true))count++}$('addNotice').textContent='✓ 新增 '+count+' 檔；目前 '+Object.keys(watch).length+'/'+WATCH_MAX+' 檔';syncWatchButtons();renderWatch()};$('start').onclick=()=>{if(liveWasRunning)return;let rows=Object.values(watch);if(!rows.length||rows.length>WATCH_MAX){$('liveStatus').textContent='請保留1至20檔監控股';return}if(!Native.hasQuoteKey()){$('liveStatus').textContent='請先設定自己的富果免費 API 金鑰';return}Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
-if(typeof module!=='undefined')module.exports={datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,otcMargin,fugleQuote,parseHoldings,holdingChange,sortMatches,archiveWeek,dailySignals,watchInsert,watchKey,WATCH_MAX};
+if(typeof module!=='undefined')module.exports={datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,fugleQuote,parseHoldings,holdingChange,sortMatches,archiveWeek,dailySignals,watchInsert,watchKey,WATCH_MAX};

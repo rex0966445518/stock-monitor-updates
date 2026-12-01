@@ -62,3 +62,18 @@ assert.throws(()=>datedTseRows({...report,tables:[report.tables[1],report.tables
 assert.throws(()=>datedTseRows({...report,tables:[{...report.tables[1],date:'20261130'}]},d));
 assert.throws(()=>reconcileTse(report,d,master,140));
 console.log('11 dated TWSE close fallback schema, date, units and coverage assertions passed (synthetic)');
+
+const {tseMargin,otcMargin}=require('../app/src/main/assets/radar.js');
+const creditRows=Array.from({length:110},(_,i)=>({Date:d,SecuritiesCompanyCode:String(1000+i),MarginPurchaseBalancePreviousDay:'100',MarginPurchaseBalance:'98',ShortSaleBalancePreviousDay:'10',ShortSaleBalance:'13'}));
+assert.deepEqual(otcMargin(creditRows,d)['1000'],{margin:-2,short:3});
+assert.throws(()=>otcMargin(creditRows,'20261202'),/要求 20261202，實際 20261201/);
+assert.throws(()=>otcMargin([],d),/缺日期/);
+assert.throws(()=>otcMargin(creditRows.slice(0,99),d),/有效筆數不足/);
+assert.deepEqual(otcMargin([...creditRows,{...creditRows[0],Date:'20261130',MarginPurchaseBalance:'999'}],d)['1000'],{margin:-2,short:3});
+assert.throws(()=>otcMargin(creditRows.map(x=>({...x,SecuritiesCompanyCode:''})),d),/有效筆數不足/);
+assert.throws(()=>tseMargin({stat:'很抱歉，沒有符合條件的資料'},d),/官方回覆/);
+assert.throws(()=>tseMargin({stat:'OK',date:'20261130'},d),/實際 20261130/);
+assert.throws(()=>tseMargin({stat:'OK'},d),/缺日期/);
+const creditTable={stat:'OK',date:d,fields:['股票代號','前日餘額','今日餘額','前日餘額','今日餘額'],data:creditRows.map(x=>[x.SecuritiesCompanyCode,'100','98','10','13'])};
+assert.deepEqual(tseMargin(creditTable,d)['1000'],{margin:-2,short:3});
+console.log('10 credit date, missing data, coverage and parsing assertions passed (synthetic)');
