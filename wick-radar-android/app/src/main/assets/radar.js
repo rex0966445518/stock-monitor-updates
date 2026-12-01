@@ -31,14 +31,57 @@ function otcMargin(a,d){let mm={};if(!Array.isArray(a))throw Error('上櫃資券
 async function enrich(rows,m,d){if($('foreign').checked)try{let ds=await calendar(d),fs=[];for(let q of ds)fs.push(await foreignDay(m,q));for(let x of rows){let a=fs.map(f=>f[x.code]);if(a.every(v=>v!==undefined))x.foreign=a}log(m+' 外資 '+rows.filter(x=>x.foreign).length+' 檔')}catch(e){log(m+' 外資：'+e.message)}
  if($('margin').checked||$('short').checked)try{let mm={};if(m==='tse'){let j=await json('https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+d);if(j.date&&date(j.date)!==d)throw Error('日期不符');mm=table(j,'margin',m,d)}else{let a=await json('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance');mm=otcMargin(a,d)}for(let x of rows)if(mm[x.code])Object.assign(x,mm[x.code]);log(m+' 資券 '+rows.filter(x=>x.margin!==undefined).length+' 檔')}catch(e){log(m+' 資券：'+e.message)}}
 function csv(s){let out=[],r=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(q&&s[i+1]==='"'){v+='"';i++}else q=!q}else if(!q&&c===','){r.push(v);v=''}else if(!q&&c==='\n'){r.push(v.replace(/\r$/,''));out.push(r);r=[];v=''}else v+=c}if(v||r.length){r.push(v);out.push(r)}return out}
-async function holdings(rows){let raw=await request('https://opendata.tdcc.com.tw/getOD.ashx?id=1-5'),a=csv(raw.replace(/^\uFEFF/,'')),by={};if(a[0]?.length!==6||!a[0][0].includes('日期')||!a[0][5].includes('比例'))throw Error('集保欄位未驗證');for(let r of a.slice(1)){let d=date(r[0]),code=r[1],k=n(r[2]),p=n(r[5]);if(d&&/^\d{4}$/.test(code)&&k>=1&&k<=15&&p!==null)((by[d]??={})[code]??={})[k]=p}let w={};try{w=JSON.parse(localStorage.getItem('weeks')||'{}')}catch{}for(let [d,codes] of Object.entries(by)){let map={};for(let [c,x] of Object.entries(codes)){let sum=ks=>ks.every(k=>x[k]!==undefined)?ks.reduce((s,k)=>s+x[k],0):null;let b=sum([12,13,14,15]),s=sum([1,2,3]);if(b!==null&&s!==null)map[c]={b,s}}if(Object.keys(map).length>100)w[d]=map}let ds=Object.keys(w).sort().reverse().slice(0,4);localStorage.setItem('weeks',JSON.stringify(Object.fromEntries(ds.map(d=>[d,w[d]]))));for(let x of rows){let a=ds.filter(d=>d<=x.d).slice(0,2);if(a.length<2||a[1]<daysBack(a[0],10)||a[0]<daysBack(x.d,14))continue;let p=w[a[0]][x.code],q=w[a[1]][x.code];if(p&&q){x.big=p.b-q.b;x.small=p.s-q.s}}log('集保：'+rows.filter(x=>x.big!==undefined).length+' 檔具有兩期，缺少前一期不列入符合')}
+function parseHoldings(raw){
+ const a=csv(raw.replace(/^\uFEFF/,'')),by=Object.create(null);
+ if(a[0]?.length!==6||!a[0][0].includes('日期')||!a[0][1].includes('代號')||!a[0][2].includes('分級')||!a[0][5].includes('比例'))throw Error('集保欄位未驗證');
+ for(const r of a.slice(1)){
+  const d=date(r[0]),code=String(r[1]??'').trim(),k=n(r[2]),p=n(r[5]);
+  if(!d||!/^\d{4}$/.test(code)||!Number.isInteger(k)||k<1||k>15||p===null||p<0||p>100)continue;
+  const x=((by[d]??=Object.create(null))[code]??={values:Object.create(null),bad:false});
+  const value=Math.round(p*100);
+  if(x.values[k]!==undefined&&x.values[k]!==value)x.bad=true;
+  x.values[k]=value;
+ }
+ const weeks=Object.create(null);
+ for(const [d,codes] of Object.entries(by)){
+  const map=Object.create(null);
+  for(const [c,x] of Object.entries(codes)){
+   const sum=ks=>ks.every(k=>Number.isInteger(x.values[k]))?ks.reduce((s,k)=>s+x.values[k],0):null;
+   const total=sum(Array.from({length:15},(_,i)=>i+1)),b=sum([12,13,14,15]),s=sum([1,2,3]);
+   if(!x.bad&&total!==null&&total<=10015&&b!==null&&s!==null)map[c]={b,s};
+  }
+  if(Object.keys(map).length>100)weeks[d]=map;
+ }
+ if(!Object.keys(weeks).length)throw Error('集保持股分級有效資料不足');
+ return weeks;
+}
+function holdingChange(row,weeks){
+ const ds=Object.keys(weeks).filter(d=>/^\d{8}$/.test(d)&&d<=row.d).sort().reverse().slice(0,2);
+ if(ds.length<2||ds[1]<daysBack(ds[0],10)||ds[1]>daysBack(ds[0],3)||ds[0]<daysBack(row.d,14))return null;
+ const p=weeks[ds[0]]?.[row.code],q=weeks[ds[1]]?.[row.code];
+ if(!p||!q||![p.b,p.s,q.b,q.s].every(v=>Number.isInteger(v)&&v>=0&&v<=10000))return null;
+ return {big:(p.b-q.b)/100,small:(p.s-q.s)/100,holdingDates:ds};
+}
+async function holdings(rows){
+ let w={};try{w=JSON.parse(localStorage.getItem('weeksV2')||'{}')||{}}catch{}
+ try{
+  const raw=await request('https://opendata.tdcc.com.tw/getOD.ashx?id=1-5');
+  Object.assign(w,parseHoldings(raw));
+  const ds=Object.keys(w).sort().reverse().slice(0,4);
+  w=Object.fromEntries(ds.map(d=>[d,w[d]]));
+  try{localStorage.setItem('weeksV2',JSON.stringify(w))}catch(e){log('集保快取寫入失敗：'+e.message)}
+ }catch(e){log('集保下載失敗：'+e.message+'；只採用符合日期條件的既有資料')}
+ for(const x of rows){const change=holdingChange(x,w);if(change)Object.assign(x,change)}
+ log('集保快取資料日期：'+(Object.keys(w).sort().reverse().join('、')||'無')+'；'+rows.filter(x=>x.big!==undefined).length+' 檔具有可比較兩期，缺少前一期不列入符合');
+}
+
 function options(){return {red:$('red').checked,green:$('green').checked,ratio:Number($('ratio').value)/100,multiple:Number($('multiple').value),volume:$('volume').checked,lots:Number($('lots').value),foreign:$('foreign').checked,big:$('big').checked,small:$('small').checked,short:$('short').checked,margin:$('margin').checked}}
 function qualify(x,p){if(x.o===x.c||!(x.c>x.o?p.red:p.green)||x.ratio<p.ratio||x.multiple===null||x.multiple<p.multiple)return 'no';if(p.volume&&x.v<=p.lots*1000)return 'no';let rules=[[p.foreign,x.foreign,x.foreign?.every(v=>v<0)],[p.big,x.big,x.big<0],[p.small,x.small,x.small>0],[p.short,x.short,x.short>0],[p.margin,x.margin,x.margin<0]];if(rules.some(([on,v,ok])=>on&&v!==undefined&&!ok))return 'no';return rules.some(([on,v])=>on&&v===undefined)?'missing':'yes'}
 function save(){localStorage.setItem('watch',JSON.stringify(watch))}
 function add(x){if(liveWasRunning){alert('請先停止監控再編輯清單');return}if(Object.keys(watch).length>=5&&!watch[x.m+'_'+x.code]){alert('免費測試模式最多5檔');return}watch[x.m+'_'+x.code]={code:x.code,name:x.name,m:x.m,d:x.d,close:x.c};save();renderWatch()}
 function element(tag,s){let e=document.createElement(tag);e.textContent=s;return e}
-function render(){let p=options(),root=$('results');root.replaceChildren();matches=all.filter(x=>qualify(x,p)==='yes').sort((a,b)=>b.ratio-a.ratio);let missing=all.filter(x=>qualify(x,p)==='missing').length;$('status').textContent='有效行情 '+all.length+' 檔｜符合 '+matches.length+'｜候選資料不足 '+missing+'｜日期 '+[...new Set(all.map(x=>x.d))].join('、');for(let x of matches){let a=element('article',x.code+' '+x.name+' '+(x.c>x.o?'紅K':'綠K')+'｜上影 '+(x.ratio*100).toFixed(1)+'%｜'+Math.floor(x.v/1000)+' 張');let b=element('button','加入監控');b.onclick=()=>add(x);a.append(document.createElement('br'),b);root.append(a)}}
-async function scan(){if(scanning)return;scanning=true;$('scanBtn').disabled=true;$('log').textContent='';all=[];matches=[];$('results').replaceChildren();$('status').textContent='取得行情中';try{let results=await Promise.all(Object.keys(sources).map(async m=>{try{let s=sources[m],raw=await Promise.all([json(s.quote),json(s.master)]),v=normalize(...raw,m);log(m+' '+v.d+' 有效 '+v.rows.length+'/'+v.masterCount);return {m,...v}}catch(e){log(m+' 失敗：'+e.message);return null}}));let good=results.filter(Boolean);if(!good.length)throw Error('兩個市場皆未取得');let latest=good.map(x=>x.d).sort().at(-1);for(let g of good){if(g.d!==latest){log(g.m+' 日期不同，排除');continue}all.push(...g.rows);await enrich(g.rows,g.m,g.d)}if(good.length!==2||good.some(g=>g.d!==latest))log('警告：全市場資料不完整');if($('big').checked||$('small').checked)try{await holdings(all)}catch(e){log('集保：'+e.message)}render()}catch(e){$('status').textContent=e.message}finally{scanning=false;$('scanBtn').disabled=false}}
+function render(){let p=options(),root=$('results');root.replaceChildren();matches=all.filter(x=>qualify(x,p)==='yes').sort((a,b)=>b.ratio-a.ratio);let missing=all.filter(x=>qualify(x,p)==='missing').length;$('status').textContent='有效行情 '+all.length+' 檔｜符合 '+matches.length+'｜候選資料不足 '+missing+'｜日期 '+[...new Set(all.map(x=>x.d))].join('、');for(let x of matches){let a=element('article',x.code+' '+x.name+' '+(x.c>x.o?'紅K':'綠K')+'｜上影 '+(x.ratio*100).toFixed(1)+'%｜'+Math.floor(x.v/1000)+' 張'+(x.holdingDates?'｜集保 '+x.holdingDates.join(' / ')+'｜大戶 '+x.big.toFixed(2)+'、散戶 '+x.small.toFixed(2)+' 百分點':''));let b=element('button','加入監控');b.onclick=()=>add(x);a.append(document.createElement('br'),b);root.append(a)}}
+async function scan(){if(scanning)return;scanning=true;$('scanBtn').disabled=true;$('log').textContent='';all=[];matches=[];$('results').replaceChildren();$('status').textContent='取得行情中';try{let results=await Promise.all(Object.keys(sources).map(async m=>{try{let s=sources[m],raw=await Promise.all([json(s.quote),json(s.master)]),v=normalize(...raw,m);log(m+' '+v.d+' 有效 '+v.rows.length+'/'+v.masterCount);return {m,...v}}catch(e){log(m+' 失敗：'+e.message);return null}}));let good=results.filter(Boolean);if(!good.length)throw Error('兩個市場皆未取得');let latest=good.map(x=>x.d).sort().at(-1);for(let g of good){if(g.d!==latest){log(g.m+' 日期不同，排除');continue}all.push(...g.rows);await enrich(g.rows,g.m,g.d)}if(good.length!==2||good.some(g=>g.d!==latest))log('警告：全市場資料不完整');try{await holdings(all)}catch(e){log('集保：'+e.message)}render()}catch(e){$('status').textContent=e.message}finally{scanning=false;$('scanBtn').disabled=false}}
 const timeTaipei=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).reduce((a,b)=>(a[b.type]=b.value,a),{});
 function quoteFresh(x,t){let now=t.year+t.month+t.day,ts=String(x.t??'');if(String(x.d)!==now||!/^\d\d:\d\d:\d\d$/.test(ts))return false;let sec=s=>s.split(':').reduce((a,v)=>a*60+Number(v),0),delta=sec(t.hour+':'+t.minute+':'+t.second)-sec(ts);return delta>=0&&delta<=60&&ts>='09:00:00'&&ts<='13:30:00'&&t.hour+':'+t.minute+':'+t.second<='13:31:00'}
 function fugleQuote(q,stock,now){if(q.symbol!==stock.code||q.type!=='EQUITY'||String(q.market).toUpperCase()!==(stock.m==='tse'?'TSE':'OTC'))throw Error('報價標的或市場不符');let p=n(q.lastTrade?.price),v=n(q.total?.tradeVolume),trade=n(q.lastTrade?.time),total=n(q.total?.time),updated=n(q.lastUpdated);if([p,v,trade,total,updated].some(x=>x===null)||p<=0||v<0||![trade,total,updated].every(x=>x>1e15&&x<1e16))throw Error('報價欄位缺失');let t=parts(new Date(trade/1000)),d=t.year+t.month+t.day,ts=t.hour+':'+t.minute+':'+t.second,nt=parts(new Date(now));let fresh=quoteFresh({d,t:ts},nt)&&date(q.date)===d&&[trade,total,updated].every(x=>now-x/1000>=0&&now-x/1000<=60000)&&!q.isTrial&&!q.tradingHalt?.isHalted&&!q.isClose&&!q.isDelayedOpen&&!q.isDelayedClose;return {p,v,trade,d,ts,fresh,avg:n(q.avgPrice)}}
@@ -48,4 +91,4 @@ function monitorStatus(){try{let s=JSON.parse(Native.monitorStatus());liveWasRun
 function renderWatch(){let root=$('watch');root.replaceChildren();for(let [key,x] of Object.entries(watch)){let a=element('article',x.code+' '+x.name+'｜'+(x.status||'等待報價')+'｜價格 '+(x.price??'—')+'｜累計量 '+(x.vol??'—')+' 張｜'+(x.time??'—')+'｜均價 '+(x.avg??'—')+'｜開盤 '+(x.open??'—')+'｜觀察條件 '+(x.weak??'—'));let b=element('button','移除');b.disabled=liveWasRunning;b.onclick=()=>{if(liveWasRunning)return;delete watch[key];save();renderWatch()};a.append(document.createElement('br'),b);root.append(a)}}
 function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live'}
 if(typeof document!=='undefined'){$('scanBtn').onclick=scan;$('apply').onclick=render;$('addAll').onclick=()=>{if(liveWasRunning)return;let capacity=Math.max(0,5-Object.keys(watch).length);for(let x of matches.filter(x=>!watch[x.m+'_'+x.code]).slice(0,capacity))add(x);tab('live')};$('start').onclick=()=>{if(liveWasRunning)return;let rows=Object.values(watch);if(!rows.length||rows.length>5){$('liveStatus').textContent='請保留1至5檔監控股';return}if(!Native.hasQuoteKey()){$('liveStatus').textContent='請先設定自己的富果免費 API 金鑰';return}Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
-if(typeof module!=='undefined')module.exports={qualify,normalize,quoteFresh,date,n,table,otcMargin,fugleQuote};
+if(typeof module!=='undefined')module.exports={qualify,normalize,quoteFresh,date,n,table,otcMargin,fugleQuote,parseHoldings,holdingChange};
