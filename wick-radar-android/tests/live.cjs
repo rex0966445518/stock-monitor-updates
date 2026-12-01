@@ -14,6 +14,13 @@ for(const m of ['tse','otc']){
  assert.deepEqual(volOnly.map(x=>x.code),expected.map(x=>x.code),'volume-only regression');
  assert.equal(a.rows.filter(x=>qualify(x,{...volumeCfg,volume:false})==='yes').length,a.rows.length);
  console.log(m,a.d,'volume-only >1000 lots',volOnly.length,'of',a.rows.length,'samples',JSON.stringify(volOnly.slice(0,3).map(x=>({code:x.code,v:x.v}))));
+ const independent={bearClose:x=>x.c<x.o,retreat:x=>(x.h-x.c)/x.h>=.03-1e-12,lowZone:x=>x.h>x.l&&(x.c-x.l)/(x.h-x.l)<=.2+1e-12,bearBody:x=>x.h>x.l&&x.c<x.o&&(x.o-x.c)/(x.h-x.l)>=.5-1e-12};
+ for(const [k,fn] of Object.entries(independent)){
+  const p={red:false,green:false,volume:false,[k]:true};
+  const got=a.rows.filter(x=>qualify(x,p)==='yes');
+  assert.deepEqual(got.map(x=>x.code),a.rows.filter(fn).map(x=>x.code),k+' independent membership');
+  console.log(m,a.d,'new daily condition',k,got.length);
+ }
  const hit=a.rows.filter(x=>qualify(x,cfg)==='yes');console.log(m,a.d,'master',a.masterCount,'valid ordinary shares',a.rows.length,'wick candidates',hit.length,JSON.stringify(hit.slice(0,3)));
 }
 assert.equal(ds[0],ds[1],'market trading dates must match');

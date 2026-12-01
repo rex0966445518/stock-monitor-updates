@@ -23,8 +23,8 @@ def sessions(rows,d):
  return sorted({fmt(r[0]) for r in rows if fmt(r[0])<=d},reverse=True)[:3]
 def retryable(e):
  if isinstance(e,urllib.error.HTTPError):return e.code in (500,502,503,504)
- if isinstance(e,urllib.error.URLError):return isinstance(e.reason,(TimeoutError,socket.timeout,ConnectionResetError))
- return isinstance(e,(TimeoutError,ConnectionResetError))
+ if isinstance(e,urllib.error.URLError):return isinstance(e.reason,(TimeoutError,socket.timeout,ConnectionResetError,ConnectionRefusedError))
+ return isinstance(e,(TimeoutError,ConnectionResetError,ConnectionRefusedError))
 def fetch(pair):
  name,url=pair
  path=root/(name+'.json')
@@ -60,10 +60,12 @@ def main():
   assert sessions([['115/12/01'],['115/12/02'],['115/11/30'],['115/11/27']],'20261201')==['20261201','20261130','20261127']
   assert fmt('1151130')=='20261130'
   assert retryable(TimeoutError())
+  assert retryable(urllib.error.URLError(ConnectionRefusedError(111,'Connection refused')))
+  assert not retryable(urllib.error.URLError(socket.gaierror(-2,'Name or service not known')))
   assert retryable(urllib.error.HTTPError('',503,'',{},None))
   assert not retryable(urllib.error.HTTPError('',429,'',{},None))
   assert not retryable(urllib.error.HTTPError('',403,'',{},None))
-  print('6 calendar and retry-policy assertions passed')
+  print('8 calendar and retry-policy assertions passed')
   return
  if '--holdings' in sys.argv:required(holdings);return
  if '--chips' not in sys.argv and '--optional' not in sys.argv:required(mandatory);return

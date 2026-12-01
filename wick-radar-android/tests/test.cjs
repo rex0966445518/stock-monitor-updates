@@ -19,3 +19,18 @@ const {retryableRead}=require('../app/src/main/assets/radar.js');
 for(const msg of ['逾時','Read timed out','HTTP 503','Connection reset'])assert(retryableRead(Error(msg)));
 for(const msg of ['HTTP 429','HTTP 403','HTTP 401','禁止網址','資料過大'])assert(!retryableRead(Error(msg)));
 console.log('9 read-retry policy assertions passed; no retry of auth/rate/validation errors');
+
+const {dailySignals}=require('../app/src/main/assets/radar.js');
+const weak={o:100,h:101,l:95,c:96,v:1500000,ratio:1/6,multiple:.25};
+const none={red:false,green:false,volume:false};
+assert.deepEqual(dailySignals(weak),{bearClose:true,retreat:true,lowZone:true,bearBody:true});
+for(const k of ['bearClose','retreat','lowZone','bearBody'])assert.equal(qualify(weak,{...none,[k]:true}),'yes');
+assert.equal(qualify({...weak,c:100},{...none,bearClose:true}),'no');
+assert.equal(qualify({...weak,h:null},{...none,retreat:true}),'missing');
+assert.equal(qualify({...weak,o:100,h:100,l:100,c:100},{...none,lowZone:true}),'no');
+assert.equal(qualify({...weak,c:98},{...none,lowZone:true}),'no');
+assert.equal(qualify(weak,{...none,red:true,ratio:.5,multiple:2,bearClose:true}),'no');
+assert.equal(qualify(weak,{...none,volume:true,lots:2000,retreat:true}),'no');
+assert(retryableRead(Error('Connection refused')));
+assert(retryableRead(Error('Failed to connect to www.twse.com.tw')));
+console.log('13 additional daily signal and connection refusal regression assertions passed');
