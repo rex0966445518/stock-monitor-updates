@@ -70,7 +70,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle -p wick-radar-android --no-daemon :app:assembleDebug
+      - run: gradle -p wick-radar-android --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Verify test APK
         run: |
           APK=wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
@@ -81,11 +81,72 @@ jobs:
         with:
           name: wick-radar-2.0.0-dev14-test-apk
           path: wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wick-radar-vault-instrumentation-only
+          path: wick-radar-android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          if-no-files-found: error
+  emulator:
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wick-radar-2.0.0-dev14-test-apk
+          path: smoke/app
+      - uses: actions/download-artifact@v4
+        with:
+          name: wick-radar-vault-instrumentation-only
+          path: smoke/test
+      - name: Install Android emulator and run real Keystore instrumentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+          AVDMANAGER="$(dirname "$SDKMANAGER")/avdmanager"
+          test -c /dev/kvm
+          sudo chmod 0666 /dev/kvm
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" 'emulator' 'platform-tools' 'system-images;android-34;google_apis;x86_64'
+          echo no | "$AVDMANAGER" create avd --force -n wick-smoke -k 'system-images;android-34;google_apis;x86_64'
+          "$ANDROID_HOME/emulator/emulator" -avd wick-smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/wick-emulator.log" 2>&1 &
+          EMU=$!
+          trap 'kill "$EMU" 2>/dev/null || true' EXIT
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          timeout 180 "$ADB" wait-for-device
+          for i in $(seq 1 90); do
+            if [ "$("$ADB" shell getprop sys.boot_completed | tr -d '\\r')" = 1 ]; then break; fi
+            sleep 2
+          done
+          test "$("$ADB" shell getprop sys.boot_completed | tr -d '\\r')" = 1
+          "$ADB" install smoke/app/app-debug.apk
+          "$ADB" install -t smoke/test/app-debug-androidTest.apk
+          for phase in write read empty; do
+            "$ADB" shell am force-stop tw.leiyunze.wick
+            "$ADB" shell am instrument -w -e phase "$phase" tw.leiyunze.wick.test/tw.leiyunze.wick.VaultSmoke | tee "$RUNNER_TEMP/wick-$phase.log"
+            grep -F "WICK_VAULT_PASS:$phase" "$RUNNER_TEMP/wick-$phase.log"
+            grep -F 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/wick-$phase.log"
+          done
+          "$ADB" shell am start -W -n tw.leiyunze.wick/.MainActivity | tee "$RUNNER_TEMP/wick-launch.log"
+          grep -F 'Status: ok' "$RUNNER_TEMP/wick-launch.log"
+          sleep 3
+          "$ADB" shell pidof tw.leiyunze.wick
+          echo 'APK installed and launched on Android 34 emulator; real Keystore tests passed with dummy credentials, not physical phone acceptance.'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wick-radar-emulator-logs
+          path: |
+            ${{ runner.temp }}/wick-emulator.log
+            ${{ runner.temp }}/wick-write.log
+            ${{ runner.temp }}/wick-read.log
+            ${{ runner.temp }}/wick-empty.log
+            ${{ runner.temp }}/wick-launch.log
   gate:
-    needs: [data, build]
+    needs: [data, build, emulator]
     runs-on: ubuntu-latest
     steps:
-      - run: echo 'Daily integration and debug APK gates passed; not a production release.'
+      - run: echo 'Daily integration, debug APK and emulator gates passed; not physical device acceptance or a production release.'
 
   signed_candidate:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.signed_candidate && github.ref == 'refs/heads/main' }}
