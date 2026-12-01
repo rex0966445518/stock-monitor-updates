@@ -1,0 +1,70 @@
+package tw.leiyunze.wick;
+import android.app.*;
+import android.content.*;
+import android.content.pm.*;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
+import org.json.JSONObject;
+import java.io.*;
+import java.net.*;
+import java.security.MessageDigest;
+import java.util.*;
+final class AppUpdater {
+ private static final String BASE="https://github.com/rex0966445518/stock-monitor-updates/releases/download/wick-radar-stable/";
+ private final MainActivity a; private volatile boolean busy=false;
+ AppUpdater(MainActivity a){this.a=a;}
+ void start(){
+  if(busy){show("正在檢查更新");return;}if(RadarService.active){show("請先停止盤中監控再更新");return;}
+  busy=true;a.pool.execute(()->{try{run();}catch(Exception e){show("更新未完成："+(e instanceof UpdateError?e.getMessage():"連線或檔案驗證失敗"));}finally{busy=false;}});
+ }
+ private void show(String s){a.runOnUiThread(()->{if(!a.isFinishing()&&!a.isDestroyed())new AlertDialog.Builder(a).setTitle("一鍵更新").setMessage(s).setPositiveButton("確定",null).show();});}
+ private static class UpdateError extends IOException{UpdateError(String s){super(s);}}
+ private static HttpURLConnection open(String raw)throws Exception{
+  URL u=new URL(raw);for(int i=0;i<5;i++){
+   if(!"https".equals(u.getProtocol())||!UpdatePolicy.allowedHost(u.getHost())||u.getUserInfo()!=null||u.getPort()!=-1)throw new UpdateError("更新網址不符");
+   HttpURLConnection c=(HttpURLConnection)u.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setRequestProperty("User-Agent","WickRadar-Updater/1");
+   int status=c.getResponseCode();
+   if(status==200)return c;
+   String loc=c.getHeaderField("Location");c.disconnect();
+   if(status==404)throw new UpdateError("尚未發布固定簽章更新版本");
+   if((status==301||status==302||status==303||status==307||status==308)&&loc!=null){u=new URL(u,loc);continue;}
+   throw new UpdateError("更新來源 HTTP "+status);
+  }throw new UpdateError("更新轉址過多");
+ }
+ private static byte[] metadata()throws Exception{
+  HttpURLConnection c=open(BASE+"wick-radar-update.json");
+  try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(out.size()+n>32768)throw new UpdateError("版本資料過大");out.write(buf,0,n);}return out.toByteArray();}finally{c.disconnect();}
+ }
+ private static long version(PackageInfo p){return Build.VERSION.SDK_INT>=28?p.getLongVersionCode():p.versionCode;}
+ private static int flags(){return Build.VERSION.SDK_INT>=28?PackageManager.GET_SIGNING_CERTIFICATES:PackageManager.GET_SIGNATURES;}
+ private static Set<String> certs(PackageInfo p)throws Exception{
+  Signature[] list=Build.VERSION.SDK_INT>=28?(p.signingInfo==null?null:p.signingInfo.getApkContentsSigners()):p.signatures;
+  Set<String> out=new HashSet<>();if(list!=null)for(Signature s:list)out.add(hex(MessageDigest.getInstance("SHA-256").digest(s.toByteArray())));return out;
+ }
+ private static String hex(byte[] bytes){StringBuilder s=new StringBuilder();for(byte b:bytes)s.append(String.format(Locale.ROOT,"%02x",b&255));return s.toString();}
+ private void run()throws Exception{
+  PackageManager pm=a.getPackageManager();PackageInfo current=pm.getPackageInfo(a.getPackageName(),flags());long installed=version(current);
+  JSONObject m=new JSONObject(new String(metadata(),java.nio.charset.StandardCharsets.UTF_8));
+  String pkg=m.getString("package"),digest=m.getString("sha256");long next=m.getLong("versionCode"),size=m.getLong("size");
+  if(!UpdatePolicy.PACKAGE.equals(pkg))throw new UpdateError("更新套件名稱不符");
+  if(next<=installed){show("目前已是最新版本，或正式發布版本尚未高於本機測試版");return;}
+  if(!UpdatePolicy.validManifest(pkg,installed,next,digest,size))throw new UpdateError("版本資料驗證失敗");
+  if(!pm.canRequestPackageInstalls()){
+   a.runOnUiThread(()->{if(!a.isFinishing()&&!a.isDestroyed())new AlertDialog.Builder(a).setTitle("允許安裝更新").setMessage("請允許此 App 安裝來源套件，再回到 App 按一鍵更新。安裝時仍需確認。").setNegativeButton("取消",null).setPositiveButton("前往設定",(d,w)->{try{a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+a.getPackageName())));}catch(Exception e){show("請從系統設定允許此來源安裝");}}).show();});return;
+  }
+  File dir=new File(a.getCacheDir(),"verified-updates");if(!dir.isDirectory()&&!dir.mkdirs())throw new UpdateError("無法建立下載目錄");
+  File temp=File.createTempFile("download-",".tmp",dir);
+  try{
+   HttpURLConnection c=open(BASE+"WickRadar.apk");MessageDigest md=MessageDigest.getInstance("SHA-256");long count=0;
+   try(InputStream in=c.getInputStream();OutputStream out=new FileOutputStream(temp)){byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){count+=n;if(count>size)throw new UpdateError("APK 大小不符");md.update(buf,0,n);out.write(buf,0,n);}}finally{c.disconnect();}
+   if(count!=size||!hex(md.digest()).equalsIgnoreCase(digest))throw new UpdateError("APK SHA-256 或大小不符");
+   PackageInfo candidate=pm.getPackageArchiveInfo(temp.getAbsolutePath(),flags());
+   if(candidate==null||!pkg.equals(candidate.packageName)||version(candidate)!=next)throw new UpdateError("APK 套件或版本不符");
+   if(!UpdatePolicy.sameSigner(certs(current),certs(candidate)))throw new UpdateError("APK 簽章不同，已阻止安裝；舊測試版不能直接覆蓋正式簽章版");
+   File verified=new File(dir,"WickRadar-"+next+".apk");if(verified.exists()&&!verified.delete())throw new UpdateError("無法更新快取");if(!temp.renameTo(verified))throw new UpdateError("無法保存已驗證 APK");
+   Uri uri=Uri.parse("content://"+a.getPackageName()+".verifiedupdates/"+verified.getName());
+   a.runOnUiThread(()->{if(a.isFinishing()||a.isDestroyed())return;if(RadarService.active){show("請先停止監控，再按一鍵更新");return;}try{Intent i=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);i.setClipData(ClipData.newRawUri("APK",uri));a.startActivity(i);}catch(Exception e){show("無法開啟安裝畫面");}});
+  }finally{temp.delete();}
+ }
+}
