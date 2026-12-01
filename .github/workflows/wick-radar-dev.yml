@@ -154,9 +154,15 @@ jobs:
           "$ADB" install -t smoke/test/app-debug-androidTest.apk
           for phase in write read empty; do
             "$ADB" shell am force-stop tw.leiyunze.wick
-            "$ADB" shell am instrument -w -e phase "$phase" tw.leiyunze.wick.test/tw.leiyunze.wick.VaultSmoke | tee "$RUNNER_TEMP/wick-$phase.log"
-            grep -F "WICK_VAULT_PASS:$phase" "$RUNNER_TEMP/wick-$phase.log"
-            grep -F 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/wick-$phase.log"
+            # -r is necessary: pretty output prints only the stream bundle and
+            # suppresses the final instrumentation result code.
+            timeout 90 "$ADB" shell am instrument -w -r -e phase "$phase" tw.leiyunze.wick.test/tw.leiyunze.wick.VaultSmoke | tr -d '\r' | tee "$RUNNER_TEMP/wick-$phase.log"
+            grep -Fx "INSTRUMENTATION_RESULT: stream=WICK_VAULT_PASS:$phase" "$RUNNER_TEMP/wick-$phase.log"
+            grep -Fx 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/wick-$phase.log"
+            if grep -Eq 'WICK_VAULT_FAIL:|INSTRUMENTATION_FAILED:|INSTRUMENTATION_ABORTED:|shortMsg=' "$RUNNER_TEMP/wick-$phase.log"; then
+              echo "::error::Instrumentation reported failure in $phase"
+              exit 1
+            fi
           done
           "$ADB" shell am start -W -n tw.leiyunze.wick/.MainActivity | tee "$RUNNER_TEMP/wick-launch.log"
           grep -F 'Status: ok' "$RUNNER_TEMP/wick-launch.log"
