@@ -27,15 +27,14 @@ public class RadarService extends Service {
    JSONObject s=new JSONObject(state),rows=s.getJSONObject("rows");long now=System.currentTimeMillis();int freshCount=0,reported=0;
    for(Iterator<String> it=rows.keys();it.hasNext();){JSONObject r=rows.getJSONObject(it.next());if(!r.optBoolean("verified"))continue;reported++;
     if(QuoteRules.fresh(now,r.optString("day"),r.optLong("tradeUs",-1),r.optLong("totalUs",-1),r.optLong("updatedUs",-1),false))freshCount++;
-    else{r.put("verified",false).put("status","報價已超時／收盤，禁止提示");r.remove("weak");}
+    else{r.put("verified",false).put("status","報價已超時／收盤，禁止提示");r.remove("weak");r.remove("signals");}
    }
    if(s.optBoolean("running")&&reported>0&&freshCount<reported)s.put("status",s.optString("status")+"｜目前有效 "+freshCount+" 檔（部分報價已過期）");
    return s.toString();
   }catch(JSONException e){return state;}
  }
  static void publish(boolean run,String msg,JSONObject rows){try{state=new JSONObject().put("running",run).put("status",msg).put("rows",rows).toString();}catch(JSONException ignored){}}
- static class Baseline {double price;long vol,trade,alertAt;String day;Baseline(double p,long v,long t,String d,long a){price=p;vol=v;trade=t;day=d;alertAt=a;}}
- final Map<String,Baseline> old=new HashMap<>();
+ final Map<String,WeakSignals.Sample> old=new HashMap<>();
  final Map<String,Long> alertTimes=new HashMap<>();
  final Handler main=new Handler(Looper.getMainLooper());
  final ScheduledExecutorService executor=Executors.newSingleThreadScheduledExecutor();
@@ -82,11 +81,13 @@ public class RadarService extends Service {
     r.put("price",p).put("volume",vol);if(trade>=1000000000000000L&&trade<10000000000000000L)r.put("time",QuoteRules.local(trade/1000).toLocalTime().toString());
     if(!fresh){old.remove(id);r.put("status","過期／試撮／暫停，禁止提示");}
     else{valid++;r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
-     Baseline b=old.get(id);boolean falling=b!=null&&d.equals(b.day)&&QuoteRules.weak(p,vol,trade,b.price,b.vol,b.trade);
-     boolean belowAvg=Double.isFinite(avg)&&p<avg,belowOpen=Double.isFinite(open)&&p<open;
-     int score=(falling?1:0)+(belowAvg?1:0)+(belowOpen?1:0);r.put("weak",score+"/3").put("status",score==3?"三項轉弱觀察（非進場指令）":"報價更新");
-     if(score==3&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);speak(s.optString("name",code),d,trade,totalTime,updated);}
-     old.put(id,new Baseline(p,vol,trade,d,0));
+     WeakSignals.Sample sample=new WeakSignals.Sample(p,avg,open,positive(q,"previousClose"),positive(q,"highPrice"),positive(q,"lowPrice"),vol,trade,integer(total,"tradeVolumeAtBid"),integer(total,"tradeVolumeAtAsk"),d);
+     int[] scores=WeakSignals.evaluate(sample,old.get(id));int yes=0,known=0;JSONArray detail=new JSONArray();
+     for(int k=0;k<scores.length;k++){if(scores[k]>=0)known++;if(scores[k]==1)yes++;detail.put(new JSONObject().put("label",WeakSignals.LABELS[k]).put("state",scores[k]));}
+     boolean core=scores[0]==1&&scores[1]==1&&scores[2]==1;
+     r.put("signals",detail).put("weak",yes+"/8（可判定 "+known+" 項）").put("status",core?"原三項轉弱觀察（非進場指令）":"報價更新");
+     if(core&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);speak(s.optString("name",code),d,trade,totalTime,updated);}
+     old.put(id,sample);
     }
    }catch(Exception e){old.remove(id);String msg=e.getMessage()==null?"來源錯誤":e.getMessage();if(msg.matches("HTTP (401|403|429)")){finish("金鑰、權限或速率受限："+msg);return;}try{r.put("status","報價失敗，禁止提示");}catch(Exception ignored){}}
    try{output.put(id,r);}catch(JSONException ignored){}

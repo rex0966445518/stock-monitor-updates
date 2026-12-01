@@ -1,0 +1,24 @@
+package tw.leiyunze.wick;
+import java.util.Arrays;
+class WeakSignalsTest {
+ static WeakSignals.Sample a(double p,double avg,double open,double prev,double h,double l,long v,long t,long b,long k,String d){return new WeakSignals.Sample(p,avg,open,prev,h,l,v,t,b,k,d);}
+ static void check(boolean x){if(!x)throw new AssertionError();}
+ public static void main(String[] args){
+  String d="2026-12-01";long t=1796088600000000L;
+  WeakSignals.Sample prev=a(100,101,102,103,105,99,100,t-15000000,40,50,d);
+  WeakSignals.Sample now=a(98,101,102,103,105,98,120,t,55,55,d);
+  check(Arrays.equals(WeakSignals.evaluate(now,prev),new int[]{1,1,1,1,1,1,1,1}));
+  check(Arrays.equals(WeakSignals.evaluate(now,null),new int[]{-1,1,1,1,-1,1,1,-1}));
+  check(WeakSignals.evaluate(a(98,101,102,103,105,98,120,t,55,55,"2026-12-02"),prev)[0]==-1);
+  check(WeakSignals.evaluate(a(98,101,102,103,105,98,90,t,55,55,d),prev)[0]==-1);
+  check(WeakSignals.evaluate(a(98,101,102,103,105,98,120,t+61000000,55,55,d),prev)[7]==-1);
+  check(WeakSignals.evaluate(a(98,101,102,103,105,98,120,t,80,55,d),prev)[7]==-1);
+  check(WeakSignals.evaluate(a(98,101,102,103,105,98,120,t,39,55,d),prev)[7]==-1);
+  check(WeakSignals.evaluate(a(98,101,102,103,105,98,120,t,45,65,d),prev)[7]==0);
+  check(WeakSignals.evaluate(a(98,Double.NaN,102,103,97,98,120,t,55,55,d),prev)[1]==-1);
+  check(WeakSignals.evaluate(a(98,101,102,103,97,98,120,t,55,55,d),prev)[5]==-1);
+  check(WeakSignals.evaluate(a(98,101,102,103,98,98,120,t,55,55,d),prev)[6]==-1);
+  check(Arrays.equals(WeakSignals.evaluate(a(98,101,102,103,105,98,0,t,55,55,d),prev),new int[]{-1,-1,-1,-1,-1,-1,-1,-1}));
+  System.out.println("12 experimental eight-signal assertions passed (synthetic only)");
+ }
+}
