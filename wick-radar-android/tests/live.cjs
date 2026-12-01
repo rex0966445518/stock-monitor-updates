@@ -1,12 +1,15 @@
 const fs=require('fs');const assert=require('assert');global.window={};global.localStorage={getItem:()=>null};
-const {normalize,qualify,reconcileTse}=require('../app/src/main/assets/radar.js');
+const {normalize,qualify,reconcileTse,latestOfficialDate}=require('../app/src/main/assets/radar.js');
 const get=k=>JSON.parse(fs.readFileSync('/tmp/wick-radar-probe/'+k+'.json','utf8'));
 const cfg={red:true,green:true,ratio:0.5,multiple:2,volume:true,lots:1000};
 const dir='/tmp/wick-radar-probe/';
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(p=>['year','month','day'].includes(p.type)).reduce((a,p)=>(a[p.type]=p.value,a),{});
+const target=latestOfficialDate(get('market_reference'),today.year+today.month+today.day);
 let original=normalize(get('tse_quote'),get('tse_master'),'tse');
 const otc=normalize(get('otc_quote'),get('otc_master'),'otc');
-if(original.d<otc.d){
- const {raw,value}=reconcileTse(get('tse_dated'),otc.d,get('tse_master'),original.rows.length);
+assert(original.d<=target&&otc.d<=target,'stock feed newer than independent market reference');
+if(original.d<target){
+ const {raw,value}=reconcileTse(get('tse_dated'),target,get('tse_master'),original.rows.length);
  fs.copyFileSync(dir+'tse_quote.json',dir+'tse_quote_openapi_original.json');
  fs.writeFileSync(dir+'tse_quote.json',JSON.stringify(raw));
  console.log('TWSE dated report verified',value.d,value.rows.length,'ordinary shares; preserved OpenAPI date',original.d);
@@ -32,4 +35,6 @@ for(const m of ['tse','otc']){
  }
  const hit=a.rows.filter(x=>qualify(x,cfg)==='yes');console.log(m,a.d,'master',a.masterCount,'valid ordinary shares',a.rows.length,'wick candidates',hit.length,JSON.stringify(hit.slice(0,3)));
 }
-assert.equal(ds[0],ds[1],'market trading dates must match');
+assert.equal(ds[0],target,'TWSE must match official market reference');
+assert.equal(ds[1],target,'TPEx must match official market reference');
+console.log('Both stock feeds match independent official FMTQIK latest published date',target);

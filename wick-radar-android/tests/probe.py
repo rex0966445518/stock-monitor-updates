@@ -1,7 +1,9 @@
 import concurrent.futures, json, pathlib, sys, urllib.request, urllib.error, urllib.parse, threading, time, socket, re, subprocess
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 root=pathlib.Path('/tmp/wick-radar-probe');root.mkdir(exist_ok=True)
 mandatory={
+ 'market_reference':'https://openapi.twse.com.tw/v1/exchangeReport/FMTQIK',
  'tse_quote':'https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL',
  'tse_master':'https://openapi.twse.com.tw/v1/opendata/t187ap03_L',
  'otc_quote':'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes',
@@ -82,9 +84,13 @@ def main():
   def latest(k):
    return max(fmt(x['Date']) for x in json.loads((root/(k+'.json')).read_bytes()))
   a,b=latest('tse_quote'),latest('otc_quote')
-  if a<b:
-   print('TWSE OpenAPI lag',a,'TPEx',b,'request dated official report',flush=True)
-   required({'tse_dated':'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&type=ALLBUT0999&date='+b})
+  today=datetime.now(ZoneInfo('Asia/Taipei')).strftime('%Y%m%d')
+  target=latest('market_reference')
+  if target>today or max(a,b)>target:sys.exit('Market reference and stock feed dates disagree; no latest-session acceptance')
+  print('Independent official FMTQIK latest published date',target,'TWSE',a,'TPEx',b,flush=True)
+  if a<target:
+   print('TWSE OpenAPI lag',a,'official market reference',target,'request dated official report',flush=True)
+   required({'tse_dated':'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&type=ALLBUT0999&date='+target})
   return
  (root/'dates.json').unlink(missing_ok=True)
  d=max(fmt(x['Date']) for x in json.loads((root/'tse_quote.json').read_bytes()))

@@ -77,3 +77,18 @@ assert.throws(()=>tseMargin({stat:'OK'},d),/缺日期/);
 const creditTable={stat:'OK',date:d,fields:['股票代號','前日餘額','今日餘額','前日餘額','今日餘額'],data:creditRows.map(x=>[x.SecuritiesCompanyCode,'100','98','10','13'])};
 assert.deepEqual(tseMargin(creditTable,d)['1000'],{margin:-2,short:3});
 console.log('10 credit date, missing data, coverage and parsing assertions passed (synthetic)');
+
+const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
+{
+ const today='20261202',row={Date:'1151201',TradeVolume:'12604360605',Transaction:'4524685',TAIEX:'41540.04'};
+ assert.equal(latestOfficialDate([row],today),'20261201');
+ assert.equal(latestOfficialDate([{...row,Date:'1151130'},row],today),'20261201');
+ assert.equal(latestOfficialDate([row],'20261205'),'20261201');
+ assert.throws(()=>latestOfficialDate([],today));
+ assert.throws(()=>latestOfficialDate({stat:'OK'},today));
+ assert.throws(()=>latestOfficialDate([{...row,Date:'1151203'}],today));
+ assert.throws(()=>latestOfficialDate([{...row,Date:'1151131'}],today));
+ assert.throws(()=>latestOfficialDate([{...row,TradeVolume:'--'}],today));
+ assert.throws(()=>latestOfficialDate([{...row,Transaction:'0'}],today));
+ console.log('9 independent official latest-session reference assertions passed (synthetic)');
+}
