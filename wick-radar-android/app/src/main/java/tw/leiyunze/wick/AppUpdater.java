@@ -12,13 +12,14 @@ import java.security.MessageDigest;
 import java.util.*;
 final class AppUpdater {
  private static final String BASE="https://github.com/rex0966445518/stock-monitor-updates/releases/download/wick-radar-stable/";
- private final MainActivity a; private volatile boolean busy=false;
+ private final MainActivity a; private volatile boolean busy=false; private volatile String status="尚未檢查版本";
+ boolean busy(){return busy;} String status(){return status;}
  AppUpdater(MainActivity a){this.a=a;}
  void start(){
   if(busy){show("正在檢查更新");return;}if(RadarService.active){show("請先停止盤中監控再更新");return;}
-  busy=true;a.pool.execute(()->{try{run();}catch(Exception e){show("更新未完成："+(e instanceof UpdateError?e.getMessage():"連線或檔案驗證失敗"));}finally{busy=false;}});
+  busy=true;status="正在檢查專用 GitHub 版本";a.pool.execute(()->{try{run();}catch(Exception e){show("更新未完成："+(e instanceof UpdateError?e.getMessage():"連線或檔案驗證失敗"));}finally{busy=false;}});
  }
- private void show(String s){a.runOnUiThread(()->{if(!a.isFinishing()&&!a.isDestroyed())new AlertDialog.Builder(a).setTitle("一鍵更新").setMessage(s).setPositiveButton("確定",null).show();});}
+ private void show(String s){status=s;a.runOnUiThread(()->{if(!a.isFinishing()&&!a.isDestroyed())new AlertDialog.Builder(a).setTitle("一鍵更新").setMessage(s).setPositiveButton("確定",null).show();});}
  private static class UpdateError extends IOException{UpdateError(String s){super(s);}}
  private static HttpURLConnection open(String raw)throws Exception{
   URL u=new URL(raw);for(int i=0;i<5;i++){
@@ -54,15 +55,17 @@ final class AppUpdater {
    a.runOnUiThread(()->{if(!a.isFinishing()&&!a.isDestroyed())new AlertDialog.Builder(a).setTitle("允許安裝更新").setMessage("請允許此 App 安裝來源套件，再回到 App 按一鍵更新。安裝時仍需確認。").setNegativeButton("取消",null).setPositiveButton("前往設定",(d,w)->{try{a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+a.getPackageName())));}catch(Exception e){show("請從系統設定允許此來源安裝");}}).show();});return;
   }
   File dir=new File(a.getCacheDir(),"verified-updates");if(!dir.isDirectory()&&!dir.mkdirs())throw new UpdateError("無法建立下載目錄");
-  File temp=File.createTempFile("download-",".tmp",dir);
+  File temp=File.createTempFile("download-",".apk",dir);
   try{
-   HttpURLConnection c=open(BASE+"WickRadar.apk");MessageDigest md=MessageDigest.getInstance("SHA-256");long count=0;
-   try(InputStream in=c.getInputStream();OutputStream out=new FileOutputStream(temp)){byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){count+=n;if(count>size)throw new UpdateError("APK 大小不符");md.update(buf,0,n);out.write(buf,0,n);}}finally{c.disconnect();}
+   status="下載新版 APK：0%";HttpURLConnection c=open(BASE+"WickRadar.apk");MessageDigest md=MessageDigest.getInstance("SHA-256");long count=0;
+   try(InputStream in=c.getInputStream();OutputStream out=new FileOutputStream(temp)){byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){count+=n;if(count>size)throw new UpdateError("APK 大小不符");md.update(buf,0,n);out.write(buf,0,n);status="下載新版 APK："+(count*100/size)+"%";}}finally{c.disconnect();}
    if(count!=size||!hex(md.digest()).equalsIgnoreCase(digest))throw new UpdateError("APK SHA-256 或大小不符");
+   status="正在驗證套件、版本及簽章";
    PackageInfo candidate=pm.getPackageArchiveInfo(temp.getAbsolutePath(),flags());
    if(candidate==null||!pkg.equals(candidate.packageName)||version(candidate)!=next)throw new UpdateError("APK 套件或版本不符");
    if(!UpdatePolicy.sameSigner(certs(current),certs(candidate)))throw new UpdateError("APK 簽章不同，已阻止安裝；舊測試版不能直接覆蓋正式簽章版");
    File verified=new File(dir,"WickRadar-"+next+".apk");if(verified.exists()&&!verified.delete())throw new UpdateError("無法更新快取");if(!temp.renameTo(verified))throw new UpdateError("無法保存已驗證 APK");
+   status="驗證成功，請確認 Android 安裝畫面";
    Uri uri=Uri.parse("content://"+a.getPackageName()+".verifiedupdates/"+verified.getName());
    a.runOnUiThread(()->{if(a.isFinishing()||a.isDestroyed())return;if(RadarService.active){show("請先停止監控，再按一鍵更新");return;}try{Intent i=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);i.setClipData(ClipData.newRawUri("APK",uri));a.startActivity(i);}catch(Exception e){show("無法開啟安裝畫面");}});
   }finally{temp.delete();}
