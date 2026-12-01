@@ -1,1 +1,17 @@
 global.window={};const assert=require('assert');global.localStorage={getItem:()=>null};const {qualify,date,n,quoteFresh}=require('../app/src/main/assets/radar.js');let p={red:true,green:true,ratio:.5,multiple:2,volume:true,lots:1000,foreign:true};let x={o:10,c:11,ratio:.7,multiple:4,v:1000001,foreign:[-1,-2,-3]};assert.equal(qualify(x,p),'yes');assert.equal(qualify({...x,v:1000000},p),'no');assert.equal(qualify({...x,foreign:undefined},p),'missing');assert.equal(qualify({...x,foreign:[-1,0,-3]},p),'no');assert.equal(qualify({...x,c:10},p),'no');assert.equal(qualify(x,{...p,red:false}),'no');assert.equal(date('1151130'),'20261130');assert.equal(n('--'),null);let t={year:'2026',month:'12',day:'01',hour:'09',minute:'30',second:'30'};assert(quoteFresh({d:'20261201',t:'09:30:01'},t));assert(!quoteFresh({d:'20261130',t:'09:30:01'},t));assert(!quoteFresh({d:'20261201',t:'09:28:01'},t));console.log('11 assertions passed');
+const {sortMatches}=require('../app/src/main/assets/radar.js');
+const onlyVolume={red:false,green:false,ratio:.5,multiple:2,volume:true,lots:1000};
+const flat={code:'2330',o:10,c:10,ratio:0,multiple:null,v:1000001};
+assert.equal(qualify(flat,onlyVolume),'yes');
+assert.equal(qualify({...flat,v:1000000},onlyVolume),'no');
+assert.equal(qualify({...x,ratio:0,multiple:0},onlyVolume),'yes');
+assert.equal(qualify(flat,{...onlyVolume,volume:false}),'yes');
+assert.equal(qualify({...flat,foreign:[-1,-2,-3]},{...onlyVolume,volume:false,foreign:true}),'yes');
+assert.equal(qualify(flat,{...onlyVolume,volume:false,foreign:true}),'missing');
+assert.equal(qualify({...flat,short:1},{...onlyVolume,volume:false,short:true}),'yes');
+assert.equal(qualify({...flat,margin:-1},{...onlyVolume,volume:false,margin:true}),'yes');
+assert.equal(qualify({...flat,big:-.1,small:.2},{...onlyVolume,volume:false,big:true,small:true}),'yes');
+assert.equal(qualify({...flat,big:-.1,small:-.2},{...onlyVolume,volume:false,big:true,small:true}),'no');
+assert.equal(qualify(flat,{...onlyVolume,red:true}),'no');
+assert.equal(sortMatches([{...flat,code:'1111',ratio:1,v:1000001},{...flat,code:'2222',ratio:0,v:2000000}],onlyVolume)[0].code,'2222');
+console.log('12 optional-filter regression assertions passed');
