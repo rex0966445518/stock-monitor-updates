@@ -108,17 +108,48 @@ jobs:
           test -c /dev/kvm
           sudo chmod 0666 /dev/kvm
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" 'emulator' 'platform-tools' 'system-images;android-34;google_apis;x86_64'
-          echo no | "$AVDMANAGER" create avd --force -n wick-smoke -k 'system-images;android-34;google_apis;x86_64'
-          "$ANDROID_HOME/emulator/emulator" -avd wick-smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/wick-emulator.log" 2>&1 &
+          # Use one explicit directory for both avdmanager and emulator; hosted runner
+          # defaults previously caused "Unknown AVD name [wick-smoke]".
+          unset ANDROID_SDK_HOME
+          export ANDROID_USER_HOME="$RUNNER_TEMP/wick-android-home"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf 'no\n' | "$AVDMANAGER" create avd --force -n wick-smoke -k 'system-images;android-34;google_apis;x86_64' -p "$ANDROID_AVD_HOME/wick-smoke.avd"
+          EMULATOR="$ANDROID_HOME/emulator/emulator"
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          {
+            echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME"
+            ls -la "$ANDROID_AVD_HOME"
+            "$EMULATOR" -list-avds
+          } | tee "$RUNNER_TEMP/wick-avd.log"
+          test -s "$ANDROID_AVD_HOME/wick-smoke.ini"
+          test -s "$ANDROID_AVD_HOME/wick-smoke.avd/config.ini"
+          "$EMULATOR" -list-avds | grep -Fx wick-smoke
+          "$ADB" start-server
+          "$EMULATOR" -avd wick-smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/wick-emulator.log" 2>&1 &
           EMU=$!
           trap 'kill "$EMU" 2>/dev/null || true' EXIT
-          ADB="$ANDROID_HOME/platform-tools/adb"
-          timeout 180 "$ADB" wait-for-device
-          for i in $(seq 1 90); do
-            if [ "$("$ADB" shell getprop sys.boot_completed | tr -d '\\r')" = 1 ]; then break; fi
+          BOOTED=0
+          for i in $(seq 1 150); do
+            if ! kill -0 "$EMU" 2>/dev/null; then
+              echo "::error::Android emulator exited before boot"
+              cat "$RUNNER_TEMP/wick-emulator.log"
+              exit 1
+            fi
+            if [ "$(timeout 5 "$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ]; then
+              BOOTED=1
+              break
+            fi
             sleep 2
           done
-          test "$("$ADB" shell getprop sys.boot_completed | tr -d '\\r')" = 1
+          if [ "$BOOTED" != 1 ]; then
+            echo "::error::Android emulator did not complete boot"
+            "$ADB" devices -l
+            tail -100 "$RUNNER_TEMP/wick-emulator.log"
+            exit 1
+          fi
+          "$ADB" shell getprop ro.build.version.sdk
+          "$ADB" shell input keyevent 82
           "$ADB" install smoke/app/app-debug.apk
           "$ADB" install -t smoke/test/app-debug-androidTest.apk
           for phase in write read empty; do
@@ -137,6 +168,7 @@ jobs:
         with:
           name: wick-radar-emulator-logs
           path: |
+            ${{ runner.temp }}/wick-avd.log
             ${{ runner.temp }}/wick-emulator.log
             ${{ runner.temp }}/wick-write.log
             ${{ runner.temp }}/wick-read.log
