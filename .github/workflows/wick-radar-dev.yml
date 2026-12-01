@@ -164,10 +164,24 @@ jobs:
               exit 1
             fi
           done
-          "$ADB" shell am start -W -n tw.leiyunze.wick/.MainActivity | tee "$RUNNER_TEMP/wick-launch.log"
-          grep -F 'Status: ok' "$RUNNER_TEMP/wick-launch.log"
+          # Preserve crash/exit evidence even when am start reports success but
+          # the application process exits immediately afterwards.
+          "$ADB" logcat -c
+          if ! "$ADB" shell am start -W -n tw.leiyunze.wick/.MainActivity | tee "$RUNNER_TEMP/wick-launch.log" || ! grep -F 'Status: ok' "$RUNNER_TEMP/wick-launch.log"; then
+            "$ADB" logcat -d -v threadtime -b crash -b main -b system > "$RUNNER_TEMP/wick-launch-logcat.log" || true
+            "$ADB" shell dumpsys activity exit-info tw.leiyunze.wick > "$RUNNER_TEMP/wick-exit-info.log" || true
+            echo "::error::App launch did not report success"
+            exit 1
+          fi
           sleep 3
-          "$ADB" shell pidof tw.leiyunze.wick
+          if ! "$ADB" shell pidof tw.leiyunze.wick | tee "$RUNNER_TEMP/wick-launch-pid.log"; then
+            "$ADB" logcat -d -v threadtime -b crash -b main -b system > "$RUNNER_TEMP/wick-launch-logcat.log" || true
+            "$ADB" shell dumpsys activity exit-info tw.leiyunze.wick > "$RUNNER_TEMP/wick-exit-info.log" || true
+            echo "::error::App process missing after launch; inspect crash and exit-info artifacts"
+            exit 1
+          fi
+          test -s "$RUNNER_TEMP/wick-launch-pid.log"
+          "$ADB" logcat -d -v threadtime -b crash > "$RUNNER_TEMP/wick-launch-crash.log" || true
           echo 'APK installed and launched on Android 34 emulator; real Keystore tests passed with dummy credentials, not physical phone acceptance.'
       - uses: actions/upload-artifact@v4
         if: always()
@@ -180,6 +194,10 @@ jobs:
             ${{ runner.temp }}/wick-read.log
             ${{ runner.temp }}/wick-empty.log
             ${{ runner.temp }}/wick-launch.log
+            ${{ runner.temp }}/wick-launch-pid.log
+            ${{ runner.temp }}/wick-launch-logcat.log
+            ${{ runner.temp }}/wick-exit-info.log
+            ${{ runner.temp }}/wick-launch-crash.log
   gate:
     needs: [data, build, emulator]
     runs-on: ubuntu-latest
