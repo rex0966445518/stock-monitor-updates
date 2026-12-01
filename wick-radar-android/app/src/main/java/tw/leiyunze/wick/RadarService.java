@@ -22,7 +22,17 @@ public class RadarService extends Service {
   stagedKey=key;stagedRows=rows;return true;
  }
  static synchronized void notice(String msg){if(!active){stagedKey="";stagedRows="";publish(false,msg,new JSONObject());}}
- static String snapshot(){return state;}
+ static String snapshot(){
+  try{
+   JSONObject s=new JSONObject(state),rows=s.getJSONObject("rows");long now=System.currentTimeMillis();int freshCount=0,reported=0;
+   for(Iterator<String> it=rows.keys();it.hasNext();){JSONObject r=rows.getJSONObject(it.next());if(!r.optBoolean("verified"))continue;reported++;
+    if(QuoteRules.fresh(now,r.optString("day"),r.optLong("tradeUs",-1),r.optLong("totalUs",-1),r.optLong("updatedUs",-1),false))freshCount++;
+    else{r.put("verified",false).put("status","報價已超時／收盤，禁止提示");r.remove("weak");}
+   }
+   if(s.optBoolean("running")&&reported>0&&freshCount<reported)s.put("status",s.optString("status")+"｜目前有效 "+freshCount+" 檔（部分報價已過期）");
+   return s.toString();
+  }catch(JSONException e){return state;}
+ }
  static void publish(boolean run,String msg,JSONObject rows){try{state=new JSONObject().put("running",run).put("status",msg).put("rows",rows).toString();}catch(JSONException ignored){}}
  static class Baseline {double price;long vol,trade,alertAt;String day;Baseline(double p,long v,long t,String d,long a){price=p;vol=v;trade=t;day=d;alertAt=a;}}
  final Map<String,Baseline> old=new HashMap<>();
@@ -54,7 +64,7 @@ public class RadarService extends Service {
  }
  static double positive(JSONObject j,String k){Object v=j.opt(k);if(!(v instanceof Number))return Double.NaN;double n=((Number)v).doubleValue();return Double.isFinite(n)&&n>0?n:Double.NaN;}
  static long integer(JSONObject j,String k){Object v=j.opt(k);if(!(v instanceof Number))return -1;double d=((Number)v).doubleValue();long l=((Number)v).longValue();return Double.isFinite(d)&&d==l&&l>=0?l:-1;}
- void speak(String name){main.post(()->{if(ended)return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
+ void speak(String name,String day,long trade,long total,long updated){main.post(()->{if(ended||!QuoteRules.fresh(System.currentTimeMillis(),day,trade,total,updated,false))return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
  void round(){
   if(ended)return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
   if(!QuoteRules.trading(now)){old.clear();publish(true,"等待 09:00 正常交易",new JSONObject());schedule(15);return;}
@@ -66,16 +76,16 @@ public class RadarService extends Service {
     JSONObject q=query(code);now=System.currentTimeMillis();if(ended)return;
     if(!code.equals(q.optString("symbol"))||!"EQUITY".equals(q.optString("type"))||!(market.equals("tse")?"TSE":"OTC").equals(q.optString("market")))throw new IOException("標的或市場不符");
     JSONObject t=q.getJSONObject("lastTrade"),total=q.getJSONObject("total");double p=positive(t,"price"),avg=positive(q,"avgPrice"),open=positive(q,"openPrice");long vol=integer(total,"tradeVolume"),trade=integer(t,"time"),totalTime=integer(total,"time"),updated=integer(q,"lastUpdated");String d=q.optString("date");
-    if(!Double.isFinite(p)||vol<0)throw new IOException("價格或成交量缺失");
+    if(!Double.isFinite(p)||vol<=0)throw new IOException("價格或成交量缺失");
     boolean blocked=q.optBoolean("isTrial")||q.optBoolean("isClose")||q.optBoolean("isDelayedOpen")||q.optBoolean("isDelayedClose")||q.optBoolean("isLimitUpHalt")||q.optBoolean("isLimitDownHalt")||(q.optJSONObject("tradingHalt")!=null&&q.optJSONObject("tradingHalt").optBoolean("isHalted"));
     boolean fresh=QuoteRules.fresh(now,d,trade,totalTime,updated,blocked);
     r.put("price",p).put("volume",vol);if(trade>=1000000000000000L&&trade<10000000000000000L)r.put("time",QuoteRules.local(trade/1000).toLocalTime().toString());
     if(!fresh){old.remove(id);r.put("status","過期／試撮／暫停，禁止提示");}
-    else{valid++;if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
+    else{valid++;r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
      Baseline b=old.get(id);boolean falling=b!=null&&d.equals(b.day)&&QuoteRules.weak(p,vol,trade,b.price,b.vol,b.trade);
      boolean belowAvg=Double.isFinite(avg)&&p<avg,belowOpen=Double.isFinite(open)&&p<open;
      int score=(falling?1:0)+(belowAvg?1:0)+(belowOpen?1:0);r.put("weak",score+"/3").put("status",score==3?"三項轉弱觀察（非進場指令）":"報價更新");
-     if(score==3&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);speak(s.optString("name",code));}
+     if(score==3&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);speak(s.optString("name",code),d,trade,totalTime,updated);}
      old.put(id,new Baseline(p,vol,trade,d,0));
     }
    }catch(Exception e){old.remove(id);String msg=e.getMessage()==null?"來源錯誤":e.getMessage();if(msg.matches("HTTP (401|403|429)")){finish("金鑰、權限或速率受限："+msg);return;}try{r.put("status","報價失敗，禁止提示");}catch(Exception ignored){}}
