@@ -62,17 +62,32 @@ function holdingChange(row,weeks){
  if(!p||!q||![p.b,p.s,q.b,q.s].every(v=>Number.isInteger(v)&&v>=0&&v<=10000))return null;
  return {big:(p.b-q.b)/100,small:(p.s-q.s)/100,holdingDates:ds};
 }
+const tdccArchive=Object.freeze({"20261120":"https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/147fc2697f3e63cf95e3249b18530777830f27bb/snapshots/2026/2026-11-20.csv","20261127":"https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/ca7c30917ec8002e5e93e18da631e1914249e472/snapshots/2026/2026-11-27.csv"});
+function archiveWeek(raw,expected){
+ const w=parseHoldings(raw);
+ if(Object.keys(w).length!==1||!w[expected])throw Error('集保備份日期不符');
+ return w[expected];
+}
 async function holdings(rows){
- let w={};try{w=JSON.parse(localStorage.getItem('weeksV2')||'{}')||{}}catch{}
+ let w={},origins={};try{w=JSON.parse(localStorage.getItem('weeksV2')||'{}')||{};origins=JSON.parse(localStorage.getItem('weekOriginsV1')||'{}')||{}}catch{}
+ let officialDate=null;
  try{
   const raw=await request('https://opendata.tdcc.com.tw/getOD.ashx?id=1-5');
-  Object.assign(w,parseHoldings(raw));
-  const ds=Object.keys(w).sort().reverse().slice(0,4);
-  w=Object.fromEntries(ds.map(d=>[d,w[d]]));
-  try{localStorage.setItem('weeksV2',JSON.stringify(w))}catch(e){log('集保快取寫入失敗：'+e.message)}
+  const fresh=parseHoldings(raw);Object.assign(w,fresh);
+  for(const d of Object.keys(fresh))origins[d]='集保官方';
+  officialDate=Object.keys(fresh).sort().at(-1);
  }catch(e){log('集保下載失敗：'+e.message+'；只採用符合日期條件的既有資料')}
- for(const x of rows){const change=holdingChange(x,w);if(change)Object.assign(x,change)}
- log('集保快取資料日期：'+(Object.keys(w).sort().reverse().join('、')||'無')+'；'+rows.filter(x=>x.big!==undefined).length+' 檔具有可比較兩期，缺少前一期不列入符合');
+ if(officialDate&&($('big').checked||$('small').checked)&&rows.some(r=>r.d>=officialDate&&officialDate>=daysBack(r.d,14))){
+  const prior=Object.keys(w).filter(d=>d<officialDate&&d>=daysBack(officialDate,10)&&d<=daysBack(officialDate,3)).sort().at(-1);
+  if(!prior){
+   const d=Object.keys(tdccArchive).filter(d=>d<officialDate&&d>=daysBack(officialDate,10)&&d<=daysBack(officialDate,3)).sort().at(-1);
+   if(d)try{w[d]=archiveWeek(await request(tdccArchive[d]),d);origins[d]='TDCC 公開歷史備份（GitHub）';log('取得歷史備份 '+d+'，原始資料來源：集保結算所／政府資料開放授權第1版')}catch(e){log('歷史備份未取得：'+e.message)}
+  }
+ }
+ const ds=Object.keys(w).sort().reverse().slice(0,4);w=Object.fromEntries(ds.map(d=>[d,w[d]]));origins=Object.fromEntries(ds.map(d=>[d,origins[d]||'本機既存集保快取']));
+ try{localStorage.setItem('weeksV2',JSON.stringify(w));localStorage.setItem('weekOriginsV1',JSON.stringify(origins))}catch(e){log('集保快取寫入失敗：'+e.message)}
+ for(const x of rows){const change=holdingChange(x,w);if(change){Object.assign(x,change);x.holdingSources=change.holdingDates.map(d=>origins[d]);}}
+ log('集保快取：'+(ds.map(d=>d+' '+origins[d]).join('；')||'無')+'；'+rows.filter(x=>x.big!==undefined).length+' 檔具有可比較兩期，缺少前一期不列入符合');
 }
 
 function options(){return {red:$('red').checked,green:$('green').checked,ratio:Number($('ratio').value)/100,multiple:Number($('multiple').value),volume:$('volume').checked,lots:Number($('lots').value),foreign:$('foreign').checked,big:$('big').checked,small:$('small').checked,short:$('short').checked,margin:$('margin').checked}}
@@ -82,7 +97,7 @@ function add(x){if(liveWasRunning){alert('請先停止監控再編輯清單');re
 function element(tag,s){let e=document.createElement(tag);e.textContent=s;return e}
 function sortMatches(rows,p){return rows.sort((a,b)=>(p.red||p.green?b.ratio-a.ratio:0)||b.v-a.v||a.code.localeCompare(b.code))}
 function syncWick(){let on=$('red').checked||$('green').checked;$('ratio').disabled=!on;$('multiple').disabled=!on;$('wickHint').textContent=on?'已啟用長上影線門檻':'未勾選紅／綠 K：不限制 K 線型態或上影線'}
-function render(){let p=options(),root=$('results');root.replaceChildren();matches=sortMatches(all.filter(x=>qualify(x,p)==='yes'),p);let missing=all.filter(x=>qualify(x,p)==='missing').length;$('status').textContent='有效行情 '+all.length+' 檔｜符合 '+matches.length+'｜候選資料不足 '+missing+'｜日期 '+[...new Set(all.map(x=>x.d))].join('、')+'｜'+((p.red||p.green)?'上影線排序':'成交量排序')+(missing?'；缺資料時請一鍵更新＋掃描':'');for(let x of matches){let a=element('article',x.code+' '+x.name+' '+(x.c===x.o?'平K':x.c>x.o?'紅K':'綠K')+'｜上影 '+(x.ratio*100).toFixed(1)+'%｜'+Math.floor(x.v/1000)+' 張'+(x.holdingDates?'｜集保 '+x.holdingDates.join(' / ')+'｜大戶 '+x.big.toFixed(2)+'、散戶 '+x.small.toFixed(2)+' 百分點':''));let b=element('button','加入監控');b.onclick=()=>add(x);a.append(document.createElement('br'),b);root.append(a)}}
+function render(){let p=options(),root=$('results');root.replaceChildren();matches=sortMatches(all.filter(x=>qualify(x,p)==='yes'),p);let missing=all.filter(x=>qualify(x,p)==='missing').length;$('status').textContent='有效行情 '+all.length+' 檔｜符合 '+matches.length+'｜候選資料不足 '+missing+'｜日期 '+[...new Set(all.map(x=>x.d))].join('、')+'｜'+((p.red||p.green)?'上影線排序':'成交量排序')+(missing?'；缺資料時請一鍵更新＋掃描':'');for(let x of matches){let a=element('article',x.code+' '+x.name+' '+(x.c===x.o?'平K':x.c>x.o?'紅K':'綠K')+'｜上影 '+(x.ratio*100).toFixed(1)+'%｜'+Math.floor(x.v/1000)+' 張'+(x.holdingDates?'｜集保 '+x.holdingDates.join(' / ')+'（'+(x.holdingSources||[]).join(' / ')+'）｜大戶 '+x.big.toFixed(2)+'、散戶 '+x.small.toFixed(2)+' 百分點':''));let b=element('button','加入監控');b.onclick=()=>add(x);a.append(document.createElement('br'),b);root.append(a)}}
 async function scan(){if(scanning)return;scanning=true;$('scanBtn').disabled=true;$('log').textContent='';all=[];matches=[];$('results').replaceChildren();$('status').textContent='取得行情中';try{let results=await Promise.all(Object.keys(sources).map(async m=>{try{let s=sources[m],raw=await Promise.all([json(s.quote),json(s.master)]),v=normalize(...raw,m);log(m+' '+v.d+' 有效 '+v.rows.length+'/'+v.masterCount);return {m,...v}}catch(e){log(m+' 失敗：'+e.message);return null}}));let good=results.filter(Boolean);if(!good.length)throw Error('兩個市場皆未取得');let latest=good.map(x=>x.d).sort().at(-1);for(let g of good){if(g.d!==latest){log(g.m+' 日期不同，排除');continue}all.push(...g.rows);await enrich(g.rows,g.m,g.d)}if(good.length!==2||good.some(g=>g.d!==latest))log('警告：全市場資料不完整');try{await holdings(all)}catch(e){log('集保：'+e.message)}render()}catch(e){$('status').textContent=e.message}finally{scanning=false;$('scanBtn').disabled=false}}
 const timeTaipei=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).reduce((a,b)=>(a[b.type]=b.value,a),{});
 function quoteFresh(x,t){let now=t.year+t.month+t.day,ts=String(x.t??'');if(String(x.d)!==now||!/^\d\d:\d\d:\d\d$/.test(ts))return false;let sec=s=>s.split(':').reduce((a,v)=>a*60+Number(v),0),delta=sec(t.hour+':'+t.minute+':'+t.second)-sec(ts);return delta>=0&&delta<=60&&ts>='09:00:00'&&ts<='13:30:00'&&t.hour+':'+t.minute+':'+t.second<='13:31:00'}
@@ -93,4 +108,4 @@ function monitorStatus(){try{let s=JSON.parse(Native.monitorStatus());liveWasRun
 function renderWatch(){let root=$('watch');root.replaceChildren();for(let [key,x] of Object.entries(watch)){let a=element('article',x.code+' '+x.name+'｜'+(x.status||'等待報價')+'｜價格 '+(x.price??'—')+'｜累計量 '+(x.vol??'—')+' 張｜'+(x.time??'—')+'｜均價 '+(x.avg??'—')+'｜開盤 '+(x.open??'—')+'｜觀察條件 '+(x.weak??'—'));let b=element('button','移除');b.disabled=liveWasRunning;b.onclick=()=>{if(liveWasRunning)return;delete watch[key];save();renderWatch()};a.append(document.createElement('br'),b);root.append(a)}}
 function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live'}
 if(typeof document!=='undefined'){$('red').onchange=syncWick;$('green').onchange=syncWick;syncWick();$('scanBtn').onclick=scan;$('apply').onclick=render;$('addAll').onclick=()=>{if(liveWasRunning)return;let capacity=Math.max(0,5-Object.keys(watch).length);for(let x of matches.filter(x=>!watch[x.m+'_'+x.code]).slice(0,capacity))add(x);tab('live')};$('start').onclick=()=>{if(liveWasRunning)return;let rows=Object.values(watch);if(!rows.length||rows.length>5){$('liveStatus').textContent='請保留1至5檔監控股';return}if(!Native.hasQuoteKey()){$('liveStatus').textContent='請先設定自己的富果免費 API 金鑰';return}Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
-if(typeof module!=='undefined')module.exports={qualify,normalize,quoteFresh,date,n,table,otcMargin,fugleQuote,parseHoldings,holdingChange,sortMatches};
+if(typeof module!=='undefined')module.exports={qualify,normalize,quoteFresh,date,n,table,otcMargin,fugleQuote,parseHoldings,holdingChange,sortMatches,archiveWeek};

@@ -34,6 +34,8 @@ if optional:
   'tse_margin':'https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+date,
   'otc_margin':'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance',
   'tdcc':'https://opendata.tdcc.com.tw/getOD.ashx?id=1-5',
+  'tdcc_archive_20261120':'https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/147fc2697f3e63cf95e3249b18530777830f27bb/snapshots/2026/2026-11-20.csv',
+  'tdcc_archive_20261127':'https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/ca7c30917ec8002e5e93e18da631e1914249e472/snapshots/2026/2026-11-27.csv',
  }
 else: sources=mandatory
 with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool: results=list(pool.map(fetch,sources.items()))
