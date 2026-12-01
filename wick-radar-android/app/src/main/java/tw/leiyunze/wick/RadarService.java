@@ -17,7 +17,7 @@ public class RadarService extends Service {
  static synchronized boolean prepare(String key,String rows) throws JSONException {
   if(active||!stagedKey.isEmpty())return false;
   if(!QuoteRules.canRun(System.currentTimeMillis())){notice("可於交易日 08:55–13:30 啟動");return false;}
-  JSONArray a=new JSONArray(rows);if(a.length()<1||a.length()>5)throw new JSONException("監控數量");
+  JSONArray a=new JSONArray(rows);if(a.length()<1||a.length()>20)throw new JSONException("監控數量");
   Set<String> seen=new HashSet<>();for(int i=0;i<a.length();i++){JSONObject s=a.getJSONObject(i);String code=s.getString("code"),m=s.getString("m");if(!code.matches("[0-9]{4}")||!(m.equals("tse")||m.equals("otc"))||!seen.add(m+"_"+code))throw new JSONException("標的格式");}
   stagedKey=key;stagedRows=rows;return true;
  }
@@ -34,6 +34,7 @@ public class RadarService extends Service {
   }catch(JSONException e){return state;}
  }
  static void publish(boolean run,String msg,JSONObject rows){try{state=new JSONObject().put("running",run).put("status",msg).put("rows",rows).toString();}catch(JSONException ignored){}}
+ long lastRequestStart=-1;
  final Map<String,WeakSignals.Sample> old=new HashMap<>();
  final Map<String,Long> alertTimes=new HashMap<>();
  final Handler main=new Handler(Looper.getMainLooper());
@@ -67,11 +68,15 @@ public class RadarService extends Service {
  void round(){
   if(ended)return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
   if(!QuoteRules.trading(now)){old.clear();publish(true,"等待 09:00 正常交易",new JSONObject());schedule(15);return;}
-  JSONObject output=new JSONObject();int valid=0;
+  JSONObject output=new JSONObject();try{output=new JSONObject(state).getJSONObject("rows");}catch(JSONException ignored){}
   for(int idx=0;idx<symbols.length();idx++){
    if(ended)return;if(!QuoteRules.trading(System.currentTimeMillis())){finish("收盤，監控停止");return;}
    JSONObject s=symbols.optJSONObject(idx);String code=s.optString("code"),market=s.optString("m"),id=market+"_"+code;JSONObject r=new JSONObject();
    try{
+    long elapsed=SystemClock.elapsedRealtime();
+    if(lastRequestStart>=0){long wait=2000-(elapsed-lastRequestStart);if(wait>0)Thread.sleep(wait);}
+    if(ended||!QuoteRules.trading(System.currentTimeMillis())){if(!ended)finish("收盤，監控停止");return;}
+    lastRequestStart=SystemClock.elapsedRealtime();
     JSONObject q=query(code);now=System.currentTimeMillis();if(ended)return;
     if(!code.equals(q.optString("symbol"))||!"EQUITY".equals(q.optString("type"))||!(market.equals("tse")?"TSE":"OTC").equals(q.optString("market")))throw new IOException("標的或市場不符");
     JSONObject t=q.getJSONObject("lastTrade"),total=q.getJSONObject("total");double p=positive(t,"price"),avg=positive(q,"avgPrice"),open=positive(q,"openPrice");long vol=integer(total,"tradeVolume"),trade=integer(t,"time"),totalTime=integer(total,"time"),updated=integer(q,"lastUpdated");String d=q.optString("date");
@@ -80,7 +85,7 @@ public class RadarService extends Service {
     boolean fresh=QuoteRules.fresh(now,d,trade,totalTime,updated,blocked);
     r.put("price",p).put("volume",vol);if(trade>=1000000000000000L&&trade<10000000000000000L)r.put("time",QuoteRules.local(trade/1000).toLocalTime().toString());
     if(!fresh){old.remove(id);r.put("status","過期／試撮／暫停，禁止提示");}
-    else{valid++;r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
+    else{r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
      WeakSignals.Sample sample=new WeakSignals.Sample(p,avg,open,positive(q,"previousClose"),positive(q,"highPrice"),positive(q,"lowPrice"),vol,trade,integer(total,"tradeVolumeAtBid"),integer(total,"tradeVolumeAtAsk"),d);
      int[] scores=WeakSignals.evaluate(sample,old.get(id));int yes=0,known=0;JSONArray detail=new JSONArray();
      for(int k=0;k<scores.length;k++){if(scores[k]>=0)known++;if(scores[k]==1)yes++;detail.put(new JSONObject().put("label",WeakSignals.LABELS[k]).put("state",scores[k]));}
@@ -89,11 +94,14 @@ public class RadarService extends Service {
      if(core&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);speak(s.optString("name",code),d,trade,totalTime,updated);}
      old.put(id,sample);
     }
-   }catch(Exception e){old.remove(id);String msg=e.getMessage()==null?"來源錯誤":e.getMessage();if(msg.matches("HTTP (401|403|429)")){finish("金鑰、權限或速率受限："+msg);return;}try{r.put("status","報價失敗，禁止提示");}catch(Exception ignored){}}
+   }catch(InterruptedException e){Thread.currentThread().interrupt();return;}catch(Exception e){old.remove(id);String msg=e.getMessage()==null?"來源錯誤":e.getMessage();if(msg.matches("HTTP (401|403|429)")){finish("金鑰、權限或速率受限："+msg);return;}try{r.put("status","報價失敗，禁止提示");}catch(Exception ignored){}}
    try{output.put(id,r);}catch(JSONException ignored){}
+   if(ended)return;
+   String summary="富果輪詢｜"+(idx+1)+"/"+symbols.length()+"｜"+QuoteRules.local(System.currentTimeMillis()).toLocalTime().withNano(0)+"｜每次至少2秒";
+   publish(true,summary,output);
+   if(idx==symbols.length()-1)main.post(()->{if(!ended)getSystemService(NotificationManager.class).notify(ID,notification(summary));});
   }
-  if(ended)return;String summary="富果｜有效 "+valid+"/"+symbols.length()+"｜"+QuoteRules.local(System.currentTimeMillis()).toLocalTime().withNano(0)+"｜15秒以上輪詢";
-  publish(true,summary,output);main.post(()->{if(!ended)getSystemService(NotificationManager.class).notify(ID,notification(summary));});schedule(15);
+  if(!ended)schedule(1);
  }
  @Override public void onDestroy(){ended=true;executor.shutdownNow();key="";if(wake!=null&&wake.isHeld())wake.release();if(tts!=null)tts.shutdown();synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
 }

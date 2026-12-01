@@ -34,3 +34,12 @@ assert.equal(qualify(weak,{...none,volume:true,lots:2000,retreat:true}),'no');
 assert(retryableRead(Error('Connection refused')));
 assert(retryableRead(Error('Failed to connect to www.twse.com.tw')));
 console.log('13 additional daily signal and connection refusal regression assertions passed');
+
+const {watchInsert,watchKey,WATCH_MAX}=require('../app/src/main/assets/radar.js');
+let list={};for(let i=0;i<20;i++)assert.equal(watchInsert(list,{code:String(1000+i),name:'test',m:'tse'}),'added');
+assert.equal(Object.keys(list).length,WATCH_MAX);
+assert.equal(watchInsert(list,{code:'1000',m:'tse'}),'exists');
+assert.equal(watchInsert(list,{code:'1020',m:'otc'}),'full');
+delete list[watchKey({code:'1000',m:'tse'})];assert.equal(watchInsert(list,{code:'1020',m:'otc'}),'added');
+assert.equal(Object.keys(list).length,20);
+console.log('25 watch-list capacity, duplicate and remove/re-add assertions passed');
