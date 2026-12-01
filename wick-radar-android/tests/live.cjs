@@ -1,7 +1,16 @@
 const fs=require('fs');const assert=require('assert');global.window={};global.localStorage={getItem:()=>null};
-const {normalize,qualify}=require('../app/src/main/assets/radar.js');
+const {normalize,qualify,reconcileTse}=require('../app/src/main/assets/radar.js');
 const get=k=>JSON.parse(fs.readFileSync('/tmp/wick-radar-probe/'+k+'.json','utf8'));
 const cfg={red:true,green:true,ratio:0.5,multiple:2,volume:true,lots:1000};
+const dir='/tmp/wick-radar-probe/';
+let original=normalize(get('tse_quote'),get('tse_master'),'tse');
+const otc=normalize(get('otc_quote'),get('otc_master'),'otc');
+if(original.d<otc.d){
+ const {raw,value}=reconcileTse(get('tse_dated'),otc.d,get('tse_master'),original.rows.length);
+ fs.copyFileSync(dir+'tse_quote.json',dir+'tse_quote_openapi_original.json');
+ fs.writeFileSync(dir+'tse_quote.json',JSON.stringify(raw));
+ console.log('TWSE dated report verified',value.d,value.rows.length,'ordinary shares; preserved OpenAPI date',original.d);
+}
 let ds=[];
 for(const m of ['tse','otc']){
  const a=normalize(get(m+'_quote'),get(m+'_master'),m);ds.push(a.d);

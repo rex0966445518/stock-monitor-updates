@@ -68,7 +68,17 @@ def main():
   print('8 calendar and retry-policy assertions passed')
   return
  if '--holdings' in sys.argv:required(holdings);return
- if '--chips' not in sys.argv and '--optional' not in sys.argv:required(mandatory);return
+ if '--chips' not in sys.argv and '--optional' not in sys.argv:
+  required(mandatory)
+  fallback=root/'tse_dated.json'
+  fallback.unlink(missing_ok=True)
+  def latest(k):
+   return max(fmt(x['Date']) for x in json.loads((root/(k+'.json')).read_bytes()))
+  a,b=latest('tse_quote'),latest('otc_quote')
+  if a<b:
+   print('TWSE OpenAPI lag',a,'TPEx',b,'request dated official report',flush=True)
+   required({'tse_dated':'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&type=ALLBUT0999&date='+b})
+  return
  d=max(fmt(x['Date']) for x in json.loads((root/'tse_quote.json').read_bytes()))
  base='https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='
  required({'calendar':base+d})
