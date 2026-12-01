@@ -1,4 +1,4 @@
-import concurrent.futures, json, pathlib, sys, urllib.request, urllib.error, urllib.parse, threading, time, socket, re
+import concurrent.futures, json, pathlib, sys, urllib.request, urllib.error, urllib.parse, threading, time, socket, re, subprocess
 from datetime import datetime, timedelta
 root=pathlib.Path('/tmp/wick-radar-probe');root.mkdir(exist_ok=True)
 mandatory={
@@ -22,7 +22,7 @@ def fmt(value):
 def sessions(rows,d):
  return sorted({fmt(r[0]) for r in rows if fmt(r[0])<=d},reverse=True)[:3]
 def retryable(e):
- if isinstance(e,urllib.error.HTTPError):return e.code in (500,502,503,504)
+ if isinstance(e,urllib.error.HTTPError):return e.code in (500,502,503,504,520)
  if isinstance(e,urllib.error.URLError):return isinstance(e.reason,(TimeoutError,socket.timeout,ConnectionResetError,ConnectionRefusedError))
  return isinstance(e,(TimeoutError,ConnectionResetError,ConnectionRefusedError))
 def fetch(pair):
@@ -48,10 +48,16 @@ def fetch(pair):
     if attempt or not retryable(e):return False
     time.sleep(3)
  return False
-def required(sources):
+def required(sources, partial_diagnostics=False):
  with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(fetch,sources.items()))
  failed=[k for k,ok in zip(sources,results) if not ok]
- if failed:sys.exit('Required source unavailable: '+', '.join(failed))
+ if failed:
+  print('Required source unavailable: '+', '.join(failed),flush=True)
+  if partial_diagnostics:
+   # Keep missing files missing. The independent checks report every available
+   # source, but a fetch failure still fails this integration gate.
+   subprocess.run(['node',str(pathlib.Path(__file__).with_name('chips.cjs'))],check=False,timeout=60)
+  sys.exit(1)
 def foreign(m,d):
  if m=='tse':return 'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&selectType=ALLBUT0999&date='+d
  return 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&id=&response=json&date='+str(int(d[:4])-1911)+'%2F'+d[4:6]+'%2F'+d[6:]
@@ -65,7 +71,8 @@ def main():
   assert retryable(urllib.error.HTTPError('',503,'',{},None))
   assert not retryable(urllib.error.HTTPError('',429,'',{},None))
   assert not retryable(urllib.error.HTTPError('',403,'',{},None))
-  print('8 calendar and retry-policy assertions passed')
+  assert retryable(urllib.error.HTTPError('',520,'',{},None))
+  print('9 calendar and retry-policy assertions passed')
   return
  if '--holdings' in sys.argv:required(holdings);return
  if '--chips' not in sys.argv and '--optional' not in sys.argv:
@@ -79,6 +86,7 @@ def main():
    print('TWSE OpenAPI lag',a,'TPEx',b,'request dated official report',flush=True)
    required({'tse_dated':'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&type=ALLBUT0999&date='+b})
   return
+ (root/'dates.json').unlink(missing_ok=True)
  d=max(fmt(x['Date']) for x in json.loads((root/'tse_quote.json').read_bytes()))
  base='https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='
  required({'calendar':base+d})
@@ -92,7 +100,7 @@ def main():
  sources={'tse_margin':'https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+d,'otc_margin':'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance'}
  for i,day in enumerate(dates):
   for m in ('tse','otc'):sources[m+'_foreign'+('_'+day if i else '')]=foreign(m,day)
- required(sources)
  (root/'dates.json').write_text(json.dumps(dates))
+ required(sources,partial_diagnostics=True)
  if '--optional' in sys.argv:required(holdings)
 if __name__=='__main__':main()
