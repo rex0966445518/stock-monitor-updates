@@ -1,4 +1,4 @@
-name: Build Stock Training Android V0.6
+name: Build Stock Training Android V0.7
 on:
   push:
     branches: [stock-training-android-v06]
@@ -27,14 +27,16 @@ jobs:
           test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" || sdkmanager "build-tools;35.0.0"
           test -f "$ANDROID_HOME/platforms/android-35/android.jar"
           test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+      - name: Test practice rules and JavaScript syntax
+        run: node stock-training-android/test-practice.cjs
       - run: gradle --no-daemon -p stock-training-android assembleDebug
       - run: |
           mkdir -p dist
-          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk "dist/股市實戰操練神器_V0.6.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "dist/股市實戰操練神器_V0.6.apk"
-          sha256sum "dist/股市實戰操練神器_V0.6.apk" > dist/SHA256SUMS.txt
+          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk "dist/股市實戰操練神器_V0.7.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "dist/股市實戰操練神器_V0.7.apk"
+          sha256sum "dist/股市實戰操練神器_V0.7.apk" > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: 股市實戰操練神器_V0.6
+          name: 股市實戰操練神器_V0.7
           path: dist/
           if-no-files-found: error
