@@ -25,12 +25,19 @@ function normalize(raw,master,m){
  let allowed=new Set(master.map(x=>String(x['公司代號']??x.SecuritiesCompanyCode??'').trim()).filter(x=>/^\d{4}$/.test(x)));
  if(allowed.size<100)throw Error('公司主檔不足');
  let d=raw.map(x=>date(x.Date)).filter(Boolean).sort().at(-1);if(!d)throw Error('缺交易日期');
- let seen=new Set(),rows=[];
+ // Equal numeric OHLCV duplicates may be collapsed; contradictory or invalid
+ // same-session duplicates must not silently choose a first/last row.
+ const byCode=new Map(),bad=new Set();
  for(let x of raw){let [code,name,o,h,l,c,v]=sources[m].fields.map(k=>x[k]);code=String(code??'').trim();
- if(!allowed.has(code)||seen.has(code)||date(x.Date)!==d)continue;
- [o,h,l,c,v]=[o,h,l,c,v].map(n);if([o,h,l,c,v].some(x=>x===null)||l<=0||l>Math.min(o,c)||h<Math.max(o,c)||!Number.isSafeInteger(v)||v<=0||h<l)continue;
- seen.add(code);let u=h-Math.max(o,c);rows.push({code,name:String(name??code),m,d,o,h,l,c,v,ratio:h===l?0:u/(h-l),multiple:o===c?null:u/Math.abs(c-o)});
- }if(rows.length<100)throw Error('有效日線不足100檔');
+ if(!allowed.has(code)||bad.has(code)||date(x.Date)!==d)continue;
+ [o,h,l,c,v]=[o,h,l,c,v].map(n);
+ if([o,h,l,c,v].some(x=>x===null)||l<=0||l>Math.min(o,c)||h<Math.max(o,c)||!Number.isSafeInteger(v)||v<=0||h<l){byCode.delete(code);bad.add(code);continue}
+ const previous=byCode.get(code);
+ if(previous){if([o,h,l,c,v].some((value,i)=>value!==previous[['o','h','l','c','v'][i]])){byCode.delete(code);bad.add(code)}continue}
+ let u=h-Math.max(o,c);byCode.set(code,{code,name:String(name??code),m,d,o,h,l,c,v,ratio:h===l?0:u/(h-l),multiple:o===c?null:u/Math.abs(c-o)});
+ }
+ const rows=[...byCode.values()];
+ if(rows.length<100)throw Error('有效日線不足100檔');
  if(rows.length<Math.ceil(allowed.size*.9))throw Error('普通股行情覆蓋不足90%：'+rows.length+'/'+allowed.size+'，拒絕不完整市場');
  return {d,rows,masterCount:allowed.size};
 }

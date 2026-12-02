@@ -169,3 +169,23 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.deepEqual(otcMargin([...o,o[0]],d)['1000'],{margin:-2,short:3});
  console.log('16 strict integer and duplicate-conflict chip assertions passed (synthetic)');
 }
+
+{
+ const {normalize}=require('../app/src/main/assets/radar.js');
+ const master=Array.from({length:120},(_,i)=>({'公司代號':String(1000+i)}));
+ for(const market of ['tse','otc']){
+  const rows=master.map(x=>market==='tse'?{Date:'20261201',Code:x['公司代號'],Name:'fixture',OpeningPrice:'10',HighestPrice:'11',LowestPrice:'9',ClosingPrice:'10.5',TradeVolume:'1000000'}:{Date:'20261201',SecuritiesCompanyCode:x['公司代號'],CompanyName:'fixture',Open:'10',High:'11',Low:'9',Close:'10.5',TradingShares:'1000000'});
+  const vk=market==='tse'?'TradeVolume':'TradingShares',hk=market==='tse'?'HighestPrice':'High';
+  const has=a=>normalize(a,master,market).rows.some(x=>x.code==='1000');
+  assert.equal(normalize([...rows,rows[0]],master,market).rows.length,120);
+  assert(has([...rows,{...rows[0],[vk]:'1,000,000'}]));
+  assert(!has([...rows,{...rows[0],[hk]:'12'}]));
+  assert(!has([{...rows[0],[hk]:'12'},...rows]));
+  assert(!has([...rows,{...rows[0],[vk]:'2000000'},rows[0]]));
+  assert(has([...rows,{...rows[0],Date:'20261130',[vk]:'2000000'}]));
+  assert(!has([...rows,{...rows[0],[vk]:'--'}]));
+  assert(!has([{...rows[0],[vk]:'--'},...rows]));
+  assert.throws(()=>normalize([...rows.slice(0,108),{...rows[0],[vk]:'2000000'}],master,market),/覆蓋不足90%/);
+ }
+ console.log('18 daily OHLCV duplicate-conflict and coverage assertions passed (synthetic)');
+}
