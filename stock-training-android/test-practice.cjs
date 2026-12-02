@@ -95,8 +95,8 @@ assert.equal(fv("fgBatches('2026-09-01','2026-12-01').length"),14);
 assert.ok(html.includes('id="fgCustom"')&&html.includes('id="customOnly"')&&html.includes('id="fgMonth3"'));console.log('Custom symbols, deduplication, calendar month boundary, nonoverlapping seven-day download batches PASS');
 
 const chartEnd=html.indexOf('</canvas>',html.indexOf('id="dynChart"'))+'</canvas>'.length;
-assert.equal(html.slice(chartEnd,chartEnd+'<div id="dynOrderDock"'.length),'<div id="dynOrderDock"');
-const dock=html.slice(chartEnd,html.indexOf('</div>',chartEnd)+6);
+assert.equal(html.slice(chartEnd,chartEnd+'<section id="dynRsiPanel"'.length),'<section id="dynRsiPanel"');
+const dockStart=html.indexOf('<div id="dynOrderDock"',chartEnd);const dock=html.slice(dockStart,html.indexOf('</div>',dockStart)+6);
 for(const id of ['dynBuy','dynShort','dynSell','dynCover']){assert.ok(dock.includes('id="'+id+'"'));assert.equal(html.split('id="'+id+'"').length,2);}
 assert.ok(html.indexOf('id="dynOrderDock"')<html.indexOf('id="dynPosition"'));
 assert.ok(html.includes('#dynPanel .dyn-full #dynOrderDock'));
@@ -138,5 +138,24 @@ assert.equal(flatI.dif[79],0);assert.equal(flatI.dea[79],0);
 const waves=Array.from({length:90},(_,i)=>100+Math.sin(i/3)*6+i*.12),fullI=indicators(waves),prefixI=indicators(waves.slice(0,49));
 for(const k of ['rsi','dif','dea','hist'])assert.deepEqual(fullI[k].slice(0,49),prefixI[k]);
 for(let i=33;i<90;i++)assert.ok(Math.abs(fullI.hist[i]-(fullI.dif[i]-fullI.dea[i]))<1e-12);
-assert.ok(js.includes('dynDrawIndicators(g,all,view,W,L,R,mainH-4,H-24,shadeStart)'));
+assert.ok(js.includes('dynDrawIndicators(all,view,shadeIndex)'));
 assert.ok(html.includes('RSI及MACD指標'));console.log('Wilder RSI, EMA/MACD warm-up, histogram identity and no future candle leakage PASS');
+
+assert.ok(!html.includes('雙指張開放大、捏合縮小'));
+const rsiPos=html.indexOf('id="dynRsiPanel"'),macdPos=html.indexOf('id="dynMacdPanel"');
+assert.ok(chartEnd<=rsiPos&&rsiPos<macdPos&&macdPos<dockStart);
+assert.ok(html.includes('#dynRsi,#dynMacd{display:block;width:100%;height:100px'));
+assert.ok(js.includes("for(const panel of [dynCanvas,$('dynRsi'),$('dynMacd')])"));
+const painted=[],indicatorEls={};
+const fakeG=new Proxy({},{get(t,k){return t[k]??((...args)=>{if(k==='lineTo'||k==='fillRect')painted.push([k,...args]);});}});
+const mockI=id=>indicatorEls[id]??(indicatorEls[id]={getBoundingClientRect:()=>({width:340,height:100}),getContext:()=>fakeG});
+const drawVM=vm.createContext({$:mockI,window:{devicePixelRatio:1},time:x=>String(x),dynPeriod:'1'});
+vm.runInContext(js.slice(js.indexOf('function dynIndicators('),js.indexOf('function dynDraw(){')),drawVM);
+drawVM.bars=Array.from({length:60},(_,i)=>({c:100+Math.sin(i/3)*5,m:541+i}));
+vm.runInContext('dynDrawIndicators(bars,{start:15,end:60,count:45},null)',drawVM);
+assert.notEqual(indicatorEls.dynRsiValue.textContent,'—');
+assert.ok(indicatorEls.dynDifValue.textContent.startsWith('DIF '));
+assert.ok(indicatorEls.dynMacd&&indicatorEls.dynRsi&&painted.length>40);
+vm.runInContext('dynDrawIndicators(bars.slice(0,10),{start:0,end:10,count:10},null)',drawVM);
+assert.equal(indicatorEls.dynRsiValue.textContent,'—');assert.equal(indicatorEls.dynDeaValue.textContent,'DEA —');
+console.log('Separate RSI/MACD canvases, rendering with real calculated series, warm-up and no gesture hint PASS');
