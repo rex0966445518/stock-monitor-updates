@@ -127,3 +127,22 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  }
  console.log('17 strict numeric and integer-share regression assertions passed (synthetic)');
 }
+
+
+{
+ const {date,normalize,holdingChange}=require('../app/src/main/assets/radar.js');
+ for(const x of ['20261201','1151201','2026-12-01','115/12/01','115.12.1',1151201])assert.equal(date(x),'20261201');
+ assert.equal(date('2024-02-29'),'20240229');
+ for(const x of ['2026-02-29','115/11/31','20260001','20261301','20261200','prefix20261201','2026-12/01','2026 12 01','20261201x','',null])assert.equal(date(x),null);
+ const master=Array.from({length:110},(_,i)=>({'公司代號':String(1000+i)}));
+ for(const market of ['tse','otc']){
+  const rows=master.map(x=>market==='tse'?{Date:'20261201',Code:x['公司代號'],Name:'fixture',OpeningPrice:'10',HighestPrice:'11',LowestPrice:'9',ClosingPrice:'10.5',TradeVolume:'1000000'}:{Date:'20261201',SecuritiesCompanyCode:x['公司代號'],CompanyName:'fixture',Open:'10',High:'11',Low:'9',Close:'10.5',TradingShares:'1000000'});
+  const v=normalize([{...rows[0],Date:'20261299'},{...rows[1],Date:'x20261201'},...rows.slice(2)],master,market);
+  assert.equal(v.d,'20261201');
+  assert.equal(v.rows.length,108);
+ }
+ const w={'20261127':{'2330':{b:7000,s:1200}},'20261120':{'2330':{b:7100,s:1100}},'20261131':{'2330':{b:1,s:1}}};
+ assert.deepEqual(holdingChange({code:'2330',d:'20261201'},w),{big:-1,small:1,holdingDates:['20261127','20261120']});
+ assert.equal(holdingChange({code:'2330',d:'20261299'},w),null);
+ console.log('24 strict calendar-date and malformed-cache assertions passed (synthetic)');
+}

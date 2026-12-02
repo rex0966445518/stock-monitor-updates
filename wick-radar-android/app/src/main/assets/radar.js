@@ -8,7 +8,15 @@ function retryableRead(e){return /逾時|timed?\s*out|timeout|connection reset|c
 async function request(url){try{return await requestOnce(url)}catch(e){if(!retryableRead(e))throw e;await new Promise(r=>setTimeout(r,3000));return requestOnce(url)}}
 const json=async u=>JSON.parse(await request(u));
 const n=x=>{let s=String(x??'').trim();if(!/^[-+]?(?:\d+|\d{1,3}(?:,\d{3})+)(\.\d+)?$/.test(s))return null;let v=Number(s.replace(/,/g,''));return Number.isFinite(v)?v:null};
-const date=x=>{let s=String(x??'').replace(/\D/g,'');if(s.length===7)s=String(Number(s.slice(0,3))+1911)+s.slice(3);return /^20\d{6}$/.test(s)?s:null};
+const date=x=>{
+ const s=String(x??'').trim(),compact=/^(\d{3}|\d{4})(\d{2})(\d{2})$/.exec(s),separated=/^(\d{3}|\d{4})([./-])(\d{1,2})\2(\d{1,2})$/.exec(s);
+ if(!compact&&!separated)return null;
+ const y=compact?compact[1]:separated[1],m=Number(compact?compact[2]:separated[3]),d=Number(compact?compact[3]:separated[4]),year=Number(y)+(y.length===3?1911:0);
+ if(year<2000||year>2099||m<1||m>12||d<1||d>31)return null;
+ const t=new Date(Date.UTC(year,m-1,d));
+ if(t.getUTCFullYear()!==year||t.getUTCMonth()!==m-1||t.getUTCDate()!==d)return null;
+ return String(year)+String(m).padStart(2,'0')+String(d).padStart(2,'0');
+};
 const daysBack=(s,k)=>{let d=new Date(s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-k);return d.toISOString().slice(0,10).replace(/-/g,'')};
 const log=s=>{$('log').textContent+=s+'\n';$('log').scrollTop=$('log').scrollHeight};
 const sources={tse:{quote:'https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL',master:'https://openapi.twse.com.tw/v1/opendata/t187ap03_L',fields:['Code','Name','OpeningPrice','HighestPrice','LowestPrice','ClosingPrice','TradeVolume']},otc:{quote:'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes',master:'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O',fields:['SecuritiesCompanyCode','CompanyName','Open','High','Low','Close','TradingShares']}};
@@ -113,7 +121,8 @@ function parseHoldings(raw){
  return weeks;
 }
 function holdingChange(row,weeks){
- const ds=Object.keys(weeks).filter(d=>/^\d{8}$/.test(d)&&d<=row.d).sort().reverse().slice(0,2);
+ if(date(row.d)!==row.d)return null;
+ const ds=Object.keys(weeks).filter(d=>date(d)===d&&d<=row.d).sort().reverse().slice(0,2);
  if(ds.length<2||ds[1]<daysBack(ds[0],10)||ds[1]>daysBack(ds[0],3)||ds[0]<daysBack(row.d,14))return null;
  const p=weeks[ds[0]]?.[row.code],q=weeks[ds[1]]?.[row.code];
  if(!p||!q||![p.b,p.s,q.b,q.s].every(v=>Number.isInteger(v)&&v>=0&&v<=10000))return null;
