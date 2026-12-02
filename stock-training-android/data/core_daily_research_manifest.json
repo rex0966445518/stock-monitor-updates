@@ -1,0 +1,79 @@
+{
+  "as_of": "2026-12-03T01:39:12+08:00",
+  "original_direct_rows": 62,
+  "new_archive_rows": 58,
+  "combined_unique_daily_rows": 120,
+  "overlap_exact_matches": 12,
+  "complete_minute_days": 0,
+  "derived_5minute_days": 0,
+  "available_intraday_questions": 0,
+  "source_repo": "88jiayu/tw-chip-open-data",
+  "source_commit": "d3410d333d3ded2eed4816fe4843420d486fb9fa",
+  "official_endpoint": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+  "license_url": "https://data.gov.tw/license",
+  "retrieved_at": "2026-12-03T01:39:12+08:00",
+  "counts": {
+    "2327": 7,
+    "2408": 22,
+    "2449": 7,
+    "2454": 42,
+    "2880": 7,
+    "2886": 7,
+    "3661": 7,
+    "3711": 7,
+    "6770": 7,
+    "00631L": 7
+  },
+  "evidence": [
+    {
+      "date": "2026-12-01",
+      "source_blob_sha": "a73b609e2780500d19da97223c008ce9744d0d65",
+      "source_declared_checksum": "6d69b7407054589ec0df6d4d5743765a5f80afa3e69cc0a6406b91fd0fc735fe",
+      "source_fetched_at": "2026-12-02T12:14:37.613977+00:00",
+      "overlap_matches": 0
+    },
+    {
+      "date": "2026-11-30",
+      "source_blob_sha": "7e1a0ffa8d143d74851e12ddf8b3aa83f320d47b",
+      "source_declared_checksum": "11ba3c3a88ee74ce282bae068154216799cd5dab701fc8d68dbba5ed2b6de6f1",
+      "source_fetched_at": "2026-12-01T04:25:42.806326+00:00",
+      "overlap_matches": 2
+    },
+    {
+      "date": "2026-11-27",
+      "source_blob_sha": "16dc991f2dd0ddf1c53ada2abe1540a41d780e02",
+      "source_declared_checksum": "fd9471f53f8d518c70054b10d5aa6ef44b908a361e3616e5ecbcf9979a6f30f7",
+      "source_fetched_at": "2026-11-27T22:28:43.825844+00:00",
+      "overlap_matches": 2
+    },
+    {
+      "date": "2026-11-26",
+      "source_blob_sha": "60ee6e3dee27c02fd8f2914f8d74b059b3448611",
+      "source_declared_checksum": "0a8954029f95ce0ab3496a2f7dbab2a3aeba49cce4aadbf24a03c3eb2ff9d59c",
+      "source_fetched_at": "2026-11-26T22:47:39.192488+00:00",
+      "overlap_matches": 2
+    },
+    {
+      "date": "2026-11-25",
+      "source_blob_sha": "0fafd0c4fbee6e08a85ee66d430fb527e6197438",
+      "source_declared_checksum": "bd6dd246a0f7045e631544ec8b64678f3fadded4b4e5e158e1e5bef0dc3e8a36",
+      "source_fetched_at": "2026-11-25T22:55:58.452959+00:00",
+      "overlap_matches": 2
+    },
+    {
+      "date": "2026-11-24",
+      "source_blob_sha": "e17ba684856abbab23e0a778c5149c9dd7cf6a97",
+      "source_declared_checksum": "5a6b27f2f1fd7f19b7718f3a7891a6c91e800ffb1917eaeea242f1b1b22d17dd",
+      "source_fetched_at": "2026-11-24T23:22:55.608929+00:00",
+      "overlap_matches": 2
+    },
+    {
+      "date": "2026-11-23",
+      "source_blob_sha": "efb0fca0c20e30c1406eb60119682d82dbcacc81",
+      "source_declared_checksum": "0786dcafd12a60e2436849deb0958f1a61e9bbd48b11e8385b4cee44f4784b42",
+      "source_fetched_at": "2026-11-24T01:28:31.839249+00:00",
+      "overlap_matches": 2
+    }
+  ],
+  "notes": "Source snapshots are third-party archived official OpenAPI records, not freshly retrieved from TWSE. All 70 selected rows checked for date, field mapping, positive integer shares and OHLC consistency; 12 overlap rows match direct official data in all five OHLCV fields. Archive checksum recorded as declared, not independently recomputed. Turnover and average unavailable in archive and intentionally blank. Keep original direct official CSV intact. For next rounds read core_daily_import.csv and merge unique symbol/date pairs; never treat daily rows as intraday questions."
+}
