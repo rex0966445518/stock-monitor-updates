@@ -146,3 +146,26 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.equal(holdingChange({code:'2330',d:'20261299'},w),null);
  console.log('24 strict calendar-date and malformed-cache assertions passed (synthetic)');
 }
+
+{
+ const {table,tseMargin,otcMargin}=require('../app/src/main/assets/radar.js');
+ const d='20261201',codes=Array.from({length:110},(_,i)=>String(1000+i));
+ const f={date:d,fields:['證券代號','外陸資買賣超股數'],data:codes.map(c=>[c,'-1,000'])};
+ assert.equal(table(f,'foreign','tse',d)['1000'],-1000);
+ for(const v of ['-0.5','9007199254740992','1,2,3']){
+  assert.equal(table({...f,data:[[codes[0],v],...f.data.slice(1)]},'foreign','tse',d)['1000'],undefined);
+ }
+ assert.equal(table({...f,data:[...f.data,[codes[0],'100'],[codes[0],'-1000']]},'foreign','tse',d)['1000'],undefined);
+ assert.equal(table({...f,data:[...f.data,[codes[0],'-1000']]},'foreign','tse',d)['1000'],-1000);
+ const t={stat:'OK',date:d,fields:['股票代號','前日餘額','今日餘額','前日餘額','今日餘額'],data:codes.map(c=>[c,'100','98','10','13'])};
+ const o=codes.map(c=>({Date:d,SecuritiesCompanyCode:c,MarginPurchaseBalancePreviousDay:'100',MarginPurchaseBalance:'98',ShortSaleBalancePreviousDay:'10',ShortSaleBalance:'13'}));
+ for(const v of ['-1','98.5','9007199254740992']){
+  assert.equal(tseMargin({...t,data:[[codes[0],'100',v,'10','13'],...t.data.slice(1)]},d)['1000'],undefined);
+  assert.equal(otcMargin([{...o[0],MarginPurchaseBalance:v},...o.slice(1)],d)['1000'],undefined);
+ }
+ assert.equal(tseMargin({...t,data:[...t.data,[codes[0],'100','110','10','13']]},d)['1000'],undefined);
+ assert.equal(otcMargin([...o,{...o[0],MarginPurchaseBalance:'110'}],d)['1000'],undefined);
+ assert.deepEqual(tseMargin({...t,data:[...t.data,t.data[0]]},d)['1000'],{margin:-2,short:3});
+ assert.deepEqual(otcMargin([...o,o[0]],d)['1000'],{margin:-2,short:3});
+ console.log('16 strict integer and duplicate-conflict chip assertions passed (synthetic)');
+}
