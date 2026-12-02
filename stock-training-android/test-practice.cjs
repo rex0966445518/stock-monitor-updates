@@ -93,3 +93,12 @@ assert.equal(fv("fgRangeOK('2026-09-02','2026-12-02','2026-12-02')"),false);
 assert.deepEqual(fv("fgBatches('2026-11-01','2026-11-10')"),[['2026-11-01','2026-11-07'],['2026-11-08','2026-11-10']]);
 assert.equal(fv("fgBatches('2026-09-01','2026-12-01').length"),14);
 assert.ok(html.includes('id="fgCustom"')&&html.includes('id="customOnly"')&&html.includes('id="fgMonth3"'));console.log('Custom symbols, deduplication, calendar month boundary, nonoverlapping seven-day download batches PASS');
+
+const chartEnd=html.indexOf('</canvas>',html.indexOf('id="dynChart"'))+'</canvas>'.length;
+assert.equal(html.slice(chartEnd,chartEnd+'<div id="dynOrderDock"'.length),'<div id="dynOrderDock"');
+const dock=html.slice(chartEnd,html.indexOf('</div>',chartEnd)+6);
+for(const id of ['dynBuy','dynShort','dynSell','dynCover']){assert.ok(dock.includes('id="'+id+'"'));assert.equal(html.split('id="'+id+'"').length,2);}
+assert.ok(html.indexOf('id="dynOrderDock"')<html.indexOf('id="dynPosition"'));
+assert.ok(html.includes('#dynPanel .dyn-full #dynOrderDock'));
+assert.ok(js.includes("$('dynBuy').onclick=()=>dynEnter('long')")&&js.includes("$('dynShort').onclick=()=>dynEnter('short')"));
+console.log('Dynamic order buttons immediately after chart, unique IDs, original handlers and expanded layout PASS');
