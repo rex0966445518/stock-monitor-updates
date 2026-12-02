@@ -37,3 +37,22 @@ assert.deepEqual(view("dynBounds(3,dynDefaultView('1'))"),{start:0,end:3,count:3
 assert.ok(html.includes('id="dynEntryPrice"')&&html.includes('id="dynExitPrice"')&&html.includes('id="dynQuote"'));
 assert.ok(js.includes("dynCanvas.addEventListener('pointermove'")&&js.includes('priceLine(price,liveColor)')&&js.includes('all.slice(view.start,view.end)'));
 console.log('Dynamic viewport zoom/pan/live-follow, latest quote and entry/exit price UI PASS');
+
+const rv=vm.createContext({aggregate:a=>({m:a.at(-1).m,o:a[0].o,h:Math.max(...a.map(b=>b.h)),l:Math.min(...a.map(b=>b.l)),c:a.at(-1).c,v:a.reduce((s,b)=>s+b.v,0)})});
+vm.runInContext(js.slice(js.indexOf('function dailyAverage('),js.indexOf('function renderPreTrade('))+js.slice(js.indexOf('function dynKnown('),js.indexOf('function dynGroup('))+js.slice(js.indexOf('function dynReviewBars('),js.indexOf('function dynDefaultView(')),rv);
+const review=(expr)=>JSON.parse(vm.runInContext('JSON.stringify('+expr+')',rv));
+assert.equal(review("dailyAverage({l:90,h:110,v:1000,turnover:103000})"),103);
+assert.equal(review("dailyAverage({l:90,h:110,v:1000})"),null);
+assert.equal(review("dailyAverage({l:90,h:110,v:1000,turnover:200000})"),null);
+vm.runInContext("const d={symbol:'2454',date:'2026-11-30',bars:[{m:541,o:100,h:101,l:99,c:100,v:100},{m:600,o:100,h:102,l:99,c:101,v:100},{m:810,o:101,h:120,l:98,c:110,v:100}]};const days=[{symbol:'2454',date:'2026-11-27',o:90},{symbol:'2454',date:'2026-11-30',provider:'Fugle',previousDate:'2026-11-27',o:100},{symbol:'2454',date:'2026-12-01',o:120}];",rv);
+assert.equal(review("previousContext(d,false,days,[]).row.date"),'2026-11-27');
+assert.equal(review("previousContext(d,false,days,[]).confirmed"),true);
+assert.equal(review("previousContext(d,true,days,[]).row"),null);
+assert.equal(review("dynReviewBars({d,i:1,done:false})").length,2);
+assert.equal(review("dynReviewBars({d,i:1,done:true})").length,3);
+assert.equal(review("dynReviewSummary({d,i:1,done:false})"),null);
+assert.equal(review("dynReviewSummary({d,i:1,done:true}).close"),110);
+assert.equal(review("dynReviewSummary({d,i:1,done:true}).exit"),101);
+assert.equal(review("dynReviewSummary({d,i:1,done:true}).high"),120);
+assert.ok(html.includes('id="dynReviewTitle"')&&html.includes('id="dynPreStats"')&&html.includes('id="quizPreStats"'));
+console.log('Previous session context, true turnover-based average, no future leak and full-day post-settlement review PASS');
