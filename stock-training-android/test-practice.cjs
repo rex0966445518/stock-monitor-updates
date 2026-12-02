@@ -6,3 +6,19 @@ vm.runInContext("let current={symbol:'2454',date:'2026-11-30',bars:[{m:570,c:100
 const l=JSON.parse(vm.runInContext('JSON.stringify(logs)',ctx));assert.equal(l.length,1);assert.equal(l[0].side,'skip');assert.equal(l[0].entry,null);assert.equal(l[0].decisionPrice,100);assert.equal(l[0].best,0);assert.equal(l[0].worst,0);assert.equal(l[0].eod,0);assert.equal(l[0].fee,0);assert.equal(l[0].tax,0);assert.equal(l[0].high,104);assert.equal(l[0].low,98);
 const p=JSON.parse(vm.runInContext("JSON.stringify(practiceStats([{side:'skip',eod:0},{side:'long',eod:10},{side:'short',eod:-10}]))",ctx));assert.equal(p.tradeRate,'50.0%');assert.equal(p.practiceRate,'66.7%');assert.equal(p.skips,1);assert.equal(vm.runInContext("practiceStats([{side:'skip',eod:0}]).tradeRate",ctx),'—');assert.ok(html.includes('data-choice="skip"'));console.log('Skip zero-P&L, duplicate-submit protection, separate win-rate and JavaScript syntax PASS');
 assert.equal(vm.runInContext('done',ctx),true);assert.equal(vm.runInContext('zoom',ctx),false);assert.ok($('resultStats').innerHTML.includes('最終方向'));assert.ok($('resultStats').innerHTML.includes('上漲'));vm.runInContext(js.slice(js.indexOf('function switchPool('),js.indexOf("document.querySelectorAll('[data-choice]').forEach(el=>el.addEventListener"))+";switchPool([{id:'next'}],'匯入歷史');",ctx);assert.equal(vm.runInContext('current.symbol',ctx),'2454');assert.equal(vm.runInContext('pendingPool.p[0].id',ctx),'next');assert.equal(vm.runInContext('done',ctx),true);assert.ok(html.indexOf('id="next"')>html.indexOf('id="resultStats"'));console.log('Review retention, closing trend, deferred pool change and manual next layout PASS');
+
+const dc=vm.createContext({aggregate:a=>({m:a.at(-1).m,o:a[0].o,h:Math.max(...a.map(b=>b.h)),l:Math.min(...a.map(b=>b.l)),c:a.at(-1).c,v:a.reduce((s,b)=>s+b.v,0)})});
+vm.runInContext(js.slice(js.indexOf('const DYN_QTY='),js.indexOf('let dynQ=')),dc);
+const dyn=(expr)=>JSON.parse(vm.runInContext('JSON.stringify('+expr+')',dc));
+assert.deepEqual(dyn("dynCalc('long',100,105)"),{gross:25000,buyFee:713,sellFee:748,cost:1461,net:23539});
+assert.deepEqual(dyn("dynCalc('short',105,100)"),{gross:25000,buyFee:713,sellFee:748,cost:1461,net:23539});
+assert.equal(dyn("dynCalc('long',105,100)").net,-26461);
+assert.equal(dyn("dynFinishRecord({position:null},{c:100,m:810},'收盤結算')").net,0);
+assert.equal(dyn("dynKnown({bars:[{c:1},{c:2},{c:99}]},1)").length,2);
+assert.equal(dyn("dynGroup([{m:541,o:1,h:2,l:1,c:2,v:10},{m:542,o:2,h:3,l:2,c:3,v:10}])[0]").c,3);
+vm.runInContext("const bars=Array.from({length:265},(_,i)=>({m:541+i,o:100,h:101,l:99,c:100,v:1000})).concat({m:810,o:100,h:101,l:99,c:100,v:1000});",dc);
+assert.equal(dyn("dynEligible({step:1,bars})"),true);
+assert.equal(dyn("dynEligible({step:1,bars:bars.filter(b=>b.m!==600)})"),false);
+assert.equal(dyn("dynEligible({step:5,bars})"),false);
+assert.equal(vm.runInContext('DYN_INTERVAL',dc),5000);
+assert.ok(html.includes('id="dynNext"'));console.log('Dynamic replay: 5-second interval, 5-lot long/short fees, no future bars, strict minute completeness PASS');
