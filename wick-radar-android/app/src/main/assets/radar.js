@@ -22,7 +22,9 @@ function normalize(raw,master,m){
  if(!allowed.has(code)||seen.has(code)||date(x.Date)!==d)continue;
  [o,h,l,c,v]=[o,h,l,c,v].map(n);if([o,h,l,c,v].some(x=>x===null)||l<=0||l>Math.min(o,c)||h<Math.max(o,c)||v<=0||h<l)continue;
  seen.add(code);let u=h-Math.max(o,c);rows.push({code,name:String(name??code),m,d,o,h,l,c,v,ratio:h===l?0:u/(h-l),multiple:o===c?null:u/Math.abs(c-o)});
- }if(rows.length<100)throw Error('有效日線不足100檔');return {d,rows,masterCount:allowed.size};
+ }if(rows.length<100)throw Error('有效日線不足100檔');
+ if(rows.length<Math.ceil(allowed.size*.9))throw Error('普通股行情覆蓋不足90%：'+rows.length+'/'+allowed.size+'，拒絕不完整市場');
+ return {d,rows,masterCount:allowed.size};
 }
 // Official dated TWSE close report; never attach a requested date to an undated response.
 function datedTseRows(j,d){
