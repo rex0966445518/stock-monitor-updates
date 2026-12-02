@@ -7,7 +7,7 @@ const requestOnce=url=>new Promise((res,rej)=>{if(!window.Native){rej(Error('需
 function retryableRead(e){return /逾時|timed?\s*out|timeout|connection reset|connection refused|failed to connect|^HTTP (500|502|503|504|520)$/i.test(String(e?.message??e))}
 async function request(url){try{return await requestOnce(url)}catch(e){if(!retryableRead(e))throw e;await new Promise(r=>setTimeout(r,3000));return requestOnce(url)}}
 const json=async u=>JSON.parse(await request(u));
-const n=x=>{let s=String(x??'').replace(/,/g,'').trim();return /^[-+]?\d+(\.\d+)?$/.test(s)?Number(s):null};
+const n=x=>{let s=String(x??'').trim();if(!/^[-+]?(?:\d+|\d{1,3}(?:,\d{3})+)(\.\d+)?$/.test(s))return null;let v=Number(s.replace(/,/g,''));return Number.isFinite(v)?v:null};
 const date=x=>{let s=String(x??'').replace(/\D/g,'');if(s.length===7)s=String(Number(s.slice(0,3))+1911)+s.slice(3);return /^20\d{6}$/.test(s)?s:null};
 const daysBack=(s,k)=>{let d=new Date(s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-k);return d.toISOString().slice(0,10).replace(/-/g,'')};
 const log=s=>{$('log').textContent+=s+'\n';$('log').scrollTop=$('log').scrollHeight};
@@ -20,7 +20,7 @@ function normalize(raw,master,m){
  let seen=new Set(),rows=[];
  for(let x of raw){let [code,name,o,h,l,c,v]=sources[m].fields.map(k=>x[k]);code=String(code??'').trim();
  if(!allowed.has(code)||seen.has(code)||date(x.Date)!==d)continue;
- [o,h,l,c,v]=[o,h,l,c,v].map(n);if([o,h,l,c,v].some(x=>x===null)||l<=0||l>Math.min(o,c)||h<Math.max(o,c)||v<=0||h<l)continue;
+ [o,h,l,c,v]=[o,h,l,c,v].map(n);if([o,h,l,c,v].some(x=>x===null)||l<=0||l>Math.min(o,c)||h<Math.max(o,c)||!Number.isSafeInteger(v)||v<=0||h<l)continue;
  seen.add(code);let u=h-Math.max(o,c);rows.push({code,name:String(name??code),m,d,o,h,l,c,v,ratio:h===l?0:u/(h-l),multiple:o===c?null:u/Math.abs(c-o)});
  }if(rows.length<100)throw Error('有效日線不足100檔');
  if(rows.length<Math.ceil(allowed.size*.9))throw Error('普通股行情覆蓋不足90%：'+rows.length+'/'+allowed.size+'，拒絕不完整市場');

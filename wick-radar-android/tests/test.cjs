@@ -107,3 +107,23 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  }
  console.log('10 ordinary-share coverage regression assertions passed (synthetic)');
 }
+
+{
+ const {normalize,n}=require('../app/src/main/assets/radar.js');
+ assert.equal(n('1,234,567'),1234567);
+ assert.equal(n('-1,234.50'),-1234.5);
+ assert.equal(n('1,2,3'),null);
+ assert.equal(n('1234,567'),null);
+ assert.equal(n('9'.repeat(310)),null);
+ const master=Array.from({length:110},(_,i)=>({'公司代號':String(1000+i)}));
+ for(const market of ['tse','otc']){
+  const rows=master.map(x=>market==='tse'?{Date:'20261201',Code:x['公司代號'],Name:'fixture',OpeningPrice:'10',HighestPrice:'11',LowestPrice:'9',ClosingPrice:'10.5',TradeVolume:'1000000'}:{Date:'20261201',SecuritiesCompanyCode:x['公司代號'],CompanyName:'fixture',Open:'10',High:'11',Low:'9',Close:'10.5',TradingShares:'1000000'});
+  const key=market==='tse'?'TradeVolume':'TradingShares';
+  for(const v of ['1,2,3','1000000.5','9'.repeat(310),'9007199254740992','0']){
+   const changed=[{...rows[0],[key]:v},...rows.slice(1)];
+   assert.equal(normalize(changed,master,market).rows.some(x=>x.code==='1000'),false);
+  }
+  assert.equal(normalize([{...rows[0],[key]:'1,234,567'},...rows.slice(1)],master,market).rows[0].v,1234567);
+ }
+ console.log('17 strict numeric and integer-share regression assertions passed (synthetic)');
+}
