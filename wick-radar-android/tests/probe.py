@@ -1,4 +1,5 @@
 import concurrent.futures, json, pathlib, sys, urllib.request, urllib.error, urllib.parse, threading, time, socket, re, subprocess
+from decimal import Decimal
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 root=pathlib.Path('/tmp/wick-radar-probe');root.mkdir(exist_ok=True)
@@ -38,6 +39,28 @@ def date_gate(target,a,b,today):
  # for the independent market-wide reference or silently accept a stale one.
  print('Observed official dates: FMTQIK='+target+' TWSE='+a+' TPEx='+b+' Taipei='+today,flush=True)
  if target>today or max(a,b)>target:raise ValueError('Market reference and stock feed dates disagree; no latest-session acceptance')
+def dated_market_reference(report,observed,today):
+ if fmt(observed)!=observed or fmt(today)!=today or observed>today or not isinstance(report,dict) or report.get('stat')!='OK' or fmt(report.get('date'))[:6]!=observed[:6]:raise ValueError('Invalid dated market report')
+ fields=report.get('fields');rows=report.get('data')
+ keys=['日期','成交股數','成交金額','成交筆數','發行量加權股價指數']
+ if not isinstance(fields,list) or not isinstance(rows,list) or not rows:raise ValueError('Invalid dated market schema')
+ fields=[str(x).strip() for x in fields]
+ if not all(fields.count(k)==1 for k in keys):raise ValueError('Invalid dated market fields')
+ ix=[fields.index(k) for k in keys];seen={}
+ for row in rows:
+  if not isinstance(row,list) or len(row)<=max(ix):raise ValueError('Invalid dated market row')
+  d=fmt(row[ix[0]]);vals=[]
+  for i in ix[1:]:
+   s=str(row[i]).strip()
+   if not re.fullmatch(r'[-+]?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?',s):raise ValueError('Invalid dated market numeric value')
+   v=Decimal(s.replace(',',''))
+   if v<=0:raise ValueError('Nonpositive dated market value')
+   vals.append(v)
+  if d[:6]!=observed[:6] or d>today or any(v!=v.to_integral_value() or v>9007199254740991 for v in vals[:3]) or vals[3]>Decimal('1.7976931348623157e308'):raise ValueError('Invalid dated market date or units')
+  if d in seen and seen[d]!=vals:raise ValueError('Conflicting dated market duplicate')
+  seen[d]=vals
+ if observed not in seen:raise ValueError('Dated market report does not confirm '+observed)
+ return max(seen)
 def sessions(rows,d):
  return sorted({fmt(r[0]) for r in rows if fmt(r[0])<=d},reverse=True)[:3]
 def retryable(e):
@@ -108,7 +131,13 @@ def main():
    try:date_gate(*values)
    except ValueError:pass
    else:raise AssertionError('accepted inconsistent or future dates')
-  print('9 original + 18 strict date, feed and gate assertions passed (synthetic)')
+  fixture={'stat':'OK','date':'20261201','fields':['日期','成交股數','成交金額','成交筆數','發行量加權股價指數','漲跌點數'],'data':[['115/12/01','1,000','2,000','10','40,000.00','1'],['115/12/02','2,000','4,000','20','40,001.00','1']]}
+  assert dated_market_reference(fixture,'20261202','20261202')=='20261202'
+  for bad in ({**fixture,'stat':'error'},{**fixture,'date':'20261101'},{**fixture,'fields':fixture['fields'][:-2]},{**fixture,'data':fixture['data'][:1]},{**fixture,'data':fixture['data']+[['115/12/03','2,000','4,000','20','40,001.00','1']]},{**fixture,'data':fixture['data']+[['115/12/02','3,000','4,000','20','40,001.00','1']]},{**fixture,'data':[['115/12/02','2,0,0','4,000','20','40,001.00','1']]},{**fixture,'data':[['115/12/02','2.5','4,000','20','40,001.00','1']]}):
+   try:dated_market_reference(bad,'20261202','20261202')
+   except ValueError:pass
+   else:raise AssertionError('accepted unconfirmed dated market reference')
+  print('9 original + 18 strict date + 9 dated market report assertions passed (synthetic)')
   return
  if '--holdings' in sys.argv:required(holdings);return
  if '--chips' not in sys.argv and '--optional' not in sys.argv:
@@ -120,6 +149,15 @@ def main():
   a,b=latest('tse_quote'),latest('otc_quote')
   today=datetime.now(ZoneInfo('Asia/Taipei')).strftime('%Y%m%d')
   target=latest('market_reference')
+  dated_ref=root/'market_reference_dated.json'
+  dated_ref.unlink(missing_ok=True)
+  observed=max(a,b)
+  if target>today or observed>today:sys.exit('Future market or stock feed date')
+  if observed>target:
+   print('OpenAPI market reference lag',target,'stock feeds',a,b,'request independent dated market turnover report',flush=True)
+   required({'market_reference_dated':'https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='+observed})
+   try:target=dated_market_reference(json.loads(dated_ref.read_bytes()),observed,today)
+   except (ValueError,TypeError) as exc:sys.exit('Dated market reference rejected: '+str(exc))
   try:date_gate(target,a,b,today)
   except ValueError as exc:sys.exit(str(exc))
   print('Independent official FMTQIK latest published date',target,'TWSE',a,'TPEx',b,flush=True)

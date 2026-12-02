@@ -189,3 +189,15 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  }
  console.log('18 daily OHLCV duplicate-conflict and coverage assertions passed (synthetic)');
 }
+
+{
+ const {datedMarketReference}=require('../app/src/main/assets/radar.js');
+ const row=['115/12/02','2,000','4,000','20','40,001.00','1'];
+ const prev=['115/12/01','1,000','2,000','10','40,000.00','1'];
+ const j={stat:'OK',date:'20261201',fields:['日期','成交股數','成交金額','成交筆數','發行量加權股價指數','漲跌點數'],data:[prev,row]};
+ const verify=x=>datedMarketReference(x,'20261202','20261202');
+ assert.equal(verify(j),'20261202');
+ assert.equal(verify({...j,data:[prev,row,row]}),'20261202');
+ for(const bad of [{...j,stat:'error'},{...j,date:'20261101'},{...j,fields:j.fields.slice(0,4)},{...j,data:[prev]},{...j,data:[row,['115/12/03',...row.slice(1)]]},{...j,data:[row,['115/12/02','3,000',...row.slice(2)]]},{...j,data:[['115/12/02','2,0,0',...row.slice(2)]]},{...j,data:[['115/12/02','2.5',...row.slice(2)]]}])assert.throws(()=>verify(bad));
+ console.log('10 independently dated market-reference assertions passed (synthetic)');
+}
