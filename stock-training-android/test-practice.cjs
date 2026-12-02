@@ -35,7 +35,7 @@ assert.deepEqual(view("dynBounds(101,{count:52,end:80,follow:false})"),{start:28
 assert.deepEqual(view("dynPanView(100,{count:52,end:80,follow:false},-50)"),{count:52,end:100,follow:true});
 assert.deepEqual(view("dynBounds(3,dynDefaultView('1'))"),{start:0,end:3,count:3});
 assert.ok(html.includes('id="dynEntryPrice"')&&html.includes('id="dynExitPrice"')&&html.includes('id="dynQuote"'));
-assert.ok(js.includes("dynCanvas.addEventListener('pointermove'")&&js.includes('priceLine(price,liveColor)')&&js.includes('all.slice(view.start,view.end)'));
+assert.ok(js.includes("panel.addEventListener('pointermove'")&&js.includes('priceLine(price,liveColor)')&&js.includes('all.slice(view.start,view.end)'));
 console.log('Dynamic viewport zoom/pan/live-follow, latest quote and entry/exit price UI PASS');
 
 const rv=vm.createContext({aggregate:a=>({m:a.at(-1).m,o:a[0].o,h:Math.max(...a.map(b=>b.h)),l:Math.min(...a.map(b=>b.l)),c:a.at(-1).c,v:a.reduce((s,b)=>s+b.v,0)})});
