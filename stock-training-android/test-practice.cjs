@@ -56,3 +56,14 @@ assert.equal(review("dynReviewSummary({d,i:1,done:true}).exit"),101);
 assert.equal(review("dynReviewSummary({d,i:1,done:true}).high"),120);
 assert.ok(html.includes('id="dynReviewTitle"')&&html.includes('id="dynPreStats"')&&html.includes('id="quizPreStats"'));
 console.log('Previous session context, true turnover-based average, no future leak and full-day post-settlement review PASS');
+
+const speedCalls=[],speedEls=new Map();const speedEl=id=>{if(!speedEls.has(id))speedEls.set(id,{setAttribute(k,v){this[k]=v;}});return speedEls.get(id);};
+const sc=vm.createContext({$:speedEl,document:{hidden:false},setInterval:(fn,ms)=>{speedCalls.push(['start',ms,fn]);return speedCalls.length;},clearInterval:id=>speedCalls.push(['stop',id]),dynRender(){},dynSettle(){},DYN_INTERVAL:5000,DYN_FAST_INTERVAL:1000});
+vm.runInContext("let dynTimer=null,dynQ={i:3,done:false,d:{bars:Array(20)},position:{side:'long',price:100}},dynActive=true;"+js.slice(js.indexOf('function dynStop('),js.indexOf('function dynMode('))+";dynSchedule();dynToggleSpeed();",sc);
+assert.deepEqual(speedCalls.map(x=>x.slice(0,2)),[['start',5000],['stop',1],['start',1000]]);
+assert.equal(vm.runInContext('dynQ.i',sc),3);
+assert.equal(vm.runInContext('dynQ.position.price',sc),100);
+speedCalls.at(-1)[2]();assert.equal(vm.runInContext('dynQ.i',sc),4);
+vm.runInContext('dynToggleSpeed()',sc);assert.equal(speedCalls.at(-1)[1],5000);
+vm.runInContext('dynQ.done=true;dynStop();dynToggleSpeed()',sc);assert.equal(speedCalls.at(-1)[0],'stop');
+assert.ok(html.includes('id="dynSpeed"'));console.log('Dynamic speed 5s/1s, one timer, unchanged position/index and no restart after settlement PASS');
