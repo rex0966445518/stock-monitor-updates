@@ -1,9 +1,9 @@
 {
-  "as_of": "2026-12-03T03:38:04+08:00",
+  "as_of": "2026-12-03T04:36:45+08:00",
   "original_direct_rows": 62,
-  "new_archive_rows": 252,
-  "combined_unique_daily_rows": 314,
-  "overlap_exact_matches": 38,
+  "new_archive_rows": 368,
+  "combined_unique_daily_rows": 430,
+  "overlap_exact_matches": 42,
   "complete_minute_days": 0,
   "derived_5minute_days": 0,
   "available_intraday_questions": 0,
@@ -11,18 +11,18 @@
   "source_commit": "d3410d333d3ded2eed4816fe4843420d486fb9fa",
   "official_endpoint": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
   "license_url": "https://data.gov.tw/license",
-  "retrieved_at": "2026-12-03T03:38:04+08:00",
+  "retrieved_at": "2026-12-03T04:36:45+08:00",
   "counts": {
-    "2327": 29,
-    "2408": 31,
-    "2449": 29,
-    "2454": 51,
-    "2880": 29,
-    "2886": 29,
-    "3661": 29,
-    "3711": 29,
-    "6770": 29,
-    "00631L": 29
+    "2327": 41,
+    "2408": 43,
+    "2449": 41,
+    "2454": 59,
+    "2880": 41,
+    "2886": 41,
+    "3661": 41,
+    "3711": 41,
+    "6770": 41,
+    "00631L": 41
   },
   "evidence": [
     {
@@ -293,10 +293,130 @@
       "conflicts": [],
       "invalid": [],
       "added": 10
+    },
+    {
+      "date": "2026-10-14",
+      "source_blob_sha": "1a506bcc28e344f56d308ef47723b50bad8b938d",
+      "source_declared_checksum": "1f11ddd74b9692ac0932546b8c77a0963b245eea5179e0b19e9c81083d75210a",
+      "source_fetched_at": "2026-10-15T18:00:24.579475+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-13",
+      "source_blob_sha": "45c7aae02d009f7948301554aecda11f40182875",
+      "source_declared_checksum": "4846496e7da63e842dfec0a0afcc5c43789edbd481a49af8d75d594f5a45bb60",
+      "source_fetched_at": "2026-10-14T18:17:54.372739+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-12",
+      "source_blob_sha": "951fb0a29f8b69f938e41b434cba200e60cde5f8",
+      "source_declared_checksum": "84ded49924f24083a80fe320abd64f4f7e6e7b826d4bd0ee2ac8913f7e796896",
+      "source_fetched_at": "2026-10-12T21:57:59.164144+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-08",
+      "source_blob_sha": "09ff8b9ad832337d8f2e68f6ab9327f3479dd2fb",
+      "source_declared_checksum": "a0964f5c563fed8d9da1e8fbaec6c1f81b90cbbd99b12303469c870a57881d59",
+      "source_fetched_at": "2026-10-09T19:15:12.744906+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-07",
+      "source_blob_sha": "cc8ef6e1f0dc1eaff91b52df1d5a5ec3dfa9d314",
+      "source_declared_checksum": "27534ec2f311740f448a390bf07aa75cdd2dcda2ee5b5c7139bcbdb0a4fb4d2b",
+      "source_fetched_at": "2026-10-08T19:39:34.015858+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-06",
+      "source_blob_sha": "2a544c41c50ae12d41fadcd7b2267bebf393fcea",
+      "source_declared_checksum": "4bf740f009fde6ac1dd553e1be8c182ab6e464a445b4b04064a087767a703900",
+      "source_fetched_at": "2026-10-07T19:43:47.976033+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-05",
+      "source_blob_sha": "de505625a0e9d0954661ba5664d377b7830ae0de",
+      "source_declared_checksum": "c7ce28daa6d9e9803f406ea6c206eb2289e462f48bb4fbf486034557c19ed807",
+      "source_fetched_at": "2026-10-05T21:21:42.845579+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-01",
+      "source_blob_sha": "88db15c1fd6f415350afd33875f16589ffe81b67",
+      "source_declared_checksum": "596aad3659413077e2bbab44a7b2f770d37dfcf9acb0d6760415736901b59e3c",
+      "source_fetched_at": "2026-10-02T18:57:47.621528+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-09-30",
+      "source_blob_sha": "489c82f567ac3976822d1cf76ae38231c7a09fe4",
+      "source_declared_checksum": "39173a6a10139549dbda67a26a50c076d44f8d38186f6cc5728a19d67a76cd73",
+      "source_fetched_at": "2026-10-01T19:16:15.172738+00:00",
+      "overlap_matches": 1,
+      "conflicts": [],
+      "invalid": [],
+      "added": 9
+    },
+    {
+      "date": "2026-09-29",
+      "source_blob_sha": "7b89442bf8c335a5ed8b4609e696902f73dd9dc9",
+      "source_declared_checksum": "929557c353120774600e32ab4c16e2fdf2f8a45a36eec7a2483012103f67acbb",
+      "source_fetched_at": "2026-09-30T18:49:21.483870+00:00",
+      "overlap_matches": 1,
+      "conflicts": [],
+      "invalid": [],
+      "added": 9
+    },
+    {
+      "date": "2026-09-24",
+      "source_blob_sha": "08c27995a108b70db0252ca83eb76e0caefd453e",
+      "source_declared_checksum": "a99214f18b3faf0f2c60e1b4da6c95586cecf71ce47ddaca2e8259fecc7b9e09",
+      "source_fetched_at": "2026-09-25T18:13:27.952694+00:00",
+      "overlap_matches": 1,
+      "conflicts": [],
+      "invalid": [],
+      "added": 9
+    },
+    {
+      "date": "2026-09-23",
+      "source_blob_sha": "46afcf5c0a03f381ee4fe2ec0748ebde0386dac5",
+      "source_declared_checksum": "def0ccd7d809d291d1a90a49db5c9699510030f2f97f44014389e816f51425a2",
+      "source_fetched_at": "2026-09-24T18:10:54.211792+00:00",
+      "overlap_matches": 1,
+      "conflicts": [],
+      "invalid": [],
+      "added": 9
     }
   ],
-  "notes": "Source snapshots are third-party archived official OpenAPI records, not freshly retrieved from TWSE. All 70 selected rows checked for date, field mapping, positive integer shares and OHLC consistency; 12 overlap rows match direct official data in all five OHLCV fields. Archive checksum recorded as declared, not independently recomputed. Turnover and average unavailable in archive and intentionally blank. Keep original direct official CSV intact. For next rounds read core_daily_import.csv and merge unique symbol/date pairs; never treat daily rows as intraday questions. Round 9: accepted only archive days with all 10 valid OHLCV rows and no conflicts with saved rows; checksum is source-declared. No intraday additions. Round 10: accepted whole ten-symbol snapshots only, zero conflict policy; archive source declared checksum, not recomputed. Original V0.3 92 rows separately revalidated (50 approximate lot-converted volumes,42 shares), not added by default. No complete minute days. FUGLE_API_KEY not configured locally; SnowyOwl requires login. Data only; no APK rebuild.",
-  "previous_combined_unique_daily_rows": 200,
-  "this_round_new_archive_rows": 114,
+  "notes": "Source snapshots are third-party archived official OpenAPI records, not freshly retrieved from TWSE. All 70 selected rows checked for date, field mapping, positive integer shares and OHLC consistency; 12 overlap rows match direct official data in all five OHLCV fields. Archive checksum recorded as declared, not independently recomputed. Turnover and average unavailable in archive and intentionally blank. Keep original direct official CSV intact. For next rounds read core_daily_import.csv and merge unique symbol/date pairs; never treat daily rows as intraday questions. Round 9: accepted only archive days with all 10 valid OHLCV rows and no conflicts with saved rows; checksum is source-declared. No intraday additions. Round 10: accepted whole ten-symbol snapshots only, zero conflict policy; archive source declared checksum, not recomputed. Original V0.3 92 rows separately revalidated (50 approximate lot-converted volumes,42 shares), not added by default. No complete minute days. FUGLE_API_KEY not configured locally; SnowyOwl requires login. Data only; no APK rebuild. Round 11: rechecked existing CSV structure and unique symbol/date keys; archive snapshots accepted only with ten valid rows and zero overlaps conflicting; checksums source-declared. No minute additions; local FUGLE_API_KEY unavailable, Yahoo/FinMind/TWSE direct DNS failed. No APK rebuild.",
+  "previous_combined_unique_daily_rows": 314,
+  "this_round_new_archive_rows": 116,
   "this_round_errors": []
 }
