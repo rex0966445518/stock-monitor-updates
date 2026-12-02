@@ -1,9 +1,9 @@
 {
-  "as_of": "2026-12-03T02:38:17+08:00",
+  "as_of": "2026-12-03T03:38:04+08:00",
   "original_direct_rows": 62,
-  "new_archive_rows": 138,
-  "combined_unique_daily_rows": 200,
-  "overlap_exact_matches": 32,
+  "new_archive_rows": 252,
+  "combined_unique_daily_rows": 314,
+  "overlap_exact_matches": 38,
   "complete_minute_days": 0,
   "derived_5minute_days": 0,
   "available_intraday_questions": 0,
@@ -11,18 +11,18 @@
   "source_commit": "d3410d333d3ded2eed4816fe4843420d486fb9fa",
   "official_endpoint": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
   "license_url": "https://data.gov.tw/license",
-  "retrieved_at": "2026-12-03T02:38:17+08:00",
+  "retrieved_at": "2026-12-03T03:38:04+08:00",
   "counts": {
-    "2327": 17,
-    "2408": 22,
-    "2449": 17,
-    "2454": 42,
-    "2880": 17,
-    "2886": 17,
-    "3661": 17,
-    "3711": 17,
-    "6770": 17,
-    "00631L": 17
+    "2327": 29,
+    "2408": 31,
+    "2449": 29,
+    "2454": 51,
+    "2880": 29,
+    "2886": 29,
+    "3661": 29,
+    "3711": 29,
+    "6770": 29,
+    "00631L": 29
   },
   "evidence": [
     {
@@ -173,10 +173,130 @@
       "conflicts": [],
       "invalid": [],
       "added": 8
+    },
+    {
+      "date": "2026-11-04",
+      "source_blob_sha": "96c08171efa1db0c49de5ced9c9c3d75c6d231b3",
+      "source_declared_checksum": "8af7300b5132c4088c7f70bd66547bbd23735c370aa5c943d5277e9279efcfa0",
+      "source_fetched_at": "2026-11-05T20:55:41.990573+00:00",
+      "overlap_matches": 2,
+      "conflicts": [],
+      "invalid": [],
+      "added": 8
+    },
+    {
+      "date": "2026-11-03",
+      "source_blob_sha": "4bf06f3b5f4594c00d476d28586187214d9837af",
+      "source_declared_checksum": "78ff98cabe3554aba3621d6cf1f97fafd042492520807f6d4bb7cc98635a5e13",
+      "source_fetched_at": "2026-11-04T20:39:40.318885+00:00",
+      "overlap_matches": 2,
+      "conflicts": [],
+      "invalid": [],
+      "added": 8
+    },
+    {
+      "date": "2026-11-02",
+      "source_blob_sha": "717b702d15170f75bbb0616a9f9d7fd279f617a0",
+      "source_declared_checksum": "33f3252d3796a7ac715acac129f47b1694bebf7b33494c23d7ada12b77998497",
+      "source_fetched_at": "2026-11-02T22:35:09.882785+00:00",
+      "overlap_matches": 2,
+      "conflicts": [],
+      "invalid": [],
+      "added": 8
+    },
+    {
+      "date": "2026-10-29",
+      "source_blob_sha": "d480753b9137bd74894d812c7c20b2222f756e7d",
+      "source_declared_checksum": "1a960910a1f94478bb5d295c8345f0942f65d3fd19053c8e4037814651ee27a7",
+      "source_fetched_at": "2026-10-30T18:58:47.184680+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-28",
+      "source_blob_sha": "88676d0f726c9ae30e4a97b003351a46d3487924",
+      "source_declared_checksum": "8028cda8a6f2622a258a6cc330c564ba8451aec4406c34019c6dd85eff66582b",
+      "source_fetched_at": "2026-10-29T19:24:40.569358+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-27",
+      "source_blob_sha": "b92ff60a16976085407a5dfdea18bc81e1e43b97",
+      "source_declared_checksum": "e81baddd0f589541c75f01a001073b5cee515d0638eab3e4a7f17a2c72ec6907",
+      "source_fetched_at": "2026-10-28T19:19:15.986799+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-22",
+      "source_blob_sha": "499bfcd8e9c8497f001533d76b2c5908d67a9dc5",
+      "source_declared_checksum": "bcaa20d00fd24ce33792f109cb890b950d822c24f136335ccbc219c9bf3d0efc",
+      "source_fetched_at": "2026-10-23T18:05:17.171679+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-21",
+      "source_blob_sha": "9cd9071ed29d4a221d153114c6264b946684466d",
+      "source_declared_checksum": "f1332792f7ba1f46ec7115559f5a06a3ef6145e30ffaf8e2bff2f238f9602489",
+      "source_fetched_at": "2026-10-22T18:16:54.469961+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-20",
+      "source_blob_sha": "0b7751d34dcac6833465cd5a768f2a6333210029",
+      "source_declared_checksum": "b852b90516f9461110cd17ab0c8adb5fb49a3e7b962bcc39253f74a06687e7ff",
+      "source_fetched_at": "2026-10-21T18:22:24.831716+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-19",
+      "source_blob_sha": "bd197e379f93195dbc20b71674d2fc36b076f8bc",
+      "source_declared_checksum": "8190d2c7ed7129d0f4da5ec00448f91d7a298fe58526e169f67724d99f9c4f2b",
+      "source_fetched_at": "2026-10-20T18:20:30.245777+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-16",
+      "source_blob_sha": "a18658c9faf818564bf6e319de3da3da581dc0b0",
+      "source_declared_checksum": "c7deb0af5792c7cb373742311352ead57d1513f481863600e67df1c22e340d94",
+      "source_fetched_at": "2026-10-19T19:38:51.772145+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-10-15",
+      "source_blob_sha": "62d27e3e99f8b999d96f2647aeaf00e1650d0bc7",
+      "source_declared_checksum": "888d7809d746394fbcb6b075fb352fe42615bb1b0e2f4a48417f34730c9fb24f",
+      "source_fetched_at": "2026-10-16T17:48:01.049100+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
     }
   ],
-  "notes": "Source snapshots are third-party archived official OpenAPI records, not freshly retrieved from TWSE. All 70 selected rows checked for date, field mapping, positive integer shares and OHLC consistency; 12 overlap rows match direct official data in all five OHLCV fields. Archive checksum recorded as declared, not independently recomputed. Turnover and average unavailable in archive and intentionally blank. Keep original direct official CSV intact. For next rounds read core_daily_import.csv and merge unique symbol/date pairs; never treat daily rows as intraday questions. Round 9: accepted only archive days with all 10 valid OHLCV rows and no conflicts with saved rows; checksum is source-declared. No intraday additions.",
-  "previous_combined_unique_daily_rows": 120,
-  "this_round_new_archive_rows": 80,
+  "notes": "Source snapshots are third-party archived official OpenAPI records, not freshly retrieved from TWSE. All 70 selected rows checked for date, field mapping, positive integer shares and OHLC consistency; 12 overlap rows match direct official data in all five OHLCV fields. Archive checksum recorded as declared, not independently recomputed. Turnover and average unavailable in archive and intentionally blank. Keep original direct official CSV intact. For next rounds read core_daily_import.csv and merge unique symbol/date pairs; never treat daily rows as intraday questions. Round 9: accepted only archive days with all 10 valid OHLCV rows and no conflicts with saved rows; checksum is source-declared. No intraday additions. Round 10: accepted whole ten-symbol snapshots only, zero conflict policy; archive source declared checksum, not recomputed. Original V0.3 92 rows separately revalidated (50 approximate lot-converted volumes,42 shares), not added by default. No complete minute days. FUGLE_API_KEY not configured locally; SnowyOwl requires login. Data only; no APK rebuild.",
+  "previous_combined_unique_daily_rows": 200,
+  "this_round_new_archive_rows": 114,
   "this_round_errors": []
 }
