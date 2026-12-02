@@ -35,13 +35,22 @@ if(d==='20261127'){
  for(const code of codes)assert.deepEqual(archive[code],official[code],'current archive/official aggregate mismatch '+code);
  console.log('TDCC 20261127 pinned archive matches official aggregates for',codes.length,'codes');
 }
-for(const m of ['tse','otc']){
- const rows=normalize(get(m+'_quote'),get(m+'_master'),m).rows;
- const comparable=rows.map(x=>({...x,d:'20261130',...holdingChange({...x,d:'20261130'},historical)})).filter(x=>x.holdingDates);
- assert(comparable.length>rows.length*.8,'historical coverage below 80%');
- const cfg={red:false,green:false,volume:false,big:true,small:true};
+// Validate the same actual trading date and ordinary-share universe as the daily
+// integration gate. The historical archives are evidence, not a fixed scan date.
+const markets=['tse','otc'].map(m=>({m,...normalize(get(m+'_quote'),get(m+'_master'),m)}));
+const session=markets[0].d;
+assert.equal(markets[1].d,session,'TDCC integration requires matching verified daily sessions');
+const officialDate=dates.find(x=>x<=session);
+assert(officialDate,'No official TDCC snapshot on or before verified trading session '+session);
+const available={...Object.fromEntries(Object.entries(historical).filter(([day])=>day<officialDate)),...weeks};
+const cfg={red:false,green:false,volume:false,big:true,small:true};
+for(const {m,rows} of markets){
+ assert(rows.every(x=>x.d===session),'TDCC rows must retain verified daily date');
+ const comparable=rows.map(x=>({...x,...holdingChange(x,available)})).filter(x=>x.holdingDates);
+ assert(comparable.length>rows.length*.8,'TDCC current two-week coverage below 80% for '+m+' session '+session+' latest official '+officialDate+'; missing compatible prior week or stale data');
+ assert(comparable.every(x=>x.holdingDates[0]===officialDate),'TDCC comparison did not use latest applicable official week');
  const both=comparable.filter(x=>qualify(x,cfg)==='yes');
  assert.equal(both.length,comparable.filter(x=>x.big<0&&x.small>0).length);
- console.log(m,'archived 20261120 -> 20261127 coverage',comparable.length+'/'+rows.length,'big down',comparable.filter(x=>x.big<0).length,'small up',comparable.filter(x=>x.small>0).length,'both',both.length,JSON.stringify(both.slice(0,3).map(x=>({code:x.code,big:x.big,small:x.small}))));
+ console.log(m,'TDCC actual session',session,'weeks',comparable[0].holdingDates.join(' -> '),'coverage',comparable.length+'/'+rows.length,'big down',comparable.filter(x=>x.big<0).length,'small up',comparable.filter(x=>x.small>0).length,'both',both.length,JSON.stringify(both.slice(0,3).map(x=>({code:x.code,big:x.big,small:x.small}))));
 }
-console.log('Actual archived two-week TDCC records compared; historical prior is third-party archive, not live official historical endpoint');
+console.log('Actual TDCC comparison verified against daily session; prior may be pinned third-party archive, not live official historical endpoint');
