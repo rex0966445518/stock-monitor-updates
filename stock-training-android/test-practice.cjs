@@ -67,3 +67,16 @@ speedCalls.at(-1)[2]();assert.equal(vm.runInContext('dynQ.i',sc),4);
 vm.runInContext('dynToggleSpeed()',sc);assert.equal(speedCalls.at(-1)[1],5000);
 vm.runInContext('dynQ.done=true;dynStop();dynToggleSpeed()',sc);assert.equal(speedCalls.at(-1)[0],'stop');
 assert.ok(html.includes('id="dynSpeed"'));console.log('Dynamic speed 5s/1s, one timer, unchanged position/index and no restart after settlement PASS');
+
+const clearRows=[{at:'2026-12-01T15:59:59Z',day:'2026-12-01',source:'歷史',net:30},{at:'2026-12-01T16:00:00Z',day:'2026-12-01',source:'歷史',net:100},{at:'2026-12-02T01:00:00Z',day:'2026-12-02',source:'模擬',net:-20},{at:'2026-12-02T16:00:00Z',day:'2026-12-03',source:'歷史',net:40},{day:'2026-12-02',net:0}];
+let clearWrites=[],clearConfirm=false,clearFail=false,clearRefresh=0;
+const clearEls=new Map(),clearEl=id=>{if(!clearEls.has(id))clearEls.set(id,{});return clearEls.get(id);};
+const cc=vm.createContext({Intl,Date:class extends Date{constructor(...a){super(...(a.length?a:['2026-12-02T04:00:00Z']));}},$:clearEl,confirm:()=>clearConfirm,localStorage:{setItem(k,v){if(clearFail)throw Error('storage');clearWrites.push([k,JSON.parse(v)]);}},dynStats(){clearRefresh++;},rows:clearRows});
+vm.runInContext("let dynLogs=rows.slice(),dynQ=null;"+js.slice(js.indexOf('function dynTaipeiDay('),js.indexOf('function dynStats(')),cc);
+assert.equal(vm.runInContext('dynTaipeiDay()',cc),'2026-12-02');
+assert.equal(vm.runInContext("dynClearPartition(dynLogs,'2026-12-02').removed.length",cc),3);
+vm.runInContext('dynClearToday()',cc);assert.equal(clearWrites.length,0);assert.equal(vm.runInContext('dynLogs.length',cc),5);
+clearConfirm=true;clearFail=true;vm.runInContext('dynClearToday()',cc);assert.equal(vm.runInContext('dynLogs.length',cc),5);
+clearFail=false;vm.runInContext('dynClearToday()',cc);assert.equal(vm.runInContext('dynLogs.length',cc),2);assert.equal(clearWrites.length,1);assert.equal(clearWrites[0][0],'stock-training-dynamic-v1');assert.deepEqual(clearWrites[0][1].map(x=>x.net),[30,40]);assert.equal(clearRefresh,1);
+vm.runInContext('dynClearToday()',cc);assert.equal(clearWrites.length,1);
+assert.ok(html.indexOf('id="dynClearToday"')>html.indexOf('id="archiveExport"')&&html.indexOf('id="dynClearToday"')<html.indexOf('</main>'));console.log('Taipei-day selective clear, cancellation, storage failure, historical retention and bottom button PASS');
