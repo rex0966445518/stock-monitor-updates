@@ -128,3 +128,15 @@ assert.ok(dock.includes('id="dynSkip"')&&dock.includes('id="dynQuickNext"'));ass
  authEl('fgKey').value='REENTER_TEST';await authEl('fgTest').onclick();assert.equal(authenticated(),true);assert.equal(requests.at(-1).key,'REENTER_TEST');
  assert.ok(html.includes('id="fgForget"'));console.log('API login, logout, re-login with in-memory key, 401 recovery, clear key and re-enter PASS');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+const indicatorVM=vm.createContext({});vm.runInContext(js.slice(js.indexOf('function dynIndicators('),js.indexOf('function dynDrawIndicators(')),indicatorVM);
+const indicators=arr=>{indicatorVM.input=arr.map(c=>({c}));return JSON.parse(vm.runInContext('JSON.stringify(dynIndicators(input))',indicatorVM));};
+const rising=indicators(Array.from({length:80},(_,i)=>100+i)),falling=indicators(Array.from({length:80},(_,i)=>100-i)),flatI=indicators(Array(80).fill(100));
+assert.equal(rising.rsi[13],null);assert.equal(rising.rsi[14],100);assert.equal(falling.rsi[14],0);assert.equal(flatI.rsi[14],50);
+assert.equal(rising.dif[24],null);assert.equal(rising.dif[25],7);assert.equal(rising.dea[32],null);assert.equal(rising.dea[33],7);assert.equal(rising.hist[33],0);
+assert.equal(flatI.dif[79],0);assert.equal(flatI.dea[79],0);
+const waves=Array.from({length:90},(_,i)=>100+Math.sin(i/3)*6+i*.12),fullI=indicators(waves),prefixI=indicators(waves.slice(0,49));
+for(const k of ['rsi','dif','dea','hist'])assert.deepEqual(fullI[k].slice(0,49),prefixI[k]);
+for(let i=33;i<90;i++)assert.ok(Math.abs(fullI.hist[i]-(fullI.dif[i]-fullI.dea[i]))<1e-12);
+assert.ok(js.includes('dynDrawIndicators(g,all,view,W,L,R,mainH-4,H-24,shadeStart)'));
+assert.ok(html.includes('RSI及MACD指標'));console.log('Wilder RSI, EMA/MACD warm-up, histogram identity and no future candle leakage PASS');
