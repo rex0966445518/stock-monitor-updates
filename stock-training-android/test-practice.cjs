@@ -111,3 +111,20 @@ const zeroSkip=vm.createContext({});vm.runInContext(js.slice(js.indexOf('functio
 const skipRec=JSON.parse(vm.runInContext("JSON.stringify(dynFinishRecord({position:null},{m:600,c:100},'手動跳過今日'))",zeroSkip));
 assert.equal(skipRec.side,'skip');assert.equal(skipRec.quantity,0);assert.equal(skipRec.net,0);assert.equal(skipRec.cost,0);assert.equal(skipRec.decisionTime,600);
 assert.ok(dock.includes('id="dynSkip"')&&dock.includes('id="dynQuickNext"'));assert.ok(js.includes("dailySource.filter(l=>l.side!=='skip')"));console.log('Manual skip only while flat, zero fees/P&L, separate skip count and quick next PASS');
+
+(async()=>{
+ const authElements=new Map(),authEl=id=>{if(!authElements.has(id))authElements.set(id,{value:'',disabled:false,readOnly:false,textContent:'',addEventListener(){},focus(){this.focused=true;}});return authElements.get(id);};
+ authEl('fgKey').value='TEST_ONLY';authEl('fgScope').value='custom';authEl('fgEnd').value='2026-12-01';
+ const requests=[];let rejectAuth=false;
+ const ac=vm.createContext({$:authEl,fgStocks:()=>[{symbol:'2327'}],fgToday:'2026-12-02',fgDate:()=> '2026-11-25',fgValues(){},fgGet:async(sym,tf,a,b,key)=>{requests.push({sym,tf,key});if(rejectAuth)throw Error('HTTP 401');return [{date:'2026-11-30'}];}});
+ vm.runInContext("let fgBusy=false,fgStop=false,fgLast=0,fgAuthenticated=false;const fgLabels={D:'日K',1:'1分K',5:'5分K'};"+js.slice(js.indexOf('function fgSyncControls('),js.indexOf('function fgValues(')),ac);
+ const authenticated=()=>vm.runInContext('fgAuthenticated',ac);
+ await authEl('fgTest').onclick();assert.equal(authenticated(),true);assert.equal(authEl('fgRun').disabled,false);
+ authEl('fgLogout').onclick();assert.equal(authenticated(),false);assert.equal(authEl('fgKey').value,'TEST_ONLY');assert.equal(authEl('fgKey').disabled,false);assert.equal(authEl('fgTest').disabled,false);assert.equal(authEl('fgRun').disabled,true);
+ await authEl('fgTest').onclick();assert.equal(authenticated(),true);assert.equal(requests.length,6);
+ authEl('fgLogout').onclick();rejectAuth=true;await authEl('fgTest').onclick();assert.equal(authenticated(),false);assert.equal(authEl('fgTest').disabled,false);assert.equal(authEl('fgKey').disabled,false);
+ rejectAuth=false;await authEl('fgTest').onclick();assert.equal(authenticated(),true);
+ authEl('fgForget').onclick();assert.equal(authEl('fgKey').value,'');assert.equal(authenticated(),false);assert.equal(authEl('fgKey').focused,true);assert.equal(authEl('fgRun').disabled,true);
+ authEl('fgKey').value='REENTER_TEST';await authEl('fgTest').onclick();assert.equal(authenticated(),true);assert.equal(requests.at(-1).key,'REENTER_TEST');
+ assert.ok(html.includes('id="fgForget"'));console.log('API login, logout, re-login with in-memory key, 401 recovery, clear key and re-enter PASS');
+})().catch(e=>{console.error(e);process.exitCode=1;});
