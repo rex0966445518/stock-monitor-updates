@@ -102,3 +102,12 @@ assert.ok(html.indexOf('id="dynOrderDock"')<html.indexOf('id="dynPosition"'));
 assert.ok(html.includes('#dynPanel .dyn-full #dynOrderDock'));
 assert.ok(js.includes("$('dynBuy').onclick=()=>dynEnter('long')")&&js.includes("$('dynShort').onclick=()=>dynEnter('short')"));
 console.log('Dynamic order buttons immediately after chart, unique IDs, original handlers and expanded layout PASS');
+
+const skCalls=[],sk=vm.createContext({dynSettle:why=>skCalls.push(why)});
+vm.runInContext("let dynQ=null;"+js.slice(js.indexOf('function dynCanSkip('),js.indexOf('function dynClose(')),sk);
+vm.runInContext('dynSkipToday();dynQ={done:false,position:{side:"long"}};dynSkipToday();dynQ={done:true,position:null};dynSkipToday();',sk);
+assert.equal(skCalls.length,0);vm.runInContext('dynQ={done:false,position:null};dynSkipToday();',sk);assert.deepEqual(skCalls,['手動跳過今日']);
+const zeroSkip=vm.createContext({});vm.runInContext(js.slice(js.indexOf('function dynFinishRecord('),js.indexOf('// V0.10 viewport')),zeroSkip);
+const skipRec=JSON.parse(vm.runInContext("JSON.stringify(dynFinishRecord({position:null},{m:600,c:100},'手動跳過今日'))",zeroSkip));
+assert.equal(skipRec.side,'skip');assert.equal(skipRec.quantity,0);assert.equal(skipRec.net,0);assert.equal(skipRec.cost,0);assert.equal(skipRec.decisionTime,600);
+assert.ok(dock.includes('id="dynSkip"')&&dock.includes('id="dynQuickNext"'));assert.ok(js.includes("dailySource.filter(l=>l.side!=='skip')"));console.log('Manual skip only while flat, zero fees/P&L, separate skip count and quick next PASS');
