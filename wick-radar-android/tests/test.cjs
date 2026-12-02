@@ -92,3 +92,18 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.throws(()=>latestOfficialDate([{...row,Transaction:'0'}],today));
  console.log('9 independent official latest-session reference assertions passed (synthetic)');
 }
+
+
+{
+ const {normalize}=require('../app/src/main/assets/radar.js');
+ const master=Array.from({length:1000},(_,i)=>({'公司代號':String(1000+i)}));
+ for(const market of ['tse','otc']){
+  const rows=master.map(x=>market==='tse'?{Date:'20261201',Code:x['公司代號'],Name:'fixture',OpeningPrice:'10',HighestPrice:'11',LowestPrice:'9',ClosingPrice:'10.5',TradeVolume:'1000000'}:{Date:'20261201',SecuritiesCompanyCode:x['公司代號'],CompanyName:'fixture',Open:'10',High:'11',Low:'9',Close:'10.5',TradingShares:'1000000'});
+  assert.equal(normalize(rows,master,market).rows.length,1000);
+  assert.equal(normalize(rows.slice(0,900),master,market).rows.length,900);
+  assert.throws(()=>normalize(rows.slice(0,899),master,market),/覆蓋不足90%/);
+  assert.throws(()=>normalize(rows.slice(0,101),master,market),/覆蓋不足90%/);
+  assert.throws(()=>normalize([...rows.slice(0,899),rows[0]],master,market),/覆蓋不足90%/);
+ }
+ console.log('10 ordinary-share coverage regression assertions passed (synthetic)');
+}
