@@ -17,10 +17,27 @@ holdings={
 locks={}
 guard=threading.Lock()
 def fmt(value):
- s=re.sub(r'\D','',str(value))
- if len(s)==7:s=str(int(s[:3])+1911)+s[3:]
- if len(s)!=8:raise ValueError('invalid date')
- return datetime.strptime(s,'%Y%m%d').strftime('%Y%m%d')
+ s=str(value).strip()
+ compact=re.fullmatch(r'([0-9]{3}|[0-9]{4})([0-9]{2})([0-9]{2})',s)
+ separated=re.fullmatch(r'([0-9]{3}|[0-9]{4})([./-])([0-9]{1,2})\2([0-9]{1,2})',s)
+ if compact:y,m,d=compact.groups()
+ elif separated:y,_,m,d=separated.groups()
+ else:raise ValueError('invalid date format')
+ year=int(y)+(1911 if len(y)==3 else 0)
+ if not 2000<=year<=2099:raise ValueError('invalid date year')
+ return datetime(year,int(m),int(d)).strftime('%Y%m%d')
+def latest_feed_date(rows,name):
+ if not isinstance(rows,list) or not rows:raise ValueError(name+' empty or invalid feed')
+ dates=[]
+ for i,row in enumerate(rows):
+  try:dates.append(fmt(row['Date']))
+  except (ValueError,KeyError,TypeError) as exc:raise ValueError(name+' invalid Date at row '+str(i+1)) from exc
+ return max(dates)
+def date_gate(target,a,b,today):
+ # Log observed dates before rejecting; do not substitute a newer stock feed
+ # for the independent market-wide reference or silently accept a stale one.
+ print('Observed official dates: FMTQIK='+target+' TWSE='+a+' TPEx='+b+' Taipei='+today,flush=True)
+ if target>today or max(a,b)>target:raise ValueError('Market reference and stock feed dates disagree; no latest-session acceptance')
 def sessions(rows,d):
  return sorted({fmt(r[0]) for r in rows if fmt(r[0])<=d},reverse=True)[:3]
 def retryable(e):
@@ -74,7 +91,24 @@ def main():
   assert not retryable(urllib.error.HTTPError('',429,'',{},None))
   assert not retryable(urllib.error.HTTPError('',403,'',{},None))
   assert retryable(urllib.error.HTTPError('',520,'',{},None))
-  print('9 calendar and retry-policy assertions passed')
+  assert fmt('115/12/2')=='20261202'
+  assert fmt('2024-02-29')=='20240229'
+  assert fmt('2026.12.02')=='20261202'
+  for malformed in ('prefix20261202','2026/12-02','20260229','20261131','19991231','202612020',''):
+   try:fmt(malformed)
+   except ValueError:pass
+   else:raise AssertionError('accepted malformed date')
+  assert latest_feed_date([{'Date':'1151201'},{'Date':'2026/12/02'}],'fixture')=='20261202'
+  for malformed in ([],[{'Date':'2026/11/31'}],[{}]):
+   try:latest_feed_date(malformed,'fixture')
+   except ValueError:pass
+   else:raise AssertionError('accepted malformed feed')
+  date_gate('20261202','20261201','20261202','20261202')
+  for values in (('20261201','20261202','20261201','20261202'),('20261201','20261201','20261202','20261202'),('20261203','20261202','20261202','20261202')):
+   try:date_gate(*values)
+   except ValueError:pass
+   else:raise AssertionError('accepted inconsistent or future dates')
+  print('9 original + 18 strict date, feed and gate assertions passed (synthetic)')
   return
  if '--holdings' in sys.argv:required(holdings);return
  if '--chips' not in sys.argv and '--optional' not in sys.argv:
@@ -82,11 +116,12 @@ def main():
   fallback=root/'tse_dated.json'
   fallback.unlink(missing_ok=True)
   def latest(k):
-   return max(fmt(x['Date']) for x in json.loads((root/(k+'.json')).read_bytes()))
+   return latest_feed_date(json.loads((root/(k+'.json')).read_bytes()),k)
   a,b=latest('tse_quote'),latest('otc_quote')
   today=datetime.now(ZoneInfo('Asia/Taipei')).strftime('%Y%m%d')
   target=latest('market_reference')
-  if target>today or max(a,b)>target:sys.exit('Market reference and stock feed dates disagree; no latest-session acceptance')
+  try:date_gate(target,a,b,today)
+  except ValueError as exc:sys.exit(str(exc))
   print('Independent official FMTQIK latest published date',target,'TWSE',a,'TPEx',b,flush=True)
   if a<target:
    print('TWSE OpenAPI lag',a,'official market reference',target,'request dated official report',flush=True)
