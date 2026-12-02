@@ -22,3 +22,18 @@ assert.equal(dyn("dynEligible({step:1,bars:bars.filter(b=>b.m!==600)})"),false);
 assert.equal(dyn("dynEligible({step:5,bars})"),false);
 assert.equal(vm.runInContext('DYN_INTERVAL',dc),5000);
 assert.ok(html.includes('id="dynNext"'));console.log('Dynamic replay: 5-second interval, 5-lot long/short fees, no future bars, strict minute completeness PASS');
+
+const vc=vm.createContext({});
+vm.runInContext(js.slice(js.indexOf('function dynDefaultView('),js.indexOf('let dynView=')),vc);
+const view=(expr)=>JSON.parse(vm.runInContext('JSON.stringify('+expr+')',vc));
+assert.deepEqual(view("dynBounds(100,dynDefaultView('1'))"),{start:48,end:100,count:52});
+assert.deepEqual(view("dynBounds(101,dynDefaultView('1'))"),{start:49,end:101,count:52});
+assert.deepEqual(view("dynZoomView(100,dynDefaultView('1'),2)"),{count:26,end:100,follow:true});
+assert.deepEqual(view("dynZoomView(100,dynDefaultView('1'),100)"),{count:8,end:100,follow:true});
+assert.deepEqual(view("dynPanView(100,dynDefaultView('1'),20)"),{count:52,end:80,follow:false});
+assert.deepEqual(view("dynBounds(101,{count:52,end:80,follow:false})"),{start:28,end:80,count:52});
+assert.deepEqual(view("dynPanView(100,{count:52,end:80,follow:false},-50)"),{count:52,end:100,follow:true});
+assert.deepEqual(view("dynBounds(3,dynDefaultView('1'))"),{start:0,end:3,count:3});
+assert.ok(html.includes('id="dynEntryPrice"')&&html.includes('id="dynExitPrice"')&&html.includes('id="dynQuote"'));
+assert.ok(js.includes("dynCanvas.addEventListener('pointermove'")&&js.includes('priceLine(price,liveColor)')&&js.includes('all.slice(view.start,view.end)'));
+console.log('Dynamic viewport zoom/pan/live-follow, latest quote and entry/exit price UI PASS');
