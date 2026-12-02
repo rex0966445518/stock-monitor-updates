@@ -68,9 +68,34 @@ function latestOfficialDate(raw,today){
 let calendarCache=new Map();
 function calendar(d){if(!calendarCache.has(d))calendarCache.set(d,loadCalendar(d).catch(e=>{calendarCache.delete(d);throw e}));return calendarCache.get(d)}
 async function loadCalendar(d){let out=[];for(let q of [d,daysBack(d.slice(0,6)+'01',1)]){let j=await json('https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='+q);out.push(...(j.data||[]).map(x=>date(x[0])).filter(x=>x&&x<=d));if(new Set(out).size>=3)break}out=[...new Set(out)].sort().reverse();if(out[0]!==d||out.length<3)throw Error('交易日曆不足');return out.slice(0,3)}
-function table(j,kind,m,d){for(let t of j.tables||[j]){if(d&&date(t.date??j.date)!==d)continue;let f=t.fields||[],r=t.data||[],ci=f.findIndex(x=>/代號|代碼/.test(x));if(ci<0||!r.length)continue;let out={};if(kind==='foreign'){let i=f.findIndex(x=>/外.*資.*買賣超/.test(x)&&(/不含.*自營商/.test(x)||!/自營商/.test(x)));if(i<0&&m==='otc'&&[24,25].includes(f.length)&&/買賣超/.test(f[4])){let valid=r.filter(x=>[4,7,10,13,16,19,22,23].every(k=>n(x[k])!==null));if(valid.length>100&&valid.every(x=>n(x[4])+n(x[7])===n(x[10])&&n(x[16])+n(x[19])===n(x[22])&&n(x[4])+n(x[13])+n(x[22])===n(x[23])))i=4}if(i<0)continue;for(let x of r){let v=n(x[i]);if(v!==null)out[String(x[ci]).trim()]=v}}
- else {let p=f.map((x,i)=>/前日餘額|前餘額|昨餘額/.test(x)?i:-1).filter(i=>i>=0),a=f.map((x,i)=>/今日餘額|今餘額/.test(x)?i:-1).filter(i=>i>=0);if(p.length!==2||a.length!==2)continue;for(let x of r){let z=[p[0],a[0],p[1],a[1]].map(i=>n(x[i]));if(z.every(v=>v!==null))out[String(x[ci]).trim()]={margin:z[1]-z[0],short:z[3]-z[2]}}}
- if(Object.keys(out).length>100)return out}throw Error(kind+' 欄位未驗證')}
+// Foreign flows are signed integer shares; credit balances are nonnegative
+// integer lots. Reject conflicts instead of allowing a later duplicate to win.
+function putChip(out,bad,code,value){
+ if(!/^\d{4}$/.test(code)||bad.has(code))return;
+ if(Object.prototype.hasOwnProperty.call(out,code)&&JSON.stringify(out[code])!==JSON.stringify(value)){delete out[code];bad.add(code);return}
+ out[code]=value;
+}
+function table(j,kind,m,d){
+ for(let t of j.tables||[j]){
+  if(d&&date(t.date??j.date)!==d)continue;
+  let f=t.fields||[],r=t.data||[],ci=f.findIndex(x=>/代號|代碼/.test(x));if(ci<0||!r.length)continue;
+  let out={},bad=new Set();
+  if(kind==='foreign'){
+   let i=f.findIndex(x=>/外.*資.*買賣超/.test(x)&&(/不含.*自營商/.test(x)||!/自營商/.test(x)));
+   if(i<0&&m==='otc'&&[24,25].includes(f.length)&&/買賣超/.test(f[4])){
+    let valid=r.filter(x=>[4,7,10,13,16,19,22,23].every(k=>Number.isSafeInteger(n(x[k]))));
+    if(valid.length>100&&valid.every(x=>n(x[4])+n(x[7])===n(x[10])&&n(x[16])+n(x[19])===n(x[22])&&n(x[4])+n(x[13])+n(x[22])===n(x[23])))i=4;
+   }
+   if(i<0)continue;
+   for(let x of r){let v=n(x[i]);if(Number.isSafeInteger(v))putChip(out,bad,String(x[ci]??'').trim(),v)}
+  }else{
+   let p=f.map((x,i)=>/前日餘額|前餘額|昨餘額/.test(x)?i:-1).filter(i=>i>=0),a=f.map((x,i)=>/今日餘額|今餘額/.test(x)?i:-1).filter(i=>i>=0);if(p.length!==2||a.length!==2)continue;
+   for(let x of r){let z=[p[0],a[0],p[1],a[1]].map(i=>n(x[i]));if(z.every(v=>Number.isSafeInteger(v)&&v>=0))putChip(out,bad,String(x[ci]??'').trim(),{margin:z[1]-z[0],short:z[3]-z[2]})}
+  }
+  if(Object.keys(out).length>100)return out;
+ }
+ throw Error(kind+' 欄位未驗證');
+}
 async function foreignDay(m,d){let u=m==='tse'?'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&selectType=ALLBUT0999&date='+d:'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&id=&response=json&date='+encodeURIComponent((Number(d.slice(0,4))-1911)+'/'+d.slice(4,6)+'/'+d.slice(6));let j=await json(u);if(j.date&&date(j.date)!==d)throw Error('日期不符');return table(j,'foreign',m,d)}
 function tseMargin(j,d){
  if(!j||typeof j!=='object')throw Error('上市資券格式未驗證');
@@ -82,13 +107,13 @@ function otcMargin(a,d){
  if(!Array.isArray(a))throw Error('上櫃資券格式未驗證');
  const dates=[...new Set(a.map(x=>date(x?.Date)).filter(Boolean))].sort();
  if(!dates.includes(d))throw Error('上櫃資券日期不符：要求 '+d+'，實際 '+(dates.join('、')||'缺日期')+'；禁止使用舊資料');
- let mm={};
+ let mm={},bad=new Set();
  for(let x of a){
   if(date(x?.Date)!==d)continue;
   let code=String(x.SecuritiesCompanyCode??'').trim();
   if(!/^\d{4}$/.test(code))continue;
   let v=['MarginPurchaseBalancePreviousDay','MarginPurchaseBalance','ShortSaleBalancePreviousDay','ShortSaleBalance'].map(k=>n(x[k]));
-  if(v.every(z=>z!==null&&Number.isFinite(z)&&z>=0))mm[code]={margin:v[1]-v[0],short:v[3]-v[2]};
+  if(v.every(z=>Number.isSafeInteger(z)&&z>=0))putChip(mm,bad,code,{margin:v[1]-v[0],short:v[3]-v[2]});
  }
  if(Object.keys(mm).length<100)throw Error('上櫃資券 '+d+' 欄位或有效筆數不足：'+Object.keys(mm).length+'；本日資料未驗證');
  return mm;
