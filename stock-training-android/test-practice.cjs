@@ -80,3 +80,16 @@ clearConfirm=true;clearFail=true;vm.runInContext('dynClearToday()',cc);assert.eq
 clearFail=false;vm.runInContext('dynClearToday()',cc);assert.equal(vm.runInContext('dynLogs.length',cc),2);assert.equal(clearWrites.length,1);assert.equal(clearWrites[0][0],'stock-training-dynamic-v1');assert.deepEqual(clearWrites[0][1].map(x=>x.net),[30,40]);assert.equal(clearRefresh,1);
 vm.runInContext('dynClearToday()',cc);assert.equal(clearWrites.length,1);
 assert.ok(html.indexOf('id="dynClearToday"')>html.indexOf('id="archiveExport"')&&html.indexOf('id="dynClearToday"')<html.indexOf('</main>'));console.log('Taipei-day selective clear, cancellation, storage failure, historical retention and bottom button PASS');
+
+const fav=vm.createContext({});
+vm.runInContext(js.slice(js.indexOf('const fgDate='),js.indexOf('const fgToday=')),fav);
+const fv=expr=>JSON.parse(vm.runInContext('JSON.stringify('+expr+')',fav));
+assert.deepEqual(fv("fgSymbols('2454, 2327，00631l\\n2454')"),['2454','2327','00631L']);
+assert.throws(()=>fv("fgSymbols('abc')"),/股號/);
+assert.equal(fv("fgMonth('2026-01-31',1)"),'2026-02-28');
+assert.equal(fv("fgRangeOK('2026-09-01','2026-12-01','2026-12-02')"),true);
+assert.equal(fv("fgRangeOK('2026-08-31','2026-12-01','2026-12-02')"),false);
+assert.equal(fv("fgRangeOK('2026-09-02','2026-12-02','2026-12-02')"),false);
+assert.deepEqual(fv("fgBatches('2026-11-01','2026-11-10')"),[['2026-11-01','2026-11-07'],['2026-11-08','2026-11-10']]);
+assert.equal(fv("fgBatches('2026-09-01','2026-12-01').length"),14);
+assert.ok(html.includes('id="fgCustom"')&&html.includes('id="customOnly"')&&html.includes('id="fgMonth3"'));console.log('Custom symbols, deduplication, calendar month boundary, nonoverlapping seven-day download batches PASS');

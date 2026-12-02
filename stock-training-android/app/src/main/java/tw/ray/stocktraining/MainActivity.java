@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
     Uri u=r.getUrl();
     if(!"https".equals(u.getScheme())||!HOST.equals(u.getHost())||!"GET".equals(r.getMethod()))return response(403,"Forbidden","{}");
     if("/index.html".equals(u.getPath()))try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(IOException e){return response(500,"Asset error","{}");}
-    if(u.getPath()!=null&&u.getPath().matches("/fugle/candles/[0-9A-Z]{4,8}"))return fugle(r);
+    if(u.getPath()!=null&&u.getPath().matches("/fugle/(candles|ticker)/[0-9A-Z]{4,8}"))return fugle(r);
     return response(404,"Not found","{}");
    }
   });
@@ -53,8 +53,9 @@ public class MainActivity extends Activity {
    for(Map.Entry<String,String> h:r.getRequestHeaders().entrySet())if("X-API-KEY".equalsIgnoreCase(h.getKey()))key=h.getValue();
    if(key==null||key.trim().isEmpty()||key.length()>4096)return response(401,"Missing key","{}");
    String symbol=u.getLastPathSegment(),q=u.getEncodedQuery();
-   if(q==null||q.length()>1500)return response(400,"Invalid query","{}");
-   URL url=new URL("https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/"+symbol+"?"+q);
+   boolean ticker=u.getPath().startsWith("/fugle/ticker/");
+   if(!ticker&&(q==null||q.length()>1500))return response(400,"Invalid query","{}");
+   URL url=new URL("https://api.fugle.tw/marketdata/v1.0/stock/"+(ticker?"intraday/ticker/"+symbol:"historical/candles/"+symbol+"?"+q));
    c=(HttpsURLConnection)url.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setUseCaches(false);c.setRequestProperty("X-API-KEY",key);c.setRequestProperty("Accept","application/json");
    int status=c.getResponseCode();if(status>=300&&status<400)return response(502,"Unexpected redirect","{}");
    if(status<200||status>=600)return response(502,"Invalid status","{}");
