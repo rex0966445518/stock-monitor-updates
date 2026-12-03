@@ -1,0 +1,51 @@
+{
+  "as_of": "2026-12-04T06:44:53+08:00",
+  "round": 37,
+  "new_daily_rows": 0,
+  "existing_daily_rows_revalidated_structure": 2500,
+  "daily_rows_per_symbol": 250,
+  "core_symbols": [
+    "2454",
+    "3661",
+    "3711",
+    "2408",
+    "2449",
+    "2327",
+    "6770",
+    "00631L",
+    "2886",
+    "2880"
+  ],
+  "duplicate_rows": 0,
+  "ohlcv_structure_errors": 0,
+  "chronological_order_errors": 0,
+  "archive_exact_match": 2438,
+  "import_blob_sha": "ccf4c5f40c3987ca7414f8b5f89f0cd6445c6300",
+  "archive_blob_sha": "cf5f26200def75a3add0ff397c94789069260185",
+  "previous_audit_blob_sha": "6a550fb4eff2cb1d6667ce618a15c114b7c0b9cf",
+  "complete_minute_days_verified": 0,
+  "derived_5minute_days": 0,
+  "available_intraday_questions": 0,
+  "minute_sources": {
+    "fugle": "Environment variable absent; DNS failed; authenticated call not attempted.",
+    "yahoo": "DNS failed.",
+    "finmind": "DNS failed.",
+    "twse": "DNS failed and direct official endpoints inaccessible via web retrieval.",
+    "shioaji": {
+      "status": "New candidate; SDK absent and standard named credentials absent in current environment; no authenticated request made.",
+      "source": "https://sinotrade.github.io/zh/tutor/market_data/historical/",
+      "limits": "https://sinotrade.github.io/zh/tutor/limit/",
+      "max_query_days": 30,
+      "documented_daily_quota_no_api_trades": "500 MB",
+      "next_test": "Authorized account only; test 2454 on 2026-12-03, reconcile time, lots versus shares, opening/closing and missing bars before acceptance."
+    }
+  },
+  "original_core_daily_history_csv": "Not found in title search",
+  "v03_html": "Library search returned import rules: bar-end times, share volumes, daily CSV lacks time; daily bars not intraday questions.",
+  "notes": [
+    "No market data added. No synthetic bars. No APK changes.",
+    "Prior calendar audit read, not independently rerun.",
+    "Existing archive compared exactly to import rows, not an independent exchange source.",
+    "No secrets accessed or printed."
+  ]
+}
