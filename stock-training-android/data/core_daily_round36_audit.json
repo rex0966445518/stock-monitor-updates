@@ -1,0 +1,117 @@
+{
+  "as_of": "2026-12-04T05:41:13+08:00",
+  "round": 36,
+  "new_daily_rows": 0,
+  "existing_daily_rows_revalidated_structure": 2500,
+  "core_symbols": [
+    "2454",
+    "3661",
+    "3711",
+    "2408",
+    "2449",
+    "2327",
+    "6770",
+    "00631L",
+    "2886",
+    "2880"
+  ],
+  "daily_rows_per_symbol": 250,
+  "complete_minute_days_per_symbol": 0,
+  "derived_5minute_days": 0,
+  "available_intraday_questions": 0,
+  "duplicate_rows": 0,
+  "ohlcv_structure_errors": 0,
+  "chronological_order_errors": 0,
+  "archive_exact_match": 2438,
+  "round35_exact_match": 84,
+  "import_blob_sha": "ccf4c5f40c3987ca7414f8b5f89f0cd6445c6300",
+  "calendar": {
+    "first_date_normal": "2025-11-21",
+    "first_date_00631L": "2025-11-17",
+    "last_date": "2026-12-03",
+    "unexpected_missing_dates": [],
+    "method": "Weekdays less published holidays, confirmed typhoon closures and ETF suspension; 2025-12-25 national holiday checked against DGPA; 2025 TWSE calendar direct retrieval unavailable.",
+    "sources": [
+      "https://www.twse.com.tw/holidaySchedule/holidaySchedule?queryYear=91&response=html",
+      "https://www.dgpa.gov.tw/information?pid=12574&uid=83"
+    ],
+    "exceptions": [
+      {
+        "dates": [
+          "2026-07-10"
+        ],
+        "reason": "typhoon market closure",
+        "source": "https://www.cna.com.tw/news/afe/202607090360.aspx"
+      },
+      {
+        "dates": [
+          "2026-10-23"
+        ],
+        "reason": "typhoon market closure",
+        "source": "https://www.cna.com.tw/news/afe/202610220388.aspx"
+      },
+      {
+        "symbol": "00631L",
+        "dates": [
+          "2026-03-25",
+          "2026-03-26",
+          "2026-03-27",
+          "2026-03-30"
+        ],
+        "reason": "22:1 split; trading resumed 2026-03-31",
+        "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260326&fund=00631L&seq=2&type=all"
+      }
+    ]
+  },
+  "source_sample_recheck": {
+    "matched": 31,
+    "total": 31,
+    "dates": [
+      "2025-11-17",
+      "2025-11-21",
+      "2026-03-31",
+      "2026-12-03"
+    ],
+    "source_repo": "joy40217/TWSE-daily",
+    "source_ref": "c764ed0465d189ef8921f31ad8c24fe186fb8823",
+    "fields": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume",
+      "turnover"
+    ],
+    "source_blob_shas": [
+      "826b80128e8ea6b9dfd7a51f66cf2090e5801a2b",
+      "9a72c3003255f1da91bbf3f7d1cf28709dbda3eb",
+      "d23f4de7f034e848070e9ba7c6f39bc0201df785",
+      "c5d5c8922cf8e63ba548c8bb2d0fdbebdb9a1b21"
+    ],
+    "limitation": "Same archive, not independent exchange cross-check."
+  },
+  "minute_sources": {
+    "fugle": "FUGLE_API_KEY not configured in runtime; DNS failed; no authenticated request attempted.",
+    "yahoo_finance": "DNS failed",
+    "finmind": "DNS failed; KBar sponsor only",
+    "snowyowl": "Authorization not verified",
+    "twse": "DNS failed",
+    "alternative": {
+      "repo": "voidful/tw_stocker",
+      "samples": [
+        "2454",
+        "2327",
+        "00631L"
+      ],
+      "observed": "2024-02 5-minute interval, first bar zero volume; unsuitable for 1-minute coverage; license/source quality not independently established."
+    }
+  },
+  "v03_html": "Library found; end timestamp and share volume format confirmed",
+  "original_core_daily_history_csv": "not found",
+  "notes": [
+    "No market data added or modified.",
+    "No synthetic minutes.",
+    "For split-day previous close reference, use known corporate action as-of that date; retain raw unadjusted values.",
+    "FinMind documentation notes possible delayed close 13:33; V0.3 currently excludes beyond 13:30; do not count these as valid until verified and importer supports them."
+  ]
+}
