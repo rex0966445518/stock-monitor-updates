@@ -1,0 +1,7 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'tw.rex.stockfloat.preview'
+ compileSdk 34
+ defaultConfig { applicationId 'tw.rex.stockfloat.preview'; minSdk 26; targetSdk 34; versionCode 15; versionName '1.0.14-preview' }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
