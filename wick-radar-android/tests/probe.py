@@ -181,5 +181,27 @@ def main():
   for m in ('tse','otc'):sources[m+'_foreign'+('_'+day if i else '')]=foreign(m,day)
  (root/'dates.json').write_text(json.dumps(dates))
  required(sources,partial_diagnostics=True)
+ # Discovery only: distinguish the ownership percentage feed from daily net
+ # purchases. Never allow these unvalidated responses into the scan or gate.
+ candidates={
+  'tse_ownership_candidate':'https://www.twse.com.tw/rwd/zh/fund/MI_QFIIS?response=json&selectType=ALLBUT0999&date='+d,
+  'otc_ownership_candidate':'https://www.tpex.org.tw/openapi/v1/tpex_3insti_qfii',
+ }
+ for name,url in candidates.items():
+  print('OWNERSHIP DISCOVERY ONLY; expected session '+d+'; '+name,flush=True)
+  if not fetch((name,url)):
+   print('OWNERSHIP candidate unavailable; not accepted',flush=True)
+   continue
+  raw=json.loads((root/(name+'.json')).read_bytes())
+  if isinstance(raw,dict):
+   rows=raw.get('data')
+   print('OWNERSHIP report metadata',json.dumps({k:raw.get(k) for k in ('stat','date','title','fields')},ensure_ascii=False)[:3000],flush=True)
+   print('OWNERSHIP row count',len(rows) if isinstance(rows,list) else 0,'sample',json.dumps(rows[0] if isinstance(rows,list) and rows else None,ensure_ascii=False)[:1500],flush=True)
+  elif isinstance(raw,list):
+   dates=sorted({str(x.get('Date')) for x in raw if isinstance(x,dict) and 'Date' in x})
+   print('OWNERSHIP row count',len(raw),'observed Date values',dates[:10],'sample',json.dumps(raw[0] if raw else None,ensure_ascii=False)[:1500],flush=True)
+  else:
+   print('OWNERSHIP unknown response schema',flush=True)
+  print('OWNERSHIP not accepted: separate date, field, units, master coverage and duplicate checks required',flush=True)
  if '--optional' in sys.argv:required(holdings)
 if __name__=='__main__':main()
