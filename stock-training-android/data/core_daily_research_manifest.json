@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-12-03T18:43:35+08:00",
+  "as_of": "2026-12-03T19:45:15+08:00",
   "original_direct_rows": 62,
-  "new_archive_rows": 1618,
-  "combined_unique_daily_rows": 1680,
+  "new_archive_rows": 1698,
+  "combined_unique_daily_rows": 1760,
   "overlap_exact_matches": 58,
   "complete_minute_days": 0,
   "derived_5minute_days": 0,
@@ -11,18 +11,18 @@
   "source_commit": "d3410d333d3ded2eed4816fe4843420d486fb9fa",
   "official_endpoint": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
   "license_url": "https://data.gov.tw/license",
-  "retrieved_at": "2026-12-03T18:43:35+08:00",
+  "retrieved_at": "2026-12-03T19:45:15+08:00",
   "counts": {
-    "2327": 168,
-    "2408": 170,
-    "2449": 168,
-    "2454": 170,
-    "2880": 168,
-    "2886": 168,
-    "3661": 168,
-    "3711": 168,
-    "6770": 168,
-    "00631L": 164
+    "2327": 176,
+    "2408": 178,
+    "2449": 176,
+    "2454": 178,
+    "2880": 176,
+    "2886": 176,
+    "3661": 176,
+    "3711": 176,
+    "6770": 176,
+    "00631L": 172
   },
   "evidence": [
     {
@@ -816,8 +816,8 @@
     }
   ],
   "notes": "Source snapshots are third-party archived official OpenAPI records, not freshly retrieved from TWSE. All 70 selected rows checked for date, field mapping, positive integer shares and OHLC consistency; 12 overlap rows match direct official data in all five OHLCV fields. Archive checksum recorded as declared, not independently recomputed. Turnover and average unavailable in archive and intentionally blank. Keep original direct official CSV intact. For next rounds read core_daily_import.csv and merge unique symbol/date pairs; never treat daily rows as intraday questions. Round 9: accepted only archive days with all 10 valid OHLCV rows and no conflicts with saved rows; checksum is source-declared. No intraday additions. Round 10: accepted whole ten-symbol snapshots only, zero conflict policy; archive source declared checksum, not recomputed. Original V0.3 92 rows separately revalidated (50 approximate lot-converted volumes,42 shares), not added by default. No complete minute days. FUGLE_API_KEY not configured locally; SnowyOwl requires login. Data only; no APK rebuild. Round 11: rechecked existing CSV structure and unique symbol/date keys; archive snapshots accepted only with ten valid rows and zero overlaps conflicting; checksums source-declared. No minute additions; local FUGLE_API_KEY unavailable, Yahoo/FinMind/TWSE direct DNS failed. No APK rebuild. Round 12: revalidated existing import CSV keys/OHLCV and original V0.3 HTML embedded 92 rows (unique, structurally valid); original standalone CSV not located. FUGLE_API_KEY absent; TWSE/Yahoo/Hugging Face connection failed locally. Archive checksum source-declared only; cumulative archive CSV synchronized to import. No minute additions, no APK rebuild. Round 13: original V0.3 HTML embedded 92 structurally valid unique OHLCV rows re-read; standalone original CSV not located. Existing direct and archive CSV exactly partition import. Source archive checksum recorded as declared, not independently recomputed. No FUGLE_API_KEY configured; Yahoo, FinMind, Hugging Face DNS failed locally. No minute additions; no APK rebuild. Fugle timestamps are interval starts, V0.3 import expects end times; future conversion must prevent lookahead. Round 14: read back existing 644 and new 120 rows; archive + direct exactly partition total 764. HTML embedded 92 structurally valid unique rows, standalone CSV not found. Source declared checksums recorded, not independently recomputed; no fresh direct TWSE comparison for 120 new rows. FUGLE_API_KEY absent; local direct DNS unavailable. No minute additions or APK rebuild. 2026-12-02 archive path returned 404. Retained original archive timestamps; this_round acquisition recorded at as_of. Round 15: five earliest available archive dates fetched; source checksum recorded as declared only; no direct TWSE cross-check; V0.3 HTML reread, standalone CSV not located. No minute data or APK rebuild. Round 16: second official-data archive joy40217/TWSE-daily, 30 matching OHLCV across three overlapping dates. 150 new rows with exact shares and turnover; average derived; no live exchange check. No minutes or APK rebuild. Round 17: verified prior import structure and unique keys; exact share OHLCV and turnover from pinned TWSE-daily files; accepted full ten-symbol dates only, average derived; no new direct official comparisons. FUGLE_API_KEY absent. No minute additions or APK rebuild. Round 18: prior CSVs read and exact partition checked; pinned third-party TWSE archive, exact share and turnover; no direct live cross-check. V0.3 HTML retrieved from library; original standalone CSV not found. FUGLE_API_KEY absent; local DNS failed. No minute additions or APK rebuild.",
-  "previous_combined_unique_daily_rows": 1604,
-  "this_round_new_archive_rows": 76,
+  "previous_combined_unique_daily_rows": 1680,
+  "this_round_new_archive_rows": 80,
   "this_round_errors": [],
   "round15": {
     "dates": [
@@ -1577,5 +1577,78 @@
       "policy": "Preserve actual unadjusted trades; do not fill suspension. Do not calculate ordinary returns across split without adjustment; mark price/volume discontinuity."
     },
     "initial_batch_note": "Four dates initially rejected due to 00631L absence; official suspension verified and nine other stocks accepted."
+  },
+  "round26": {
+    "retrieved_at": "2026-12-03T19:45:15+08:00",
+    "source_repo": "joy40217/TWSE-daily",
+    "source_commit": "66a50c44dad8bc032576e49427be0469f6ff2776",
+    "evidence": [
+      {
+        "date": "2026-03-23",
+        "source_blob_sha": "865a4381d172afeff9c2bc9e4fac667c92c1ebef",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-23.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-03-20",
+        "source_blob_sha": "1de4a2ec1ae2be610c3f7c2e5659fecc1bf44b83",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-20.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-03-19",
+        "source_blob_sha": "d53dd4c4ffd5c5620cfab1e2284d5df2835a4fc0",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-19.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-03-18",
+        "source_blob_sha": "6000428f41ee54f78505c7f3830cf80d6d8c7caf",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-18.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-03-17",
+        "source_blob_sha": "60882764d397250a941450edc36d5f970d4a8482",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-17.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-03-16",
+        "source_blob_sha": "f536e61bc5b64a99ee892552813e5f6b59cc2504",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-16.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-03-13",
+        "source_blob_sha": "af20005e5054bb8f44d5d237dbca75f861e32519",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-13.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-03-12",
+        "source_blob_sha": "d16f15b47e292ddbb1a32d1aee140adf0a9a8e69",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-12.csv",
+        "added": 10,
+        "overlap_matches": 0
+      }
+    ],
+    "errors": [],
+    "added": 80,
+    "baseline_validation": "1680 unique structurally valid rows; 1618 archive rows exactly match import",
+    "original_v03_html": "library search retrieved import rules",
+    "original_v03_csv": "not located",
+    "fugle_api_key_configured": false,
+    "direct_endpoints": "DNS resolution failed for Yahoo, FinMind, TWSE",
+    "independent_twse_comparison": "not available",
+    "minute_additions": 0,
+    "apk_rebuilt": false
   }
 }
