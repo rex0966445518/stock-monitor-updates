@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-12-04T02:41:11+08:00",
+  "as_of": "2026-12-04T03:37:23+08:00",
   "original_direct_rows": 62,
-  "new_archive_rows": 2274,
-  "combined_unique_daily_rows": 2336,
+  "new_archive_rows": 2354,
+  "combined_unique_daily_rows": 2416,
   "overlap_exact_matches": 58,
   "complete_minute_days": 0,
   "derived_5minute_days": 0,
@@ -13,16 +13,16 @@
   "license_url": "https://data.gov.tw/license",
   "retrieved_at": "2026-12-04T02:41:11+08:00",
   "counts": {
-    "2327": 234,
-    "2408": 234,
-    "2449": 234,
-    "2454": 234,
-    "2880": 234,
-    "2886": 234,
-    "3661": 234,
-    "3711": 234,
-    "6770": 234,
-    "00631L": 230
+    "2327": 242,
+    "2408": 242,
+    "2449": 242,
+    "2454": 242,
+    "2880": 242,
+    "2886": 242,
+    "3661": 242,
+    "3711": 242,
+    "6770": 242,
+    "00631L": 238
   },
   "evidence": [
     {
@@ -2197,6 +2197,100 @@
     "direct_endpoints": "local DNS resolution failed",
     "independent_twse_comparison": "unavailable for new archive data",
     "complete_minute_days": 0,
+    "apk_rebuilt": false
+  },
+  "round34": {
+    "source_repo": "joy40217/TWSE-daily",
+    "source_commit": "c764ed0465d189ef8921f31ad8c24fe186fb8823",
+    "retrieved_at": "2026-12-04T03:37:23+08:00",
+    "dates": [
+      {
+        "date": "2025-12-12",
+        "source_blob_sha": "badab8610b8ee64bbe21facb013dc5f583e8923c",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2025/2025-12-12.csv",
+        "added": 10,
+        "overlap_matches": 0,
+        "missing": [],
+        "invalid": []
+      },
+      {
+        "date": "2025-12-11",
+        "source_blob_sha": "b31b3ab21c16f058658088ed583c14829edebff3",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2025/2025-12-11.csv",
+        "added": 10,
+        "overlap_matches": 0,
+        "missing": [],
+        "invalid": []
+      },
+      {
+        "date": "2025-12-10",
+        "source_blob_sha": "ee9003bed2a0d47a05457035d801d853920f8be4",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2025/2025-12-10.csv",
+        "added": 10,
+        "overlap_matches": 0,
+        "missing": [],
+        "invalid": []
+      },
+      {
+        "date": "2025-12-09",
+        "source_blob_sha": "6f8a2a273978a3a4803e237bd903d77f3c3eb9cf",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2025/2025-12-09.csv",
+        "added": 10,
+        "overlap_matches": 0,
+        "missing": [],
+        "invalid": []
+      },
+      {
+        "date": "2025-12-08",
+        "source_blob_sha": "2852bba680e10a147d58cd6ea625f2624d3e1467",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2025/2025-12-08.csv",
+        "added": 10,
+        "overlap_matches": 0,
+        "missing": [],
+        "invalid": []
+      },
+      {
+        "date": "2025-12-05",
+        "source_blob_sha": "4ce8ff1283a6bee8d43208c1355250bf8101bdfe",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2025/2025-12-05.csv",
+        "added": 10,
+        "overlap_matches": 0,
+        "missing": [],
+        "invalid": []
+      },
+      {
+        "date": "2025-12-04",
+        "source_blob_sha": "0aaf4d3964aef3d20b309cdc5e0e1f06260e3044",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2025/2025-12-04.csv",
+        "added": 10,
+        "overlap_matches": 0,
+        "missing": [],
+        "invalid": []
+      },
+      {
+        "date": "2025-12-03",
+        "source_blob_sha": "070be6f66e32f616396c2d363cc04468d7809178",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2025/2025-12-03.csv",
+        "added": 10,
+        "overlap_matches": 0,
+        "missing": [],
+        "invalid": []
+      }
+    ],
+    "added": 80,
+    "errors": [],
+    "existing_rows_structural_checks": 2336,
+    "existing_archive_exact_matches": 2274,
+    "existing_direct_rows_retained": 62,
+    "coverage_caveat": "Distinct valid daily bars per stock; independent exchange calendar and prior source-by-source audit not completed.",
+    "original_v03_html": "library snippet confirmed import schema",
+    "original_v03_csv": "not located",
+    "fugle_api_key_configured": false,
+    "direct_endpoints": "DNS resolution failed for Fugle/Yahoo/FinMind/TWSE/raw.githubusercontent.com",
+    "independent_twse_comparison": "not available",
+    "complete_minute_days": 0,
+    "derived_5minute_days": 0,
+    "available_intraday_questions": 0,
     "apk_rebuilt": false
   }
 }
