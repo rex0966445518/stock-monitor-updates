@@ -142,7 +142,49 @@ function otcMargin(a,d){
  if(Object.keys(mm).length<100)throw Error('上櫃資券 '+d+' 欄位或有效筆數不足：'+Object.keys(mm).length+'；本日資料未驗證');
  return mm;
 }
-async function enrich(rows,m,d){if($('foreign').checked)try{let ds=await calendar(d),fs=[];for(let q of ds)fs.push(await foreignDay(m,q));for(let x of rows){let a=fs.map(f=>f[x.code]);if(a.every(v=>v!==undefined))x.foreign=a}log(m+' 外資 '+rows.filter(x=>x.foreign).length+' 檔')}catch(e){log(m+' 外資：'+e.message)}
+// Official combined foreign and mainland ownership; same-session ordinary shares only.
+function requireOwnership(ok,msg){if(!ok)throw Error(msg)}
+const ownershipFields=['證券代號','發行股數','全體外資及陸資持有股數','全體外資及陸資持股比率'];
+function ownership(raw,m,d,allowed){
+ requireOwnership(date(d)===d,'invalid expected session');
+ let entries;
+ if(m==='tse'){
+  requireOwnership(raw&&raw.stat==='OK'&&date(raw.date)===d,'TWSE ownership date/status mismatch');
+  requireOwnership(Array.isArray(raw.fields)&&Array.isArray(raw.data),'TWSE ownership schema');
+  requireOwnership(ownershipFields.every(k=>raw.fields.filter(f=>f===k).length===1),'TWSE ownership exact columns missing or ambiguous');
+  const ix=ownershipFields.map(k=>raw.fields.indexOf(k));
+  entries=raw.data.map(row=>{requireOwnership(Array.isArray(row)&&row.length>Math.max(...ix),'TWSE ownership malformed row');return ix.map(i=>row[i])});
+ }else{
+  requireOwnership(m==='otc'&&Array.isArray(raw)&&raw.length>0,'TPEx ownership schema');
+  requireOwnership(raw.every(row=>row&&date(row.Date)===d),'TPEx ownership mixed/stale/invalid dates');
+  entries=raw.map(row=>[row.SecuritiesCompanyCode,row.NumberOfSharesIssued,row['CurrentlySharesOC/FIHeld'],row['PercentageOfSharesOC/FMIHeld']]);
+ }
+ const out=new Map(),bad=new Set();
+ for(const [id,issuedRaw,heldRaw,pctRaw] of entries){
+  const code=String(id??'').trim();
+  if(!allowed.has(code)||bad.has(code))continue;
+  const issued=n(issuedRaw),held=n(heldRaw),p=String(pctRaw??'').trim();
+  const pct=(m==='otc'?/^(?:\d+)(?:\.\d+)?%$/:/^(?:\d+)(?:\.\d+)?$/).test(p)?n(p.replace(/%$/,'')):null;
+  // Published percentages are in percentage points; allow 0.01 point
+  // rounding/truncation, not a factor-of-100 or shares/lots mismatch.
+  const valid=Number.isSafeInteger(issued)&&issued>0&&Number.isSafeInteger(held)&&held>=0&&held<=issued&&pct!==null&&pct>=0&&pct<=100&&Math.abs(held/issued*100-pct)<=0.010000001;
+  const previous=out.get(code);
+  if(!valid||(previous&&(previous.issued!==issued||previous.held!==held||previous.pct!==pct))){out.delete(code);bad.add(code);continue}
+  out.set(code,{issued,held,pct});
+ }
+ return {out,bad};
+}
+function applyOwnership(rows,raw,m,d){
+ requireOwnership(rows.length>0&&rows.every(x=>x.d===d&&x.m===m),'ownership requires same-session market OHLCV');
+ const {out,bad}=ownership(raw,m,d,new Set(rows.map(x=>x.code)));
+ requireOwnership(out.size>=Math.ceil(rows.length*.9),'ownership coverage below 90%: '+out.size+'/'+rows.length);
+ for(const x of rows){const v=out.get(x.code);if(v){x.ownershipPct=v.pct;x.ownershipDate=d}else{delete x.ownershipPct;delete x.ownershipDate}}
+ return {out,bad};
+}
+function ownershipLimit(){const limits=[5,10,15].filter(k=>$('own'+k).checked);return limits.length?Math.min(...limits):null}
+function ownershipValue(x){return x.ownershipDate===x.d&&date(x.d)===x.d&&Number.isFinite(x.ownershipPct)&&x.ownershipPct>=0&&x.ownershipPct<=100?x.ownershipPct:undefined}
+async function ownershipDay(m,d){return json(m==='tse'?'https://www.twse.com.tw/rwd/zh/fund/MI_QFIIS?response=json&selectType=ALLBUT0999&date='+d:'https://www.tpex.org.tw/openapi/v1/tpex_3insti_qfii')}
+async function enrich(rows,m,d){if(ownershipLimit()!==null)try{const {out,bad}=applyOwnership(rows,await ownershipDay(m,d),m,d);log(m+' 外資及陸資持股 '+d+' '+out.size+'/'+rows.length+' 檔｜異常 '+bad.size)}catch(e){log(m+' 外資及陸資持股：'+e.message)}if($('foreign').checked)try{let ds=await calendar(d),fs=[];for(let q of ds)fs.push(await foreignDay(m,q));for(let x of rows){let a=fs.map(f=>f[x.code]);if(a.every(v=>v!==undefined))x.foreign=a}log(m+' 外資 '+rows.filter(x=>x.foreign).length+' 檔')}catch(e){log(m+' 外資：'+e.message)}
  if($('margin').checked||$('short').checked)try{let mm={};if(m==='tse'){let j=await json('https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+d);mm=tseMargin(j,d)}else{let a=await json('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance');mm=otcMargin(a,d)}for(let x of rows)if(mm[x.code])Object.assign(x,mm[x.code]);log(m+' 資券 '+rows.filter(x=>x.margin!==undefined).length+' 檔')}catch(e){log(m+' 資券：'+e.message)}}
 function csv(s){let out=[],r=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(q&&s[i+1]==='"'){v+='"';i++}else q=!q}else if(!q&&c===','){r.push(v);v=''}else if(!q&&c==='\n'){r.push(v.replace(/\r$/,''));out.push(r);r=[];v=''}else v+=c}if(v||r.length){r.push(v);out.push(r)}return out}
 function parseHoldings(raw){
@@ -205,14 +247,14 @@ async function holdings(rows){
  log('集保快取：'+(ds.map(d=>d+' '+origins[d]).join('；')||'無')+'；'+rows.filter(x=>x.big!==undefined).length+' 檔具有可比較兩期，缺少前一期不列入符合');
 }
 
-function options(){return {red:$('red').checked,green:$('green').checked,ratio:Number($('ratio').value)/100,multiple:Number($('multiple').value),volume:$('volume').checked,lots:Number($('lots').value),foreign:$('foreign').checked,big:$('big').checked,small:$('small').checked,short:$('short').checked,margin:$('margin').checked,bearClose:$('bearClose').checked,retreat:$('retreat').checked,lowZone:$('lowZone').checked,bearBody:$('bearBody').checked}}
+function options(){return {red:$('red').checked,green:$('green').checked,ratio:Number($('ratio').value)/100,multiple:Number($('multiple').value),volume:$('volume').checked,lots:Number($('lots').value),foreign:$('foreign').checked,ownershipLimit:ownershipLimit(),big:$('big').checked,small:$('small').checked,short:$('short').checked,margin:$('margin').checked,bearClose:$('bearClose').checked,retreat:$('retreat').checked,lowZone:$('lowZone').checked,bearBody:$('bearBody').checked}}
 function dailySignals(x){
  const valid=[x.o,x.h,x.l,x.c].every(v=>Number.isFinite(v)&&v>0)&&x.h>=Math.max(x.o,x.c)&&x.l<=Math.min(x.o,x.c);
  if(!valid)return {bearClose:null,retreat:null,lowZone:null,bearBody:null};
  const range=x.h-x.l;
  return {bearClose:x.c<x.o,retreat:(x.h-x.c)/x.h>=0.03-1e-12,lowZone:range>0?(x.c-x.l)/range<=0.2+1e-12:false,bearBody:range>0&&x.c<x.o?(x.o-x.c)/range>=0.5-1e-12:false};
 }
-function qualify(x,p){if(p.red||p.green){if(x.o===x.c||!(x.c>x.o?p.red:p.green)||!Number.isFinite(x.ratio)||x.ratio<p.ratio||!Number.isFinite(x.multiple)||x.multiple<p.multiple)return 'no';}if(p.volume&&x.v<=p.lots*1000)return 'no';let d=dailySignals(x);let rules=[[p.bearClose,d.bearClose??undefined,d.bearClose===true],[p.retreat,d.retreat??undefined,d.retreat===true],[p.lowZone,d.lowZone??undefined,d.lowZone===true],[p.bearBody,d.bearBody??undefined,d.bearBody===true],[p.foreign,x.foreign,x.foreign?.every(v=>v<0)],[p.big,x.big,x.big<0],[p.small,x.small,x.small>0],[p.short,x.short,x.short>0],[p.margin,x.margin,x.margin<0]];if(rules.some(([on,v,ok])=>on&&v!==undefined&&!ok))return 'no';return rules.some(([on,v])=>on&&v===undefined)?'missing':'yes'}
+function qualify(x,p){if(p.red||p.green){if(x.o===x.c||!(x.c>x.o?p.red:p.green)||!Number.isFinite(x.ratio)||x.ratio<p.ratio||!Number.isFinite(x.multiple)||x.multiple<p.multiple)return 'no';}if(p.volume&&x.v<=p.lots*1000)return 'no';let d=dailySignals(x),own=ownershipValue(x);let rules=[[p.ownershipLimit!=null,own,own<p.ownershipLimit],[p.bearClose,d.bearClose??undefined,d.bearClose===true],[p.retreat,d.retreat??undefined,d.retreat===true],[p.lowZone,d.lowZone??undefined,d.lowZone===true],[p.bearBody,d.bearBody??undefined,d.bearBody===true],[p.foreign,x.foreign,x.foreign?.every(v=>v<0)],[p.big,x.big,x.big<0],[p.small,x.small,x.small>0],[p.short,x.short,x.short>0],[p.margin,x.margin,x.margin<0]];if(rules.some(([on,v,ok])=>on&&v!==undefined&&!ok))return 'no';return rules.some(([on,v])=>on&&v===undefined)?'missing':'yes'}
 const WATCH_MAX=20;
 function save(){localStorage.setItem('watch',JSON.stringify(Object.fromEntries(Object.entries(watch).map(([k,{code,name,m,d,close}])=>[k,{code,name,m,d,close}]))))}
 function watchKey(x){return x.m+'_'+x.code}
@@ -250,7 +292,7 @@ function add(x,quiet=false){
 function element(tag,s){let e=document.createElement(tag);e.textContent=s;return e}
 function sortMatches(rows,p){return rows.sort((a,b)=>(p.red||p.green?b.ratio-a.ratio:0)||b.v-a.v||a.code.localeCompare(b.code))}
 function syncWick(){let on=$('red').checked||$('green').checked;$('ratio').disabled=!on;$('multiple').disabled=!on;$('wickHint').textContent=on?'已啟用長上影線門檻':'未勾選紅／綠 K：不限制 K 線型態或上影線'}
-function render(){let p=options(),root=$('results');root.replaceChildren();matches=sortMatches(all.filter(x=>qualify(x,p)==='yes'),p);let missing=all.filter(x=>qualify(x,p)==='missing').length;$('status').textContent='有效行情 '+all.length+' 檔｜符合 '+matches.length+'｜候選資料不足 '+missing+'｜日期 '+[...new Set(all.map(x=>x.d))].join('、')+'｜'+((p.red||p.green)?'上影線排序':'成交量排序')+(all.length&&new Set(all.map(x=>x.m)).size!==2?'；警告：僅單一市場最新行情':'')+(missing?'；缺資料時請一鍵更新＋掃描':'');for(let x of matches){let a=element('article',x.code+' '+x.name+' '+(x.c===x.o?'平K':x.c>x.o?'紅K':'綠K')+'｜上影 '+(x.ratio*100).toFixed(1)+'%｜'+Math.floor(x.v/1000)+' 張'+(x.holdingDates?'｜集保 '+x.holdingDates.join(' / ')+'（'+(x.holdingSources||[]).join(' / ')+'）｜大戶 '+x.big.toFixed(2)+'、散戶 '+x.small.toFixed(2)+' 百分點':''));let b=element('button','＋ 加入監控');b.dataset.watch=watchKey(x);b.onclick=()=>add(x);a.append(document.createElement('br'),b);root.append(a)}syncWatchButtons(true)}
+function render(){let p=options(),root=$('results');root.replaceChildren();matches=sortMatches(all.filter(x=>qualify(x,p)==='yes'),p);let missing=all.filter(x=>qualify(x,p)==='missing').length;$('status').textContent='有效行情 '+all.length+' 檔｜符合 '+matches.length+'｜候選資料不足 '+missing+'｜日期 '+[...new Set(all.map(x=>x.d))].join('、')+'｜'+((p.red||p.green)?'上影線排序':'成交量排序')+(all.length&&new Set(all.map(x=>x.m)).size!==2?'；警告：僅單一市場最新行情':'')+(missing?'；缺資料時請一鍵更新＋掃描':'');for(let x of matches){let a=element('article',x.code+' '+x.name+' '+(x.c===x.o?'平K':x.c>x.o?'紅K':'綠K')+'｜上影 '+(x.ratio*100).toFixed(1)+'%｜'+Math.floor(x.v/1000)+' 張'+(ownershipValue(x)!==undefined?'｜外資及陸資持股 '+x.ownershipPct.toFixed(2)+'%（'+x.ownershipDate+'）':'')+(x.holdingDates?'｜集保 '+x.holdingDates.join(' / ')+'（'+(x.holdingSources||[]).join(' / ')+'）｜大戶 '+x.big.toFixed(2)+'、散戶 '+x.small.toFixed(2)+' 百分點':''));let b=element('button','＋ 加入監控');b.dataset.watch=watchKey(x);b.onclick=()=>add(x);a.append(document.createElement('br'),b);root.append(a)}syncWatchButtons(true)}
 async function scan(){if(scanning)return;scanning=true;calendarCache.clear();$('scanBtn').disabled=true;$('log').textContent='';all=[];matches=[];$('results').replaceChildren();$('status').textContent='取得行情中';syncWatchButtons(true);try{let t=timeTaipei(),today=t.year+t.month+t.day,latest=latestOfficialDate(await json(dailyReferenceUrl),today);log('證交所 FMTQIK 最新已公布市場成交日期：'+latest);let results=await Promise.all(Object.keys(sources).map(async m=>{try{let s=sources[m],raw=await Promise.all([json(s.quote),json(s.master)]),v=normalize(...raw,m);log(m+' '+v.d+' 有效 '+v.rows.length+'/'+v.masterCount);return {m,...v,master:raw[1]}}catch(e){log(m+' 失敗：'+e.message);return null}}));let good=results.filter(Boolean);let tse=good.find(x=>x.m==='tse');if(good.some(g=>g.d>latest)){let observed=good.map(g=>g.d).sort().at(-1);if(observed>today)throw Error('行情日期超過今日，暫不掃描');log('市場 OpenAPI 落後 '+latest+'，核對證交所指定月市場成交報表 '+observed);latest=datedMarketReference(await json('https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='+observed),observed,today);log('指定月市場成交報表確認：'+latest);}if(tse&&tse.d<latest){try{log('上市 OpenAPI 尚停留 '+tse.d+'，嘗試證交所指定日 '+latest);let j=await json('https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&type=ALLBUT0999&date='+latest);let {value}=reconcileTse(j,latest,tse.master,tse.rows.length);Object.assign(tse,value);log('上市指定日官方行情 '+tse.d+' 有效 '+tse.rows.length+'/'+tse.masterCount)}catch(e){log('上市指定日備援失敗：'+e.message)}}if(!good.length)throw Error('兩個市場皆未取得');for(let g of good){if(g.d!==latest){log(g.m+' '+g.d+' 非官方最新已公布日期 '+latest+'，排除');continue}all.push(...g.rows);await enrich(g.rows,g.m,g.d)}if(!all.length)throw Error('兩市場皆未取得官方最新已公布日期 '+latest+'，禁止舊行情掃描');if(good.length!==2||good.some(g=>g.d!==latest))log('警告：全市場資料不完整');try{await holdings(all)}catch(e){log('集保：'+e.message)}render()}catch(e){$('status').textContent=e.message}finally{scanning=false;$('scanBtn').disabled=false;syncWatchButtons()}}
 const timeTaipei=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).reduce((a,b)=>(a[b.type]=b.value,a),{});
 function quoteFresh(x,t){let now=t.year+t.month+t.day,ts=String(x.t??'');if(String(x.d)!==now||!/^\d\d:\d\d:\d\d$/.test(ts))return false;let sec=s=>s.split(':').reduce((a,v)=>a*60+Number(v),0),delta=sec(t.hour+':'+t.minute+':'+t.second)-sec(ts);return delta>=0&&delta<=60&&ts>='09:00:00'&&ts<='13:30:00'&&t.hour+':'+t.minute+':'+t.second<='13:31:00'}
@@ -262,4 +304,4 @@ let lastWatchRender='';
 function renderWatch(){let root=$('watch');let fingerprint=JSON.stringify([liveWasRunning,watch]);if(fingerprint===lastWatchRender)return;lastWatchRender=fingerprint;root.replaceChildren();for(let [key,x] of Object.entries(watch)){let a=element('article',x.code+' '+x.name+'｜'+(x.status||'等待報價')+'｜價格 '+(x.price??'—')+'｜累計量 '+(x.vol??'—')+' 張｜'+(x.time??'—')+'｜均價 '+(x.avg??'—')+'｜開盤 '+(x.open??'—')+'｜觀察條件 '+(x.weak??'—'));let b=element('button','移除');b.disabled=liveWasRunning;b.onclick=()=>{if(liveWasRunning)return;let previous=watch[key];delete watch[key];try{save()}catch(e){watch[key]=previous;$('liveStatus').textContent='無法儲存清單';return}renderWatch();syncWatchButtons()};if(Array.isArray(x.signals)){let details=element('div','');for(let item of x.signals){let line=element('div',(item.state===1?'✓ ':item.state===0?'－ ':'? ')+item.label+(item.state===-1?'（資料不足）':''));line.className=item.state===1?'good':item.state===-1?'muted':'';details.append(line)}a.append(details)}a.append(document.createElement('br'),b);root.append(a)}}
 function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live'}
 if(typeof document!=='undefined'){$('red').onchange=syncWick;$('green').onchange=syncWick;syncWick();$('scanBtn').onclick=scan;$('apply').onclick=render;$('addAll').onclick=()=>{if(liveWasRunning||scanning)return;let count=0;for(const x of matches){if(Object.keys(watch).length>=WATCH_MAX)break;if(add(x,true))count++}$('addNotice').textContent='✓ 新增 '+count+' 檔；目前 '+Object.keys(watch).length+'/'+WATCH_MAX+' 檔';syncWatchButtons();renderWatch()};$('start').onclick=()=>{if(liveWasRunning)return;let rows=Object.values(watch);if(!rows.length||rows.length>WATCH_MAX){$('liveStatus').textContent='請保留1至20檔監控股';return}if(!Native.hasQuoteKey()){$('liveStatus').textContent='請先設定自己的富果免費 API 金鑰';return}Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
-if(typeof module!=='undefined')module.exports={datedMarketReference,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,fugleQuote,parseHoldings,holdingChange,sortMatches,archiveWeek,dailySignals,watchInsert,watchKey,WATCH_MAX};
+if(typeof module!=='undefined')module.exports={ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,fugleQuote,parseHoldings,holdingChange,sortMatches,archiveWeek,dailySignals,watchInsert,watchKey,WATCH_MAX};

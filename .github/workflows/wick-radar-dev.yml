@@ -79,7 +79,7 @@ jobs:
           sha256sum "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: wick-radar-2.0.0-dev16-test-apk
+          name: wick-radar-2.0.0-dev17-test-apk
           path: wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
@@ -93,7 +93,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: wick-radar-2.0.0-dev16-test-apk
+          name: wick-radar-2.0.0-dev17-test-apk
           path: smoke/app
       - uses: actions/download-artifact@v4
         with:
