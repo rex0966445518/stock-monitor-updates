@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-12-03T13:39:37+08:00",
+  "as_of": "2026-12-03T14:44:46+08:00",
   "original_direct_rows": 62,
-  "new_archive_rows": 1222,
-  "combined_unique_daily_rows": 1284,
+  "new_archive_rows": 1302,
+  "combined_unique_daily_rows": 1364,
   "overlap_exact_matches": 58,
   "complete_minute_days": 0,
   "derived_5minute_days": 0,
@@ -11,18 +11,18 @@
   "source_commit": "d3410d333d3ded2eed4816fe4843420d486fb9fa",
   "official_endpoint": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
   "license_url": "https://data.gov.tw/license",
-  "retrieved_at": "2026-12-03T13:39:37+08:00",
+  "retrieved_at": "2026-12-03T14:44:46+08:00",
   "counts": {
-    "2327": 128,
-    "2408": 130,
-    "2449": 128,
-    "2454": 130,
-    "2880": 128,
-    "2886": 128,
-    "3661": 128,
-    "3711": 128,
-    "6770": 128,
-    "00631L": 128
+    "2327": 136,
+    "2408": 138,
+    "2449": 136,
+    "2454": 138,
+    "2880": 136,
+    "2886": 136,
+    "3661": 136,
+    "3711": 136,
+    "6770": 136,
+    "00631L": 136
   },
   "evidence": [
     {
@@ -1178,6 +1178,81 @@
     "original_v03_csv": "not found",
     "fugle_api_key_configured": false,
     "direct_endpoints": "DNS resolution failed for FinMind and TWSE",
+    "independent_twse_comparison": "not available",
+    "minute_additions": 0,
+    "apk_rebuilt": false
+  },
+  "round21": {
+    "retrieved_at": "2026-12-03T14:44:46+08:00",
+    "source_repo": "joy40217/TWSE-daily",
+    "source_commit": "66a50c44dad8bc032576e49427be0469f6ff2776",
+    "received": 80,
+    "added": 80,
+    "overlaps": 0,
+    "evidence": [
+      {
+        "date": "2026-05-21",
+        "source_blob_sha": "898c175222d33f8bc6dd6c5b18856570f776783a",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-05-21.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-05-20",
+        "source_blob_sha": "11ec13e8dcb03004ca9bcccce83708a27f5fcac9",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-05-20.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-05-19",
+        "source_blob_sha": "a0eb85b03625961f4d9a10f8b557ab303f620642",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-05-19.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-05-18",
+        "source_blob_sha": "595b7ee23668cdcff7521e7e07991d9a1ca53fcc",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-05-18.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-05-15",
+        "source_blob_sha": "375d425fab028950cc6f25880ae2766feddb7106",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-05-15.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-05-14",
+        "source_blob_sha": "266bdf1cdf5b27b1c6d572c70c128832fac19e80",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-05-14.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-05-13",
+        "source_blob_sha": "314801dc34abbf7825b5daf9a8dc151a796011c5",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-05-13.csv",
+        "added": 10,
+        "overlap_matches": 0
+      },
+      {
+        "date": "2026-05-12",
+        "source_blob_sha": "bdc1b39a18d4822af7639f62727b0124308a89e2",
+        "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-05-12.csv",
+        "added": 10,
+        "overlap_matches": 0
+      }
+    ],
+    "errors": [],
+    "baseline_validation": "1284 structurally valid unique rows, all 1222 archive and 62 direct rows match import",
+    "original_v03_html": "library located; import rules read; embedded rows not counted",
+    "original_v03_csv": "not found",
+    "fugle_api_key_configured": false,
+    "direct_endpoints": "DNS resolution failed for Fugle, Yahoo, FinMind, TWSE",
     "independent_twse_comparison": "not available",
     "minute_additions": 0,
     "apk_rebuilt": false
