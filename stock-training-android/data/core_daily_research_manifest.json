@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-12-03T07:43:42+08:00",
+  "as_of": "2026-12-03T08:40:25+08:00",
   "original_direct_rows": 62,
-  "new_archive_rows": 702,
-  "combined_unique_daily_rows": 764,
+  "new_archive_rows": 752,
+  "combined_unique_daily_rows": 814,
   "overlap_exact_matches": 58,
   "complete_minute_days": 0,
   "derived_5minute_days": 0,
@@ -11,18 +11,18 @@
   "source_commit": "d3410d333d3ded2eed4816fe4843420d486fb9fa",
   "official_endpoint": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
   "license_url": "https://data.gov.tw/license",
-  "retrieved_at": "2026-12-03T07:43:42+08:00",
+  "retrieved_at": "2026-12-03T08:40:25+08:00",
   "counts": {
-    "2327": 76,
-    "2408": 78,
-    "2449": 76,
-    "2454": 78,
-    "2880": 76,
-    "2886": 76,
-    "3661": 76,
-    "3711": 76,
-    "6770": 76,
-    "00631L": 76
+    "2327": 81,
+    "2408": 83,
+    "2449": 81,
+    "2454": 83,
+    "2880": 81,
+    "2886": 81,
+    "3661": 81,
+    "3711": 81,
+    "6770": 81,
+    "00631L": 81
   },
   "evidence": [
     {
@@ -763,23 +763,87 @@
       "conflicts": [],
       "invalid": [],
       "added": 10
+    },
+    {
+      "date": "2026-07-27",
+      "source_blob_sha": "b57615cb8b6fb0637838ccedef786b12ead0ae12",
+      "source_declared_checksum": "3f94bbfc60f72d73c6091935ac71ad320ff6fbf6d6055f4291c6231351d3bd03",
+      "source_fetched_at": "2026-07-28T16:04:33.392690+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-07-28",
+      "source_blob_sha": "1d423d9367a69a7aa06fb2fc8d332f9b59d8b300",
+      "source_declared_checksum": "a0a7deee54e947cc6ce67c8532b2e7893eae24aa2948dbc8550e3c1a134d3dd1",
+      "source_fetched_at": "2026-07-29T15:48:45.198224+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-07-29",
+      "source_blob_sha": "27130c938e8753918c58ac0d0b03b595dfa8d10f",
+      "source_declared_checksum": "badc93d91348519882736bd70dd9318b305b44714930d5585dbd4839ce7496af",
+      "source_fetched_at": "2026-07-30T15:51:06.477199+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-07-30",
+      "source_blob_sha": "b3bf5717957a7a65097a1c7723936a25110d09bd",
+      "source_declared_checksum": "08c784988809d99c5f57eca3e62b7e3d048fd367f30827dee9e0b971f65b425a",
+      "source_fetched_at": "2026-07-31T16:00:47.911930+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
+    },
+    {
+      "date": "2026-07-31",
+      "source_blob_sha": "f5545be28cd7fc400c795ed167ec05f643cbfe77",
+      "source_declared_checksum": "1743e0b46cd3976a15bf56c96a063734fb9c44258346dd11c09935a623db7483",
+      "source_fetched_at": "2026-08-03T16:22:39.205968+00:00",
+      "overlap_matches": 0,
+      "conflicts": [],
+      "invalid": [],
+      "added": 10
     }
   ],
-  "notes": "Source snapshots are third-party archived official OpenAPI records, not freshly retrieved from TWSE. All 70 selected rows checked for date, field mapping, positive integer shares and OHLC consistency; 12 overlap rows match direct official data in all five OHLCV fields. Archive checksum recorded as declared, not independently recomputed. Turnover and average unavailable in archive and intentionally blank. Keep original direct official CSV intact. For next rounds read core_daily_import.csv and merge unique symbol/date pairs; never treat daily rows as intraday questions. Round 9: accepted only archive days with all 10 valid OHLCV rows and no conflicts with saved rows; checksum is source-declared. No intraday additions. Round 10: accepted whole ten-symbol snapshots only, zero conflict policy; archive source declared checksum, not recomputed. Original V0.3 92 rows separately revalidated (50 approximate lot-converted volumes,42 shares), not added by default. No complete minute days. FUGLE_API_KEY not configured locally; SnowyOwl requires login. Data only; no APK rebuild. Round 11: rechecked existing CSV structure and unique symbol/date keys; archive snapshots accepted only with ten valid rows and zero overlaps conflicting; checksums source-declared. No minute additions; local FUGLE_API_KEY unavailable, Yahoo/FinMind/TWSE direct DNS failed. No APK rebuild. Round 12: revalidated existing import CSV keys/OHLCV and original V0.3 HTML embedded 92 rows (unique, structurally valid); original standalone CSV not located. FUGLE_API_KEY absent; TWSE/Yahoo/Hugging Face connection failed locally. Archive checksum source-declared only; cumulative archive CSV synchronized to import. No minute additions, no APK rebuild. Round 13: original V0.3 HTML embedded 92 structurally valid unique OHLCV rows re-read; standalone original CSV not located. Existing direct and archive CSV exactly partition import. Source archive checksum recorded as declared, not independently recomputed. No FUGLE_API_KEY configured; Yahoo, FinMind, Hugging Face DNS failed locally. No minute additions; no APK rebuild. Fugle timestamps are interval starts, V0.3 import expects end times; future conversion must prevent lookahead. Round 14: read back existing 644 and new 120 rows; archive + direct exactly partition total 764. HTML embedded 92 structurally valid unique rows, standalone CSV not found. Source declared checksums recorded, not independently recomputed; no fresh direct TWSE comparison for 120 new rows. FUGLE_API_KEY absent; local direct DNS unavailable. No minute additions or APK rebuild. 2026-12-02 archive path returned 404. Retained original archive timestamps; this_round acquisition recorded at as_of.",
-  "previous_combined_unique_daily_rows": 644,
-  "this_round_new_archive_rows": 120,
-  "this_round_errors": [
-    {
-      "date": "2026-08-26",
-      "error": "GitHub archive file not found (404)"
-    },
-    {
-      "date": "2026-08-05",
-      "error": "GitHub archive file not found (404)"
-    },
-    {
-      "date": "2026-12-02",
-      "error": "GitHub archive file not found (404)"
-    }
-  ]
+  "notes": "Source snapshots are third-party archived official OpenAPI records, not freshly retrieved from TWSE. All 70 selected rows checked for date, field mapping, positive integer shares and OHLC consistency; 12 overlap rows match direct official data in all five OHLCV fields. Archive checksum recorded as declared, not independently recomputed. Turnover and average unavailable in archive and intentionally blank. Keep original direct official CSV intact. For next rounds read core_daily_import.csv and merge unique symbol/date pairs; never treat daily rows as intraday questions. Round 9: accepted only archive days with all 10 valid OHLCV rows and no conflicts with saved rows; checksum is source-declared. No intraday additions. Round 10: accepted whole ten-symbol snapshots only, zero conflict policy; archive source declared checksum, not recomputed. Original V0.3 92 rows separately revalidated (50 approximate lot-converted volumes,42 shares), not added by default. No complete minute days. FUGLE_API_KEY not configured locally; SnowyOwl requires login. Data only; no APK rebuild. Round 11: rechecked existing CSV structure and unique symbol/date keys; archive snapshots accepted only with ten valid rows and zero overlaps conflicting; checksums source-declared. No minute additions; local FUGLE_API_KEY unavailable, Yahoo/FinMind/TWSE direct DNS failed. No APK rebuild. Round 12: revalidated existing import CSV keys/OHLCV and original V0.3 HTML embedded 92 rows (unique, structurally valid); original standalone CSV not located. FUGLE_API_KEY absent; TWSE/Yahoo/Hugging Face connection failed locally. Archive checksum source-declared only; cumulative archive CSV synchronized to import. No minute additions, no APK rebuild. Round 13: original V0.3 HTML embedded 92 structurally valid unique OHLCV rows re-read; standalone original CSV not located. Existing direct and archive CSV exactly partition import. Source archive checksum recorded as declared, not independently recomputed. No FUGLE_API_KEY configured; Yahoo, FinMind, Hugging Face DNS failed locally. No minute additions; no APK rebuild. Fugle timestamps are interval starts, V0.3 import expects end times; future conversion must prevent lookahead. Round 14: read back existing 644 and new 120 rows; archive + direct exactly partition total 764. HTML embedded 92 structurally valid unique rows, standalone CSV not found. Source declared checksums recorded, not independently recomputed; no fresh direct TWSE comparison for 120 new rows. FUGLE_API_KEY absent; local direct DNS unavailable. No minute additions or APK rebuild. 2026-12-02 archive path returned 404. Retained original archive timestamps; this_round acquisition recorded at as_of. Round 15: five earliest available archive dates fetched; source checksum recorded as declared only; no direct TWSE cross-check; V0.3 HTML reread, standalone CSV not located. No minute data or APK rebuild.",
+  "previous_combined_unique_daily_rows": 764,
+  "this_round_new_archive_rows": 50,
+  "this_round_errors": [],
+  "round15": {
+    "dates": [
+      "2026-07-27",
+      "2026-07-28",
+      "2026-07-29",
+      "2026-07-30",
+      "2026-07-31"
+    ],
+    "received": 50,
+    "added": 50,
+    "overlaps": 0,
+    "original_v03_html_rows": 92,
+    "original_v03_html_structure_valid": true,
+    "original_v03_csv": "not located",
+    "fugle_api_key_configured": false,
+    "direct_endpoints": "connection error",
+    "archive_remaining_before_2026_07_27": 0,
+    "source_checksums": "declared, not independently recomputed",
+    "independent_twse_comparison": "not available",
+    "known_archive_gaps": [
+      "2026-08-05",
+      "2026-08-26",
+      "2026-12-02"
+    ],
+    "minute_additions": 0,
+    "apk_rebuilt": false
+  }
 }
