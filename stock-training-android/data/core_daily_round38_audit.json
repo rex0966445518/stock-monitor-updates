@@ -1,0 +1,68 @@
+{
+  "as_of": "2026-12-04T07:36:27+08:00",
+  "round": 38,
+  "previous_audit_blob_sha": "ce800feec5e556bf408d9388950b8362f8d61d6c",
+  "new_daily_rows": 0,
+  "daily_rows_structure_revalidated": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "import_blob_sha": "ccf4c5f40c3987ca7414f8b5f89f0cd6445c6300",
+  "archive_blob_sha": "cf5f26200def75a3add0ff397c94789069260185",
+  "archive_exact_match": 2438,
+  "duplicate_rows": 0,
+  "ohlcv_structure_errors": 0,
+  "order_errors": 0,
+  "source_counts": {
+    "TWSE_MI_INDEX_archive": 1686,
+    "TWSE_OpenAPI_archive": 752,
+    "TWSE": 62
+  },
+  "average_check": {
+    "strict_outside_count": 1,
+    "symbol": "2408",
+    "date": "2026-03-05",
+    "average": 257.499971,
+    "ohlc": 257.5,
+    "source_sha": "0f8c6dd014afbb18cae042ab14f8c784063fef8e",
+    "source_url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-05.csv",
+    "source_row": "1150305,2408,南亞科,21495563,5535106842,257.50,257.50,257.50,257.50,23.0000,11659",
+    "decision": "OHLCV matches archive; derived average deviates 0.000029 NTD, below one cent; preserve exact source values, not independent exchange confirmation."
+  },
+  "complete_minute_days": 0,
+  "derived_5minute_days": 0,
+  "available_intraday_questions": 0,
+  "source_checks": {
+    "fugle": "Named environment variable absent; DNS resolution failed; no authenticated requests.",
+    "yahoo": "DNS failure",
+    "finmind": "DNS failure; paid Sponsor for minute data",
+    "twse": "DNS failure",
+    "fubon": {
+      "status": "Documented candidate only; no authorized login used, no actual data received, free eligibility and storage/redistribution terms unverified",
+      "docs": "https://www.fbs.com.tw/TradeAPI/docs/market-data/http-api/historical/candles/",
+      "rate_limit": "https://www.fbs.com.tw/TradeAPI/docs/market-data/rate-limit/",
+      "minute_start": "2023-05-23",
+      "requests_per_minute": 60,
+      "range": "less than one year"
+    }
+  },
+  "new_validation_requirement": {
+    "source": "https://www.twse.com.tw/zh/products/system/trading.html",
+    "rule": "Official delayed close can be 13:33. V0.3 ordinary session import only accepts through 13:30. Quarantine these days until importer supports verified delayed closing; do not truncate or fabricate bars."
+  },
+  "v03_html": "Library search confirmed end-time minute labels and share volumes; original core_daily_history.csv not found in Library or project data path (404).",
+  "limitations": [
+    "No new market data, no APK modifications, no independent full exchange comparison or new calendar audit.",
+    "Manifest's single source_repo field does not fully describe mixed row-level sources; use row provenance and counts.",
+    "No secret values read or printed."
+  ]
+}
