@@ -42,6 +42,21 @@ public class RadarService extends Service {
  volatile boolean ended=false; String key="";JSONArray symbols;TextToSpeech tts;volatile boolean voiceReady=false;PowerManager.WakeLock wake;String finalStatus="監控已停止";
  @Override public IBinder onBind(Intent i){return null;}
  @Override public void onCreate(){super.onCreate();NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel(CHANNEL,"做空雷達監控狀態",NotificationManager.IMPORTANCE_LOW));tts=new TextToSpeech(this,status->{if(status==TextToSpeech.SUCCESS&&tts!=null)voiceReady=tts.setLanguage(Locale.TAIWAN)>=0;});}
+ // A background monitor must remain visible to the user. A channel can be
+ // disabled independently of the app-wide notification permission.
+ boolean notificationAllowed(){
+  if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return false;
+  NotificationManager nm=getSystemService(NotificationManager.class);
+  if(nm==null||!nm.areNotificationsEnabled())return false;
+  NotificationChannel channel=nm.getNotificationChannel(CHANNEL);
+  return channel!=null&&channel.getImportance()!=NotificationManager.IMPORTANCE_NONE;
+ }
+ boolean requireNotification(){
+  if(ended)return false;
+  if(notificationAllowed())return true;
+  finish("通知權限或監控通知頻道已關閉，停止監控及語音震動");
+  return false;
+ }
  Notification notification(String text){
   PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
   PendingIntent stop=PendingIntent.getService(this,1,new Intent(this,RadarService.class).setAction(ACTION_STOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -52,6 +67,7 @@ public class RadarService extends Service {
   if(active)return START_NOT_STICKY;
   startForeground(ID,notification("正在啟動免費行情監控"));
   synchronized(RadarService.class){key=stagedKey;String rows=stagedRows;stagedKey="";stagedRows="";try{symbols=new JSONArray(rows);}catch(Exception e){symbols=null;}active=true;}
+  if(!requireNotification())return START_NOT_STICKY;
   if(key.isEmpty()||symbols==null||!QuoteRules.canRun(System.currentTimeMillis())){finish("金鑰或交易時段不符");return START_NOT_STICKY;}
   try{wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"WickRadar:Session");wake.setReferenceCounted(false);wake.acquire(4*60*60*1000L+40*60*1000L);}catch(Exception e){finish("無法啟動熄屏服務");return START_NOT_STICKY;}
   publish(true,"背景服務啟動，等待第一輪",new JSONObject());executor.execute(this::round);return START_NOT_STICKY;
@@ -64,9 +80,9 @@ public class RadarService extends Service {
  }
  static double positive(JSONObject j,String k){Object v=j.opt(k);if(!(v instanceof Number))return Double.NaN;double n=((Number)v).doubleValue();return Double.isFinite(n)&&n>0?n:Double.NaN;}
  static long integer(JSONObject j,String k){Object v=j.opt(k);if(!(v instanceof Number))return -1;double d=((Number)v).doubleValue();long l=((Number)v).longValue();return Double.isFinite(d)&&d==l&&l>=0?l:-1;}
- void speak(String name,String day,long trade,long total,long updated){main.post(()->{if(ended||!QuoteRules.fresh(System.currentTimeMillis(),day,trade,total,updated,false))return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
+ void speak(String name,String day,long trade,long total,long updated){main.post(()->{if(!requireNotification()||!QuoteRules.fresh(System.currentTimeMillis(),day,trade,total,updated,false))return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
  void round(){
-  if(ended)return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
+  if(!requireNotification())return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
   if(!QuoteRules.trading(now)){old.clear();publish(true,"等待 09:00 正常交易",new JSONObject());schedule(15);return;}
   JSONObject output=new JSONObject();try{output=new JSONObject(state).getJSONObject("rows");}catch(JSONException ignored){}
   for(int idx=0;idx<symbols.length();idx++){
@@ -76,8 +92,9 @@ public class RadarService extends Service {
     long elapsed=SystemClock.elapsedRealtime();
     if(lastRequestStart>=0){long wait=2000-(elapsed-lastRequestStart);if(wait>0)Thread.sleep(wait);}
     if(ended||!QuoteRules.trading(System.currentTimeMillis())){if(!ended)finish("收盤，監控停止");return;}
+    if(!requireNotification())return;
     lastRequestStart=SystemClock.elapsedRealtime();
-    JSONObject q=query(code);now=System.currentTimeMillis();if(ended)return;
+    JSONObject q=query(code);now=System.currentTimeMillis();if(!requireNotification())return;
     if(!code.equals(q.optString("symbol"))||!"EQUITY".equals(q.optString("type"))||!(market.equals("tse")?"TSE":"OTC").equals(q.optString("market")))throw new IOException("標的或市場不符");
     JSONObject t=q.getJSONObject("lastTrade"),total=q.getJSONObject("total");double p=positive(t,"price"),avg=positive(q,"avgPrice"),open=positive(q,"openPrice");long vol=integer(total,"tradeVolume"),trade=integer(t,"time"),totalTime=integer(total,"time"),updated=integer(q,"lastUpdated");String d=q.optString("date");
     if(!Double.isFinite(p)||vol<=0)throw new IOException("價格或成交量缺失");
@@ -99,7 +116,7 @@ public class RadarService extends Service {
    if(ended)return;
    String summary="富果輪詢｜"+(idx+1)+"/"+symbols.length()+"｜"+QuoteRules.local(System.currentTimeMillis()).toLocalTime().withNano(0)+"｜每次至少2秒";
    publish(true,summary,output);
-   if(idx==symbols.length()-1)main.post(()->{if(!ended)getSystemService(NotificationManager.class).notify(ID,notification(summary));});
+   if(idx==symbols.length()-1)main.post(()->{if(requireNotification())getSystemService(NotificationManager.class).notify(ID,notification(summary));});
   }
   if(!ended)schedule(1);
  }
