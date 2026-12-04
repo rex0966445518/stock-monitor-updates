@@ -2,6 +2,6 @@ plugins { id 'com.android.application' }
 android {
  namespace 'tw.leiyunze.wick'
  compileSdk 35
- defaultConfig { applicationId 'tw.leiyunze.wick'; minSdk 26; targetSdk 34; testInstrumentationRunner 'tw.leiyunze.wick.VaultSmoke'; versionCode 218; versionName '2.0.0-dev19' }
+ defaultConfig { applicationId 'tw.leiyunze.wick'; minSdk 26; targetSdk 34; testInstrumentationRunner 'tw.leiyunze.wick.VaultSmoke'; versionCode 219; versionName '2.0.0-dev20' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

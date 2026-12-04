@@ -96,7 +96,7 @@ async function loadCalendar(d){let out=[];for(let q of [d,daysBack(d.slice(0,6)+
 // integer lots. Reject conflicts instead of allowing a later duplicate to win.
 function putChip(out,bad,code,value){
  if(!/^\d{4}$/.test(code)||bad.has(code))return;
- if(Object.prototype.hasOwnProperty.call(out,code)&&JSON.stringify(out[code])!==JSON.stringify(value)){delete out[code];bad.add(code);return}
+ if(value===null||(Object.prototype.hasOwnProperty.call(out,code)&&JSON.stringify(out[code])!==JSON.stringify(value))){delete out[code];bad.add(code);return}
  out[code]=value;
 }
 function table(j,kind,m,d){
@@ -111,10 +111,10 @@ function table(j,kind,m,d){
     if(valid.length>100&&valid.every(x=>n(x[4])+n(x[7])===n(x[10])&&n(x[16])+n(x[19])===n(x[22])&&n(x[4])+n(x[13])+n(x[22])===n(x[23])))i=4;
    }
    if(i<0)continue;
-   for(let x of r){let v=n(x[i]);if(Number.isSafeInteger(v))putChip(out,bad,String(x[ci]??'').trim(),v)}
+   for(let x of r){let v=n(x[i]);putChip(out,bad,String(x[ci]??'').trim(),Number.isSafeInteger(v)?v:null)}
   }else{
    let p=f.map((x,i)=>/前日餘額|前餘額|昨餘額/.test(x)?i:-1).filter(i=>i>=0),a=f.map((x,i)=>/今日餘額|今餘額/.test(x)?i:-1).filter(i=>i>=0);if(p.length!==2||a.length!==2)continue;
-   for(let x of r){let z=[p[0],a[0],p[1],a[1]].map(i=>n(x[i]));if(z.every(v=>Number.isSafeInteger(v)&&v>=0))putChip(out,bad,String(x[ci]??'').trim(),{margin:z[1]-z[0],short:z[3]-z[2]})}
+   for(let x of r){let z=[p[0],a[0],p[1],a[1]].map(i=>n(x[i]));putChip(out,bad,String(x[ci]??'').trim(),z.every(v=>Number.isSafeInteger(v)&&v>=0)?{margin:z[1]-z[0],short:z[3]-z[2]}:null)}
   }
   if(Object.keys(out).length>100)return out;
  }
@@ -137,7 +137,7 @@ function otcMargin(a,d){
   let code=String(x.SecuritiesCompanyCode??'').trim();
   if(!/^\d{4}$/.test(code))continue;
   let v=['MarginPurchaseBalancePreviousDay','MarginPurchaseBalance','ShortSaleBalancePreviousDay','ShortSaleBalance'].map(k=>n(x[k]));
-  if(v.every(z=>Number.isSafeInteger(z)&&z>=0))putChip(mm,bad,code,{margin:v[1]-v[0],short:v[3]-v[2]});
+  putChip(mm,bad,code,v.every(z=>Number.isSafeInteger(z)&&z>=0)?{margin:v[1]-v[0],short:v[3]-v[2]}:null);
  }
  if(Object.keys(mm).length<100)throw Error('上櫃資券 '+d+' 欄位或有效筆數不足：'+Object.keys(mm).length+'；本日資料未驗證');
  return mm;

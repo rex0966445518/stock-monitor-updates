@@ -240,3 +240,26 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.deepEqual(readHoldingCache({getItem:()=>{throw Error('storage unavailable')}}),{weeks:{},origins:{}});
  console.log('14 TDCC legacy cache invalidation, atomic provenance and malformed storage assertions passed (synthetic)');
 }
+
+{
+ const {table,tseMargin,otcMargin}=require('../app/src/main/assets/radar.js');
+ const d='20261203',codes=Array.from({length:120},(_,i)=>String(1000+i));
+ const f={date:d,fields:['證券代號','外陸資買賣超股數'],data:codes.map(c=>[c,'-1000'])};
+ const t={stat:'OK',date:d,fields:['股票代號','前日餘額','今日餘額','前日餘額','今日餘額'],data:codes.map(c=>[c,'100','98','10','13'])};
+ const o=codes.map(c=>({Date:d,SecuritiesCompanyCode:c,MarginPurchaseBalancePreviousDay:'100',MarginPurchaseBalance:'98',ShortSaleBalancePreviousDay:'10',ShortSaleBalance:'13'}));
+ for(const bad of ['--','1.5']){
+  for(const reverse of [false,true]){
+   const join=(rows,badRow)=>reverse?[badRow,...rows]:[...rows,badRow];
+   assert.equal(table({...f,data:join(f.data,['1000',bad])},'foreign','tse',d)['1000'],undefined);
+   assert.equal(tseMargin({...t,data:join(t.data,['1000','100',bad,'10','13'])},d)['1000'],undefined);
+   assert.equal(otcMargin(join(o,{...o[0],MarginPurchaseBalance:bad}),d)['1000'],undefined);
+  }
+ }
+ assert.equal(table({...f,data:[...f.data,['1000','--'],f.data[0]]},'foreign','tse',d)['1000'],undefined);
+ assert.equal(tseMargin({...t,data:[...t.data,['1000','100','-1','10','13'],t.data[0]]},d)['1000'],undefined);
+ assert.equal(otcMargin([...o,{...o[0],MarginPurchaseBalance:'-1'},o[0]],d)['1000'],undefined);
+ assert.equal(table({...f,data:[...f.data,['1000','--']]},'foreign','otc',d)['1000'],undefined);
+ assert.equal(table({...f,data:[...f.data,['1000','--']]},'foreign','tse',d)['1001'],-1000);
+ assert.deepEqual(otcMargin([...o,{...o[0],Date:'20261202',MarginPurchaseBalance:'--'}],d)['1000'],{margin:-2,short:3});
+ console.log('18 malformed duplicate foreign/credit assertions passed (synthetic)');
+}
