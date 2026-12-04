@@ -263,3 +263,22 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.deepEqual(otcMargin([...o,{...o[0],Date:'20261202',MarginPurchaseBalance:'--'}],d)['1000'],{margin:-2,short:3});
  console.log('18 malformed duplicate foreign/credit assertions passed (synthetic)');
 }
+
+{
+ // A dated fallback must not discard malformed identifiable duplicates.
+ const {reconcileTse}=require('../app/src/main/assets/radar.js');
+ const d='20261204',fields=['收盤價','證券名稱','成交股數','證券代號','開盤價','最高價','最低價'];
+ const master=Array.from({length:110},(_,i)=>({'公司代號':String(1000+i)}));
+ const rows=master.map(x=>['10.5','test','1,234,567',x['公司代號'],'10','11','9']);
+ const report=data=>({stat:'OK',date:d,tables:[{fields,data}]});
+ for(const malformed of [rows[0].slice(0,4),[...rows[0],'unexpected']]){
+  for(const data of [[malformed,...rows],[...rows,malformed]]){
+   const v=reconcileTse(report(data),d,master,110).value;
+   assert.equal(v.rows.length,109);
+   assert.equal(v.rows.some(x=>x.code==='1000'),false);
+   assert.equal(v.rows.find(x=>x.code==='1001').v,1234567);
+  }
+ }
+ assert.equal(reconcileTse(report([...rows,rows[0]]),d,master,110).value.rows.length,110);
+ console.log('13 dated TWSE malformed duplicate assertions passed (synthetic)');
+}

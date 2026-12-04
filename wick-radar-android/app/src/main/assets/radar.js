@@ -50,7 +50,12 @@ function datedTseRows(j,d){
  const t=tables[0];if(t.date&&date(t.date)!==d)throw Error('證交所指定日行情表日期不符');
  const ix=keys.map(k=>t.fields.findIndex(f=>String(f).trim()===k));
  const fields=sources.tse.fields;
- return t.data.filter(r=>Array.isArray(r)&&ix.every(i=>i<r.length)).map(r=>Object.assign({Date:d},Object.fromEntries(fields.map((k,i)=>[k,r[ix[i]]]))));
+ // Preserve an identifiable malformed row as invalid OHLCV so normalize()
+ // quarantines that code even if a valid duplicate occurs before or after it.
+ return t.data.filter(r=>Array.isArray(r)&&ix[0]<r.length).map(r=>{
+  if(r.length!==t.fields.length||!ix.every(i=>i<r.length))return {Date:d,Code:r[ix[0]]};
+  return Object.assign({Date:d},Object.fromEntries(fields.map((k,i)=>[k,r[ix[i]]])));
+ });
 }
 function reconcileTse(j,d,master,previousCount){
  const raw=datedTseRows(j,d),value=normalize(raw,master,'tse');
