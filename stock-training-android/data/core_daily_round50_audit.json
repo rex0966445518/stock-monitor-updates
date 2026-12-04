@@ -1,0 +1,491 @@
+{
+  "round": 50,
+  "as_of": "2026-12-04",
+  "daily_blob": "23a4327e39982884593bab1d903aeff2589686f2",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "ranges": {
+    "2327": [
+      "2025-11-24",
+      "2026-12-04"
+    ],
+    "2408": [
+      "2025-11-24",
+      "2026-12-04"
+    ],
+    "2449": [
+      "2025-11-24",
+      "2026-12-04"
+    ],
+    "2454": [
+      "2025-11-24",
+      "2026-12-04"
+    ],
+    "2880": [
+      "2025-11-24",
+      "2026-12-04"
+    ],
+    "2886": [
+      "2025-11-24",
+      "2026-12-04"
+    ],
+    "3661": [
+      "2025-11-24",
+      "2026-12-04"
+    ],
+    "3711": [
+      "2025-11-24",
+      "2026-12-04"
+    ],
+    "6770": [
+      "2025-11-24",
+      "2026-12-04"
+    ],
+    "00631L": [
+      "2025-11-18",
+      "2026-12-04"
+    ]
+  },
+  "structural_errors": [],
+  "new_daily_rows": 0,
+  "comparisons": [
+    {
+      "d": "2026-11-10",
+      "s": "2327",
+      "stored": [
+        431.5,
+        442,
+        410.5,
+        416.5,
+        60474142
+      ],
+      "alt": [
+        431.5,
+        442,
+        410.5,
+        416.5,
+        60474142
+      ],
+      "match": true,
+      "sha": "0c26226373331eaa78ceae57605972afb01d4fa1",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-10.json"
+    },
+    {
+      "d": "2026-11-10",
+      "s": "2408",
+      "stored": [
+        391,
+        402,
+        370.5,
+        383,
+        58472056
+      ],
+      "alt": [
+        391,
+        402,
+        370.5,
+        383,
+        58472056
+      ],
+      "match": true,
+      "sha": "0c26226373331eaa78ceae57605972afb01d4fa1",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-10.json"
+    },
+    {
+      "d": "2026-11-10",
+      "s": "2449",
+      "stored": [
+        219.5,
+        230,
+        217,
+        227.5,
+        46426975
+      ],
+      "alt": [
+        219.5,
+        230,
+        217,
+        227.5,
+        46426975
+      ],
+      "match": true,
+      "sha": "0c26226373331eaa78ceae57605972afb01d4fa1",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-10.json"
+    },
+    {
+      "d": "2026-11-10",
+      "s": "2454",
+      "stored": [
+        3940,
+        4065,
+        3745,
+        3830,
+        19554575
+      ],
+      "alt": [
+        3940,
+        4065,
+        3745,
+        3830,
+        19554575
+      ],
+      "match": true,
+      "sha": "0c26226373331eaa78ceae57605972afb01d4fa1",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-10.json"
+    },
+    {
+      "d": "2026-11-10",
+      "s": "2880",
+      "stored": [
+        49.6,
+        50.2,
+        48.85,
+        49.35,
+        18101206
+      ],
+      "alt": [
+        49.6,
+        50.2,
+        48.85,
+        49.35,
+        18101206
+      ],
+      "match": true,
+      "sha": "0c26226373331eaa78ceae57605972afb01d4fa1",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-10.json"
+    },
+    {
+      "d": "2026-11-10",
+      "s": "2886",
+      "stored": [
+        52.8,
+        54.2,
+        52.7,
+        53,
+        31964015
+      ],
+      "alt": [
+        52.8,
+        54.2,
+        52.7,
+        53,
+        31964015
+      ],
+      "match": true,
+      "sha": "0c26226373331eaa78ceae57605972afb01d4fa1",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-10.json"
+    },
+    {
+      "d": "2026-11-10",
+      "s": "3661",
+      "stored": [
+        3420,
+        3420,
+        3360,
+        3420,
+        4645742
+      ],
+      "alt": [
+        3420,
+        3420,
+        3360,
+        3420,
+        4645742
+      ],
+      "match": true,
+      "sha": "0c26226373331eaa78ceae57605972afb01d4fa1",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-10.json"
+    },
+    {
+      "d": "2026-11-10",
+      "s": "3711",
+      "stored": [
+        598,
+        617,
+        588,
+        605,
+        33676365
+      ],
+      "alt": [
+        598,
+        617,
+        588,
+        605,
+        33676365
+      ],
+      "match": true,
+      "sha": "0c26226373331eaa78ceae57605972afb01d4fa1",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-10.json"
+    },
+    {
+      "d": "2026-11-10",
+      "s": "6770",
+      "stored": [
+        61.4,
+        63,
+        58.3,
+        59.2,
+        134620134
+      ],
+      "alt": [
+        61.4,
+        63,
+        58.3,
+        59.2,
+        134620134
+      ],
+      "match": true,
+      "sha": "0c26226373331eaa78ceae57605972afb01d4fa1",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-10.json"
+    },
+    {
+      "d": "2026-11-10",
+      "s": "00631L",
+      "stored": [
+        30.26,
+        30.76,
+        29.15,
+        30.25,
+        457843170
+      ],
+      "alt": [
+        30.26,
+        30.76,
+        29.15,
+        30.25,
+        457843170
+      ],
+      "match": true,
+      "sha": "0c26226373331eaa78ceae57605972afb01d4fa1",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-10.json"
+    },
+    {
+      "d": "2026-11-09",
+      "s": "2327",
+      "stored": [
+        392.5,
+        411,
+        387,
+        411,
+        17251202
+      ],
+      "alt": [
+        392.5,
+        411,
+        387,
+        411,
+        17251202
+      ],
+      "match": true,
+      "sha": "30dce535f3a1c962095e651ff48e9d74df3ca6b9",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-09.json"
+    },
+    {
+      "d": "2026-11-09",
+      "s": "2408",
+      "stored": [
+        358,
+        376,
+        354.5,
+        370,
+        41561210
+      ],
+      "alt": [
+        358,
+        376,
+        354.5,
+        370,
+        41561210
+      ],
+      "match": true,
+      "sha": "30dce535f3a1c962095e651ff48e9d74df3ca6b9",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-09.json"
+    },
+    {
+      "d": "2026-11-09",
+      "s": "2449",
+      "stored": [
+        206,
+        216.5,
+        201,
+        209.5,
+        44114908
+      ],
+      "alt": [
+        206,
+        216.5,
+        201,
+        209.5,
+        44114908
+      ],
+      "match": true,
+      "sha": "30dce535f3a1c962095e651ff48e9d74df3ca6b9",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-09.json"
+    },
+    {
+      "d": "2026-11-09",
+      "s": "2454",
+      "stored": [
+        3535,
+        3725,
+        3450,
+        3725,
+        10071306
+      ],
+      "alt": [
+        3535,
+        3725,
+        3450,
+        3725,
+        10071306
+      ],
+      "match": true,
+      "sha": "30dce535f3a1c962095e651ff48e9d74df3ca6b9",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-09.json"
+    },
+    {
+      "d": "2026-11-09",
+      "s": "2880",
+      "stored": [
+        47.85,
+        50.3,
+        47.85,
+        49.6,
+        20765332
+      ],
+      "alt": [
+        47.85,
+        50.3,
+        47.85,
+        49.6,
+        20765332
+      ],
+      "match": true,
+      "sha": "30dce535f3a1c962095e651ff48e9d74df3ca6b9",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-09.json"
+    },
+    {
+      "d": "2026-11-09",
+      "s": "2886",
+      "stored": [
+        52.1,
+        54,
+        52.1,
+        52.8,
+        39303309
+      ],
+      "alt": [
+        52.1,
+        54,
+        52.1,
+        52.8,
+        39303309
+      ],
+      "match": true,
+      "sha": "30dce535f3a1c962095e651ff48e9d74df3ca6b9",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-09.json"
+    },
+    {
+      "d": "2026-11-09",
+      "s": "3661",
+      "stored": [
+        3110,
+        3110,
+        3110,
+        3110,
+        660225
+      ],
+      "alt": [
+        3110,
+        3110,
+        3110,
+        3110,
+        660225
+      ],
+      "match": true,
+      "sha": "30dce535f3a1c962095e651ff48e9d74df3ca6b9",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-09.json"
+    },
+    {
+      "d": "2026-11-09",
+      "s": "3711",
+      "stored": [
+        530,
+        579,
+        529,
+        561,
+        30415215
+      ],
+      "alt": [
+        530,
+        579,
+        529,
+        561,
+        30415215
+      ],
+      "match": true,
+      "sha": "30dce535f3a1c962095e651ff48e9d74df3ca6b9",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-09.json"
+    },
+    {
+      "d": "2026-11-09",
+      "s": "6770",
+      "stored": [
+        54.9,
+        58.1,
+        54.2,
+        58.1,
+        49855395
+      ],
+      "alt": [
+        54.9,
+        58.1,
+        54.2,
+        58.1,
+        49855395
+      ],
+      "match": true,
+      "sha": "30dce535f3a1c962095e651ff48e9d74df3ca6b9",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-09.json"
+    },
+    {
+      "d": "2026-11-09",
+      "s": "00631L",
+      "stored": [
+        27.78,
+        29.88,
+        27.61,
+        28.9,
+        583806451
+      ],
+      "alt": [
+        27.78,
+        29.88,
+        27.61,
+        28.9,
+        583806451
+      ],
+      "match": true,
+      "sha": "30dce535f3a1c962095e651ff48e9d74df3ca6b9",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-09.json"
+    }
+  ],
+  "minute_days_added": 0,
+  "minute_days_previous": 0,
+  "minute_inventory": "not re-enumerated in this run",
+  "v03_html": "library search found HTML importer; completed bar timestamps 09:01–13:30",
+  "v03_original_daily": "not found in library search",
+  "blockers": "FUGLE_API_KEY not present in runtime; DNS temporary failure for Fugle, Yahoo, FinMind, TWSE; alternate archive Dec 3/4 HTTP 404; no authenticated API tests",
+  "limitations": "two archives of exchange data, not direct independent verification; no APK changes; no new quotes; historical archive total not recomputed"
+}
