@@ -1,0 +1,136 @@
+{
+  "round": 60,
+  "as_of": "2026-12-05",
+  "previous_report_blob": "6c370adb3ae51d4bf049dc0533c33d436bb37904",
+  "daily_blob": "23a4327e39982884593bab1d903aeff2589686f2",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "latest": "2026-12-04",
+  "structural_errors": [],
+  "cross_check": {
+    "date": "2026-10-07",
+    "secondary_blob": "cc8ef6e1f0dc1eaff91b52df1d5a5ec3dfa9d314",
+    "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-10-07.json",
+    "fields": [
+      "symbol",
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume_shares"
+    ],
+    "both_sources_equal": [
+      [
+        "00631L",
+        41.59,
+        41.94,
+        41.55,
+        41.75,
+        98279840
+      ],
+      [
+        "2327",
+        630,
+        686,
+        627,
+        647,
+        92783877
+      ],
+      [
+        "2408",
+        525,
+        529,
+        514,
+        514,
+        38411816
+      ],
+      [
+        "2449",
+        297.5,
+        305,
+        294,
+        299.5,
+        23768059
+      ],
+      [
+        "2454",
+        4920,
+        4940,
+        4835,
+        4835,
+        7695137
+      ],
+      [
+        "2880",
+        45.65,
+        46.9,
+        45.6,
+        46.9,
+        10570913
+      ],
+      [
+        "2886",
+        49.35,
+        49.8,
+        49.2,
+        49.8,
+        16485479
+      ],
+      [
+        "3661",
+        4200,
+        4295,
+        4135,
+        4190,
+        3535589
+      ],
+      [
+        "3711",
+        735,
+        748,
+        728,
+        732,
+        8235725
+      ],
+      [
+        "6770",
+        74.3,
+        74.8,
+        72.4,
+        72.6,
+        92620796
+      ]
+    ]
+  },
+  "new_daily_rows": 0,
+  "minute_days_added": 0,
+  "qualified_5m_added": 0,
+  "archive_union_previous_only": 2510,
+  "minute_days_previous_only": 0,
+  "v03": {
+    "original_csv": "not located by current library search",
+    "html": "found",
+    "seed_issue": "00631L 2026-10-07 embedded volume 98280000 vs both archived sources 98279840, difference 160 shares; recommend exact import override",
+    "parser_issue": "accepts >=20 bars with open/close endpoints, not sufficient for 1m completeness"
+  },
+  "fugle": {
+    "key_configured": false,
+    "authenticated_tests": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "volume_rule": "listed minute lots; daily shares and wider session scope; do not require minute total equals daily volume",
+    "time_rule": "start timestamps; no bars without trades or in auction window; separate closing match"
+  },
+  "network": "DNS temporary failure (-3): Fugle, Yahoo, FinMind, TWSE, SnowyOwl, raw.githubusercontent.com",
+  "limitations": "No new quotes. Two TWSE-derived archives, not direct independent official verification. No minute inventory or archive union recount. No APK or V0.3 modification."
+}
