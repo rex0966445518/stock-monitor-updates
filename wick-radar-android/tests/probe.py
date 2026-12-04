@@ -181,6 +181,43 @@ def main():
   for m in ('tse','otc'):sources[m+'_foreign'+('_'+day if i else '')]=foreign(m,day)
  (root/'dates.json').write_text(json.dumps(dates))
  required(sources,partial_diagnostics=True)
+ # Discovery only: compare the documented TPEx OpenAPI snapshot against
+ # the actual app's dated-report parser. Never substitute candidate values.
+ name='otc_foreign_openapi_candidate'
+ if fetch((name,'https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading')):
+  script=r"""
+const fs=require('fs');global.window={};global.localStorage={getItem:()=>null};
+const {date,n,normalize,table}=require(process.argv[1]);
+const d=process.argv[2],get=k=>JSON.parse(fs.readFileSync('/tmp/wick-radar-probe/'+k+'.json','utf8'));
+const raw=get('otc_foreign_openapi_candidate');
+if(!Array.isArray(raw)||!raw.length||!raw.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))throw Error('invalid snapshot shape');
+const dates=[...new Set(raw.map(x=>date(x.Date)||'INVALID'))].sort();
+console.log('OTC FOREIGN candidate expected',d,'observed',JSON.stringify(dates),'rows',raw.length,'fields',JSON.stringify(Object.keys(raw[0])));
+if(dates.length!==1||dates[0]!==d)throw Error('candidate not same session');
+const rows=normalize(get('otc_quote'),get('otc_master'),'otc').rows;
+if(!rows.every(x=>x.d===d))throw Error('universe date mismatch');
+const allowed=new Set(rows.map(x=>x.code)),primary=table(get('otc_foreign'),'foreign','otc',d);
+const prefix='Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-';
+const out=new Map(),bad=new Set();
+for(const x of raw){
+ const c=String(x.SecuritiesCompanyCode??'').trim();
+ if(!allowed.has(c)||bad.has(c))continue;
+ const b=n(x[prefix+'Buy']),s=n(x[prefix+'Sell']),v=n(x[prefix+'Difference']);
+ if(![b,s,v].every(Number.isSafeInteger)||b<0||s<0||b-s!==v||(out.has(c)&&out.get(c)!==v)){out.delete(c);bad.add(c);continue}
+ out.set(c,v);
+}
+const overlap=[...out.keys()].filter(c=>Number.isSafeInteger(primary[c]));
+const extra=[...out.keys()].filter(c=>!Number.isSafeInteger(primary[c]));
+const primaryOnly=[...allowed].filter(c=>Number.isSafeInteger(primary[c])&&!out.has(c));
+console.log('OTC FOREIGN candidate diagnostics',JSON.stringify({universe:allowed.size,candidate:out.size,invalid:bad.size,overlap:overlap.length,mismatches:overlap.filter(c=>out.get(c)!==primary[c]).length,candidateOnly:extra.length,candidateOnlySample:extra.slice(0,12),primaryOnly:primaryOnly.length}));
+if(!overlap.length)throw Error('no validated overlap; inspect exact official buy/sell column names');
+"""
+  try:
+   result=subprocess.run(['node','-e',script,str(pathlib.Path(__file__).resolve().parents[1]/'app/src/main/assets/radar.js'),d],check=False,timeout=30)
+   if result.returncode:print('OTC FOREIGN candidate not accepted; diagnostic failed',flush=True)
+  except (OSError,subprocess.TimeoutExpired) as exc:print('OTC FOREIGN candidate diagnostic unavailable:',str(exc),flush=True)
+ else:print('OTC FOREIGN candidate unavailable; not accepted',flush=True)
+ print('OTC FOREIGN discovery only; no substitution or gate relaxation',flush=True)
  # Discovery only: distinguish the ownership percentage feed from daily net
  # purchases. Never allow these unvalidated responses into the scan or gate.
  candidates={
