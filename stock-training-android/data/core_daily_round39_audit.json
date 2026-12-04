@@ -1,0 +1,79 @@
+{
+  "as_of": "2026-12-04T08:43:28+08:00",
+  "round": 39,
+  "previous_audit_blob_sha": "f38bb7e5bd5dc4cc741eed79820e09e6a1829655",
+  "new_daily_rows": 0,
+  "daily_rows_structure_revalidated": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "import_blob_sha": "ccf4c5f40c3987ca7414f8b5f89f0cd6445c6300",
+  "archive_blob_sha": "cf5f26200def75a3add0ff397c94789069260185",
+  "archive_exact_line_match": 2438,
+  "duplicate_rows": 0,
+  "ohlcv_structure_errors": 0,
+  "order_errors": 0,
+  "source_counts": {
+    "TWSE_MI_INDEX_archive": 1686,
+    "TWSE_OpenAPI_archive": 752,
+    "TWSE": 62
+  },
+  "new_complete_minute_days": 0,
+  "complete_minute_days": 0,
+  "derived_5minute_days": 0,
+  "available_intraday_questions": 0,
+  "source_checks": {
+    "fugle": "Environment variable name absent; DNS resolution failed; no authenticated requests; public web reader could not retrieve sample endpoint.",
+    "yahoo": "DNS failure; web reader could not retrieve 2454.TW five-day 1m chart",
+    "finmind": "DNS failure; sponsor tier for individual minute bars; documentation reports 2026-03-10 11:19:45–11:19:55 incomplete listed-stock trade interval; quarantine affected days unless independently reconciled",
+    "twse": "DNS failure",
+    "snowyowl": "Documented candidate, entitlement and timestamp semantics unverified on actual response"
+  },
+  "docs": [
+    "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "https://developer.fugle.tw/docs/pricing/",
+    "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md"
+  ],
+  "v03": {
+    "html_sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "original_daily_csv": "Not located in Library; project data path returned 404",
+    "parser_test": "Executed exact parseLine and parseCSV functions extracted from Library HTML in Node.js with deliberately synthetic TEST symbol fixtures; no synthetic data counted or uploaded.",
+    "tests": [
+      {
+        "fixture": "19 consecutive one-minute rows 09:01–09:19 plus 13:30 close",
+        "accepted": true,
+        "step": 1,
+        "rows": 20
+      },
+      {
+        "fixture": "19 five-minute-grid rows 09:05–10:35 plus 13:30 close",
+        "accepted": true,
+        "step": 5,
+        "rows": 20
+      },
+      {
+        "fixture": "19 consecutive one-minute rows plus delayed 13:33 close",
+        "accepted": false
+      },
+      {
+        "fixture": "19 consecutive one-minute rows plus incorrectly shifted 13:31 close",
+        "accepted": false
+      }
+    ],
+    "finding": "Importer acceptance alone does not establish complete session or actual source timeframe. Explicit timeframe, verified session-close metadata and independent missing-trade evidence are required. For Fugle ordinary 1m start labels convert to end labels; treat auction execution timestamp separately, never blindly shift 13:30 to 13:31. Delayed close remains quarantined until app supports it."
+  },
+  "limitations": [
+    "No new OHLCV; no independent exchange full comparison; no calendar re-audit this round.",
+    "No secret values read or printed; no API key used.",
+    "No change to APK or original HTML; no synthetic market data saved."
+  ]
+}
