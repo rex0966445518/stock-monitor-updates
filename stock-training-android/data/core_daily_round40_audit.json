@@ -1,0 +1,71 @@
+{
+  "as_of": "2026-12-04T09:44:14+08:00",
+  "round": 40,
+  "previous_audit_blob_sha": "c5498b823326fd8c5c9572d8fbb19cea2cef145b",
+  "new_daily_rows": 0,
+  "daily_rows_structure_revalidated": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "import_blob_sha": "ccf4c5f40c3987ca7414f8b5f89f0cd6445c6300",
+  "archive_blob_sha": "cf5f26200def75a3add0ff397c94789069260185",
+  "archive_exact_line_match": 2438,
+  "structure_or_duplicate_or_order_errors": 0,
+  "source_counts": {
+    "TWSE_MI_INDEX_archive": 1686,
+    "TWSE_OpenAPI_archive": 752,
+    "TWSE": 62
+  },
+  "new_complete_minute_days": 0,
+  "complete_minute_days": 0,
+  "derived_5minute_days": 0,
+  "available_intraday_questions": 0,
+  "v03": {
+    "html": "Library title search returned actual import specification: end timestamps, shares, 1m/5m, daily background only",
+    "original_daily_csv": "Not found in Library exact title search"
+  },
+  "source_checks": {
+    "fugle": "FUGLE_API_KEY environment variable absent, DNS resolution failed; no authenticated request",
+    "yahoo": "DNS resolution failed",
+    "finmind": "DNS resolution failed",
+    "twse": "DNS resolution failed",
+    "nova": "Official historical candles docs support 1m/5m/D since 2023-05-23 for minute history, but no authorized account or response verified"
+  },
+  "new_findings": {
+    "fugle_docs_conflict": "Developer landing FAQ says recent 30 days of minute bars; historical endpoint docs specify since 2023-05-23 and range <1 year. Actual basic-account entitlement and returned dates must be verified.",
+    "data_rights": "Fugle official use rules updated Nov 16 2026 require compliance with exchange licensing and warn against unauthorized transfer and third-party distribution. Do not publish licensed raw bars to GitHub/APK unless redistribution is permitted; use local personal import where allowed.",
+    "overnight_jump_scan": {
+      "threshold": "open/previous close outside [0.8,1.2]",
+      "flags": [
+        {
+          "symbol": "00631L",
+          "date": "2026-03-31",
+          "previous_date": "2026-03-24",
+          "previous_close": 443.15,
+          "open": 19.67,
+          "ratio": 0.04438677648651699
+        }
+      ],
+      "action": "Preserve raw prices; flag corporate action boundary and exclude from naive overnight returns until reference price verified; do not change source data."
+    }
+  },
+  "docs": [
+    "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "https://developer.fugle.tw/",
+    "https://developer.fugle.tw/docs/data/intro/",
+    "https://developer.fugle.tw/pricing",
+    "https://ml-fugle-api.tssco.com.tw/FugleSDK/docs/market-data/http-api/historical/candles/"
+  ],
+  "limitations": [
+    "No new market data, no authenticated API tests, no independent full official cross-check. No changes to APK or daily CSV."
+  ]
+}
