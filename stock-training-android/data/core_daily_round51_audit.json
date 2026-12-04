@@ -1,0 +1,69 @@
+{
+  "round": 51,
+  "as_of": "2026-12-04",
+  "previous_report": "core_daily_round50_audit.json",
+  "previous_report_blob": "4e07a6ecd3c6629c4dcba2e432530d31058f558d",
+  "daily_blob": "23a4327e39982884593bab1d903aeff2589686f2",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "structural_errors": 0,
+  "new_daily_rows": 0,
+  "minute_days_added": 0,
+  "minute_days_previous": 0,
+  "minute_inventory": "not re-enumerated",
+  "historical_archive_total": "not reverified",
+  "corporate_action": {
+    "symbol": "00631L",
+    "type": "split",
+    "ratio_new_to_old": 22,
+    "last_trade_date": "2026-03-24",
+    "last_close": 443.15,
+    "suspended_trading_dates": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "resume_date": "2026-03-31",
+    "reference_price": 20.14,
+    "resume_open": 19.67,
+    "resume_close": 19.26,
+    "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=all",
+    "schedule_source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260210&fund=00631L&seq=1&type=other",
+    "finding": "all four apparent gaps match official suspension; earlier four sessions included to maintain 250 actual trading days",
+    "handling": "retain raw prices; use known effective split ratio for pre-split historical price context only as of resume date; do not interpret raw discontinuity as loss; no fabricated candles for suspension; software not changed"
+  },
+  "fugle": {
+    "key_configured_in_runtime": false,
+    "dns": "temporary failure",
+    "authenticated_tests": 0,
+    "documented_minute_timestamp": "start of minute except final 13:30 auction, which is a discrete closing execution; map ordinary bars to end timestamps, retain auction at 13:30; do not shift to 13:31",
+    "documented_minute_volume": "lots, convert to shares",
+    "source": "https://developer.fugle.tw/docs/data/http-api/historical/candles/"
+  },
+  "other_dns_failures": [
+    "query1.finance.yahoo.com",
+    "api.finmindtrade.com",
+    "www.twse.com.tw",
+    "raw.githubusercontent.com"
+  ],
+  "alternate_archive_404": [
+    "2026-12-04",
+    "2026-12-03",
+    "2026-11-06"
+  ],
+  "v03_html": "found in library, import uses completed time and share volumes",
+  "v03_original_daily": "not found in library",
+  "limitations": "no new OHLCV; no independent full verification; no minute data; no APK or importer modification"
+}
