@@ -219,3 +219,24 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.equal(Object.keys(read([...rows,[day,code,1,1,100,'--'].join(',')])).length,119);
  console.log('13 TDCC malformed and conflicting tier duplicate regression assertions passed (synthetic)');
 }
+
+{
+ const {readHoldingCache,holdingChange}=require('../app/src/main/assets/radar.js');
+ const weeks={'20261127':{'2330':{b:7000,s:1200}},'20261120':{'2330':{b:7100,s:1100}}};
+ const origins={'20261127':'集保官方','20261120':'TDCC 公開歷史備份（GitHub）'};
+ const cache=entries=>({getItem:k=>entries[k]??null});
+ const legacy=cache({weeksV2:JSON.stringify(weeks),weekOriginsV1:JSON.stringify(origins)});
+ const row={code:'2330',d:'20261203'};
+ assert.deepEqual(readHoldingCache(legacy),{weeks:{},origins:{}});
+ assert.equal(holdingChange(row,readHoldingCache(legacy).weeks),null);
+ const load=v=>readHoldingCache(cache({wickHoldingCacheV3:JSON.stringify(v)}));
+ assert.deepEqual(load({weeks,origins}),{weeks,origins});
+ assert.deepEqual(holdingChange(row,load({weeks,origins}).weeks),{big:-1,small:1,holdingDates:['20261127','20261120']});
+ for(const bad of [null,[],{weeks},{weeks:[],origins},{weeks,origins:[]}])assert.deepEqual(load(bad),{weeks:{},origins:{}});
+ assert.deepEqual(readHoldingCache(cache({wickHoldingCacheV3:'{broken'})),{weeks:{},origins:{}});
+ assert.equal(holdingChange(row,load({weeks,origins:{'20261127':'集保官方'}}).weeks),null);
+ assert.equal(holdingChange(row,load({weeks,origins:{...origins,'20261120':''}}).weeks),null);
+ assert.equal(load({weeks:{...weeks,'20261131':{}},origins:{...origins,'20261131':'invalid'}}).weeks['20261131'],undefined);
+ assert.deepEqual(readHoldingCache({getItem:()=>{throw Error('storage unavailable')}}),{weeks:{},origins:{}});
+ console.log('14 TDCC legacy cache invalidation, atomic provenance and malformed storage assertions passed (synthetic)');
+}

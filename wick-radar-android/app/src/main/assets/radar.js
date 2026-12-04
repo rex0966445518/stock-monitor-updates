@@ -228,8 +228,25 @@ function archiveWeek(raw,expected){
  if(Object.keys(w).length!==1||!w[expected])throw Error('集保備份日期不符');
  return w[expected];
 }
+// Legacy aggregates were parsed before strict duplicate validation; refetch
+// rather than migrate aggregates without the original raw tier rows.
+const holdingCacheKey='wickHoldingCacheV3';
+function readHoldingCache(storage){
+ const empty=()=>({weeks:{},origins:{}});
+ try{
+  const v=JSON.parse(storage.getItem(holdingCacheKey)||'null');
+  const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  if(!record(v)||!record(v.weeks)||!record(v.origins))return empty();
+  const weeks={},origins={};
+  for(const d of Object.keys(v.weeks)){
+   if(date(d)!==d||!record(v.weeks[d])||!Object.prototype.hasOwnProperty.call(v.origins,d)||typeof v.origins[d]!=='string'||!v.origins[d].trim())continue;
+   weeks[d]=v.weeks[d];origins[d]=v.origins[d];
+  }
+  return {weeks,origins};
+ }catch{return empty()}
+}
 async function holdings(rows){
- let w={},origins={};try{w=JSON.parse(localStorage.getItem('weeksV2')||'{}')||{};origins=JSON.parse(localStorage.getItem('weekOriginsV1')||'{}')||{}}catch{}
+ let {weeks:w,origins}=readHoldingCache(localStorage);
  let officialDate=null;
  try{
   const raw=await request('https://opendata.tdcc.com.tw/getOD.ashx?id=1-5');
@@ -245,7 +262,7 @@ async function holdings(rows){
   }
  }
  const ds=Object.keys(w).sort().reverse().slice(0,4);w=Object.fromEntries(ds.map(d=>[d,w[d]]));origins=Object.fromEntries(ds.map(d=>[d,origins[d]||'本機既存集保快取']));
- try{localStorage.setItem('weeksV2',JSON.stringify(w));localStorage.setItem('weekOriginsV1',JSON.stringify(origins))}catch(e){log('集保快取寫入失敗：'+e.message)}
+ try{localStorage.setItem(holdingCacheKey,JSON.stringify({weeks:w,origins}))}catch(e){log('集保快取寫入失敗：'+e.message)}
  for(const x of rows){const change=holdingChange(x,w);if(change){Object.assign(x,change);x.holdingSources=change.holdingDates.map(d=>origins[d]);}}
  log('集保快取：'+(ds.map(d=>d+' '+origins[d]).join('；')||'無')+'；'+rows.filter(x=>x.big!==undefined).length+' 檔具有可比較兩期，缺少前一期不列入符合');
 }
@@ -307,4 +324,4 @@ let lastWatchRender='';
 function renderWatch(){let root=$('watch');let fingerprint=JSON.stringify([liveWasRunning,watch]);if(fingerprint===lastWatchRender)return;lastWatchRender=fingerprint;root.replaceChildren();for(let [key,x] of Object.entries(watch)){let a=element('article',x.code+' '+x.name+'｜'+(x.status||'等待報價')+'｜價格 '+(x.price??'—')+'｜累計量 '+(x.vol??'—')+' 張｜'+(x.time??'—')+'｜均價 '+(x.avg??'—')+'｜開盤 '+(x.open??'—')+'｜觀察條件 '+(x.weak??'—'));let b=element('button','移除');b.disabled=liveWasRunning;b.onclick=()=>{if(liveWasRunning)return;let previous=watch[key];delete watch[key];try{save()}catch(e){watch[key]=previous;$('liveStatus').textContent='無法儲存清單';return}renderWatch();syncWatchButtons()};if(Array.isArray(x.signals)){let details=element('div','');for(let item of x.signals){let line=element('div',(item.state===1?'✓ ':item.state===0?'－ ':'? ')+item.label+(item.state===-1?'（資料不足）':''));line.className=item.state===1?'good':item.state===-1?'muted':'';details.append(line)}a.append(details)}a.append(document.createElement('br'),b);root.append(a)}}
 function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live'}
 if(typeof document!=='undefined'){$('red').onchange=syncWick;$('green').onchange=syncWick;syncWick();$('scanBtn').onclick=scan;$('apply').onclick=render;$('addAll').onclick=()=>{if(liveWasRunning||scanning)return;let count=0;for(const x of matches){if(Object.keys(watch).length>=WATCH_MAX)break;if(add(x,true))count++}$('addNotice').textContent='✓ 新增 '+count+' 檔；目前 '+Object.keys(watch).length+'/'+WATCH_MAX+' 檔';syncWatchButtons();renderWatch()};$('start').onclick=()=>{if(liveWasRunning)return;let rows=Object.values(watch);if(!rows.length||rows.length>WATCH_MAX){$('liveStatus').textContent='請保留1至20檔監控股';return}if(!Native.hasQuoteKey()){$('liveStatus').textContent='請先設定自己的富果免費 API 金鑰';return}Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
-if(typeof module!=='undefined')module.exports={ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,fugleQuote,parseHoldings,holdingChange,sortMatches,archiveWeek,dailySignals,watchInsert,watchKey,WATCH_MAX};
+if(typeof module!=='undefined')module.exports={ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,fugleQuote,parseHoldings,holdingChange,readHoldingCache,sortMatches,archiveWeek,dailySignals,watchInsert,watchKey,WATCH_MAX};
