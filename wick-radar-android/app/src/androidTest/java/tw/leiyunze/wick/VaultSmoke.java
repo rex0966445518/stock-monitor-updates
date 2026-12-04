@@ -13,6 +13,38 @@ public final class VaultSmoke extends Instrumentation {
  private Bundle args;
  @Override public void onCreate(Bundle arguments){super.onCreate(arguments);args=arguments;start();}
  private static void check(boolean ok,String why){if(!ok)throw new AssertionError(why);}
+ // Exercise the production state transition methods without starting a
+ // foreground service, using a network, or requiring a trading session.
+ private void checkRadarStop() throws Exception {
+  java.util.concurrent.atomic.AtomicReference<Throwable> failure=new java.util.concurrent.atomic.AtomicReference<>();
+  runOnMainSync(()->{
+   RadarService service=new RadarService();
+   try{
+    check(!RadarService.active,"no real service running during isolated test");
+    org.json.JSONObject pending=new org.json.JSONObject().put("tse_2330",new org.json.JSONObject().put("price",100));
+    check(service.publishActive("fixture running",pending),"initial publish accepted");
+    org.json.JSONObject before=new org.json.JSONObject(RadarService.snapshot());
+    check(before.getBoolean("running")&&before.getJSONObject("rows").length()==1,"running fixture visible");
+    service.finish("fixture stopped");
+    org.json.JSONObject stopped=new org.json.JSONObject(RadarService.snapshot());
+    check(!stopped.getBoolean("running")&&stopped.getJSONObject("rows").length()==0,"stop immediately clears rows");
+    check(!service.publishActive("late response",pending),"late response rejected");
+    service.finish("second stop");
+    org.json.JSONObject after=new org.json.JSONObject(RadarService.snapshot());
+    check(!after.getBoolean("running")&&after.getJSONObject("rows").length()==0,"late response cannot restore state");
+    check("fixture stopped".equals(after.getString("status")),"first stop reason preserved");
+    check(!service.requireNotification(),"ended service rejects pending alert without accessing system permission");
+   }catch(Throwable e){failure.set(e);}
+   finally{
+    // This instance is deliberately not attached to Android's service manager.
+    // Cancel its queued stopSelf callback before leaving the main thread.
+    service.main.removeCallbacksAndMessages(null);
+    service.executor.shutdownNow();
+    RadarService.publish(false,"監控已停止",new org.json.JSONObject());
+   }
+  });
+  if(failure.get()!=null)throw new AssertionError("radar stop state regression",failure.get());
+ }
  @Override public void onStart(){
   Bundle out=new Bundle();String phase=args.getString("phase","");
   try{
@@ -36,8 +68,9 @@ public final class VaultSmoke extends Instrumentation {
     KeyVault.clear(c);check(KeyVault.load(c).isEmpty()&&p.getAll().isEmpty(),"clear persisted key");
    }else if("empty".equals(phase)){
     check(KeyVault.load(c).isEmpty()&&p.getAll().isEmpty(),"clear survives separate process");
+    checkRadarStop();
    }else throw new IllegalArgumentException("unknown phase");
-   out.putString("stream","WICK_VAULT_PASS:"+phase+"\n");
+   out.putString("stream","WICK_VAULT_PASS:"+phase+"\n"+("empty".equals(phase)?"WICK_RADAR_STATE_PASS:isolated-stop-late-publish\n":""));
    finish(Activity.RESULT_OK,out);
   }catch(Throwable e){out.putString("stream","WICK_VAULT_FAIL:"+phase+":"+e.getClass().getSimpleName()+"\n");finish(Activity.RESULT_CANCELED,out);}
  }
