@@ -1,0 +1,425 @@
+{
+  "round": 47,
+  "as_of": "2026-12-04T16:41:16+08:00",
+  "previous_round": 46,
+  "daily_blob_sha": "ccf4c5f40c3987ca7414f8b5f89f0cd6445c6300",
+  "daily_rows_structure_revalidated": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "structural_errors": 0,
+  "new_daily_rows": 0,
+  "new_complete_minute_days": 0,
+  "complete_minute_days_previous_report": 0,
+  "derived_5minute_days": 0,
+  "available_intraday_questions": 0,
+  "crosschecks": [
+    {
+      "date": "2026-11-19",
+      "source_url": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-19.json",
+      "blob_sha": "7f559ef9e24a4d63fa78fb1abc6a56a5d2c7e4d2",
+      "source_fetched_at": "2026-11-19T21:57:57.603044+00:00",
+      "declared_checksum": "382a14146590480a31feb19d2ab75e1a6ff25574e2f39fd08856f5a722514d7d",
+      "comparisons": [
+        {
+          "symbol": "2454",
+          "stored": [
+            3995,
+            4045,
+            3660,
+            3720,
+            19612314
+          ],
+          "alternate": [
+            3995,
+            4045,
+            3660,
+            3720,
+            19612314
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3661",
+          "stored": [
+            3950,
+            4020,
+            3565,
+            3600,
+            6002494
+          ],
+          "alternate": [
+            3950,
+            4020,
+            3565,
+            3600,
+            6002494
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3711",
+          "stored": [
+            546,
+            550,
+            498.5,
+            504,
+            30144326
+          ],
+          "alternate": [
+            546,
+            550,
+            498.5,
+            504,
+            30144326
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2408",
+          "stored": [
+            323,
+            325,
+            292.5,
+            293.5,
+            62529494
+          ],
+          "alternate": [
+            323,
+            325,
+            292.5,
+            293.5,
+            62529494
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2449",
+          "stored": [
+            190,
+            190,
+            175,
+            175,
+            22229974
+          ],
+          "alternate": [
+            190,
+            190,
+            175,
+            175,
+            22229974
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2327",
+          "stored": [
+            351,
+            354.5,
+            317,
+            322.5,
+            61486056
+          ],
+          "alternate": [
+            351,
+            354.5,
+            317,
+            322.5,
+            61486056
+          ],
+          "match": true
+        },
+        {
+          "symbol": "6770",
+          "stored": [
+            52,
+            52,
+            48.7,
+            48.9,
+            115257865
+          ],
+          "alternate": [
+            52,
+            52,
+            48.7,
+            48.9,
+            115257865
+          ],
+          "match": true
+        },
+        {
+          "symbol": "00631L",
+          "stored": [
+            26.73,
+            27.06,
+            24.4,
+            24.57,
+            865454264
+          ],
+          "alternate": [
+            26.73,
+            27.06,
+            24.4,
+            24.57,
+            865454264
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2886",
+          "stored": [
+            53.4,
+            56.5,
+            52.3,
+            53.4,
+            68837469
+          ],
+          "alternate": [
+            53.4,
+            56.5,
+            52.3,
+            53.4,
+            68837469
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2880",
+          "stored": [
+            48.4,
+            49.8,
+            47.4,
+            48.85,
+            17297423
+          ],
+          "alternate": [
+            48.4,
+            49.8,
+            47.4,
+            48.85,
+            17297423
+          ],
+          "match": true
+        }
+      ],
+      "match_count": 10
+    },
+    {
+      "date": "2026-11-18",
+      "source_url": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-18.json",
+      "blob_sha": "8863f52b38529d65705e4621486b7155b0b2f719",
+      "source_fetched_at": "2026-11-18T21:42:03.121431+00:00",
+      "declared_checksum": "1eeeb2570c142c2d07529d671c5b1810bd26fa8a0b5496d68fdbd65bc018c828",
+      "comparisons": [
+        {
+          "symbol": "2454",
+          "stored": [
+            3995,
+            4075,
+            3775,
+            3940,
+            16765172
+          ],
+          "alternate": [
+            3995,
+            4075,
+            3775,
+            3940,
+            16765172
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3661",
+          "stored": [
+            3795,
+            3950,
+            3440,
+            3950,
+            4837126
+          ],
+          "alternate": [
+            3795,
+            3950,
+            3440,
+            3950,
+            4837126
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3711",
+          "stored": [
+            555,
+            565,
+            519,
+            548,
+            30070220
+          ],
+          "alternate": [
+            555,
+            565,
+            519,
+            548,
+            30070220
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2408",
+          "stored": [
+            340,
+            345,
+            307,
+            325,
+            48648507
+          ],
+          "alternate": [
+            340,
+            345,
+            307,
+            325,
+            48648507
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2449",
+          "stored": [
+            190,
+            194,
+            179,
+            194,
+            43681189
+          ],
+          "alternate": [
+            190,
+            194,
+            179,
+            194,
+            43681189
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2327",
+          "stored": [
+            375,
+            375,
+            331,
+            352,
+            57763006
+          ],
+          "alternate": [
+            375,
+            375,
+            331,
+            352,
+            57763006
+          ],
+          "match": true
+        },
+        {
+          "symbol": "6770",
+          "stored": [
+            53,
+            54.1,
+            49.35,
+            51.9,
+            89072290
+          ],
+          "alternate": [
+            53,
+            54.1,
+            49.35,
+            51.9,
+            89072290
+          ],
+          "match": true
+        },
+        {
+          "symbol": "00631L",
+          "stored": [
+            28,
+            28,
+            25.91,
+            26.84,
+            650796963
+          ],
+          "alternate": [
+            28,
+            28,
+            25.91,
+            26.84,
+            650796963
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2886",
+          "stored": [
+            54.7,
+            54.8,
+            52,
+            52.6,
+            29678084
+          ],
+          "alternate": [
+            54.7,
+            54.8,
+            52,
+            52.6,
+            29678084
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2880",
+          "stored": [
+            50.5,
+            50.8,
+            48.1,
+            48.2,
+            17689089
+          ],
+          "alternate": [
+            50.5,
+            50.8,
+            48.1,
+            48.2,
+            17689089
+          ],
+          "match": true
+        }
+      ],
+      "match_count": 10
+    },
+    {
+      "date": "2026-12-03",
+      "error": "NOT_FOUND: Error code: NOT_FOUND; Error: GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}"
+    }
+  ],
+  "source_checks": {
+    "fugle": "FUGLE_API_KEY absent in current environment; DNS temporary failure; no authenticated request",
+    "yahoo": "DNS temporary failure",
+    "finmind": "DNS temporary failure",
+    "twse": "DNS temporary failure",
+    "raw_github": "DNS temporary failure; connector worked",
+    "today_archive": "Both 88jiayu and joy40217 2026-12-04 paths returned 404"
+  },
+  "v03": {
+    "html": "Library file stock_training_v03.html found, import snippet read: completed timestamps, shares, no synthetic missing bars",
+    "original_daily_csv": "Library title search no match; repository data path 404"
+  },
+  "limitations": "No actual minute source retrieved; existing minute count from previous report, not an exhaustive inventory. Daily crosschecks are two archives of exchange data, not independent official re-fetch. No dataset changes or APK release.",
+  "next": "Authorized local Fugle or SnowyOwl; no paid service."
+}
