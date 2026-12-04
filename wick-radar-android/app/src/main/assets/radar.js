@@ -102,11 +102,11 @@ let calendarCache=new Map();
 function calendar(d){if(!calendarCache.has(d))calendarCache.set(d,loadCalendar(d).catch(e=>{calendarCache.delete(d);throw e}));return calendarCache.get(d)}
 // Use the same independently verified monthly schema as the market date
 // gate. A wrong-month/error response must never select foreign-flow dates.
-function calendarSessions(report,d,previous=null){
+function calendarSessions(report,d,previous=undefined){
  const current=validatedMarketSessions(report,d,d);
  if(current[0]!==d)throw Error('交易日曆缺少指定交易日 '+d);
  if(current.length>=3)return current.slice(0,3);
- if(previous===null)return current;
+ if(previous===undefined)return current;
  const q=daysBack(d.slice(0,6)+'01',1);
  const dates=[...current,...validatedMarketSessions(previous,q,d)];
  if(dates.length<3)throw Error('交易日曆不足');
@@ -116,7 +116,9 @@ async function loadCalendar(d){
  const base='https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date=';
  const report=await json(base+d),current=calendarSessions(report,d);
  if(current.length>=3)return current;
- return calendarSessions(report,d,await json(base+daysBack(d.slice(0,6)+'01',1)));
+ const sessions=calendarSessions(report,d,await json(base+daysBack(d.slice(0,6)+'01',1)));
+ if(sessions.length!==3)throw Error('交易日曆不足');
+ return sessions;
 }
 // Foreign flows are signed integer shares; credit balances are nonnegative
 // integer lots. Reject conflicts instead of allowing a later duplicate to win.
@@ -305,7 +307,7 @@ function dailySignals(x){
  const range=x.h-x.l;
  return {bearClose:x.c<x.o,retreat:(x.h-x.c)/x.h>=0.03-1e-12,lowZone:range>0?(x.c-x.l)/range<=0.2+1e-12:false,bearBody:range>0&&x.c<x.o?(x.o-x.c)/range>=0.5-1e-12:false};
 }
-function qualify(x,p){if(p.red||p.green){if(x.o===x.c||!(x.c>x.o?p.red:p.green)||!Number.isFinite(x.ratio)||x.ratio<p.ratio||!Number.isFinite(x.multiple)||x.multiple<p.multiple)return 'no';}if(p.volume&&x.v<=p.lots*1000)return 'no';let d=dailySignals(x),own=ownershipValue(x);let rules=[[p.ownershipLimit!=null,own,own<p.ownershipLimit],[p.bearClose,d.bearClose??undefined,d.bearClose===true],[p.retreat,d.retreat??undefined,d.retreat===true],[p.lowZone,d.lowZone??undefined,d.lowZone===true],[p.bearBody,d.bearBody??undefined,d.bearBody===true],[p.foreign,x.foreign,x.foreign?.every(v=>v<0)],[p.big,x.big,x.big<0],[p.small,x.small,x.small>0],[p.short,x.short,x.short>0],[p.margin,x.margin,x.margin<0]];if(rules.some(([on,v,ok])=>on&&v!==undefined&&!ok))return 'no';return rules.some(([on,v])=>on&&v===undefined)?'missing':'yes'}
+function qualify(x,p){if(p.red||p.green){if(x.o===x.c||!(x.c>x.o?p.red:p.green)||!Number.isFinite(x.ratio)||x.ratio<p.ratio||!Number.isFinite(x.multiple)||x.multiple<p.multiple)return 'no';}if(p.volume&&x.v<=p.lots*1000)return 'no';let d=dailySignals(x),own=ownershipValue(x),foreign=Array.isArray(x.foreign)&&x.foreign.length===3&&Array.from(x.foreign).every(Number.isSafeInteger)?x.foreign:undefined;let rules=[[p.ownershipLimit!=null,own,own<p.ownershipLimit],[p.bearClose,d.bearClose??undefined,d.bearClose===true],[p.retreat,d.retreat??undefined,d.retreat===true],[p.lowZone,d.lowZone??undefined,d.lowZone===true],[p.bearBody,d.bearBody??undefined,d.bearBody===true],[p.foreign,foreign,foreign?.every(v=>v<0)],[p.big,x.big,x.big<0],[p.small,x.small,x.small>0],[p.short,x.short,x.short>0],[p.margin,x.margin,x.margin<0]];if(rules.some(([on,v,ok])=>on&&v!==undefined&&!ok))return 'no';return rules.some(([on,v])=>on&&v===undefined)?'missing':'yes'}
 const WATCH_MAX=20;
 function save(){localStorage.setItem('watch',JSON.stringify(Object.fromEntries(Object.entries(watch).map(([k,{code,name,m,d,close}])=>[k,{code,name,m,d,close}]))))}
 function watchKey(x){return x.m+'_'+x.code}
