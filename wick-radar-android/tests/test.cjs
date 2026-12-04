@@ -282,3 +282,22 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.equal(reconcileTse(report([...rows,rows[0]]),d,master,110).value.rows.length,110);
  console.log('13 dated TWSE malformed duplicate assertions passed (synthetic)');
 }
+
+{
+ // A pinned archive must contain only the requested date, even in rows
+ // that parseHoldings would otherwise ignore or filter as a small group.
+ const {archiveWeek}=require('../app/src/main/assets/radar.js');
+ const day='20261127';
+ const header='資料日期,證券代號,持股分級,人數,股數,占集保庫存數比例%';
+ const rows=Array.from({length:120},(_,i)=>Array.from({length:15},(_,k)=>[day,String(1000+i),k+1,1,100,k===14?86:1].join(','))).flat();
+ const raw=(rs)=>[header,...rs].join('\n');
+ const expected=archiveWeek(raw(rows),day);
+ assert.equal(Object.keys(expected).length,120);
+ assert.deepEqual(archiveWeek('\uFEFF'+raw(rows)+'\r\n',day),expected);
+ assert.deepEqual(archiveWeek(raw([...rows,'',',,,,,']),day),expected);
+ for(const foreign of ['20261120,1000,1,1,100,1','20261131,1000,1,1,100,1','20261120,0050,1,1,100,1',',1000,1,1,100,1']){
+  assert.throws(()=>archiveWeek(raw([...rows,foreign]),day),/集保備份含非指定日期/);
+ }
+ assert.throws(()=>archiveWeek(raw(rows),'20261131'),/集保備份日期不符/);
+ console.log('8 pinned TDCC archive date-isolation regression assertions passed (synthetic)');
+}
