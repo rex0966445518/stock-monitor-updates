@@ -229,6 +229,11 @@ function holdingChange(row,weeks){
 }
 const tdccArchive=Object.freeze({"20261120":"https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/147fc2697f3e63cf95e3249b18530777830f27bb/snapshots/2026/2026-11-20.csv","20261127":"https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/ca7c30917ec8002e5e93e18da631e1914249e472/snapshots/2026/2026-11-27.csv"});
 function archiveWeek(raw,expected){
+ // Check every source row before parseHoldings filters out small or invalid
+ // date groups. Otherwise a mixed-date archive can appear to be one week.
+ if(date(expected)!==expected)throw Error('集保備份日期不符');
+ const records=csv(raw.replace(/^\uFEFF/,''));
+ if(records.slice(1).some(r=>r.some(v=>String(v).trim()!=='')&&date(r[0])!==expected))throw Error('集保備份含非指定日期');
  const w=parseHoldings(raw);
  if(Object.keys(w).length!==1||!w[expected])throw Error('集保備份日期不符');
  return w[expected];
