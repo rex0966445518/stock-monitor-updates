@@ -70,9 +70,20 @@ public class RadarService extends Service {
   if(!requireNotification())return START_NOT_STICKY;
   if(key.isEmpty()||symbols==null||!QuoteRules.canRun(System.currentTimeMillis())){finish("金鑰或交易時段不符");return START_NOT_STICKY;}
   try{wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"WickRadar:Session");wake.setReferenceCounted(false);wake.acquire(4*60*60*1000L+40*60*1000L);}catch(Exception e){finish("無法啟動熄屏服務");return START_NOT_STICKY;}
-  publish(true,"背景服務啟動，等待第一輪",new JSONObject());executor.execute(this::round);return START_NOT_STICKY;
+  if(publishActive("背景服務啟動，等待第一輪",new JSONObject()))executor.execute(this::round);return START_NOT_STICKY;
  }
- void finish(String reason){if(ended)return;finalStatus=reason;ended=true;main.post(()->stopSelf());}
+ // Serialize active status publication with stopping: a worker returning
+ // from a request must not restore a running/verified snapshot after stop.
+ synchronized boolean publishActive(String msg,JSONObject rows){
+  if(ended)return false;
+  publish(true,msg,rows);return true;
+ }
+ synchronized void finish(String reason){
+  if(ended)return;
+  finalStatus=reason;ended=true;
+  publish(false,reason,new JSONObject());
+  main.post(()->stopSelf());
+ }
  void schedule(long seconds){if(!ended)try{executor.schedule(this::round,seconds,TimeUnit.SECONDS);}catch(RejectedExecutionException ignored){}}
  JSONObject query(String symbol) throws Exception{
   HttpURLConnection c=(HttpURLConnection)new URL("https://api.fugle.tw/marketdata/v1.0/stock/intraday/quote/"+symbol).openConnection();
@@ -83,7 +94,7 @@ public class RadarService extends Service {
  void speak(String name,String day,long trade,long total,long updated){main.post(()->{if(!requireNotification()||!QuoteRules.fresh(System.currentTimeMillis(),day,trade,total,updated,false))return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
  void round(){
   if(!requireNotification())return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
-  if(!QuoteRules.trading(now)){old.clear();publish(true,"等待 09:00 正常交易",new JSONObject());schedule(15);return;}
+  if(!QuoteRules.trading(now)){old.clear();if(publishActive("等待 09:00 正常交易",new JSONObject()))schedule(15);return;}
   JSONObject output=new JSONObject();try{output=new JSONObject(state).getJSONObject("rows");}catch(JSONException ignored){}
   for(int idx=0;idx<symbols.length();idx++){
    if(ended)return;if(!QuoteRules.trading(System.currentTimeMillis())){finish("收盤，監控停止");return;}
@@ -115,10 +126,10 @@ public class RadarService extends Service {
    try{output.put(id,r);}catch(JSONException ignored){}
    if(ended)return;
    String summary="富果輪詢｜"+(idx+1)+"/"+symbols.length()+"｜"+QuoteRules.local(System.currentTimeMillis()).toLocalTime().withNano(0)+"｜每次至少2秒";
-   publish(true,summary,output);
+   if(!publishActive(summary,output))return;
    if(idx==symbols.length()-1)main.post(()->{if(requireNotification())getSystemService(NotificationManager.class).notify(ID,notification(summary));});
   }
   if(!ended)schedule(1);
  }
- @Override public void onDestroy(){ended=true;executor.shutdownNow();key="";if(wake!=null&&wake.isHeld())wake.release();if(tts!=null)tts.shutdown();synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+ @Override public void onDestroy(){synchronized(this){ended=true;publish(false,finalStatus,new JSONObject());}executor.shutdownNow();key="";if(wake!=null&&wake.isHeld())wake.release();if(tts!=null)tts.shutdown();synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
 }
