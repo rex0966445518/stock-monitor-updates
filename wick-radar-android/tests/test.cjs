@@ -201,3 +201,21 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  for(const bad of [{...j,stat:'error'},{...j,date:'20261101'},{...j,fields:j.fields.slice(0,4)},{...j,data:[prev]},{...j,data:[row,['115/12/03',...row.slice(1)]]},{...j,data:[row,['115/12/02','3,000',...row.slice(2)]]},{...j,data:[['115/12/02','2,0,0',...row.slice(2)]]},{...j,data:[['115/12/02','2.5',...row.slice(2)]]}])assert.throws(()=>verify(bad));
  console.log('10 independently dated market-reference assertions passed (synthetic)');
 }
+
+{
+ const {parseHoldings}=require('../app/src/main/assets/radar.js');
+ const header='資料日期,證券代號,持股分級,人數,股數,占集保庫存數比例%';
+ const day='20261127',code='1000';
+ const rows=Array.from({length:120},(_,i)=>Array.from({length:15},(_,k)=>[day,String(1000+i),k+1,1,100,k===14?86:1].join(','))).flat();
+ const read=rs=>parseHoldings([header,...rs].join('\n'))[day];
+ const good=rows[0];
+ assert.equal(Object.keys(read(rows)).length,120);
+ assert.deepEqual(read([...rows,good])[code],read(rows)[code]);
+ for(const invalid of ['--','-1','101','1,2,3','2']){
+  const bad=[day,code,1,1,100,invalid].join(',');
+  assert.equal(read([...rows,bad])[code],undefined);
+  assert.equal(read([bad,...rows])[code],undefined);
+ }
+ assert.equal(Object.keys(read([...rows,[day,code,1,1,100,'--'].join(',')])).length,119);
+ console.log('13 TDCC malformed and conflicting tier duplicate regression assertions passed (synthetic)');
+}

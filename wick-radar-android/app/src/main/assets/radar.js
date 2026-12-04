@@ -192,8 +192,11 @@ function parseHoldings(raw){
  if(a[0]?.length!==6||!a[0][0].includes('日期')||!a[0][1].includes('代號')||!a[0][2].includes('分級')||!a[0][5].includes('比例'))throw Error('集保欄位未驗證');
  for(const r of a.slice(1)){
   const d=date(r[0]),code=String(r[1]??'').trim(),k=n(r[2]),p=n(r[5]);
-  if(!d||!/^\d{4}$/.test(code)||!Number.isInteger(k)||k<1||k>15||p===null||p<0||p>100)continue;
+  if(!d||!/^\d{4}$/.test(code)||!Number.isInteger(k)||k<1||k>15)continue;
   const x=((by[d]??=Object.create(null))[code]??={values:Object.create(null),bad:false});
+  // A malformed percentage in an identified tier is a conflict, not a row
+  // that may be silently dropped in favor of a later valid duplicate.
+  if(p===null||p<0||p>100){x.bad=true;continue;}
   const value=Math.round(p*100);
   if(x.values[k]!==undefined&&x.values[k]!==value)x.bad=true;
   x.values[k]=value;
