@@ -1,0 +1,83 @@
+{
+  "as_of": "2026-12-04T10:40:32+08:00",
+  "round": 41,
+  "previous_audit_blob_sha": "e39b8721d4968c00bc2624fce57e3d02e65b7f6d",
+  "new_daily_rows": 0,
+  "daily_rows_structure_revalidated": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "import_blob_sha": "ccf4c5f40c3987ca7414f8b5f89f0cd6445c6300",
+  "archive_blob_sha": "cf5f26200def75a3add0ff397c94789069260185",
+  "archive_exact_line_match": 2438,
+  "structure_duplicate_order_errors": 0,
+  "new_complete_minute_days": 0,
+  "complete_minute_days": 0,
+  "derived_5minute_days": 0,
+  "available_intraday_questions": 0,
+  "v03": {
+    "html": "Library actual import specification recovered: end timestamps, shares, daily background only",
+    "original_daily_csv": "Not found"
+  },
+  "source_checks": {
+    "fugle": "FUGLE_API_KEY absent; DNS failure; no authenticated request",
+    "yahoo": "DNS failure in runtime; public quote page accessible via search",
+    "finmind": "DNS failure",
+    "twse": "DNS failure; direct STOCK_DAY web fetch unsuccessful",
+    "snowyowl": "Official docs: five trading days per 1-minute query; actual account entitlement and time convention not independently verified; no bars acquired",
+    "finlab": "Free fixed sample only 2330 on 2026-06-01, outside core ten"
+  },
+  "external_spot_checks": [
+    {
+      "symbol": "2327",
+      "dates": [
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03"
+      ],
+      "source": "https://money.tend.tw/Stock/Details/2327",
+      "ohlc_matches": 3,
+      "volume_matches_at_rounded_lot_precision": 3
+    },
+    {
+      "symbol": "2454",
+      "date": "2026-12-03",
+      "source": "https://tw.finance.yahoo.com/quote/2454",
+      "ohlc_match": true,
+      "archived_full_day_shares": 8919674,
+      "yahoo_reported_lots": 8456,
+      "scope": "Different reported volume and turnover scope; not treated as exact shares validation"
+    },
+    {
+      "symbol": "2454",
+      "date": "2026-12-03",
+      "source": "https://stockgo.tw/stock/2454/",
+      "ohlc_match": true,
+      "reported_volume_raw": 8888674,
+      "archive_volume": 8919674,
+      "reported_turnover": 35335172525,
+      "archive_turnover": 35456847525,
+      "action": "Unresolved source scope and label discrepancy; preserve original and verify official data before correction"
+    },
+    {
+      "symbol": "2454",
+      "date": "2026-12-03",
+      "source": "https://superpy.kgieworld.com.tw/kgipythonapi/stockInfo/securities?stockCode=2454",
+      "ohlc_match": true,
+      "reported_lots": 8920,
+      "rounded_lot_match": true
+    }
+  ],
+  "limitations": [
+    "No new eligible data. No full independent official validation. No modification of daily CSV, app or APK."
+  ]
+}
