@@ -196,7 +196,7 @@ function parseHoldings(raw){
   const x=((by[d]??=Object.create(null))[code]??={values:Object.create(null),bad:false});
   // A malformed percentage in an identified tier is a conflict, not a row
   // that may be silently dropped in favor of a later valid duplicate.
-  if(p===null||p<0||p>100){x.bad=true;continue;}
+  if(r.length!==6||p===null||p<0||p>100){x.bad=true;continue;}
   const value=Math.round(p*100);
   if(x.values[k]!==undefined&&x.values[k]!==value)x.bad=true;
   x.values[k]=value;
