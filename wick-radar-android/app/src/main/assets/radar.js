@@ -79,9 +79,9 @@ function latestOfficialDate(raw,today){
 }
 // Confirm a lagging OpenAPI reference using the independent official monthly
 // market turnover report, not a stock quote's date or the requested URL alone.
-function datedMarketReference(j,observed,today){
- const month=observed.slice(0,6),header=date(j?.date);
- if(date(observed)!==observed||date(today)!==today||observed>today||j?.stat!=='OK'||!header||header.slice(0,6)!==month||!Array.isArray(j.fields)||!Array.isArray(j.data)||!j.data.length)throw Error('官方指定月市場成交報表未驗證');
+function validatedMarketSessions(j,requested,today){
+ const month=String(requested??'').slice(0,6),header=date(j?.date);
+ if(date(requested)!==requested||date(today)!==today||requested>today||j?.stat!=='OK'||!header||header.slice(0,6)!==month||!Array.isArray(j.fields)||!Array.isArray(j.data)||!j.data.length)throw Error('官方指定月市場成交報表未驗證');
  const keys=['日期','成交股數','成交金額','成交筆數','發行量加權股價指數'];
  if(!keys.every(k=>j.fields.filter(f=>String(f).trim()===k).length===1))throw Error('官方指定月市場成交欄位未驗證');
  const ix=keys.map(k=>j.fields.findIndex(f=>String(f).trim()===k)),seen=new Map();
@@ -91,12 +91,33 @@ function datedMarketReference(j,observed,today){
   if(!d||d.slice(0,6)!==month||d>today||!vals.every(v=>Number.isFinite(v)&&v>0)||!vals.slice(0,3).every(Number.isSafeInteger))throw Error('官方指定月市場成交日期或數值未驗證');
   const key=JSON.stringify(vals);if(seen.has(d)&&seen.get(d)!==key)throw Error('官方指定月市場成交資料衝突');seen.set(d,key);
  }
- if(!seen.has(observed))throw Error('官方指定月市場成交報表尚無 '+observed);
- return [...seen.keys()].sort().at(-1);
+ return [...seen.keys()].sort().reverse();
+}
+function datedMarketReference(j,observed,today){
+ const dates=validatedMarketSessions(j,observed,today);
+ if(!dates.includes(observed))throw Error('官方指定月市場成交報表尚無 '+observed);
+ return dates[0];
 }
 let calendarCache=new Map();
 function calendar(d){if(!calendarCache.has(d))calendarCache.set(d,loadCalendar(d).catch(e=>{calendarCache.delete(d);throw e}));return calendarCache.get(d)}
-async function loadCalendar(d){let out=[];for(let q of [d,daysBack(d.slice(0,6)+'01',1)]){let j=await json('https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='+q);out.push(...(j.data||[]).map(x=>date(x[0])).filter(x=>x&&x<=d));if(new Set(out).size>=3)break}out=[...new Set(out)].sort().reverse();if(out[0]!==d||out.length<3)throw Error('交易日曆不足');return out.slice(0,3)}
+// Use the same independently verified monthly schema as the market date
+// gate. A wrong-month/error response must never select foreign-flow dates.
+function calendarSessions(report,d,previous=null){
+ const current=validatedMarketSessions(report,d,d);
+ if(current[0]!==d)throw Error('交易日曆缺少指定交易日 '+d);
+ if(current.length>=3)return current.slice(0,3);
+ if(previous===null)return current;
+ const q=daysBack(d.slice(0,6)+'01',1);
+ const dates=[...current,...validatedMarketSessions(previous,q,d)];
+ if(dates.length<3)throw Error('交易日曆不足');
+ return dates.slice(0,3);
+}
+async function loadCalendar(d){
+ const base='https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date=';
+ const report=await json(base+d),current=calendarSessions(report,d);
+ if(current.length>=3)return current;
+ return calendarSessions(report,d,await json(base+daysBack(d.slice(0,6)+'01',1)));
+}
 // Foreign flows are signed integer shares; credit balances are nonnegative
 // integer lots. Reject conflicts instead of allowing a later duplicate to win.
 function putChip(out,bad,code,value){
@@ -334,4 +355,4 @@ let lastWatchRender='';
 function renderWatch(){let root=$('watch');let fingerprint=JSON.stringify([liveWasRunning,watch]);if(fingerprint===lastWatchRender)return;lastWatchRender=fingerprint;root.replaceChildren();for(let [key,x] of Object.entries(watch)){let a=element('article',x.code+' '+x.name+'｜'+(x.status||'等待報價')+'｜價格 '+(x.price??'—')+'｜累計量 '+(x.vol??'—')+' 張｜'+(x.time??'—')+'｜均價 '+(x.avg??'—')+'｜開盤 '+(x.open??'—')+'｜觀察條件 '+(x.weak??'—'));let b=element('button','移除');b.disabled=liveWasRunning;b.onclick=()=>{if(liveWasRunning)return;let previous=watch[key];delete watch[key];try{save()}catch(e){watch[key]=previous;$('liveStatus').textContent='無法儲存清單';return}renderWatch();syncWatchButtons()};if(Array.isArray(x.signals)){let details=element('div','');for(let item of x.signals){let line=element('div',(item.state===1?'✓ ':item.state===0?'－ ':'? ')+item.label+(item.state===-1?'（資料不足）':''));line.className=item.state===1?'good':item.state===-1?'muted':'';details.append(line)}a.append(details)}a.append(document.createElement('br'),b);root.append(a)}}
 function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live'}
 if(typeof document!=='undefined'){$('red').onchange=syncWick;$('green').onchange=syncWick;syncWick();$('scanBtn').onclick=scan;$('apply').onclick=render;$('addAll').onclick=()=>{if(liveWasRunning||scanning)return;let count=0;for(const x of matches){if(Object.keys(watch).length>=WATCH_MAX)break;if(add(x,true))count++}$('addNotice').textContent='✓ 新增 '+count+' 檔；目前 '+Object.keys(watch).length+'/'+WATCH_MAX+' 檔';syncWatchButtons();renderWatch()};$('start').onclick=()=>{if(liveWasRunning)return;let rows=Object.values(watch);if(!rows.length||rows.length>WATCH_MAX){$('liveStatus').textContent='請保留1至20檔監控股';return}if(!Native.hasQuoteKey()){$('liveStatus').textContent='請先設定自己的富果免費 API 金鑰';return}Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
-if(typeof module!=='undefined')module.exports={ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,fugleQuote,parseHoldings,holdingChange,readHoldingCache,sortMatches,archiveWeek,dailySignals,watchInsert,watchKey,WATCH_MAX};
+if(typeof module!=='undefined')module.exports={ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,calendarSessions,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,fugleQuote,parseHoldings,holdingChange,readHoldingCache,sortMatches,archiveWeek,dailySignals,watchInsert,watchKey,WATCH_MAX};
