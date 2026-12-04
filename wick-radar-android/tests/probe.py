@@ -197,15 +197,34 @@ if(dates.length!==1||dates[0]!==d)throw Error('candidate not same session');
 const rows=normalize(get('otc_quote'),get('otc_master'),'otc').rows;
 if(!rows.every(x=>x.d===d))throw Error('universe date mismatch');
 const allowed=new Set(rows.map(x=>x.code)),primary=table(get('otc_foreign'),'foreign','otc',d);
+// Exact field spellings observed in the official 2026-12-04 response.
+// In particular the sell key includes a leading space. Do not guess columns
+// or use the combined foreign/dealer totals as a substitute.
 const prefix='Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-';
-const out=new Map(),bad=new Set();
-for(const x of raw){
- const c=String(x.SecuritiesCompanyCode??'').trim();
- if(!allowed.has(c)||bad.has(c))continue;
- const b=n(x[prefix+'Buy']),s=n(x[prefix+'Sell']),v=n(x[prefix+'Difference']);
- if(![b,s,v].every(Number.isSafeInteger)||b<0||s<0||b-s!==v||(out.has(c)&&out.get(c)!==v)){out.delete(c);bad.add(c);continue}
- out.set(c,v);
+const keys=[prefix+'Total Buy',' '+prefix+'Total Sell',prefix+'Difference'];
+function parseCandidate(rows,allowed){
+ const tuples=new Map(),bad=new Set();
+ for(const x of rows){
+  const c=String(x.SecuritiesCompanyCode??'').trim();
+  if(!allowed.has(c)||bad.has(c))continue;
+  const z=keys.map(k=>n(x[k])),[b,s,v]=z,prev=tuples.get(c);
+  if(!z.every(Number.isSafeInteger)||b<0||s<0||b-s!==v||!Number.isSafeInteger(b-s)||(prev&&z.some((q,i)=>q!==prev[i]))){tuples.delete(c);bad.add(c);continue}
+  tuples.set(c,z);
+ }
+ return {out:new Map([...tuples].map(([c,z])=>[c,z[2]])),bad};
 }
+const assert=require('assert/strict'),fixture=(b,s,v)=>({SecuritiesCompanyCode:'1234',[keys[0]]:b,[keys[1]]:s,[keys[2]]:v}),only=new Set(['1234']);
+const good=fixture('1,200','1,500','-300');
+assert.equal(parseCandidate([good],only).out.get('1234'),-300);
+assert.equal(parseCandidate([good,good],only).out.size,1);
+assert.equal(parseCandidate([fixture(0,0,0)],only).out.get('1234'),0);
+for(const invalid of [fixture(1200,1500,300),fixture(-1,0,-1),fixture(1.5,0,1.5),fixture('',0,0),fixture(1200,1500,null),fixture(2200,2500,-300),{...good,[keys[1]]:undefined}]){
+ if(invalid[keys[0]]!==2200)assert.equal(parseCandidate([invalid],only).out.size,0);
+ for(const seq of [[good,invalid],[invalid,good]])assert.equal(parseCandidate(seq,only).out.size,0);
+}
+console.log('OTC FOREIGN exact-column and duplicate fixture checks passed (synthetic)');
+if(!keys.every(k=>Object.hasOwn(raw[0],k)))throw Error('official snapshot exact columns missing');
+const {out,bad}=parseCandidate(raw,allowed);
 const overlap=[...out.keys()].filter(c=>Number.isSafeInteger(primary[c]));
 const extra=[...out.keys()].filter(c=>!Number.isSafeInteger(primary[c]));
 const primaryOnly=[...allowed].filter(c=>Number.isSafeInteger(primary[c])&&!out.has(c));
