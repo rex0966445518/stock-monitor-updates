@@ -49,7 +49,24 @@ for(const m of ['tse','otc']){
   for(const x of rows){const a=maps.map(t=>t[x.code]);if(a.every(Number.isFinite))x.foreign=a}
   const covered=rows.filter(x=>x.foreign).length;
   console.log(m,'sessions',ds,'foreign coverage',covered+'/'+rows.length);
-  assert(covered>rows.length*.8,'foreign coverage below 80%');return maps;
+  // Distinguish missing source records from rejected parser rows. Do not
+  // interpret absent records as zero or relax the existing acceptance gate.
+  for(let i=0;i<ds.length;i++){
+   const raw=get(m+'_foreign'+(i?'_'+ds[i]:''));
+   const tables=Array.isArray(raw.tables)?raw.tables:[raw];
+   const sourceCodes=new Set();
+   for(const t of tables){
+    const fields=Array.isArray(t.fields)?t.fields:[];
+    const ci=fields.findIndex(x=>/代號|代碼/.test(x));
+    if(ci<0||!Array.isArray(t.data))continue;
+    for(const row of t.data)if(Array.isArray(row)&&/^\d{4}$/.test(String(row[ci]??'').trim()))sourceCodes.add(String(row[ci]).trim());
+   }
+   const absent=rows.filter(x=>!sourceCodes.has(x.code));
+   const rejected=rows.filter(x=>sourceCodes.has(x.code)&&!Number.isFinite(maps[i][x.code]));
+   const accepted=rows.filter(x=>Number.isFinite(maps[i][x.code]));
+   console.log(m,'foreign session diagnostics',ds[i],JSON.stringify({accepted:accepted.length,absent:absent.length,presentButNotAccepted:rejected.length,absentSample:absent.slice(0,12).map(x=>x.code),rejectedSample:rejected.slice(0,12).map(x=>x.code)}));
+  }
+  assert(covered>rows.length*.8,'foreign coverage must exceed 80%; actual '+covered+'/'+rows.length+' ('+(100*covered/rows.length).toFixed(4)+'%)');return maps;
  });
  const mm=check(m+' credit '+d,()=>{
   const raw=get(m+'_margin');
