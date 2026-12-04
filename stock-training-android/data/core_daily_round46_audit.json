@@ -1,0 +1,472 @@
+{
+  "round": 46,
+  "as_of": "2026-12-04T15:36:29+08:00",
+  "previous_round": 45,
+  "daily_blob_sha": "ccf4c5f40c3987ca7414f8b5f89f0cd6445c6300",
+  "daily_rows_structure_revalidated": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "ranges": {
+    "2327": [
+      "2025-11-21",
+      "2026-12-03"
+    ],
+    "2408": [
+      "2025-11-21",
+      "2026-12-03"
+    ],
+    "2449": [
+      "2025-11-21",
+      "2026-12-03"
+    ],
+    "2454": [
+      "2025-11-21",
+      "2026-12-03"
+    ],
+    "2880": [
+      "2025-11-21",
+      "2026-12-03"
+    ],
+    "2886": [
+      "2025-11-21",
+      "2026-12-03"
+    ],
+    "3661": [
+      "2025-11-21",
+      "2026-12-03"
+    ],
+    "3711": [
+      "2025-11-21",
+      "2026-12-03"
+    ],
+    "6770": [
+      "2025-11-21",
+      "2026-12-03"
+    ],
+    "00631L": [
+      "2025-11-17",
+      "2026-12-03"
+    ]
+  },
+  "structural_errors": [],
+  "new_daily_rows": 0,
+  "new_complete_minute_days": 0,
+  "complete_minute_days_previous_report": 0,
+  "derived_5minute_days": 0,
+  "available_intraday_questions": 0,
+  "crosschecks": [
+    {
+      "date": "2026-11-23",
+      "source_url": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-23.json",
+      "blob_sha": "efb0fca0c20e30c1406eb60119682d82dbcacc81",
+      "declared_checksum": "0786dcafd12a60e2436849deb0958f1a61e9bbd48b11e8385b4cee44f4784b42",
+      "source_fetched_at": "2026-11-24T01:28:31.839249+00:00",
+      "trade_date": "2026-11-23",
+      "comparisons": [
+        {
+          "symbol": "2454",
+          "stored": [
+            3355,
+            3685,
+            3350,
+            3685,
+            18691134
+          ],
+          "alternate": [
+            3355,
+            3685,
+            3350,
+            3685,
+            18691134
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3661",
+          "stored": [
+            3260,
+            3560,
+            3210,
+            3560,
+            4108946
+          ],
+          "alternate": [
+            3260,
+            3560,
+            3210,
+            3560,
+            4108946
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3711",
+          "stored": [
+            455,
+            494.5,
+            451,
+            482,
+            34564523
+          ],
+          "alternate": [
+            455,
+            494.5,
+            451,
+            482,
+            34564523
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2408",
+          "stored": [
+            257.5,
+            286,
+            255.5,
+            281,
+            73336040
+          ],
+          "alternate": [
+            257.5,
+            286,
+            255.5,
+            281,
+            73336040
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2449",
+          "stored": [
+            146,
+            160,
+            146,
+            157,
+            34199226
+          ],
+          "alternate": [
+            146,
+            160,
+            146,
+            157,
+            34199226
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2327",
+          "stored": [
+            296,
+            315,
+            288.5,
+            310,
+            73556582
+          ],
+          "alternate": [
+            296,
+            315,
+            288.5,
+            310,
+            73556582
+          ],
+          "match": true
+        },
+        {
+          "symbol": "6770",
+          "stored": [
+            43.7,
+            48.5,
+            43.7,
+            48.5,
+            106711351
+          ],
+          "alternate": [
+            43.7,
+            48.5,
+            43.7,
+            48.5,
+            106711351
+          ],
+          "match": true
+        },
+        {
+          "symbol": "00631L",
+          "stored": [
+            21.15,
+            22.78,
+            21.1,
+            22.5,
+            1170375221
+          ],
+          "alternate": [
+            21.15,
+            22.78,
+            21.1,
+            22.5,
+            1170375221
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2886",
+          "stored": [
+            53.4,
+            53.4,
+            49.65,
+            50,
+            67652403
+          ],
+          "alternate": [
+            53.4,
+            53.4,
+            49.65,
+            50,
+            67652403
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2880",
+          "stored": [
+            47.2,
+            47.4,
+            44.35,
+            44.9,
+            21732173
+          ],
+          "alternate": [
+            47.2,
+            47.4,
+            44.35,
+            44.9,
+            21732173
+          ],
+          "match": true
+        }
+      ],
+      "match_count": 10
+    },
+    {
+      "date": "2026-11-20",
+      "source_url": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-11-20.json",
+      "blob_sha": "c43e433b63ddc613721205d6e4fc1e6fefac5500",
+      "declared_checksum": "689db2662b537ef5e37bd5e5a56acc728a8ec91cb08a533f216b97c292736e1a",
+      "source_fetched_at": "2026-11-20T21:40:19.010668+00:00",
+      "trade_date": "2026-11-20",
+      "comparisons": [
+        {
+          "symbol": "2454",
+          "stored": [
+            3480,
+            3655,
+            3350,
+            3350,
+            19078661
+          ],
+          "alternate": [
+            3480,
+            3655,
+            3350,
+            3350,
+            19078661
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3661",
+          "stored": [
+            3475,
+            3475,
+            3240,
+            3240,
+            3142227
+          ],
+          "alternate": [
+            3475,
+            3475,
+            3240,
+            3240,
+            3142227
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3711",
+          "stored": [
+            454,
+            483,
+            454,
+            457,
+            35944431
+          ],
+          "alternate": [
+            454,
+            483,
+            454,
+            457,
+            35944431
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2408",
+          "stored": [
+            276.5,
+            279.5,
+            264.5,
+            264.5,
+            60059145
+          ],
+          "alternate": [
+            276.5,
+            279.5,
+            264.5,
+            264.5,
+            60059145
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2449",
+          "stored": [
+            160,
+            164,
+            157.5,
+            157.5,
+            15122609
+          ],
+          "alternate": [
+            160,
+            164,
+            157.5,
+            157.5,
+            15122609
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2327",
+          "stored": [
+            305.5,
+            314.5,
+            295,
+            296,
+            69774078
+          ],
+          "alternate": [
+            305.5,
+            314.5,
+            295,
+            296,
+            69774078
+          ],
+          "match": true
+        },
+        {
+          "symbol": "6770",
+          "stored": [
+            46.6,
+            47.25,
+            44.05,
+            44.1,
+            103428855
+          ],
+          "alternate": [
+            46.6,
+            47.25,
+            44.05,
+            44.1,
+            103428855
+          ],
+          "match": true
+        },
+        {
+          "symbol": "00631L",
+          "stored": [
+            23.08,
+            23.53,
+            21,
+            21.24,
+            1300766332
+          ],
+          "alternate": [
+            23.08,
+            23.53,
+            21,
+            21.24,
+            1300766332
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2886",
+          "stored": [
+            53.8,
+            53.8,
+            51,
+            51.8,
+            61746645
+          ],
+          "alternate": [
+            53.8,
+            53.8,
+            51,
+            51.8,
+            61746645
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2880",
+          "stored": [
+            47.25,
+            48.7,
+            46.3,
+            47,
+            23530125
+          ],
+          "alternate": [
+            47.25,
+            48.7,
+            46.3,
+            47,
+            23530125
+          ],
+          "match": true
+        }
+      ],
+      "match_count": 10
+    },
+    {
+      "date": "2026-12-03",
+      "error": "NOT_FOUND: Error code: NOT_FOUND; Error: GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}"
+    },
+    {
+      "date": "2026-12-04",
+      "error": "NOT_FOUND: Error code: NOT_FOUND; Error: GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}"
+    }
+  ],
+  "source_checks": {
+    "fugle": "FUGLE_API_KEY environment variable absent; DNS temporary failure; no authenticated request",
+    "yahoo": "DNS temporary failure",
+    "finmind": "DNS temporary failure; official KBar requires Sponsor",
+    "twse": "DNS temporary failure",
+    "snowyowl": "official 5-day query; authorization not verified"
+  },
+  "v03": {
+    "html": "Library search found actual CSV import rule snippet; end timestamps, share unit",
+    "original_daily_csv": "Library exact-title search no match; repository path 404"
+  },
+  "limitations": "Existing CSV revalidated structurally, not all underlying archives re-fetched this round. Two archive copies do not constitute independent exchange verification. No minute data or APK changes; minute inventory based on previous report, no new data retrieved.",
+  "next": "Authorized local Fugle historical candles query; SnowyOwl alternative. No paid services or redistribution without authorization."
+}
