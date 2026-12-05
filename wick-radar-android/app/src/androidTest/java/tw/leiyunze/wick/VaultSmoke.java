@@ -36,6 +36,29 @@ public final class VaultSmoke extends Instrumentation {
  }
  // Exercise the production state transition methods without starting a
  // foreground service, using a network, or requiring a trading session.
+ private void checkUpdateManifest() throws Exception {
+  org.json.JSONObject valid=new org.json.JSONObject().put("package",UpdatePolicy.PACKAGE).put("sha256","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").put("versionCode",221).put("size",56311);
+  long[] parsed=AppUpdater.validateManifest(valid);
+  check(parsed[0]==221&&parsed[1]==56311,"exact update manifest accepted");
+  for(String field:new String[]{"versionCode","size"}){
+   for(Object malformed:new Object[]{"221",221.5,221.0,true,org.json.JSONObject.NULL,-1,0}){
+    org.json.JSONObject fixture=new org.json.JSONObject(valid.toString()).put(field,malformed);
+    boolean rejected=false;
+    try{AppUpdater.validateManifest(fixture);}catch(java.io.IOException expected){rejected=true;}
+    check(rejected,"malformed update manifest integer rejected: "+field);
+   }
+   org.json.JSONObject missing=new org.json.JSONObject(valid.toString());missing.remove(field);
+   boolean rejected=false;
+   try{AppUpdater.validateManifest(missing);}catch(java.io.IOException expected){rejected=true;}
+   check(rejected,"missing update manifest integer rejected: "+field);
+  }
+  for(String field:new String[]{"package","sha256"}){
+   org.json.JSONObject fixture=new org.json.JSONObject(valid.toString()).put(field,123);
+   boolean rejected=false;
+   try{AppUpdater.validateManifest(fixture);}catch(java.io.IOException expected){rejected=true;}
+   check(rejected,"coerced update manifest text rejected: "+field);
+  }
+ }
  private void checkSnapshotBaseline() throws Exception {
   long now=java.time.ZonedDateTime.of(2026,12,4,10,0,0,0,QuoteRules.TAIPEI).toInstant().toEpochMilli();
   long trade=(now-46000)*1000L, baseline=(now-61000)*1000L;
@@ -247,6 +270,7 @@ public final class VaultSmoke extends Instrumentation {
    }else if("empty".equals(phase)){
     check(KeyVault.load(c).isEmpty()&&p.getAll().isEmpty(),"clear survives separate process");
     checkQuoteJson();
+    checkUpdateManifest();
     checkSnapshotBaseline();
     checkRadarStop();
     checkArchiveBridge();
