@@ -1,0 +1,87 @@
+{
+  "round": 71,
+  "as_of": "2026-12-05T16:38:03+08:00",
+  "previous_report": "core_daily_round70_audit.json",
+  "checked_head": "7c72a64b5eea9346f6c2c733fd7f97ebeca71ac0",
+  "daily_blob": "23a4327e39982884593bab1d903aeff2589686f2",
+  "archive_blob": "cf5f26200def75a3add0ff397c94789069260185",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "rolling_structure_errors": 0,
+  "duplicate_rows": 0,
+  "sort_errors": 0,
+  "archive_rows": 2438,
+  "overlap_rows": 2428,
+  "union_rows": 2510,
+  "overlap_ohlcv_conflicts": 0,
+  "latest": "2026-12-04",
+  "date_coverage": {
+    "comparison": "union of rolling CSV dates, not independently verified full exchange calendar",
+    "distinct_dates": 254,
+    "ordinary_nine_first": "2025-11-24",
+    "ordinary_nine_internal_gaps": 0,
+    "etf_first": "2025-11-18",
+    "etf_suspended_dates": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "etf_split_ratio": 22,
+    "etf_resume": "2026-03-31",
+    "official_announcement": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260210&fund=00631L&seq=1",
+    "unexplained_internal_gaps_relative_to_union": 0
+  },
+  "new_daily_rows": 0,
+  "official_matches_this_round": 0,
+  "official_matches_previous_report": 42,
+  "minute_days_added": 0,
+  "qualified_5m_added": 0,
+  "confirmed_minute_days": 0,
+  "confirmed_intraday_questions": 0,
+  "minute_inventory": {
+    "scope": "stock-training-android-v06 branch, stock-training-android directory tree",
+    "tree_truncated": false,
+    "project_entries": 85,
+    "standalone_minute_files_found": 0,
+    "limitation": "filename inventory only; other branches, device and APK contents not inspected"
+  },
+  "v03": "Library HTML import schema found (symbol,date,time,open,high,low,close,volume); exact core_daily_history.csv not found in Library title search or project data path (404)",
+  "fugle": {
+    "key_present": false,
+    "authenticated_requests": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing",
+    "documented_history_since": "2023-05-23",
+    "documented_limit_per_minute": 60,
+    "documented_max_query_range": "less than one year; split 250 trading days into multiple date ranges",
+    "entitlement_verified": false
+  },
+  "network": {
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "official_direct_attempt": "TWSE 3711 November 2026 endpoint not accessible"
+  },
+  "alternate": {
+    "provider": "Fubon Trade API",
+    "docs": "https://www.fbs.com.tw/TradeAPI/docs/market-data/http-api/historical/candles/",
+    "capability": "documents historical 1m/5m/D, minute coverage since 2023-05-23; account authorization and costs not verified"
+  },
+  "limitations": "No new market data; no app/APK modification or synthetic bars. Official historical price matches from prior rounds not repeated; cross-symbol gap check cannot detect all-symbol missing trading dates."
+}
