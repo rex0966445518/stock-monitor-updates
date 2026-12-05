@@ -44,11 +44,21 @@ final class AppUpdater {
   Set<String> out=new HashSet<>();if(list!=null)for(Signature s:list)out.add(hex(MessageDigest.getInstance("SHA-256").digest(s.toByteArray())));return out;
  }
  private static String hex(byte[] bytes){StringBuilder s=new StringBuilder();for(byte b:bytes)s.append(String.format(Locale.ROOT,"%02x",b&255));return s.toString();}
+ // JSONObject.getLong coerces strings and truncates fractions. The published
+ // manifest uses exact JSON integers; reject malformed metadata before even
+ // reporting an installed version as up to date.
+ static long[] validateManifest(JSONObject m)throws IOException{
+  Object pkg=m.opt("package"),digest=m.opt("sha256");
+  long next=QuoteRules.exactNonnegativeInteger(m.opt("versionCode")),size=QuoteRules.exactNonnegativeInteger(m.opt("size"));
+  if(!(pkg instanceof String)||!UpdatePolicy.PACKAGE.equals(pkg))throw new UpdateError("更新套件名稱不符");
+  if(!(digest instanceof String)||!UpdatePolicy.validManifest((String)pkg,0,next,(String)digest,size))throw new UpdateError("版本資料驗證失敗");
+  return new long[]{next,size};
+ }
  private void run()throws Exception{
   PackageManager pm=a.getPackageManager();PackageInfo current=pm.getPackageInfo(a.getPackageName(),flags());long installed=version(current);
   JSONObject m=new JSONObject(new String(metadata(),java.nio.charset.StandardCharsets.UTF_8));
-  String pkg=m.getString("package"),digest=m.getString("sha256");long next=m.getLong("versionCode"),size=m.getLong("size");
-  if(!UpdatePolicy.PACKAGE.equals(pkg))throw new UpdateError("更新套件名稱不符");
+  long[] numbers=validateManifest(m);
+  String pkg=m.getString("package"),digest=m.getString("sha256");long next=numbers[0],size=numbers[1];
   if(next<=installed){show("目前已是最新版本，或正式發布版本尚未高於本機測試版");return;}
   if(!UpdatePolicy.validManifest(pkg,installed,next,digest,size))throw new UpdateError("版本資料驗證失敗");
   if(!pm.canRequestPackageInstalls()){
