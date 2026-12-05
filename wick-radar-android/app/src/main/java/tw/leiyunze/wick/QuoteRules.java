@@ -15,6 +15,18 @@ public final class QuoteRules {
   }
   return true;
  }
+ // Android's JSON tokenizer returns Integer/Long for exact decimal integer
+ // literals. Reject floating-point and coerced values: a rounded double can
+ // compare equal to a long even when the original value was fractional or
+ // outside the signed 64-bit range.
+ static long exactNonnegativeInteger(Object value){
+  if(!(value instanceof Integer)&&!(value instanceof Long))return -1;
+  long n=((Number)value).longValue();
+  return n>=0?n:-1;
+ }
+ static boolean validTradeVolume(long cumulative,long lastSize){
+  return cumulative>0&&lastSize>0&&lastSize<=cumulative;
+ }
  static boolean weak(double price,long vol,long trade,double oldPrice,long oldVol,long oldTrade){
   return Double.isFinite(price)&&Double.isFinite(oldPrice)&&price>0&&oldPrice>0&&price<oldPrice&&vol>oldVol&&oldVol>0&&trade>oldTrade&&trade-oldTrade<=60000000L;
  }

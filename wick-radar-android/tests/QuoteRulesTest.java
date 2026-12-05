@@ -9,6 +9,26 @@ class QuoteRulesTest {
  check(!QuoteRules.weak(99,200,t,100,0,t-15000000));
  check(!QuoteRules.fresh(Instant.parse("2026-12-01T05:30:00Z").toEpochMilli(),"2026-12-01",t,t,t,false));
  check(!QuoteRules.fresh(now+61000,"2026-12-01",t,t,t,false));
- System.out.println("19 native quote freshness / volume / session assertions passed");}
+ // Native JSON integer values must not be rounded, saturated or coerced.
+ check(QuoteRules.exactNonnegativeInteger(0)==0);
+ check(QuoteRules.exactNonnegativeInteger(54538)==54538);
+ check(QuoteRules.exactNonnegativeInteger(1685338200000000L)==1685338200000000L);
+ check(QuoteRules.exactNonnegativeInteger(Long.MAX_VALUE)==Long.MAX_VALUE);
+ check(QuoteRules.exactNonnegativeInteger(-1)==-1);
+ check(QuoteRules.exactNonnegativeInteger("54538")==-1);
+ check(QuoteRules.exactNonnegativeInteger(null)==-1);
+ check(QuoteRules.exactNonnegativeInteger(1.5)==-1);
+ check(QuoteRules.exactNonnegativeInteger(1.0)==-1);
+ check(QuoteRules.exactNonnegativeInteger(0x1.0p63)==-1);
+ check(QuoteRules.exactNonnegativeInteger(Double.NaN)==-1);
+ check(QuoteRules.exactNonnegativeInteger(Double.POSITIVE_INFINITY)==-1);
+ check(QuoteRules.exactNonnegativeInteger(true)==-1);
+ check(QuoteRules.validTradeVolume(54538,4778));
+ check(QuoteRules.validTradeVolume(1,1));
+ check(!QuoteRules.validTradeVolume(0,1));
+ check(!QuoteRules.validTradeVolume(100,0));
+ check(!QuoteRules.validTradeVolume(100,-1));
+ check(!QuoteRules.validTradeVolume(100,101));
+ System.out.println("38 native quote freshness / exact integer / volume / session assertions passed (synthetic)");}
  static void check(boolean ok){if(!ok)throw new AssertionError();}
 }
