@@ -46,6 +46,27 @@ assert(officialDate,'No official TDCC snapshot on or before verified trading ses
 // shim. This is a public-network integration test, not the Android WebView bridge.
 // Keep the pinned snapshots above as regression evidence, but never let them
 // conceal a broken dynamic discovery path in the release gate.
+// Report only known endpoint stages and numeric response headers. No response
+// body, credential, request URL or redirect target is written to CI logs.
+// Keep HTTP status text unchanged for the production retry/404 policy.
+function archiveHttpDiagnostic(url,response){
+ const stage=url.startsWith('https://raw.githubusercontent.com/')?'csv-download':
+  url.endsWith('/commits/main')?'commit-discovery':'year-directory';
+ const numeric=name=>{const v=response.headers.get(name);return v!==null&&/^[0-9]{1,20}$/.test(v)?v:'unknown'};
+ const remaining=numeric('x-ratelimit-remaining'),reset=numeric('x-ratelimit-reset'),retry=numeric('retry-after');
+ const limited=response.status===429||((response.status===403)&&(remaining==='0'||retry!=='unknown'));
+ return 'TDCC archive '+stage+' HTTP '+response.status+' rate-limit='+ (limited?'indicated':'not-confirmed')+
+  ' remaining='+remaining+' reset-epoch='+reset+' retry-after-seconds='+retry;
+}
+{
+ const fake=(status,headers)=>({status,headers:{get:k=>headers[k]??null}});
+ assert.equal(archiveHttpDiagnostic('https://api.github.com/repos/wirelessr/tdcc-opendata-archive/commits/main',fake(403,{'x-ratelimit-remaining':'0','x-ratelimit-reset':'1234567890'})),
+  'TDCC archive commit-discovery HTTP 403 rate-limit=indicated remaining=0 reset-epoch=1234567890 retry-after-seconds=unknown');
+ assert(archiveHttpDiagnostic('https://api.github.com/repos/wirelessr/tdcc-opendata-archive/contents/snapshots/2026?ref=fixture',fake(403,{'retry-after':'60'})).includes('year-directory HTTP 403 rate-limit=indicated'));
+ assert(archiveHttpDiagnostic('https://raw.githubusercontent.com/fixture',fake(429,{})).includes('csv-download HTTP 429 rate-limit=indicated'));
+ assert(archiveHttpDiagnostic('https://raw.githubusercontent.com/fixture',fake(403,{'x-ratelimit-remaining':'bad-header'})).includes('rate-limit=not-confirmed remaining=unknown'));
+ console.log('4 TDCC HTTP diagnostic fixture assertions passed');
+}
 async function dynamicArchiveIntegration(){
  const vm=require('node:vm');
  const context=vm.createContext({window:{},localStorage:{getItem:()=>null},setTimeout,clearTimeout,console});
@@ -56,7 +77,7 @@ async function dynamicArchiveIntegration(){
   (async()=>{
    if(!permitted(url))throw Error('unexpected archive URL');
    const response=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(25000),headers:{'User-Agent':'Mozilla/5.0 WickRadar/2.0','Accept':'application/json,text/csv,*/*'}});
-   if(response.status!==200){await response.body?.cancel();throw Error('HTTP '+response.status)}
+   if(response.status!==200){console.error(archiveHttpDiagnostic(url,response));await response.body?.cancel();throw Error('HTTP '+response.status)}
    const reader=response.body.getReader(),chunks=[];let bytes=0;
    try{
     for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>25000000){await reader.cancel();throw Error('archive response too large')}chunks.push(Buffer.from(value))}
