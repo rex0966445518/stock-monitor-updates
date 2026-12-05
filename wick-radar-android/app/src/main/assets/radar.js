@@ -404,14 +404,19 @@ function monitorStatus(){
   $('liveStatus').textContent=s.status;
   $('start').disabled=liveWasRunning;$('stop').disabled=!liveWasRunning;syncWatchButtons();
   for(let [k,x] of Object.entries(watch)){
-   const z=!unknown&&s.running?s.rows[k]:null,verified=z?.verified===true;
+   const z=!unknown&&s.running?s.rows[k]:null,verified=z?.verified===true&&Number.isFinite(z.price)&&z.price>0&&Number.isSafeInteger(z.volume)&&z.volume>0;
    x.status=unknown?'監控狀態未確認，禁止提示':!s.running?'停止':typeof z?.status==='string'?z.status:'等待報價';
    if(!verified&&(z?.weak!=null||z?.signals!=null||x.status==='原三項轉弱觀察（非進場指令）'))x.status='報價未驗證，禁止提示';
    x.price=verified?z.price??null:null;x.vol=verified?z.volume??null:null;x.time=verified?z.time??null:null;
    x.avg=verified?z.avg??null:null;x.open=verified?z.open??null:null;
-   const validSignals=verified&&Array.isArray(z.signals)&&z.signals.every(v=>v&&typeof v.label==='string'&&[-1,0,1].includes(v.state));
-   x.weak=validSignals&&typeof z.weak==='string'?z.weak:null;x.signals=validSignals?z.signals:null;
-   if(verified&&x.status==='原三項轉弱觀察（非進場指令）'&&!validSignals)x.status='評分資料異常，禁止提示';
+   // Match the native eight-condition payload; an empty/truncated or
+   // contradictory payload must not display a valid-looking score.
+   const labels=['價跌且累計量增加','低於均價','低於開盤','低於昨收','刷新當日低點','較日高回落至少1%','位於日內振幅下20%','區間已分類成交量內盤占比至少60%'];
+   const shape=verified&&Array.isArray(z.signals)&&z.signals.length===labels.length&&z.signals.every((v,i)=>v&&v.label===labels[i]&&[-1,0,1].includes(v.state));
+   const score=shape?z.signals.filter(v=>v.state===1).length+'/8（可判定 '+z.signals.filter(v=>v.state>=0).length+' 項）':null;
+   const validSignals=shape&&z.weak===score;
+   x.weak=validSignals?score:null;x.signals=validSignals?z.signals:null;
+   if(verified&&((z.weak!=null||z.signals!=null)&&!validSignals||x.status==='原三項轉弱觀察（非進場指令）'&&(!validSignals||!z.signals.slice(0,3).every(v=>v.state===1)))){x.weak=null;x.signals=null;x.status='評分資料異常，禁止提示';}
   }
   renderWatch();
  }
