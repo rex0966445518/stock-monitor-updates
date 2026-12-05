@@ -1,0 +1,77 @@
+{
+  "round": 69,
+  "as_of": "2026-12-05",
+  "previous_report": "core_daily_round68_audit.json",
+  "source_head": "6bd7eebddd4c6cdfda932a328a376207c546eb4e",
+  "daily_blob": "23a4327e39982884593bab1d903aeff2589686f2",
+  "archive_blob": "cf5f26200def75a3add0ff397c94789069260185",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "archive_rows": 2438,
+  "union_rows": 2510,
+  "rolling_structure_errors": 0,
+  "archive_structure_errors": 0,
+  "duplicate_rows": 0,
+  "sort_errors": 0,
+  "overlap_ohlcv_conflicts": 0,
+  "official_matches_previous_rounds": 42,
+  "official_matches_this_round": 0,
+  "new_daily_rows": 0,
+  "minute_days_added": 0,
+  "qualified_5m_added": 0,
+  "confirmed_minute_days_in_branch": 0,
+  "confirmed_intraday_questions_in_branch": 0,
+  "v03": "Library HTML import schema retrieved; exact original CSV not returned",
+  "app_source_audit": {
+    "blob": "1b7c0521f5c68125e22b261f36db3f38e6e2be12",
+    "embedded_daily_seed": 92,
+    "seed_matches_rolling_keys": 92,
+    "seed_ohlc_mismatches": 0,
+    "seed_volume_mismatches": 50,
+    "seed_minutes": 0,
+    "generated_demo_sessions": 48,
+    "example": {
+      "symbol": "00631L",
+      "date": "2026-10-07",
+      "seed_volume": 98280000,
+      "archive_volume": 98279840
+    },
+    "dynamic_gate": "dynEligible requires 266 bars with all 09:01–13:25 end stamps and 13:30 close; static importer and Fugle archive acceptance still allow 20 bars under other checks, so saved sessions do not necessarily qualify as dynamic questions.",
+    "export_limit": "minute CSV export omits provider/source URL/retrieved_at/quality; must preserve external provenance separately",
+    "device_and_apk_runtime_unverified": true
+  },
+  "fugle": {
+    "key_present": false,
+    "authenticated_requests": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing/",
+    "documented_history_since": "2023-05-23",
+    "documented_limit_per_minute": 60
+  },
+  "network": {
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "twse_web_failed": [
+      "2327 2026-11",
+      "3711 2026-11",
+      "2454 2026-10"
+    ]
+  },
+  "limitations": "No new market data, no app source modification or APK verification. Daily structure check does not independently certify official prices. No fabricated minute bars."
+}
