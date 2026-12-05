@@ -45,6 +45,48 @@ public final class VaultSmoke extends Instrumentation {
   });
   if(failure.get()!=null)throw new AssertionError("radar stop state regression",failure.get());
  }
+
+ // Exercise the shipped WebView, JavascriptInterface and native HTTPS path.
+ // Public TDCC data only; no real API key, no trading signal or device claim.
+ private String evaluate(MainActivity a,String js) throws Exception {
+  java.util.concurrent.CountDownLatch done=new java.util.concurrent.CountDownLatch(1);
+  java.util.concurrent.atomic.AtomicReference<String> result=new java.util.concurrent.atomic.AtomicReference<>();
+  runOnMainSync(()->a.web.evaluateJavascript(js,value->{result.set(value);done.countDown();}));
+  check(done.await(4,java.util.concurrent.TimeUnit.SECONDS),"WebView evaluation timeout");
+  return result.get();
+ }
+ private void checkArchiveBridge() throws Exception {
+  android.content.Intent intent=new android.content.Intent(getTargetContext(),MainActivity.class);
+  intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+  MainActivity a=(MainActivity)startActivitySync(intent);
+  try{
+   long deadline=android.os.SystemClock.elapsedRealtime()+10000;
+   boolean ready=false;
+   while(android.os.SystemClock.elapsedRealtime()<deadline){
+    if("true".equals(evaluate(a,"typeof discoverArchive==='function' && typeof Native.get==='function' && typeof window.nativeReply==='function'"))){ready=true;break;}
+    android.os.SystemClock.sleep(200);
+   }
+   check(ready,"archive JS bridge not ready");
+   evaluate(a,"window.__wickArchiveSmoke='pending'; (async()=>{try{"
+     +"let denied=false;try{await request('https://api.github.com/repos/wirelessr/tdcc-opendata-archive/commits/main?unexpected=1')}catch(e){denied=String(e.message)==='禁止網址'};"
+     +"if(!denied)throw Error('policy');"
+     +"const official=parseHoldings(await request('https://opendata.tdcc.com.tw/getOD.ashx?id=1-5'));"
+     +"const current=Object.keys(official).sort().at(-1);"
+     +"const picked=await discoverArchive(current);"
+     +"const previous=archiveWeek(await request(picked.url),picked.d);"
+     +"if(Object.keys(previous).length<=1000)throw Error('coverage');"
+     +"window.__wickArchiveSmoke='pass';"
+     +"}catch(e){window.__wickArchiveSmoke='fail'}})(); true");
+   deadline=android.os.SystemClock.elapsedRealtime()+55000;
+   while(android.os.SystemClock.elapsedRealtime()<deadline){
+    String value=evaluate(a,"window.__wickArchiveSmoke");
+    if("\"pass\"".equals(value))return;
+    check(!"\"fail\"".equals(value),"archive bridge public network or policy failed");
+    android.os.SystemClock.sleep(400);
+   }
+   throw new AssertionError("archive bridge public network timeout");
+  }finally{runOnMainSync(a::finish);}
+ }
  @Override public void onStart(){
   Bundle out=new Bundle();String phase=args.getString("phase","");
   try{
@@ -69,8 +111,9 @@ public final class VaultSmoke extends Instrumentation {
    }else if("empty".equals(phase)){
     check(KeyVault.load(c).isEmpty()&&p.getAll().isEmpty(),"clear survives separate process");
     checkRadarStop();
+    checkArchiveBridge();
    }else throw new IllegalArgumentException("unknown phase");
-   out.putString("stream","WICK_VAULT_PASS:"+phase+"\n"+("empty".equals(phase)?"WICK_RADAR_STATE_PASS:isolated-stop-late-publish\n":""));
+   out.putString("stream","WICK_VAULT_PASS:"+phase+"\n"+("empty".equals(phase)?"WICK_RADAR_STATE_PASS:isolated-stop-late-publish\nWICK_ARCHIVE_BRIDGE_PASS:public-https-webview\n":""));
    finish(Activity.RESULT_OK,out);
   }catch(Throwable e){out.putString("stream","WICK_VAULT_FAIL:"+phase+":"+e.getClass().getSimpleName()+"\n");finish(Activity.RESULT_CANCELED,out);}
  }
