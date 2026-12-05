@@ -1,0 +1,965 @@
+{
+  "round": 64,
+  "as_of": "2026-12-05T09:43:52+08:00",
+  "previous_report_blob": "7f357e23784cd2679d6221f9ce5abe4c553ccd58",
+  "daily_blob": "23a4327e39982884593bab1d903aeff2589686f2",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "last": {
+    "2327": "2026-12-04",
+    "2408": "2026-12-04",
+    "2449": "2026-12-04",
+    "2454": "2026-12-04",
+    "2880": "2026-12-04",
+    "2886": "2026-12-04",
+    "3661": "2026-12-04",
+    "3711": "2026-12-04",
+    "6770": "2026-12-04",
+    "00631L": "2026-12-04"
+  },
+  "structural_errors": [],
+  "cross_check": [
+    {
+      "date": "2026-09-23",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-09-23.json",
+      "blob": "46afcf5c0a03f381ee4fe2ec0748ebde0386dac5",
+      "source_trade_date": "2026-09-23",
+      "matched": 10,
+      "pairs": [
+        {
+          "symbol": "2454",
+          "values": [
+            5220,
+            5265,
+            5140,
+            5185,
+            6430491
+          ],
+          "other": [
+            5220,
+            5265,
+            5140,
+            5185,
+            6430491
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3661",
+          "values": [
+            3790,
+            3845,
+            3715,
+            3760,
+            1782601
+          ],
+          "other": [
+            3790,
+            3845,
+            3715,
+            3760,
+            1782601
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3711",
+          "values": [
+            710,
+            711,
+            689,
+            693,
+            15367865
+          ],
+          "other": [
+            710,
+            711,
+            689,
+            693,
+            15367865
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2408",
+          "values": [
+            514,
+            526,
+            513,
+            515,
+            62507257
+          ],
+          "other": [
+            514,
+            526,
+            513,
+            515,
+            62507257
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2449",
+          "values": [
+            317.5,
+            321.5,
+            302.5,
+            304,
+            37725251
+          ],
+          "other": [
+            317.5,
+            321.5,
+            302.5,
+            304,
+            37725251
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2327",
+          "values": [
+            581,
+            601,
+            570,
+            573,
+            42588422
+          ],
+          "other": [
+            581,
+            601,
+            570,
+            573,
+            42588422
+          ],
+          "match": true
+        },
+        {
+          "symbol": "6770",
+          "values": [
+            73,
+            74,
+            71.9,
+            73.1,
+            118630577
+          ],
+          "other": [
+            73,
+            74,
+            71.9,
+            73.1,
+            118630577
+          ],
+          "match": true
+        },
+        {
+          "symbol": "00631L",
+          "values": [
+            39.17,
+            39.43,
+            38.87,
+            38.99,
+            137784001
+          ],
+          "other": [
+            39.17,
+            39.43,
+            38.87,
+            38.99,
+            137784001
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2886",
+          "values": [
+            50.9,
+            50.9,
+            49.65,
+            50,
+            20938255
+          ],
+          "other": [
+            50.9,
+            50.9,
+            49.65,
+            50,
+            20938255
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2880",
+          "values": [
+            46.6,
+            46.6,
+            45.6,
+            45.8,
+            12821890
+          ],
+          "other": [
+            46.6,
+            46.6,
+            45.6,
+            45.8,
+            12821890
+          ],
+          "match": true
+        }
+      ]
+    },
+    {
+      "date": "2026-09-22",
+      "source": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-09-22.json",
+      "blob": "3be5683ee9e2405074c1d0f3a32bd47ad45749dc",
+      "source_trade_date": "2026-09-22",
+      "matched": 10,
+      "pairs": [
+        {
+          "symbol": "2454",
+          "values": [
+            5280,
+            5480,
+            5150,
+            5180,
+            12131543
+          ],
+          "other": [
+            5280,
+            5480,
+            5150,
+            5180,
+            12131543
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3661",
+          "values": [
+            3760,
+            3950,
+            3670,
+            3715,
+            3598114
+          ],
+          "other": [
+            3760,
+            3950,
+            3670,
+            3715,
+            3598114
+          ],
+          "match": true
+        },
+        {
+          "symbol": "3711",
+          "values": [
+            691,
+            711,
+            690,
+            693,
+            24987417
+          ],
+          "other": [
+            691,
+            711,
+            690,
+            693,
+            24987417
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2408",
+          "values": [
+            530,
+            533,
+            496,
+            497,
+            63282202
+          ],
+          "other": [
+            530,
+            533,
+            496,
+            497,
+            63282202
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2449",
+          "values": [
+            314,
+            330,
+            312,
+            317,
+            72526468
+          ],
+          "other": [
+            314,
+            330,
+            312,
+            317,
+            72526468
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2327",
+          "values": [
+            578,
+            588,
+            566,
+            571,
+            42736611
+          ],
+          "other": [
+            578,
+            588,
+            566,
+            571,
+            42736611
+          ],
+          "match": true
+        },
+        {
+          "symbol": "6770",
+          "values": [
+            73.9,
+            74.7,
+            71.8,
+            71.8,
+            95975202
+          ],
+          "other": [
+            73.9,
+            74.7,
+            71.8,
+            71.8,
+            95975202
+          ],
+          "match": true
+        },
+        {
+          "symbol": "00631L",
+          "values": [
+            39.6,
+            39.65,
+            38.51,
+            38.52,
+            219738712
+          ],
+          "other": [
+            39.6,
+            39.65,
+            38.51,
+            38.52,
+            219738712
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2886",
+          "values": [
+            51.8,
+            51.8,
+            50.3,
+            50.5,
+            21285539
+          ],
+          "other": [
+            51.8,
+            51.8,
+            50.3,
+            50.5,
+            21285539
+          ],
+          "match": true
+        },
+        {
+          "symbol": "2880",
+          "values": [
+            47.35,
+            47.35,
+            46.35,
+            46.55,
+            8500509
+          ],
+          "other": [
+            47.35,
+            47.35,
+            46.35,
+            46.55,
+            8500509
+          ],
+          "match": true
+        }
+      ]
+    }
+  ],
+  "new_daily_rows": 0,
+  "minute_days_added": 0,
+  "qualified_5m_added": 0,
+  "previous_minute_days": 0,
+  "previous_archive_union": 2510,
+  "v03": {
+    "html": "library result, completion timestamp and shares required",
+    "original_csv": "not found in library title search; repository lookup: NOT_FOUND: Error code: NOT_FOUND; Error: GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}"
+  },
+  "fugle": {
+    "key_configured": false,
+    "authenticated_tests": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "basic_requests_per_min": 60,
+    "minute_start": "2023-05-23"
+  },
+  "network": "DNS temporary failure: api.fugle.tw, query1.finance.yahoo.com, api.finmindtrade.com, www.twse.com.tw, snowyowlstrategy.github.io, raw.githubusercontent.com, goodinfo.tw, statementdog.com; direct TWSE web API not accessible either.",
+  "candidate_archive": {
+    "source": "https://github.com/voidful/tw_stocker",
+    "manifest_blob": "b515bbb2cba80f88c7b2744a3db1089ca3e1eaf3",
+    "manifest_range": {
+      "start": "2024-02-15",
+      "end": "2026-04-01"
+    },
+    "samples": [
+      {
+        "symbol": "2454",
+        "manifest": {
+          "ticker": "2454",
+          "path": "data/2454.csv",
+          "frequency": "intraday",
+          "columns": [
+            "Datetime",
+            "Open",
+            "High",
+            "Low",
+            "Close",
+            "Volume",
+            "Dividends",
+            "Stock Splits"
+          ],
+          "records": 47321,
+          "bytes": 3228314,
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "sha256": "dadd3f430dd4505eb4b5de4ff90c5cfd8645a28f17202ac7f00412ebfc6a3cc0"
+        },
+        "blob": "98d71cfefeda8bdb4bc5b9adcf0b3ac5c4c51dca",
+        "sample_rows": 59,
+        "sample_intervals_minutes": {
+          "5": 57,
+          "1180": 1
+        },
+        "sample_zero_volume": 2,
+        "first": [
+          "2024-02-15 09:00:00+08:00",
+          "983.0",
+          "983.0",
+          "972.0",
+          "972.0",
+          "0",
+          "0.0",
+          "0.0"
+        ],
+        "last": [
+          "2024-02-16 09:25:00+08:00",
+          "974.0",
+          "974.0",
+          "971.0",
+          "972.0",
+          "118658",
+          "0.0",
+          "0.0"
+        ],
+        "eligible": false,
+        "reason": "Sample is predominantly five-minute, not verified one-minute; source volume and coverage/redistribution not validated."
+      },
+      {
+        "symbol": "3661",
+        "manifest": {
+          "ticker": "3661",
+          "path": "data/3661.csv",
+          "frequency": "intraday",
+          "columns": [
+            "Datetime",
+            "Open",
+            "High",
+            "Low",
+            "Close",
+            "Volume",
+            "Dividends",
+            "Stock Splits"
+          ],
+          "records": 46499,
+          "bytes": 3151443,
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "sha256": "7221283bbef04516ea0abc5f06d26284a2eae3783bf70791ecfdbd9d243ac862"
+        },
+        "blob": "462389e9de73dc2e9d9adae89959b780942a8927",
+        "sample_rows": 59,
+        "sample_intervals_minutes": {
+          "5": 56,
+          "10": 1,
+          "1180": 1
+        },
+        "sample_zero_volume": 4,
+        "first": [
+          "2024-02-15 09:00:00+08:00",
+          "4280.0",
+          "4355.0",
+          "4280.0",
+          "4335.0",
+          "0",
+          "0.0",
+          "0.0"
+        ],
+        "last": [
+          "2024-02-16 09:30:00+08:00",
+          "4350.0",
+          "4350.0",
+          "4335.0",
+          "4335.0",
+          "40097",
+          "0.0",
+          "0.0"
+        ],
+        "eligible": false,
+        "reason": "Sample is predominantly five-minute, not verified one-minute; source volume and coverage/redistribution not validated."
+      },
+      {
+        "symbol": "3711",
+        "manifest": {
+          "ticker": "3711",
+          "path": "data/3711.csv",
+          "frequency": "intraday",
+          "columns": [
+            "Datetime",
+            "Open",
+            "High",
+            "Low",
+            "Close",
+            "Volume",
+            "Dividends",
+            "Stock Splits"
+          ],
+          "records": 47333,
+          "bytes": 3055830,
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "sha256": "4da7e719c4c015710f11b85910542e46db9aac42b846f61bd46bbba34f44b140"
+        },
+        "blob": "cc7a27a1bbb6522bb1664b6d9a111180401187a1",
+        "sample_rows": 59,
+        "sample_intervals_minutes": {
+          "5": 57,
+          "1180": 1
+        },
+        "sample_zero_volume": 2,
+        "first": [
+          "2024-02-15 09:00:00+08:00",
+          "136.5",
+          "137.0",
+          "135.5",
+          "136.5",
+          "0",
+          "0.0",
+          "0.0"
+        ],
+        "last": [
+          "2024-02-16 09:25:00+08:00",
+          "142.0",
+          "142.5",
+          "141.5",
+          "142.0",
+          "1173050",
+          "0.0",
+          "0.0"
+        ],
+        "eligible": false,
+        "reason": "Sample is predominantly five-minute, not verified one-minute; source volume and coverage/redistribution not validated."
+      },
+      {
+        "symbol": "2408",
+        "manifest": {
+          "ticker": "2408",
+          "path": "data/2408.csv",
+          "frequency": "intraday",
+          "columns": [
+            "Datetime",
+            "Open",
+            "High",
+            "Low",
+            "Close",
+            "Volume",
+            "Dividends",
+            "Stock Splits"
+          ],
+          "records": 46950,
+          "bytes": 4683167,
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "sha256": "02e3c251930cbd968cbd2979e4d562dcff0b0b49d9a5eae55b41e85bafe5e33d"
+        },
+        "blob": "4ece0dbe1463a0629054b4e8d3b8e5fff6185027",
+        "sample_rows": 59,
+        "sample_intervals_minutes": {
+          "5": 57,
+          "1180": 1
+        },
+        "sample_zero_volume": 2,
+        "first": [
+          "2024-02-15 09:00:00+08:00",
+          "69.4000015258789",
+          "69.4000015258789",
+          "68.5",
+          "68.5999984741211",
+          "0",
+          "0.0",
+          "0.0"
+        ],
+        "last": [
+          "2024-02-16 09:25:00+08:00",
+          "65.4000015258789",
+          "65.69999694824219",
+          "65.4000015258789",
+          "65.5999984741211",
+          "170750",
+          "0.0",
+          "0.0"
+        ],
+        "eligible": false,
+        "reason": "Sample is predominantly five-minute, not verified one-minute; source volume and coverage/redistribution not validated."
+      },
+      {
+        "symbol": "2449",
+        "manifest": {
+          "ticker": "2449",
+          "path": "data/2449.csv",
+          "frequency": "intraday",
+          "columns": [
+            "Datetime",
+            "Open",
+            "High",
+            "Low",
+            "Close",
+            "Volume",
+            "Dividends",
+            "Stock Splits"
+          ],
+          "records": 47204,
+          "bytes": 3701350,
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "sha256": "6d8226b2820d3793bd92839c664f8cf69ab617f437e3350b2c39726fe283ec03"
+        },
+        "blob": "0a1aaf9f70ce20e7e4d1270f635fefa9498ecaac",
+        "sample_rows": 59,
+        "sample_intervals_minutes": {
+          "5": 57,
+          "1180": 1
+        },
+        "sample_zero_volume": 2,
+        "first": [
+          "2024-02-15 09:00:00+08:00",
+          "83.30000305175781",
+          "84.80000305175781",
+          "83.0",
+          "84.19999694824219",
+          "0",
+          "0.0",
+          "0.0"
+        ],
+        "last": [
+          "2024-02-16 09:25:00+08:00",
+          "89.19999694824219",
+          "89.30000305175781",
+          "88.9000015258789",
+          "89.19999694824219",
+          "620404",
+          "0.0",
+          "0.0"
+        ],
+        "eligible": false,
+        "reason": "Sample is predominantly five-minute, not verified one-minute; source volume and coverage/redistribution not validated."
+      },
+      {
+        "symbol": "2327",
+        "manifest": {
+          "ticker": "2327",
+          "path": "data/2327.csv",
+          "frequency": "intraday",
+          "columns": [
+            "Datetime",
+            "Open",
+            "High",
+            "Low",
+            "Close",
+            "Volume",
+            "Dividends",
+            "Stock Splits"
+          ],
+          "records": 46780,
+          "bytes": 2995701,
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "sha256": "33f936aba89f9be7bd8ec334bce5072d9b38bbd8ebe29b4af70933b83b4a219f"
+        },
+        "blob": "686186e4fd83f095d042b363f99e07ea8767ed92",
+        "sample_rows": 59,
+        "sample_intervals_minutes": {
+          "5": 57,
+          "1180": 1
+        },
+        "sample_zero_volume": 2,
+        "first": [
+          "2024-02-15 09:00:00+08:00",
+          "560.0",
+          "564.0",
+          "556.0",
+          "557.0",
+          "0",
+          "0.0",
+          "0.0"
+        ],
+        "last": [
+          "2024-02-16 09:25:00+08:00",
+          "544.0",
+          "544.0",
+          "543.0",
+          "544.0",
+          "62131",
+          "0.0",
+          "0.0"
+        ],
+        "eligible": false,
+        "reason": "Sample is predominantly five-minute, not verified one-minute; source volume and coverage/redistribution not validated."
+      },
+      {
+        "symbol": "6770",
+        "manifest": {
+          "ticker": "6770",
+          "path": "data/6770.csv",
+          "frequency": "intraday",
+          "columns": [
+            "Datetime",
+            "Open",
+            "High",
+            "Low",
+            "Close",
+            "Volume",
+            "Dividends",
+            "Stock Splits"
+          ],
+          "records": 45637,
+          "bytes": 4820437,
+          "start": "2024-03-18 01:00:00+00:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "sha256": "40933fa69d35ad15bc8e89058715711fca606f84ffcd4b2ecaa813d18ee0b824"
+        },
+        "blob": "79349bc8453c8c41dd1c8c666cd9fa332cc67751",
+        "sample_rows": 59,
+        "sample_intervals_minutes": {
+          "5": 57,
+          "1180": 1
+        },
+        "sample_zero_volume": 1,
+        "first": [
+          "2024-03-18 01:00:00+00:00",
+          "26.399999618530273",
+          "26.649999618530273",
+          "26.399999618530273",
+          "26.600000381469727",
+          "0",
+          "0.0",
+          "0.0"
+        ],
+        "last": [
+          "2024-03-19 01:25:00+00:00",
+          "26.75",
+          "26.799999237060547",
+          "26.75",
+          "26.75",
+          "129968",
+          "0.0",
+          "0.0"
+        ],
+        "eligible": false,
+        "reason": "Sample is predominantly five-minute, not verified one-minute; source volume and coverage/redistribution not validated."
+      },
+      {
+        "symbol": "00631L",
+        "manifest": {
+          "ticker": "00631L",
+          "path": "data/00631L.csv",
+          "frequency": "intraday",
+          "columns": [
+            "Datetime",
+            "Open",
+            "High",
+            "Low",
+            "Close",
+            "Volume",
+            "Dividends",
+            "Stock Splits",
+            "Capital Gains"
+          ],
+          "records": 46375,
+          "bytes": 4944155,
+          "start": "2024-02-16 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "sha256": "879e9bdedda5f403fb4d8df7926b7548f5c4a3232236e409a7cfcbefc65b0da4"
+        },
+        "blob": "9d1a1e0fcb052b33ca7492f7da7f5c7598317b61",
+        "sample_rows": 59,
+        "sample_intervals_minutes": {
+          "5": 55,
+          "10": 2,
+          "4060": 1
+        },
+        "sample_zero_volume": 2,
+        "first": [
+          "2024-02-16 09:00:00+08:00",
+          "165.5500030517578",
+          "165.5500030517578",
+          "165.35000610351562",
+          "165.39999389648438",
+          "0",
+          "0.0",
+          "0.0",
+          "0.0"
+        ],
+        "last": [
+          "2024-02-19 09:35:00+08:00",
+          "164.75",
+          "164.75",
+          "164.60000610351562",
+          "164.60000610351562",
+          "10752",
+          "0.0",
+          "0.0",
+          "0.0"
+        ],
+        "eligible": false,
+        "reason": "Sample is predominantly five-minute, not verified one-minute; source volume and coverage/redistribution not validated."
+      },
+      {
+        "symbol": "2886",
+        "manifest": {
+          "ticker": "2886",
+          "path": "data/2886.csv",
+          "frequency": "intraday",
+          "columns": [
+            "Datetime",
+            "Open",
+            "High",
+            "Low",
+            "Close",
+            "Volume",
+            "Dividends",
+            "Stock Splits"
+          ],
+          "records": 47351,
+          "bytes": 4912947,
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "sha256": "00b5c9f4065b2f8d8356ca4d0c5ff7f21c3a576912c8ea43b03f0ffb1e4ff26d"
+        },
+        "blob": "e4aa17274480c644fd959f8edc523af18257ea90",
+        "sample_rows": 59,
+        "sample_intervals_minutes": {
+          "5": 57,
+          "1180": 1
+        },
+        "sample_zero_volume": 2,
+        "first": [
+          "2024-02-15 09:00:00+08:00",
+          "37.59999847412109",
+          "37.79999923706055",
+          "37.59999847412109",
+          "37.650001525878906",
+          "0",
+          "0.0",
+          "0.0"
+        ],
+        "last": [
+          "2024-02-16 09:25:00+08:00",
+          "37.84999847412109",
+          "37.900001525878906",
+          "37.84999847412109",
+          "37.900001525878906",
+          "36271",
+          "0.0",
+          "0.0"
+        ],
+        "eligible": false,
+        "reason": "Sample is predominantly five-minute, not verified one-minute; source volume and coverage/redistribution not validated."
+      },
+      {
+        "symbol": "2880",
+        "manifest": {
+          "ticker": "2880",
+          "path": "data/2880.csv",
+          "frequency": "intraday",
+          "columns": [
+            "Datetime",
+            "Open",
+            "High",
+            "Low",
+            "Close",
+            "Volume",
+            "Dividends",
+            "Stock Splits"
+          ],
+          "records": 47303,
+          "bytes": 4962327,
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "sha256": "dd527fd5649a7a64c5d72fe68bcd94363129b5a4a8b4882ef54a962c36973014"
+        },
+        "blob": "63b230d27bd90b7348fd9fbbf1216561dee4d896",
+        "sample_rows": 59,
+        "sample_intervals_minutes": {
+          "5": 57,
+          "1180": 1
+        },
+        "sample_zero_volume": 2,
+        "first": [
+          "2024-02-15 09:00:00+08:00",
+          "21.600000381469727",
+          "21.700000762939453",
+          "21.549999237060547",
+          "21.649999618530277",
+          "0",
+          "0.0",
+          "0.0"
+        ],
+        "last": [
+          "2024-02-16 09:25:00+08:00",
+          "21.75",
+          "21.75",
+          "21.700000762939453",
+          "21.700000762939453",
+          "65714",
+          "0.0",
+          "0.0"
+        ],
+        "eligible": false,
+        "reason": "Sample is predominantly five-minute, not verified one-minute; source volume and coverage/redistribution not validated."
+      }
+    ]
+  },
+  "limitations": "No new qualifying rows; candidate intraday archive sampled only; do not import as one-minute or verified derived five-minute. Daily cross-check of TWSE-derived archives, not direct official independent validation; archive total not recounted, minute inventory not rescanned, no APK changes."
+}
