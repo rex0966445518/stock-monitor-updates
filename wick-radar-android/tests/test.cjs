@@ -301,3 +301,43 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.throws(()=>archiveWeek(raw(rows),'20261131'),/集保備份日期不符/);
  console.log('8 pinned TDCC archive date-isolation regression assertions passed (synthetic)');
 }
+
+{
+ // Three foreign-flow sessions must come from validated official market dates.
+ // The first-month probe may return fewer than three dates; a supplied
+ // previous-month response must be valid and complete, never silently null.
+ const {calendarSessions}=require('../app/src/main/assets/radar.js');
+ const fields=['日期','成交股數','成交金額','成交筆數','發行量加權股價指數'];
+ const row=day=>[day,'2,000','3,000','100','22,000.50'];
+ const report=(date,days)=>({stat:'OK',date,fields,data:days.map(row)});
+ const current=report('20261201',['115/12/01','115/12/02']);
+ const previous=report('20261101',['115/11/27','115/11/30']);
+ const complete=report('20261201',['115/12/01','115/12/03','115/12/02','115/12/04']);
+ assert.deepEqual(calendarSessions(complete,'20261204'),['20261204','20261203','20261202']);
+ assert.deepEqual(calendarSessions({...complete,data:[...complete.data,complete.data[0]]},'20261204'),['20261204','20261203','20261202']);
+ assert.deepEqual(calendarSessions(current,'20261202'),['20261202','20261201']);
+ assert.deepEqual(calendarSessions(current,'20261202',previous),['20261202','20261201','20261130']);
+ for(const bad of [null,{...previous,stat:'error'},{...previous,date:'20261001'},{...previous,data:[]},{...previous,data:[row('115/12/01')]}]){
+  assert.throws(()=>calendarSessions(current,'20261202',bad));
+ }
+ assert.throws(()=>calendarSessions(current,'20261203'));
+ assert.throws(()=>calendarSessions(current,'20261201'));
+ assert.throws(()=>calendarSessions({...complete,data:[...complete.data,['115/12/04','2,001','3,000','100','22,000.50']]},'20261204'));
+ assert.throws(()=>calendarSessions(report('20261201',['115/12/01']),'20261201',report('20261101',['115/11/30'])));
+ console.log('13 foreign-flow trading calendar regression assertions passed (synthetic)');
+}
+
+{
+ // Array.every on empty or sparse arrays is not three days of evidence.
+ const p={red:false,green:false,volume:false,foreign:true};
+ const x={o:10,h:11,l:9,c:10,v:1000001};
+ for(const bad of [undefined,null,[],[-1],[-1,-2],[-1,-2,-3,-4],[-1,,-3],[-1,NaN,-3],[-1,Infinity,-3],[-1,-2.5,-3],[-1,'-2',-3],[-1,-Number.MAX_SAFE_INTEGER-1,-3],'-1,-2,-3']){
+  assert.equal(qualify({...x,foreign:bad},p),'missing');
+ }
+ assert.equal(qualify({...x,foreign:[-1,-2,-3]},p),'yes');
+ assert.equal(qualify({...x,foreign:[-1,0,-3]},p),'no');
+ assert.equal(qualify({...x,foreign:[-1,2,-3]},p),'no');
+ assert.equal(qualify({...x,foreign:[]},{...p,foreign:false}),'yes');
+ assert.equal(qualify({...x,foreign:[]},{...p,volume:true,lots:2000}),'no');
+ console.log('18 complete three-day foreign-flow qualification regression assertions passed (synthetic)');
+}
