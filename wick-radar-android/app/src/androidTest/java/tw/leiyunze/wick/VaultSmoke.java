@@ -107,7 +107,11 @@ public final class VaultSmoke extends Instrumentation {
     // Simulate a permission transition while a monitor is running, without
     // waiting for a quote or changing the actual OS permission in this test.
     final boolean[] allowed={true};
-    RadarService revoked=new RadarService(){@Override boolean notificationAllowed(){return allowed[0];}};
+    final long session=java.time.ZonedDateTime.of(2026,12,4,10,0,0,0,QuoteRules.TAIPEI).toInstant().toEpochMilli();
+    RadarService revoked=new RadarService(){
+     @Override boolean notificationAllowed(){return allowed[0];}
+     @Override long sessionClock(){return session;}
+    };
     try{
      check(revoked.publishActive("fixture running",pending),"permission fixture running");
      revoked.permissionWatch.run();
@@ -120,6 +124,25 @@ public final class VaultSmoke extends Instrumentation {
      check(!revoked.publishActive("late response",pending)&&!revoked.requireNotification(),"revocation blocks late state and pending alert");
      check(denied.getString("status").equals("通知權限或監控通知頻道已關閉，停止監控及語音震動"),"revocation reason visible");
     }finally{revoked.main.removeCallbacksAndMessages(null);revoked.executor.shutdownNow();}
+    // Closing must stop a monitor even if its network worker is stalled.
+    final long close=java.time.ZonedDateTime.of(2026,12,4,13,30,0,0,QuoteRules.TAIPEI).toInstant().toEpochMilli();
+    final long[] clock={close-1};
+    RadarService closing=new RadarService(){
+     @Override boolean notificationAllowed(){return true;}
+     @Override long sessionClock(){return clock[0];}
+    };
+    try{
+     check(closing.publishActive("fixture closing",pending),"closing fixture running");
+     closing.permissionWatch.run();
+     check(!closing.ended&&closing.main.hasCallbacks(closing.permissionWatch),"watch continues before cutoff");
+     clock[0]=close;
+     closing.permissionWatch.run();
+     org.json.JSONObject stoppedAtClose=new org.json.JSONObject(RadarService.snapshot());
+     check(closing.ended&&!stoppedAtClose.getBoolean("running")&&stoppedAtClose.getJSONObject("rows").length()==0,"cutoff clears rows without network");
+     check(!closing.main.hasCallbacks(closing.permissionWatch),"cutoff cancels watchdog");
+     check(!closing.publishActive("late response",pending)&&!closing.requireNotification(),"cutoff blocks late state and alert");
+     check("收盤或非交易時段，監控停止".equals(stoppedAtClose.getString("status")),"cutoff reason visible");
+    }finally{closing.main.removeCallbacksAndMessages(null);closing.executor.shutdownNow();}
    }catch(Throwable e){failure.set(e);}
    finally{
     // This instance is deliberately not attached to Android's service manager.

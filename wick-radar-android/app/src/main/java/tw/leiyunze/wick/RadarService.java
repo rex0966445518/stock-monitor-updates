@@ -60,9 +60,16 @@ public class RadarService extends Service {
  final Map<String,WeakSignals.Sample> lastAccepted=new HashMap<>();
  final Map<String,Long> alertTimes=new HashMap<>();
  final Handler main=new Handler(Looper.getMainLooper());
- // Check permission independently of the network worker: a blocked HTTPS
- // request must not keep a revoked monitor running until its read timeout.
- final Runnable permissionWatch=new Runnable(){public void run(){if(requireNotification())main.postDelayed(this,1000);}};
+ // A blocked HTTPS request must not keep the monitor running after
+ // notification revocation or the regular-session cutoff.
+ final Runnable permissionWatch=new Runnable(){public void run(){watchTick();}};
+ long sessionClock(){return System.currentTimeMillis();}
+ synchronized void watchTick(){
+  if(!requireNotification())return;
+  if(!QuoteRules.canRun(sessionClock())){finish("收盤或非交易時段，監控停止");return;}
+  main.removeCallbacks(permissionWatch);
+  main.postDelayed(permissionWatch,1000);
+ }
  final ScheduledExecutorService executor=Executors.newSingleThreadScheduledExecutor();
  volatile boolean ended=false; String key="";JSONArray symbols;TextToSpeech tts;volatile boolean voiceReady=false;PowerManager.WakeLock wake;String finalStatus="監控已停止";
  @Override public IBinder onBind(Intent i){return null;}
@@ -144,6 +151,7 @@ public class RadarService extends Service {
     if(!requireNotification())return;
     lastRequestStart=SystemClock.elapsedRealtime();
     JSONObject q=query(code);now=System.currentTimeMillis();if(!requireNotification())return;
+    if(!QuoteRules.trading(now)){finish("收盤或非交易時段，監控停止");return;}
     if(!code.equals(q.optString("symbol"))||!"EQUITY".equals(q.optString("type"))||!(market.equals("tse")?"TSE":"OTC").equals(q.optString("market")))throw new IOException("標的或市場不符");
     JSONObject t=q.getJSONObject("lastTrade"),total=q.getJSONObject("total");double p=positive(t,"price"),avg=positive(q,"avgPrice"),open=positive(q,"openPrice");long vol=integer(total,"tradeVolume"),lastSize=integer(t,"size"),trade=integer(t,"time"),totalTime=integer(total,"time"),updated=integer(q,"lastUpdated");String d=q.optString("date");
     if(!Double.isFinite(p)||!QuoteRules.validTradeVolume(vol,lastSize))throw new IOException("價格或成交量缺失／矛盾");
