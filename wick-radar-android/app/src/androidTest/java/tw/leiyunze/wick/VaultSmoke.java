@@ -49,6 +49,22 @@ public final class VaultSmoke extends Instrumentation {
    check(stale.getString("status").equals("比較基準已過期，等待重新評分"),"expired baseline status replaces old alert");
    org.json.JSONObject expired=new org.json.JSONObject(RadarService.snapshotAt(now+15000)).getJSONObject("rows").getJSONObject("tse_2330");
    check(!expired.getBoolean("verified")&&!expired.has("signals")&&!expired.has("weak"),"expired quote also hidden");
+   // A corrupted snapshot must not coerce numeric strings or expose a score
+   // for an unverified row, even if its quote timestamp would otherwise pass.
+   for(String field:new String[]{"tradeUs","totalUs","updatedUs"}){
+    org.json.JSONObject bad=new org.json.JSONObject(row.toString()).put(field,Long.toString(trade)).put("baselineUs",trade);
+    RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",bad));
+    org.json.JSONObject rejected=new org.json.JSONObject(RadarService.snapshotAt(now)).getJSONObject("rows").getJSONObject("tse_2330");
+    check(!rejected.getBoolean("verified")&&!rejected.has("weak")&&!rejected.has("signals"),"coerced timestamp rejected: "+field);
+   }
+   for(Object flag:new Object[]{false,"true"}){
+    org.json.JSONObject bad=new org.json.JSONObject(row.toString()).put("verified",flag).put("baselineUs",trade);
+    RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",bad));
+    org.json.JSONObject rejected=new org.json.JSONObject(RadarService.snapshotAt(now)).getJSONObject("rows").getJSONObject("tse_2330");
+    check(!rejected.getBoolean("verified")&&!rejected.has("weak")&&!rejected.has("signals"),"unverified snapshot hides scoring");
+   }
+   RadarService.publish(false,"stopped fixture",new org.json.JSONObject().put("tse_2330",row));
+   check(new org.json.JSONObject(RadarService.snapshotAt(now)).getJSONObject("rows").length()==0,"stopped snapshot cannot expose rows");
    RadarService.state="{}";
    org.json.JSONObject malformed=new org.json.JSONObject(RadarService.snapshotAt(now));
    check(!malformed.getBoolean("running")&&malformed.getJSONObject("rows").length()==0,"malformed state fails closed");

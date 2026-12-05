@@ -26,8 +26,13 @@ public class RadarService extends Service {
  static String snapshotAt(long now){
   try{
    JSONObject s=new JSONObject(state),rows=s.getJSONObject("rows");int freshCount=0,reported=0;
-   for(Iterator<String> it=rows.keys();it.hasNext();){JSONObject r=rows.getJSONObject(it.next());if(!r.optBoolean("verified"))continue;reported++;
-    if(QuoteRules.fresh(now,r.optString("day"),r.optLong("tradeUs",-1),r.optLong("totalUs",-1),r.optLong("updatedUs",-1),false)){
+   if(!(s.opt("running") instanceof Boolean))throw new JSONException("running flag");
+   if(!s.getBoolean("running")){s.put("rows",new JSONObject());return s.toString();}
+   for(Iterator<String> it=rows.keys();it.hasNext();){JSONObject r=rows.getJSONObject(it.next());
+    if(!Boolean.TRUE.equals(r.opt("verified"))){r.put("verified",false);r.remove("weak");r.remove("signals");continue;}reported++;
+    // Use the same exact integer policy as the network parser; never coerce a
+    // string or floating point timestamp into an apparently fresh quote.
+    if(QuoteRules.fresh(now,r.optString("day"),integer(r,"tradeUs"),integer(r,"totalUs"),integer(r,"updatedUs"),false)){
      freshCount++;
      // A quote may remain fresh after its older comparison baseline expires.
      // Do not keep showing a previously computed momentum observation.
@@ -154,7 +159,7 @@ public class RadarService extends Service {
      old.put(id,sample);
      }
     }
-   }catch(InterruptedException e){Thread.currentThread().interrupt();return;}catch(Exception e){old.remove(id);String msg=e.getMessage()==null?"來源錯誤":e.getMessage();if(msg.matches("HTTP (401|403|429)")){finish("金鑰、權限或速率受限："+msg);return;}try{r.put("status","報價失敗，禁止提示");}catch(Exception ignored){}}
+   }catch(InterruptedException e){Thread.currentThread().interrupt();return;}catch(Exception e){old.remove(id);String msg=e.getMessage()==null?"來源錯誤":e.getMessage();if(msg.matches("HTTP (401|403|429)")){finish("金鑰、權限或速率受限："+msg);return;}try{r.put("verified",false).put("status","報價失敗，禁止提示");r.remove("weak");r.remove("signals");}catch(Exception ignored){}}
    try{output.put(id,r);}catch(JSONException ignored){}
    if(ended)return;
    String summary="富果輪詢｜"+(idx+1)+"/"+symbols.length()+"｜"+QuoteRules.local(System.currentTimeMillis()).toLocalTime().withNano(0)+"｜每次至少2秒";
