@@ -1,0 +1,171 @@
+{
+  "round": 80,
+  "as_of": "2026-12-06T01:43:09+08:00",
+  "previous_blob": "496dd374d7b913a8acb176cd16c35f15f3e0641c",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "missing_before": 82,
+  "patch": 77,
+  "missing": 5,
+  "missingBy": {
+    "2408": 1,
+    "2449": 2,
+    "6770": 2
+  },
+  "filledBy": {
+    "2327": 8,
+    "2408": 7,
+    "2449": 7,
+    "2454": 8,
+    "2880": 8,
+    "2886": 8,
+    "3661": 8,
+    "3711": 8,
+    "6770": 7,
+    "00631L": 8
+  },
+  "invalid": 0,
+  "duplicates": 0,
+  "sort": 0,
+  "formula": 0,
+  "changed": 77,
+  "ohlcvChanged": 0,
+  "evidence": [
+    {
+      "date": "2026-07-27",
+      "blob": "3c453fd6465cca83fbb2e317af146d4fabd03bf5",
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-27.csv",
+      "matched": 10
+    },
+    {
+      "date": "2026-07-28",
+      "blob": "d1b7a4e2e39b60f4fa35d159da32c413ff3001af",
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-28.csv",
+      "matched": 10
+    },
+    {
+      "date": "2026-07-29",
+      "blob": "10230272b342a277195eb6d9dfaeddcd2b9e0270",
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-29.csv",
+      "matched": 10
+    },
+    {
+      "date": "2026-07-30",
+      "blob": "0f3819125293a48c2ff67a288a42cfb2a9936bd8",
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-30.csv",
+      "matched": 10
+    },
+    {
+      "date": "2026-07-31",
+      "blob": "0739f7ea5e489a162f8e68cfc285b58455e3224b",
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv",
+      "matched": 7
+    },
+    {
+      "date": "2026-08-03",
+      "blob": "6a5eef387a97bfc62ac555e0fd28bc2d2971b0ce",
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-03.csv",
+      "matched": 10
+    },
+    {
+      "date": "2026-08-04",
+      "blob": "5333346d458b2b3ad82c0d6ffce3e18c86dc45c3",
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-04.csv",
+      "matched": 10
+    },
+    {
+      "date": "2026-08-06",
+      "blob": "25e1a887ffbb544d82c99b4eea763b29ba994638",
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-06.csv",
+      "matched": 10
+    },
+    {
+      "date": "2026-11-24",
+      "blob": "1dfe5e6de6c5f757219f44e2cf8e2d830cfa40a9",
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-11-24.csv",
+      "matched": 0
+    }
+  ],
+  "mismatch": [
+    {
+      "symbol": "2408",
+      "date": "2026-07-31",
+      "reason": "OHLCV/date/average check",
+      "avg": 360.4999403823446,
+      "low": "360.50",
+      "high": "360.50"
+    },
+    {
+      "symbol": "2449",
+      "date": "2026-07-31",
+      "reason": "OHLCV/date/average check",
+      "avg": 223.4999648536931,
+      "low": "223.50",
+      "high": "223.50"
+    },
+    {
+      "symbol": "6770",
+      "date": "2026-07-31",
+      "reason": "OHLCV/date/average check",
+      "avg": 54.4999861538798,
+      "low": "54.50",
+      "high": "54.50"
+    },
+    {
+      "symbol": "2449",
+      "date": "2026-11-24",
+      "reason": "OHLCV/date/average check",
+      "avg": 172.49999216559408,
+      "low": "172.5",
+      "high": "172.5"
+    },
+    {
+      "symbol": "6770",
+      "date": "2026-11-24",
+      "reason": "OHLCV/date/average check",
+      "avg": 53.29997146284712,
+      "low": "53.3",
+      "high": "53.3"
+    }
+  ],
+  "fails": [],
+  "new_daily_rows": 0,
+  "new_complete_minute_days": 0,
+  "new_qualified_5m": 0,
+  "previous_confirmed_minute_days": 0,
+  "previous_confirmed_questions": 0,
+  "previous_union_rows": 2510,
+  "previous_official_direct_matches": 42,
+  "v03": {
+    "html": "library search import spec",
+    "original_csv": "not located in library or project data directory"
+  },
+  "fugle": {
+    "key_present": false,
+    "authenticated_requests": 0
+  },
+  "dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "raw.githubusercontent.com"
+  ],
+  "limitations": "Archive-derived corroboration, not official direct verification. No APK changes or synthetic minute bars. Minute inventory and archive union not recounted.",
+  "daily_readback_exact": true,
+  "new_blob": "2fc802e6ca9583c1d11970a591b66a594df34940",
+  "daily_commit": "a2eefad812b04a029769ac6271c18a91327945b2",
+  "patch_readback_exact": true,
+  "patch_commit": "6916420e2ea3d579a3a09df5094b6af789f1f4d6"
+}
