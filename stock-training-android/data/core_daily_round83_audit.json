@@ -1,0 +1,182 @@
+{
+  "round": 83,
+  "as_of": "2026-12-06T04:41:38+08:00",
+  "daily_sha": "2fc802e6ca9583c1d11970a591b66a594df34940",
+  "archive_sha": "cf5f26200def75a3add0ff397c94789069260185",
+  "app_asset_sha": "1b7c0521f5c68125e22b261f36db3f38e6e2be12",
+  "daily_rows": 2500,
+  "archive_rows": 2438,
+  "union_rows": 2510,
+  "checks": {
+    "invalid": 0,
+    "duplicates": 0,
+    "sort_errors": 0,
+    "average_present": 2495,
+    "average_strict": 2494,
+    "average_formula_error": 0,
+    "archive_overlap_ohlcv_conflicts": 0
+  },
+  "by_symbol": {
+    "2327": {
+      "count": 250,
+      "first": "2025-11-24",
+      "last": "2026-12-04",
+      "average": 250,
+      "strict": 250
+    },
+    "2408": {
+      "count": 250,
+      "first": "2025-11-24",
+      "last": "2026-12-04",
+      "average": 249,
+      "strict": 248
+    },
+    "2449": {
+      "count": 250,
+      "first": "2025-11-24",
+      "last": "2026-12-04",
+      "average": 248,
+      "strict": 248
+    },
+    "2454": {
+      "count": 250,
+      "first": "2025-11-24",
+      "last": "2026-12-04",
+      "average": 250,
+      "strict": 250
+    },
+    "2880": {
+      "count": 250,
+      "first": "2025-11-24",
+      "last": "2026-12-04",
+      "average": 250,
+      "strict": 250
+    },
+    "2886": {
+      "count": 250,
+      "first": "2025-11-24",
+      "last": "2026-12-04",
+      "average": 250,
+      "strict": 250
+    },
+    "3661": {
+      "count": 250,
+      "first": "2025-11-24",
+      "last": "2026-12-04",
+      "average": 250,
+      "strict": 250
+    },
+    "3711": {
+      "count": 250,
+      "first": "2025-11-24",
+      "last": "2026-12-04",
+      "average": 250,
+      "strict": 250
+    },
+    "6770": {
+      "count": 250,
+      "first": "2025-11-24",
+      "last": "2026-12-04",
+      "average": 248,
+      "strict": 248
+    },
+    "00631L": {
+      "count": 250,
+      "first": "2025-11-18",
+      "last": "2026-12-04",
+      "average": 250,
+      "strict": 250
+    }
+  },
+  "average_gaps": [
+    [
+      "2408",
+      "2026-03-05",
+      "outside",
+      "257.499971"
+    ],
+    [
+      "2408",
+      "2026-07-31",
+      "missing"
+    ],
+    [
+      "2449",
+      "2026-07-31",
+      "missing"
+    ],
+    [
+      "2449",
+      "2026-11-24",
+      "missing"
+    ],
+    [
+      "6770",
+      "2026-07-31",
+      "missing"
+    ],
+    [
+      "6770",
+      "2026-11-24",
+      "missing"
+    ]
+  ],
+  "app": {
+    "embedded_daily_rows": 92,
+    "embedded_counts": {
+      "2327": 8,
+      "2408": 21,
+      "2449": 6,
+      "2454": 21,
+      "2880": 8,
+      "2886": 7,
+      "3661": 7,
+      "3711": 7,
+      "6770": 4,
+      "00631L": 3
+    },
+    "embedded_keys_missing_from_csv": 0,
+    "ohlc_conflicts": 0,
+    "volume_conflicts": 50,
+    "volume_round_to_thousand_matches": 50,
+    "max_abs_volume_difference_shares": 457,
+    "minute_archive_initialized_empty": true,
+    "daily_import_filename_reference": false,
+    "limitation": "Static asset only; on-device IndexedDB/local import not accessible. No APK or source modified."
+  },
+  "v03": {
+    "library_html": "located and import specification snippet read",
+    "original_csv": "library and project search not found"
+  },
+  "fugle": {
+    "key_configured": false,
+    "authorized_requests": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "rate": "60/min documented",
+    "plan_batches": 130,
+    "plan_target_days": 2500
+  },
+  "snowyowl": {
+    "docs": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "authorization": "required for api.Data; not obtained",
+    "table": "取得歷史1分K(指定日期前5天)",
+    "theoretical_batches": 500,
+    "notes": "5 sessions per call, end-labelled, 30 min delay; retention and actual authorization not verified"
+  },
+  "dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "query2.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "raw.githubusercontent.com",
+    "www.snowyowl.net"
+  ],
+  "new_daily_rows": 0,
+  "new_average_rows": 0,
+  "new_complete_minute_days": 0,
+  "new_qualified_5m": 0,
+  "confirmed_minute_days_in_target_branch": 0,
+  "previous_confirmed_questions": 0,
+  "limitations": "Daily structural validation not full independent source verification. No actual minute request succeeded. No synthetic data. User device and other branches not fully inventoried."
+}
