@@ -15,6 +15,13 @@ final class WeakSignals {
  // counters must nevertheless fit inside total volume for each snapshot.
  // Use subtraction to avoid overflow on malformed upstream integer values.
  static boolean classifiedValid(Sample s){return s.vol>0&&s.bid>=0&&s.ask>=0&&s.bid<=s.vol&&s.ask<=s.vol-s.bid;}
+ // Reject out-of-order cumulative snapshots even when individually fresh.
+ // A same-microsecond change in price or volume is ambiguous without a
+ // verified sequence; do not promote it to the accepted watermark.
+ static boolean regressed(Sample a,Sample b){
+  return a!=null&&b!=null&&a.day!=null&&a.day.equals(b.day)&&
+   (a.trade<b.trade||a.vol<b.vol||(a.trade==b.trade&&(a.vol!=b.vol||Double.compare(a.price,b.price)!=0)));
+ }
  static int[] evaluate(Sample a,Sample b){
   int[] r=new int[8];java.util.Arrays.fill(r,UNKNOWN);
   if(a==null||!pos(a.price)||a.vol<=0)return r;

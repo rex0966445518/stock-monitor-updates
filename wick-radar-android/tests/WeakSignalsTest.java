@@ -29,6 +29,16 @@ class WeakSignalsTest {
   check(WeakSignals.evaluate(a(98,101,102,103,105,98,120,t,Long.MAX_VALUE,Long.MAX_VALUE,d),prev)[7]==-1);
   check(!WeakSignals.classifiedValid(a(98,101,102,103,105,98,Long.MAX_VALUE,t,Long.MAX_VALUE,1,d)));
   check(WeakSignals.classifiedValid(a(98,101,102,103,105,98,Long.MAX_VALUE,t,Long.MAX_VALUE-1,1,d)));
-  System.out.println("18 experimental eight-signal assertions passed (synthetic only)");
+  // The service's accepted watermark must never move backwards within a session.
+  check(WeakSignals.regressed(prev,now));
+  check(WeakSignals.regressed(a(97,101,102,103,105,97,119,t+1,55,55,d),now));
+  check(WeakSignals.regressed(a(97,101,102,103,105,97,120,t,55,55,d),now));
+  check(WeakSignals.regressed(a(98,101,102,103,105,98,121,t,55,55,d),now));
+  check(!WeakSignals.regressed(now,now));
+  check(!WeakSignals.regressed(now,prev));
+  check(!WeakSignals.regressed(now,null));
+  check(!WeakSignals.regressed(a(98,101,102,103,105,98,1,t-1,0,0,"2026-12-02"),now));
+  check(!WeakSignals.regressed(a(98,101,102,103,105,98,120,t+1,55,55,d),now));
+  System.out.println("27 experimental eight-signal and snapshot-order assertions passed (synthetic only)");
  }
 }

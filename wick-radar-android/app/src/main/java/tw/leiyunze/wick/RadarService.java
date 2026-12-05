@@ -36,6 +36,9 @@ public class RadarService extends Service {
  static void publish(boolean run,String msg,JSONObject rows){try{state=new JSONObject().put("running",run).put("status",msg).put("rows",rows).toString();}catch(JSONException ignored){}}
  long lastRequestStart=-1;
  final Map<String,WeakSignals.Sample> old=new HashMap<>();
+ // Retain the last accepted watermark across transient failures, while old
+ // is cleared so a signal cannot bridge an invalid snapshot.
+ final Map<String,WeakSignals.Sample> lastAccepted=new HashMap<>();
  final Map<String,Long> alertTimes=new HashMap<>();
  final Handler main=new Handler(Looper.getMainLooper());
  final ScheduledExecutorService executor=Executors.newSingleThreadScheduledExecutor();
@@ -106,7 +109,7 @@ public class RadarService extends Service {
  void speak(String name,String day,long trade,long total,long updated){main.post(()->{if(!requireNotification()||!QuoteRules.fresh(System.currentTimeMillis(),day,trade,total,updated,false))return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
  void round(){
   if(!requireNotification())return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
-  if(!QuoteRules.trading(now)){old.clear();if(publishActive("等待 09:00 正常交易",new JSONObject()))schedule(15);return;}
+  if(!QuoteRules.trading(now)){old.clear();lastAccepted.clear();if(publishActive("等待 09:00 正常交易",new JSONObject()))schedule(15);return;}
   JSONObject output=new JSONObject();try{output=new JSONObject(state).getJSONObject("rows");}catch(JSONException ignored){}
   for(int idx=0;idx<symbols.length();idx++){
    if(ended)return;if(!QuoteRules.trading(System.currentTimeMillis())){finish("收盤，監控停止");return;}
@@ -125,14 +128,20 @@ public class RadarService extends Service {
     boolean fresh=QuoteRules.fresh(now,d,trade,totalTime,updated,blocked);
     r.put("price",p).put("volume",vol);if(trade>=1000000000000000L&&trade<10000000000000000L)r.put("time",QuoteRules.local(trade/1000).toLocalTime().toString());
     if(!fresh){old.remove(id);r.put("status","過期／試撮／暫停，禁止提示");}
-    else{r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
+    else{
      WeakSignals.Sample sample=new WeakSignals.Sample(p,avg,open,positive(q,"previousClose"),positive(q,"highPrice"),positive(q,"lowPrice"),vol,trade,integer(total,"tradeVolumeAtBid"),integer(total,"tradeVolumeAtAsk"),d);
+     if(WeakSignals.regressed(sample,lastAccepted.get(id))){
+      old.remove(id);r.put("status","成交時間倒退或累計量矛盾，禁止提示");
+     }else{
+     lastAccepted.put(id,sample);
+     r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
      int[] scores=WeakSignals.evaluate(sample,old.get(id));int yes=0,known=0;JSONArray detail=new JSONArray();
      for(int k=0;k<scores.length;k++){if(scores[k]>=0)known++;if(scores[k]==1)yes++;detail.put(new JSONObject().put("label",WeakSignals.LABELS[k]).put("state",scores[k]));}
      boolean core=scores[0]==1&&scores[1]==1&&scores[2]==1;
      r.put("signals",detail).put("weak",yes+"/8（可判定 "+known+" 項）").put("status",core?"原三項轉弱觀察（非進場指令）":"報價更新");
      if(core&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);speak(s.optString("name",code),d,trade,totalTime,updated);}
      old.put(id,sample);
+     }
     }
    }catch(InterruptedException e){Thread.currentThread().interrupt();return;}catch(Exception e){old.remove(id);String msg=e.getMessage()==null?"來源錯誤":e.getMessage();if(msg.matches("HTTP (401|403|429)")){finish("金鑰、權限或速率受限："+msg);return;}try{r.put("status","報價失敗，禁止提示");}catch(Exception ignored){}}
    try{output.put(id,r);}catch(JSONException ignored){}
