@@ -1,0 +1,442 @@
+{
+  "round": 67,
+  "as_of": "2026-12-05T12:37:25+08:00",
+  "previous_report": "core_daily_round66_audit.json",
+  "daily_blob": "23a4327e39982884593bab1d903aeff2589686f2",
+  "archive_blob": "cf5f26200def75a3add0ff397c94789069260185",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "structural_errors": [],
+  "archive_rows": 2438,
+  "union_rows": 2510,
+  "archive_conflicts": [],
+  "direct_official_check": {
+    "source": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&stockNo=2408&response=json",
+    "matched": 21,
+    "pairs": [
+      {
+        "symbol": "2408",
+        "date": "2026-11-02",
+        "official": [
+          433,
+          462.5,
+          424.5,
+          456.5,
+          34959203
+        ],
+        "archive": [
+          433,
+          462.5,
+          424.5,
+          456.5,
+          34959203
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-03",
+        "official": [
+          438,
+          442.5,
+          411,
+          411,
+          51250064
+        ],
+        "archive": [
+          438,
+          442.5,
+          411,
+          411,
+          51250064
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-04",
+        "official": [
+          412.5,
+          413,
+          375.5,
+          399.5,
+          69328140
+        ],
+        "archive": [
+          412.5,
+          413,
+          375.5,
+          399.5,
+          69328140
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-05",
+        "official": [
+          370,
+          381,
+          360,
+          360,
+          56367754
+        ],
+        "archive": [
+          370,
+          381,
+          360,
+          360,
+          56367754
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-06",
+        "official": [
+          324,
+          356,
+          324,
+          343.5,
+          64777286
+        ],
+        "archive": [
+          324,
+          356,
+          324,
+          343.5,
+          64777286
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-09",
+        "official": [
+          358,
+          376,
+          354.5,
+          370,
+          41561210
+        ],
+        "archive": [
+          358,
+          376,
+          354.5,
+          370,
+          41561210
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-10",
+        "official": [
+          391,
+          402,
+          370.5,
+          383,
+          58472056
+        ],
+        "archive": [
+          391,
+          402,
+          370.5,
+          383,
+          58472056
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-11",
+        "official": [
+          392.5,
+          395,
+          373.5,
+          394,
+          49645364
+        ],
+        "archive": [
+          392.5,
+          395,
+          373.5,
+          394,
+          49645364
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-12",
+        "official": [
+          403,
+          417,
+          377,
+          379.5,
+          60653377
+        ],
+        "archive": [
+          403,
+          417,
+          377,
+          379.5,
+          60653377
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-13",
+        "official": [
+          399.5,
+          404.5,
+          371.5,
+          377,
+          50143425
+        ],
+        "archive": [
+          399.5,
+          404.5,
+          371.5,
+          377,
+          50143425
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-16",
+        "official": [
+          372,
+          373,
+          339.5,
+          340,
+          39044144
+        ],
+        "archive": [
+          372,
+          373,
+          339.5,
+          340,
+          39044144
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-17",
+        "official": [
+          318,
+          344.5,
+          316,
+          329,
+          51756070
+        ],
+        "archive": [
+          318,
+          344.5,
+          316,
+          329,
+          51756070
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-18",
+        "official": [
+          340,
+          345,
+          307,
+          325,
+          48648507
+        ],
+        "archive": [
+          340,
+          345,
+          307,
+          325,
+          48648507
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-19",
+        "official": [
+          323,
+          325,
+          292.5,
+          293.5,
+          62529494
+        ],
+        "archive": [
+          323,
+          325,
+          292.5,
+          293.5,
+          62529494
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-20",
+        "official": [
+          276.5,
+          279.5,
+          264.5,
+          264.5,
+          60059145
+        ],
+        "archive": [
+          276.5,
+          279.5,
+          264.5,
+          264.5,
+          60059145
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-23",
+        "official": [
+          257.5,
+          286,
+          255.5,
+          281,
+          73336040
+        ],
+        "archive": [
+          257.5,
+          286,
+          255.5,
+          281,
+          73336040
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-24",
+        "official": [
+          309,
+          309,
+          309,
+          309,
+          3181655
+        ],
+        "archive": [
+          309,
+          309,
+          309,
+          309,
+          3181655
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-25",
+        "official": [
+          290,
+          294.5,
+          278.5,
+          278.5,
+          44925367
+        ],
+        "archive": [
+          290,
+          294.5,
+          278.5,
+          278.5,
+          44925367
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-26",
+        "official": [
+          285.5,
+          306,
+          285,
+          306,
+          41211923
+        ],
+        "archive": [
+          285.5,
+          306,
+          285,
+          306,
+          41211923
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-27",
+        "official": [
+          309,
+          312,
+          302.5,
+          308,
+          34191188
+        ],
+        "archive": [
+          309,
+          312,
+          302.5,
+          308,
+          34191188
+        ],
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-30",
+        "official": [
+          332,
+          338.5,
+          327.5,
+          338.5,
+          41841101
+        ],
+        "archive": [
+          332,
+          338.5,
+          327.5,
+          338.5,
+          41841101
+        ],
+        "match": true
+      }
+    ]
+  },
+  "new_daily_rows": 0,
+  "minute_days_added": 0,
+  "qualified_5m_added": 0,
+  "previous_minute_days": 0,
+  "fugle": {
+    "key_configured_in_current_environment": false,
+    "authenticated_tests": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "normal_session": "09:00–13:24 start labels plus separate 13:30 auction, at most 266 bars; no-trade minutes absent; gaps require independent proof and must not be fabricated"
+  },
+  "network": "DNS resolution failed for api.fugle.tw, query1.finance.yahoo.com, api.finmindtrade.com, www.twse.com.tw, raw.githubusercontent.com; web official 2408 succeeded, six other ticker requests inaccessible",
+  "v03": "HTML read in Library; original CSV not found. V0.3 accepts >=20 bars and uses completion timestamps; insufficient coverage gate.",
+  "limitations": "Official 2408 values transcribed from JSON and compared; previous 2454 official checks in round66 not repeated; no minute inventory or APK change."
+}
