@@ -106,7 +106,7 @@ public class RadarService extends Service {
   }
   return false;
  }
- void speak(String name,String day,long trade,long total,long updated){main.post(()->{if(!requireNotification()||!QuoteRules.fresh(System.currentTimeMillis(),day,trade,total,updated,false))return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
+ void speak(String name,String day,long trade,long total,long updated,WeakSignals.Sample baseline){main.post(()->{long now=System.currentTimeMillis();if(!requireNotification()||!QuoteRules.fresh(now,day,trade,total,updated,false)||!WeakSignals.baselineFresh(baseline,now))return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
  void round(){
   if(!requireNotification())return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
   if(!QuoteRules.trading(now)){old.clear();lastAccepted.clear();if(publishActive("等待 09:00 正常交易",new JSONObject()))schedule(15);return;}
@@ -135,11 +135,11 @@ public class RadarService extends Service {
      }else{
      lastAccepted.put(id,sample);
      r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
-     int[] scores=WeakSignals.evaluate(sample,old.get(id));int yes=0,known=0;JSONArray detail=new JSONArray();
+     WeakSignals.Sample baseline=old.get(id);int[] scores=WeakSignals.evaluateAt(sample,baseline,now);int yes=0,known=0;JSONArray detail=new JSONArray();
      for(int k=0;k<scores.length;k++){if(scores[k]>=0)known++;if(scores[k]==1)yes++;detail.put(new JSONObject().put("label",WeakSignals.LABELS[k]).put("state",scores[k]));}
      boolean core=scores[0]==1&&scores[1]==1&&scores[2]==1;
      r.put("signals",detail).put("weak",yes+"/8（可判定 "+known+" 項）").put("status",core?"原三項轉弱觀察（非進場指令）":"報價更新");
-     if(core&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);speak(s.optString("name",code),d,trade,totalTime,updated);}
+     if(core&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);speak(s.optString("name",code),d,trade,totalTime,updated,baseline);}
      old.put(id,sample);
      }
     }

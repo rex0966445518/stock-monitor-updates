@@ -39,6 +39,17 @@ class WeakSignalsTest {
   check(!WeakSignals.regressed(now,null));
   check(!WeakSignals.regressed(a(98,101,102,103,105,98,1,t-1,0,0,"2026-12-02"),now));
   check(!WeakSignals.regressed(a(98,101,102,103,105,98,120,t+1,55,55,d),now));
-  System.out.println("27 experimental eight-signal and snapshot-order assertions passed (synthetic only)");
+  // A 15-second pair can still have an expired baseline when the newest
+  // observation itself is already 46 seconds old.
+  check(WeakSignals.baselineFresh(prev,t/1000+45000));
+  check(!WeakSignals.baselineFresh(prev,t/1000+45001));
+  check(WeakSignals.evaluateAt(now,prev,t/1000+45000)[0]==1);
+  check(Arrays.equals(WeakSignals.evaluateAt(now,prev,t/1000+46000),new int[]{-1,1,1,1,-1,1,1,-1}));
+  check(!WeakSignals.baselineFresh(null,t/1000));
+  check(!WeakSignals.baselineFresh(now,t/1000-1));
+  check(!WeakSignals.baselineFresh(a(98,101,102,103,105,98,120,t,55,55,"2026-12-02"),t/1000));
+  check(!WeakSignals.baselineFresh(now,t/1000+60001));
+  check(WeakSignals.baselineFresh(now,t/1000+60000));
+  System.out.println("36 experimental eight-signal, snapshot-order and baseline-age assertions passed (synthetic only)");
  }
 }

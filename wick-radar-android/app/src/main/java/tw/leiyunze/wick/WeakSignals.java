@@ -22,6 +22,14 @@ final class WeakSignals {
   return a!=null&&b!=null&&a.day!=null&&a.day.equals(b.day)&&
    (a.trade<b.trade||a.vol<b.vol||(a.trade==b.trade&&(a.vol!=b.vol||Double.compare(a.price,b.price)!=0)));
  }
+ // Both observations must still be fresh at the decision time. Merely
+ // limiting the distance between their timestamps can admit a stale baseline.
+ static boolean baselineFresh(Sample b,long now){
+  return b!=null&&QuoteRules.fresh(now,b.day,b.trade,b.trade,b.trade,false);
+ }
+ static int[] evaluateAt(Sample a,Sample b,long now){
+  return evaluate(a,baselineFresh(b,now)?b:null);
+ }
  static int[] evaluate(Sample a,Sample b){
   int[] r=new int[8];java.util.Arrays.fill(r,UNKNOWN);
   if(a==null||!pos(a.price)||a.vol<=0)return r;
