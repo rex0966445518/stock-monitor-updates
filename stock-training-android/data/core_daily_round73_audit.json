@@ -1,0 +1,94 @@
+{
+  "round": 73,
+  "as_of": "2026-12-05T18:39:21+08:00",
+  "previous_report": "core_daily_round72_audit.json",
+  "previous_report_blob": "3247cd14736a3943a3ba47690c59ba6bd391767c",
+  "daily_blob": "23a4327e39982884593bab1d903aeff2589686f2",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "ohlcv_structure_errors": 0,
+  "duplicates": 0,
+  "sort_errors": 0,
+  "latest": "2026-12-04",
+  "previous_union_rows": 2510,
+  "previous_official_direct_matches": 42,
+  "new_daily_rows": 0,
+  "new_official_matches": 0,
+  "new_complete_minute_days": 0,
+  "new_qualified_5m": 0,
+  "previous_confirmed_minute_days": 0,
+  "previous_confirmed_questions": 0,
+  "gap_manifest": {
+    "path": "core_daily_round73_turnover_gaps.csv",
+    "blob": "7998f37f7ad516f78af59e8a31a623b3dee55168",
+    "rows": 752,
+    "distinct_symbol_month_requests": 57,
+    "first_missing": "2026-07-27",
+    "last_missing": "2026-12-01",
+    "readback_exact": true,
+    "missing_by_symbol": {
+      "2327": 81,
+      "2408": 62,
+      "2449": 81,
+      "2454": 42,
+      "2880": 81,
+      "2886": 81,
+      "3661": 81,
+      "3711": 81,
+      "6770": 81,
+      "00631L": 81
+    }
+  },
+  "v03": {
+    "html": "Library HTML read; daily CSV schema symbol,date,open,high,low,close,volume; no synthetic missing bars",
+    "original_csv": "not found in Library/conversation title search or known repository path"
+  },
+  "fugle": {
+    "key_present": false,
+    "authenticated_requests": 0,
+    "entitlement_verified": false,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "volume_scope": "minute only regular board-lot trading, daily includes odd-lot and other sessions; do not require equal sums"
+  },
+  "finlab": {
+    "docs": "https://studio.finlab.finance/docs/details/intraday",
+    "free_scope": "fixed sample 2330 / 2026-06-01; not one of core ten; no quotes retrieved",
+    "full_scope": "TW data membership; no paid service purchased"
+  },
+  "dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "raw.githubusercontent.com"
+  ],
+  "official_web_attempts": [
+    {
+      "symbol": "2327",
+      "month": "2026-11",
+      "status": "inaccessible"
+    },
+    {
+      "symbol": "3661",
+      "month": "2026-11",
+      "status": "inaccessible"
+    },
+    {
+      "symbol": "2886",
+      "month": "2026-11",
+      "status": "inaccessible"
+    }
+  ],
+  "limitations": "Daily structure rechecked; no newly retrieved quotes, archive union and minutes not recounted, no APK or source changes; no synthetic data; only gap manifest and audit written."
+}
