@@ -396,7 +396,33 @@ function quoteFresh(x,t){let now=t.year+t.month+t.day,ts=String(x.t??'');if(Stri
 function fugleQuote(q,stock,now){if(q.symbol!==stock.code||q.type!=='EQUITY'||String(q.market).toUpperCase()!==(stock.m==='tse'?'TSE':'OTC'))throw Error('報價標的或市場不符');let p=n(q.lastTrade?.price),v=n(q.total?.tradeVolume),trade=n(q.lastTrade?.time),total=n(q.total?.time),updated=n(q.lastUpdated);if([p,v,trade,total,updated].some(x=>x===null)||p<=0||v<0||![trade,total,updated].every(x=>x>1e15&&x<1e16))throw Error('報價欄位缺失');let t=parts(new Date(trade/1000)),d=t.year+t.month+t.day,ts=t.hour+':'+t.minute+':'+t.second,nt=parts(new Date(now));let fresh=quoteFresh({d,t:ts},nt)&&date(q.date)===d&&[trade,total,updated].every(x=>now-x/1000>=0&&now-x/1000<=60000)&&!q.isTrial&&!q.tradingHalt?.isHalted&&!q.isClose&&!q.isDelayedOpen&&!q.isDelayedClose;return {p,v,trade,d,ts,fresh,avg:n(q.avgPrice)}}
 function parts(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).reduce((a,b)=>(a[b.type]=b.value,a),{})}
 let liveTimer=null,liveWasRunning=false;
-function monitorStatus(){try{if(typeof Native.updateStatus==='function')$('updateStatus').textContent=Native.updateStatus();if(typeof Native.updateBusy==='function')$('updateApp').disabled=Native.updateBusy();if(typeof Native.quoteKeyStatus==='function')$('keyStatus').textContent=Native.quoteKeyStatus();let s=JSON.parse(Native.monitorStatus());liveWasRunning=!!s.running;$('liveStatus').textContent=s.status||'停止';$('start').disabled=liveWasRunning;$('stop').disabled=!liveWasRunning;syncWatchButtons();let by=s.rows||{};for(let [k,x] of Object.entries(watch)){let z=by[k];x.status=z?.status||(liveWasRunning?'等待報價':'停止');x.price=z?.price??null;x.vol=z?.volume??null;x.time=z?.time??null;x.avg=z?.avg??null;x.open=z?.open??null;x.weak=z?.weak??null;x.signals=z?.signals??null}renderWatch()}catch(e){$('liveStatus').textContent='監控狀態錯誤'}}
+function monitorStatus(){
+ // An unavailable bridge is not proof the native monitor stopped. Lock
+ // editing/start, leave Stop available, and discard any previously shown signal.
+ function show(s,unknown=false){
+  liveWasRunning=unknown||s.running;
+  $('liveStatus').textContent=s.status;
+  $('start').disabled=liveWasRunning;$('stop').disabled=!liveWasRunning;syncWatchButtons();
+  for(let [k,x] of Object.entries(watch)){
+   const z=!unknown&&s.running?s.rows[k]:null,verified=z?.verified===true;
+   x.status=unknown?'監控狀態未確認，禁止提示':!s.running?'停止':typeof z?.status==='string'?z.status:'等待報價';
+   if(!verified&&(z?.weak!=null||z?.signals!=null||x.status==='原三項轉弱觀察（非進場指令）'))x.status='報價未驗證，禁止提示';
+   x.price=verified?z.price??null:null;x.vol=verified?z.volume??null:null;x.time=verified?z.time??null:null;
+   x.avg=verified?z.avg??null:null;x.open=verified?z.open??null:null;
+   const validSignals=verified&&Array.isArray(z.signals)&&z.signals.every(v=>v&&typeof v.label==='string'&&[-1,0,1].includes(v.state));
+   x.weak=validSignals&&typeof z.weak==='string'?z.weak:null;x.signals=validSignals?z.signals:null;
+   if(verified&&x.status==='原三項轉弱觀察（非進場指令）'&&!validSignals)x.status='評分資料異常，禁止提示';
+  }
+  renderWatch();
+ }
+ // Updater/key status is independent of the native monitor snapshot.
+ try{if(typeof Native.updateStatus==='function')$('updateStatus').textContent=Native.updateStatus();if(typeof Native.updateBusy==='function')$('updateApp').disabled=Native.updateBusy();if(typeof Native.quoteKeyStatus==='function')$('keyStatus').textContent=Native.quoteKeyStatus()}catch(e){$('updateStatus').textContent='版本或金鑰狀態暫時無法讀取'}
+ try{
+  const s=JSON.parse(Native.monitorStatus());
+  if(!s||typeof s.running!=='boolean'||typeof s.status!=='string'||!s.rows||typeof s.rows!=='object'||Array.isArray(s.rows))throw Error('invalid monitor snapshot');
+  show(s);
+ }catch(e){show({running:false,status:'監控狀態未確認，禁止提示；可按停止',rows:{}},true)}
+}
 let lastWatchRender='';
 function renderWatch(){let root=$('watch');let fingerprint=JSON.stringify([liveWasRunning,watch]);if(fingerprint===lastWatchRender)return;lastWatchRender=fingerprint;root.replaceChildren();for(let [key,x] of Object.entries(watch)){let a=element('article',x.code+' '+x.name+'｜'+(x.status||'等待報價')+'｜價格 '+(x.price??'—')+'｜累計量 '+(x.vol??'—')+' 張｜'+(x.time??'—')+'｜均價 '+(x.avg??'—')+'｜開盤 '+(x.open??'—')+'｜觀察條件 '+(x.weak??'—'));let b=element('button','移除');b.disabled=liveWasRunning;b.onclick=()=>{if(liveWasRunning)return;let previous=watch[key];delete watch[key];try{save()}catch(e){watch[key]=previous;$('liveStatus').textContent='無法儲存清單';return}renderWatch();syncWatchButtons()};if(Array.isArray(x.signals)){let details=element('div','');for(let item of x.signals){let line=element('div',(item.state===1?'✓ ':item.state===0?'－ ':'? ')+item.label+(item.state===-1?'（資料不足）':''));line.className=item.state===1?'good':item.state===-1?'muted':'';details.append(line)}a.append(details)}a.append(document.createElement('br'),b);root.append(a)}}
 function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live'}
