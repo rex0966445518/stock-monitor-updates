@@ -13,6 +13,27 @@ public final class VaultSmoke extends Instrumentation {
  private Bundle args;
  @Override public void onCreate(Bundle arguments){super.onCreate(arguments);args=arguments;start();}
  private static void check(boolean ok,String why){if(!ok)throw new AssertionError(why);}
+
+ // Actual Android org.json parser and production status/volume helpers.
+ // Synthetic fixtures: no API credentials or live market assertion.
+ private void checkQuoteJson() throws Exception {
+  check(!RadarService.blockedQuote(new org.json.JSONObject("{}")),"omitted optional status flags allowed");
+  for(String flag:new String[]{"isTrial","isClose","isDelayedOpen","isDelayedClose","isLimitUpHalt","isLimitDownHalt"}){
+   for(String value:new String[]{"true","null","0","1","\"false\"","\"unknown\"","{}","[]"}){
+    check(RadarService.blockedQuote(new org.json.JSONObject("{\""+flag+"\":"+value+"}")),"unsafe status rejected: "+flag);
+   }
+   check(!RadarService.blockedQuote(new org.json.JSONObject("{\""+flag+"\":false}")),"boolean false accepted: "+flag);
+  }
+  for(String value:new String[]{"null","0","[]","{}","{\"isHalted\":null}","{\"isHalted\":\"false\"}","{\"isHalted\":true}"}){
+   check(RadarService.blockedQuote(new org.json.JSONObject("{\"tradingHalt\":"+value+"}")),"unsafe trading halt rejected");
+  }
+  check(!RadarService.blockedQuote(new org.json.JSONObject("{\"tradingHalt\":{\"isHalted\":false}}")),"explicit resume accepted");
+  check(RadarService.integer(new org.json.JSONObject("{\"v\":1685338200000000}"),"v")==1685338200000000L,"actual microsecond integer");
+  check(RadarService.integer(new org.json.JSONObject("{\"v\":54538}"),"v")==54538L,"actual volume integer");
+  for(String value:new String[]{"null","-1","1.0","1.5","9223372036854775808","\"54538\"","true"}){
+   check(RadarService.integer(new org.json.JSONObject("{\"v\":"+value+"}"),"v")==-1L,"malformed integer rejected");
+  }
+ }
  // Exercise the production state transition methods without starting a
  // foreground service, using a network, or requiring a trading session.
  private void checkRadarStop() throws Exception {
@@ -135,6 +156,7 @@ public final class VaultSmoke extends Instrumentation {
     KeyVault.clear(c);check(KeyVault.load(c).isEmpty()&&p.getAll().isEmpty(),"clear persisted key");
    }else if("empty".equals(phase)){
     check(KeyVault.load(c).isEmpty()&&p.getAll().isEmpty(),"clear survives separate process");
+    checkQuoteJson();
     checkRadarStop();
     checkArchiveBridge();
    }else throw new IllegalArgumentException("unknown phase");
