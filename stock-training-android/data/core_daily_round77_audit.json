@@ -1,0 +1,190 @@
+{
+  "round": 77,
+  "as_of": "2026-12-05T22:40:19+08:00",
+  "previous_blob": "459eb4fd3de4ba330e311698f08d5327722d698c",
+  "new_blob": "786a89a13bf528a96ae83ea0ecaf0911ccd1a8ab",
+  "rolling_rows": 2500,
+  "new_daily_rows": 0,
+  "new_complete_minute_days": 0,
+  "new_qualified_5m": 0,
+  "previous_confirmed_minute_days": 0,
+  "previous_confirmed_questions": 0,
+  "previous_union_rows": 2510,
+  "previous_official_direct_matches": 42,
+  "missing_before": 502,
+  "patch": 170,
+  "missing": 332,
+  "invalid": 0,
+  "duplicate": 0,
+  "sort": 0,
+  "formula": 0,
+  "ohlcvChanged": 0,
+  "other_changes": 0,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "missingBy": {
+    "2327": 34,
+    "2408": 34,
+    "2449": 35,
+    "2454": 24,
+    "2880": 34,
+    "2886": 34,
+    "3661": 34,
+    "3711": 34,
+    "6770": 35,
+    "00631L": 34
+  },
+  "filledBy": {
+    "2327": 18,
+    "2408": 18,
+    "2449": 18,
+    "2454": 8,
+    "2880": 18,
+    "2886": 18,
+    "3661": 18,
+    "3711": 18,
+    "6770": 18,
+    "00631L": 18
+  },
+  "evidence": [
+    {
+      "date": "2026-10-14",
+      "blob": "8e64b0afa1776630f78f0511d1478156f7a848f4",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-10-14.csv"
+    },
+    {
+      "date": "2026-10-13",
+      "blob": "748acdc7017bbc41212b3e8abd525a5a36212e70",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-10-13.csv"
+    },
+    {
+      "date": "2026-10-12",
+      "blob": "1773606133f4bd0e7e66ac1b36afcb861b2eddd9",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-10-12.csv"
+    },
+    {
+      "date": "2026-10-08",
+      "blob": "2df25655571ffff53c6563455baa01032bc02d2d",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-10-08.csv"
+    },
+    {
+      "date": "2026-10-07",
+      "blob": "01cd4c2042f0f947c7cd04cb5ab2f48b0943c6d4",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-10-07.csv"
+    },
+    {
+      "date": "2026-10-06",
+      "blob": "b367fcc7aa5ff2a21f0f9753600d5e74b5fcc46f",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-10-06.csv"
+    },
+    {
+      "date": "2026-10-05",
+      "blob": "369bf04122d1d1c56f007e36057d718ef09a8f87",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-10-05.csv"
+    },
+    {
+      "date": "2026-10-01",
+      "blob": "e0aa73bb04ad92b940dfd47b05a676cf6d375d24",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-10-01.csv"
+    },
+    {
+      "date": "2026-09-30",
+      "blob": "1c7faab7771b129751c0df908beb752f5dbfabfb",
+      "matched": 9,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-09-30.csv"
+    },
+    {
+      "date": "2026-09-29",
+      "blob": "6634b8bb42cd3858163fd2151cee76925dd6c58d",
+      "matched": 9,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-09-29.csv"
+    },
+    {
+      "date": "2026-09-24",
+      "blob": "8bd97d083f071ed3f57272c6e4e9df7a03f0f886",
+      "matched": 9,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-09-24.csv"
+    },
+    {
+      "date": "2026-09-23",
+      "blob": "c9bc926f8df126571bd0d651c336dbb4133f1ca7",
+      "matched": 9,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-09-23.csv"
+    },
+    {
+      "date": "2026-09-22",
+      "blob": "4e26a6f83d22051ae5a0445098d2b8b7789bd2d5",
+      "matched": 9,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-09-22.csv"
+    },
+    {
+      "date": "2026-09-21",
+      "blob": "f4463e7121b39c83e53026db599a5447ace9772c",
+      "matched": 9,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-09-21.csv"
+    },
+    {
+      "date": "2026-09-18",
+      "blob": "726513d641d11683b29f799ca32c9ca6f3df3610",
+      "matched": 9,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-09-18.csv"
+    },
+    {
+      "date": "2026-09-17",
+      "blob": "68d5544198f4b4e72b040d3cad7d0bd148becace",
+      "matched": 9,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-09-17.csv"
+    },
+    {
+      "date": "2026-09-16",
+      "blob": "38573fb2f9f4f47ed3d4f5ca1d190ab5adaa4bca",
+      "matched": 9,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-09-16.csv"
+    },
+    {
+      "date": "2026-09-15",
+      "blob": "40dda965d7c3a4024787d0339903c5b196faa0d7",
+      "matched": 9,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-09-15.csv"
+    }
+  ],
+  "fails": [],
+  "mismatch": [],
+  "v03": {
+    "html": "library search returned import specification",
+    "original_csv": "not located in library search"
+  },
+  "fugle": {
+    "key_present": false,
+    "authenticated_requests": 0
+  },
+  "dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "raw.githubusercontent.com"
+  ],
+  "daily_readback": "Re-read current file, verified against prior commit: exactly 170 intended row updates, no other changes. Initial tool call limit interrupted before full byte-level comparison.",
+  "patch_commit": "a534127e22d4a0fad678f0ca82828d3276cc2c6b",
+  "patch_readback_exact": true,
+  "limitations": "Archive-derived corroboration, not independent official verification. No APK changes; no synthetic minute bars. Minute inventory and archive union not recounted. Official web requests for 11/24 anomalies inaccessible."
+}
