@@ -36,6 +36,24 @@ public final class VaultSmoke extends Instrumentation {
  }
  // Exercise the production state transition methods without starting a
  // foreground service, using a network, or requiring a trading session.
+ private void checkSnapshotBaseline() throws Exception {
+  long now=java.time.ZonedDateTime.of(2026,12,4,10,0,0,0,QuoteRules.TAIPEI).toInstant().toEpochMilli();
+  long trade=(now-46000)*1000L, baseline=(now-61000)*1000L;
+  org.json.JSONObject row=new org.json.JSONObject().put("verified",true).put("day","2026-12-04").put("tradeUs",trade).put("totalUs",trade).put("updatedUs",trade).put("baselineUs",baseline).put("weak","3/8").put("signals",new org.json.JSONArray().put(1)).put("status","原三項轉弱觀察（非進場指令）");
+  try{
+   RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",row));
+   org.json.JSONObject valid=new org.json.JSONObject(RadarService.snapshotAt(now-1000)).getJSONObject("rows").getJSONObject("tse_2330");
+   check(valid.getBoolean("verified")&&valid.has("weak")&&valid.has("signals"),"baseline exactly 60s still valid");
+   org.json.JSONObject stale=new org.json.JSONObject(RadarService.snapshotAt(now)).getJSONObject("rows").getJSONObject("tse_2330");
+   check(stale.getBoolean("verified")&&!stale.has("weak")&&!stale.has("signals"),"fresh quote with stale baseline hides scoring");
+   check(stale.getString("status").equals("比較基準已過期，等待重新評分"),"expired baseline status replaces old alert");
+   org.json.JSONObject expired=new org.json.JSONObject(RadarService.snapshotAt(now+15000)).getJSONObject("rows").getJSONObject("tse_2330");
+   check(!expired.getBoolean("verified")&&!expired.has("signals")&&!expired.has("weak"),"expired quote also hidden");
+   RadarService.state="{}";
+   org.json.JSONObject malformed=new org.json.JSONObject(RadarService.snapshotAt(now));
+   check(!malformed.getBoolean("running")&&malformed.getJSONObject("rows").length()==0,"malformed state fails closed");
+  }finally{RadarService.publish(false,"監控已停止",new org.json.JSONObject());}
+ }
  private void checkRadarStop() throws Exception {
   java.util.concurrent.atomic.AtomicReference<Throwable> failure=new java.util.concurrent.atomic.AtomicReference<>();
   runOnMainSync(()->{
@@ -157,6 +175,7 @@ public final class VaultSmoke extends Instrumentation {
    }else if("empty".equals(phase)){
     check(KeyVault.load(c).isEmpty()&&p.getAll().isEmpty(),"clear survives separate process");
     checkQuoteJson();
+    checkSnapshotBaseline();
     checkRadarStop();
     checkArchiveBridge();
    }else throw new IllegalArgumentException("unknown phase");

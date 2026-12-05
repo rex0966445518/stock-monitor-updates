@@ -22,16 +22,27 @@ public class RadarService extends Service {
   stagedKey=key;stagedRows=rows;return true;
  }
  static synchronized void notice(String msg){if(!active){stagedKey="";stagedRows="";publish(false,msg,new JSONObject());}}
- static String snapshot(){
+ static String snapshot(){return snapshotAt(System.currentTimeMillis());}
+ static String snapshotAt(long now){
   try{
-   JSONObject s=new JSONObject(state),rows=s.getJSONObject("rows");long now=System.currentTimeMillis();int freshCount=0,reported=0;
+   JSONObject s=new JSONObject(state),rows=s.getJSONObject("rows");int freshCount=0,reported=0;
    for(Iterator<String> it=rows.keys();it.hasNext();){JSONObject r=rows.getJSONObject(it.next());if(!r.optBoolean("verified"))continue;reported++;
-    if(QuoteRules.fresh(now,r.optString("day"),r.optLong("tradeUs",-1),r.optLong("totalUs",-1),r.optLong("updatedUs",-1),false))freshCount++;
+    if(QuoteRules.fresh(now,r.optString("day"),r.optLong("tradeUs",-1),r.optLong("totalUs",-1),r.optLong("updatedUs",-1),false)){
+     freshCount++;
+     // A quote may remain fresh after its older comparison baseline expires.
+     // Do not keep showing a previously computed momentum observation.
+     if(r.has("baselineUs")){
+      long base=integer(r,"baselineUs");
+      if(!QuoteRules.fresh(now,r.optString("day"),base,base,base,false)){
+       r.remove("weak");r.remove("signals");r.put("status","比較基準已過期，等待重新評分");
+      }
+     }
+    }
     else{r.put("verified",false).put("status","報價已超時／收盤，禁止提示");r.remove("weak");r.remove("signals");}
    }
    if(s.optBoolean("running")&&reported>0&&freshCount<reported)s.put("status",s.optString("status")+"｜目前有效 "+freshCount+" 檔（部分報價已過期）");
    return s.toString();
-  }catch(JSONException e){return state;}
+  }catch(JSONException e){return "{\"running\":false,\"status\":\"監控狀態格式錯誤，禁止提示\",\"rows\":{}}";}
  }
  static void publish(boolean run,String msg,JSONObject rows){try{state=new JSONObject().put("running",run).put("status",msg).put("rows",rows).toString();}catch(JSONException ignored){}}
  long lastRequestStart=-1;
@@ -135,7 +146,7 @@ public class RadarService extends Service {
      }else{
      lastAccepted.put(id,sample);
      r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
-     WeakSignals.Sample baseline=old.get(id);int[] scores=WeakSignals.evaluateAt(sample,baseline,now);int yes=0,known=0;JSONArray detail=new JSONArray();
+     WeakSignals.Sample baseline=old.get(id);if(WeakSignals.baselineFresh(baseline,now))r.put("baselineUs",baseline.trade);int[] scores=WeakSignals.evaluateAt(sample,baseline,now);int yes=0,known=0;JSONArray detail=new JSONArray();
      for(int k=0;k<scores.length;k++){if(scores[k]>=0)known++;if(scores[k]==1)yes++;detail.put(new JSONObject().put("label",WeakSignals.LABELS[k]).put("state",scores[k]));}
      boolean core=scores[0]==1&&scores[1]==1&&scores[2]==1;
      r.put("signals",detail).put("weak",yes+"/8（可判定 "+known+" 項）").put("status",core?"原三項轉弱觀察（非進場指令）":"報價更新");
