@@ -1,0 +1,121 @@
+{
+  "round": 82,
+  "as_of": "2026-12-06T03:37:58+08:00",
+  "previous_audit_blob": "cfcc07c67ee92001718c16e9e26e5a82870921e3",
+  "daily_blob": "2fc802e6ca9583c1d11970a591b66a594df34940",
+  "daily_rows": 2500,
+  "latest_date": "2026-12-04",
+  "daily_counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "checks": {
+    "ohlcv_invalid": 0,
+    "duplicate": 0,
+    "sort": 0,
+    "average_present": 2495,
+    "average_strict_range": 2494,
+    "average_formula_error_over_1e_6": 0
+  },
+  "average_missing_or_outside_range": [
+    [
+      "2408",
+      "2026-03-05",
+      "outside"
+    ],
+    [
+      "2408",
+      "2026-07-31",
+      "missing"
+    ],
+    [
+      "2449",
+      "2026-07-31",
+      "missing"
+    ],
+    [
+      "2449",
+      "2026-11-24",
+      "missing"
+    ],
+    [
+      "6770",
+      "2026-07-31",
+      "missing"
+    ],
+    [
+      "6770",
+      "2026-11-24",
+      "missing"
+    ]
+  ],
+  "corporate_action": {
+    "symbol": "00631L",
+    "type": "split",
+    "ratio_new_to_old": 22,
+    "last_pre_split_date": "2026-03-24",
+    "suspended_sessions": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "resumption": "2026-03-31",
+    "official_pre_split_close": 443.15,
+    "csv_pre_split_close": 443.15,
+    "official_reference_price": 20.14,
+    "csv_resume_open": 19.67,
+    "csv_resume_close": 19.26,
+    "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=other",
+    "decision": "Four dates absent by official suspension, not data gaps. Keep raw OHLCV; for indicator continuity use separate point-in-time split-adjusted series, or exclude cross-event questions until supported. Official close only corroborated, not full OHLCV."
+  },
+  "session_exception": {
+    "source": "https://wwwc.twse.com.tw/zh/products/system/trading.html",
+    "rule": "Official exceptional closing auction at 13:33, not aftermarket; V0.3 regular cutoff 13:30 needs separate handling. No software changes."
+  },
+  "fugle": {
+    "key_present_in_runtime": false,
+    "authenticated_requests": 0,
+    "documented_rate_per_minute": 60,
+    "source": "https://developer.fugle.tw/docs/pricing/"
+  },
+  "dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "raw.githubusercontent.com"
+  ],
+  "web_endpoint_attempts": {
+    "yahoo_2454_1m_5d": "inaccessible",
+    "twse_2408_july_2026": "inaccessible"
+  },
+  "shioaji": {
+    "historical_start": "2020-03-02",
+    "documented_no_api_trade_daily_bandwidth_mb": 500,
+    "authentication": "not tested; authorized account not established",
+    "docs": "https://sinotrade.github.io/zh/tutor/market_data/historical/",
+    "limits": "https://sinotrade.github.io/zh/tutor/limit/"
+  },
+  "v03": {
+    "html": "library search snippet confirmed end time and 13:30 cutoff",
+    "original_csv": "not located"
+  },
+  "new_daily_rows": 0,
+  "new_average_rows": 0,
+  "new_complete_minute_days": 0,
+  "new_qualified_5m": 0,
+  "previous_confirmed_minute_days": 0,
+  "previous_confirmed_questions": 0,
+  "previous_archive_union": 2510,
+  "previous_archive_union_rechecked": false,
+  "limitations": "No complete minute inventory this round; daily structure validated, not independent full-source verification. No data CSV or APK modified, no synthetic data."
+}
