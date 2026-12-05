@@ -1,0 +1,74 @@
+{
+  "round": 68,
+  "as_of": "2026-12-05",
+  "previous_report": "core_daily_round67_audit.json",
+  "branch": "stock-training-android-v06",
+  "source_head": "74ded775683289d24f010723fe8ca15647b90e26",
+  "daily_blob": "23a4327e39982884593bab1d903aeff2589686f2",
+  "archive_blob": "cf5f26200def75a3add0ff397c94789069260185",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "archive_rows": 2438,
+  "union_rows": 2510,
+  "rolling_structure_errors": [],
+  "archive_overlap_ohlcv_conflicts": [],
+  "rolling_range": "2025-11-24 to 2026-12-04 for nine stocks; 00631L starts 2025-11-18",
+  "new_daily_rows": 0,
+  "new_official_matches": 0,
+  "previous_official_matches": 42,
+  "previous_official_matches_note": "Round 66 and 67 reports read, no independent refetch this round",
+  "minute_days_added": 0,
+  "qualified_5m_added": 0,
+  "minute_days_confirmed_in_branch": 0,
+  "confirmed_intraday_questions_in_branch": 0,
+  "minute_inventory_note": "Recursive tree not truncated; no standalone minute candle CSV in stock-training data directory; other branches, APK embedded data and local devices not verified",
+  "v03": "Library HTML search returned import schema; exact original CSV not returned by library search and branch file path 404",
+  "fugle": {
+    "key_configured_in_current_environment": false,
+    "authenticated_tests": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing",
+    "history_since": "2023-05-23",
+    "documented_limit_per_minute": 60
+  },
+  "network": {
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "web_twse_november_failed": [
+      "3711",
+      "2327",
+      "3661",
+      "2449",
+      "6770",
+      "00631L",
+      "2886",
+      "2880"
+    ],
+    "web_yahoo_2454_1m_failed": [
+      "query1",
+      "query2"
+    ]
+  },
+  "new_quality_rule": {
+    "source": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+    "finding": "Provider documents missing trades 2026-03-10 11:19:45–11:19:55 for TWSE stocks. All ten rolling daily series contain this date. If this source is used, quarantine affected minute sessions unless independently verified; do not infer all tickers are affected, nor infer Fugle has the same gap.",
+    "actual_affected_symbols_unverified": true
+  },
+  "limitations": "No market data added; no APK or importer change, no fabricated candles. Existing daily data from archived TWSE-derived source; structure check is not independent official price validation."
+}
