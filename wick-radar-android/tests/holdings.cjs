@@ -42,15 +42,55 @@ const session=markets[0].d;
 assert.equal(markets[1].d,session,'TDCC integration requires matching verified daily sessions');
 const officialDate=dates.find(x=>x<=session);
 assert(officialDate,'No official TDCC snapshot on or before verified trading session '+session);
-const available={...Object.fromEntries(Object.entries(historical).filter(([day])=>day<officialDate)),...weeks};
+// Exercise the actual production discovery/request code through a Node transport
+// shim. This is a public-network integration test, not the Android WebView bridge.
+// Keep the pinned snapshots above as regression evidence, but never let them
+// conceal a broken dynamic discovery path in the release gate.
+async function dynamicArchiveIntegration(){
+ const vm=require('node:vm');
+ const context=vm.createContext({window:{},localStorage:{getItem:()=>null},setTimeout,clearTimeout,console});
+ const permitted=url=>url==='https://api.github.com/repos/wirelessr/tdcc-opendata-archive/commits/main'
+   ||/^https:\/\/api[.]github[.]com\/repos\/wirelessr\/tdcc-opendata-archive\/contents\/snapshots\/20[0-9]{2}[?]ref=[0-9a-f]{40}$/.test(url)
+   ||/^https:\/\/raw[.]githubusercontent[.]com\/wirelessr\/tdcc-opendata-archive\/[0-9a-f]{40}\/snapshots\/20[0-9]{2}\/20[0-9]{2}-[0-9]{2}-[0-9]{2}[.]csv$/.test(url);
+ context.Native=context.window.Native={get(id,url){
+  (async()=>{
+   if(!permitted(url))throw Error('unexpected archive URL');
+   const response=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(25000),headers:{'User-Agent':'Mozilla/5.0 WickRadar/2.0','Accept':'application/json,text/csv,*/*'}});
+   if(response.status!==200){await response.body?.cancel();throw Error('HTTP '+response.status)}
+   const reader=response.body.getReader(),chunks=[];let bytes=0;
+   try{
+    for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>25000000){await reader.cancel();throw Error('archive response too large')}chunks.push(Buffer.from(value))}
+   }finally{reader.releaseLock()}
+   return Buffer.concat(chunks).toString('utf8');
+  })().then(raw=>context.window.nativeReply(id,true,raw),e=>context.window.nativeReply(id,false,String(e.message)));
+ }};
+ vm.runInContext(fs.readFileSync(require.resolve('../app/src/main/assets/radar.js'),'utf8'),context);
+ context.officialDate=officialDate;
+ const picked=await vm.runInContext('discoverArchive(officialDate)',context);
+ assert(permitted(picked.url),'archive planner returned unexpected URL');
+ context.archiveUrl=picked.url;
+ const raw=await vm.runInContext('request(archiveUrl)',context);
+ const dynamic=archiveWeek(raw,picked.d);
+ assert(Object.keys(dynamic).length>1000,'dynamic archive coverage too low');
+ if(historical[picked.d]){
+  assert.deepEqual(dynamic,historical[picked.d],'dynamic and pinned aggregates differ for the same snapshot');
+  console.log('TDCC dynamic archive agrees with pinned snapshot',picked.d);
+ }
+ console.log('TDCC dynamic public discovery verified',picked.d,'commit',picked.sha,'valid codes',Object.keys(dynamic).length);
+ return {date:picked.d,data:dynamic};
+}
+(async()=>{
+const dynamic=await dynamicArchiveIntegration();
+const available={...Object.fromEntries(Object.entries(historical).filter(([day])=>day<officialDate)),[dynamic.date]:dynamic.data,...weeks};
 const cfg={red:false,green:false,volume:false,big:true,small:true};
 for(const {m,rows} of markets){
  assert(rows.every(x=>x.d===session),'TDCC rows must retain verified daily date');
  const comparable=rows.map(x=>({...x,...holdingChange(x,available)})).filter(x=>x.holdingDates);
  assert(comparable.length>rows.length*.8,'TDCC current two-week coverage below 80% for '+m+' session '+session+' latest official '+officialDate+'; missing compatible prior week or stale data');
- assert(comparable.every(x=>x.holdingDates[0]===officialDate),'TDCC comparison did not use latest applicable official week');
+ assert(comparable.every(x=>x.holdingDates[0]===officialDate&&x.holdingDates[1]===dynamic.date),'TDCC comparison did not use verified dynamic prior week');
  const both=comparable.filter(x=>qualify(x,cfg)==='yes');
  assert.equal(both.length,comparable.filter(x=>x.big<0&&x.small>0).length);
  console.log(m,'TDCC actual session',session,'weeks',comparable[0].holdingDates.join(' -> '),'coverage',comparable.length+'/'+rows.length,'big down',comparable.filter(x=>x.big<0).length,'small up',comparable.filter(x=>x.small>0).length,'both',both.length,JSON.stringify(both.slice(0,3).map(x=>({code:x.code,big:x.big,small:x.small}))));
 }
-console.log('Actual TDCC comparison verified against daily session; prior may be pinned third-party archive, not live official historical endpoint');
+console.log('Actual TDCC comparison verified against daily session and dynamically resolved public archive; not Android network or physical-device acceptance');
+})().catch(e=>{console.error(e);process.exitCode=1});
