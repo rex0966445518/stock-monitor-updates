@@ -80,9 +80,11 @@ public final class VaultSmoke extends Instrumentation {
    check(!noBaselineResult.has("weak")&&!noBaselineResult.has("signals"),"core alert without baseline rejected");
    RadarService.publish(false,"stopped fixture",new org.json.JSONObject().put("tse_2330",row));
    check(new org.json.JSONObject(RadarService.snapshotAt(now)).getJSONObject("rows").length()==0,"stopped snapshot cannot expose rows");
-   RadarService.state="{}";
-   org.json.JSONObject malformed=new org.json.JSONObject(RadarService.snapshotAt(now));
-   check(!malformed.getBoolean("running")&&malformed.getJSONObject("rows").length()==0,"malformed state fails closed");
+   for(String corrupted:new String[]{"{}","{","{\"running\":true,\"status\":7,\"rows\":{}}","{\"running\":true,\"status\":\"fixture\",\"rows\":{\"tse_2330\":7}}","{\"running\":false,\"rows\":{}}"}){
+    RadarService.state=corrupted;
+    org.json.JSONObject malformed=new org.json.JSONObject(RadarService.snapshotAt(now));
+    check(malformed.isNull("running")&&malformed.getJSONObject("rows").length()==0,"malformed state is unknown, not stopped");
+   }
   }finally{RadarService.publish(false,"監控已停止",new org.json.JSONObject());}
  }
  private void checkRadarStop() throws Exception {
