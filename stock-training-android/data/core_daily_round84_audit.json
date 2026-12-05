@@ -1,0 +1,203 @@
+{
+  "round": 84,
+  "as_of": "2026-12-06T05:45:39+08:00",
+  "daily_blob": "2fc802e6ca9583c1d11970a591b66a594df34940",
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "rows": 2500,
+  "checks": {
+    "invalid": 0,
+    "duplicates": 0,
+    "sort": 0,
+    "average": 2495,
+    "strict": 2494,
+    "formula": 0
+  },
+  "quarantine": [
+    {
+      "symbol": "2408",
+      "date": "2026-03-05",
+      "archive_blob": "0f8c6dd014afbb18cae042ab14f8c784063fef8e",
+      "source_url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-03-05.csv",
+      "source_raw": {
+        "Date": "1150305",
+        "Code": "2408",
+        "Name": "南亞科",
+        "TradeVolume": "21495563",
+        "TradeValue": "5535106842",
+        "OpeningPrice": "257.50",
+        "HighestPrice": "257.50",
+        "LowestPrice": "257.50",
+        "ClosingPrice": "257.50",
+        "Change": "23.0000",
+        "Transaction": "11659"
+      },
+      "official_direct_verified": false,
+      "ohlcv_match": true,
+      "calculated_average": 257.4999706683654,
+      "difference_from_low": -0.00002933163460738797,
+      "turnover_difference_from_price_times_volume": -630.5,
+      "status": "quarantine_strict_range"
+    },
+    {
+      "symbol": "2408",
+      "date": "2026-07-31",
+      "archive_blob": "0739f7ea5e489a162f8e68cfc285b58455e3224b",
+      "source_url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv",
+      "source_raw": {
+        "Date": "1150731",
+        "Code": "2408",
+        "Name": "南亞科",
+        "TradeVolume": "8135174",
+        "TradeValue": "2932729742",
+        "OpeningPrice": "360.50",
+        "HighestPrice": "360.50",
+        "LowestPrice": "360.50",
+        "ClosingPrice": "360.50",
+        "Change": "32.5000",
+        "Transaction": "6817"
+      },
+      "official_direct_verified": false,
+      "ohlcv_match": true,
+      "calculated_average": 360.4999403823446,
+      "difference_from_low": -0.00005961765538131658,
+      "turnover_difference_from_price_times_volume": -485,
+      "status": "quarantine_strict_range"
+    },
+    {
+      "symbol": "2449",
+      "date": "2026-07-31",
+      "archive_blob": "0739f7ea5e489a162f8e68cfc285b58455e3224b",
+      "source_url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv",
+      "source_raw": {
+        "Date": "1150731",
+        "Code": "2449",
+        "Name": "京元電子",
+        "TradeVolume": "6714788",
+        "TradeValue": "1500754882",
+        "OpeningPrice": "223.50",
+        "HighestPrice": "223.50",
+        "LowestPrice": "223.50",
+        "ClosingPrice": "223.50",
+        "Change": "20.0000",
+        "Transaction": "3640"
+      },
+      "official_direct_verified": false,
+      "ohlcv_match": true,
+      "calculated_average": 223.4999648536931,
+      "difference_from_low": -0.000035146306913702574,
+      "turnover_difference_from_price_times_volume": -236,
+      "status": "quarantine_strict_range"
+    },
+    {
+      "symbol": "6770",
+      "date": "2026-07-31",
+      "archive_blob": "0739f7ea5e489a162f8e68cfc285b58455e3224b",
+      "source_url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv",
+      "source_raw": {
+        "Date": "1150731",
+        "Code": "6770",
+        "Name": "力積電",
+        "TradeVolume": "25422284",
+        "TradeValue": "1385514126",
+        "OpeningPrice": "54.50",
+        "HighestPrice": "54.50",
+        "LowestPrice": "54.50",
+        "ClosingPrice": "54.50",
+        "Change": "4.9500",
+        "Transaction": "10774"
+      },
+      "official_direct_verified": false,
+      "ohlcv_match": true,
+      "calculated_average": 54.4999861538798,
+      "difference_from_low": -0.000013846120197058553,
+      "turnover_difference_from_price_times_volume": -352,
+      "status": "quarantine_strict_range"
+    },
+    {
+      "symbol": "2449",
+      "date": "2026-11-24",
+      "archive_blob": "1dfe5e6de6c5f757219f44e2cf8e2d830cfa40a9",
+      "source_url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-11-24.csv",
+      "source_raw": {
+        "Date": "1151124",
+        "Code": "2449",
+        "Name": "京元電子",
+        "TradeVolume": "15827620",
+        "TradeValue": "2730264326",
+        "OpeningPrice": "172.50",
+        "HighestPrice": "172.50",
+        "LowestPrice": "172.50",
+        "ClosingPrice": "172.50",
+        "Change": "15.5000",
+        "Transaction": "2250"
+      },
+      "official_direct_verified": false,
+      "ohlcv_match": true,
+      "calculated_average": 172.49999216559408,
+      "difference_from_low": -0.000007834405920448262,
+      "turnover_difference_from_price_times_volume": -124,
+      "status": "quarantine_strict_range"
+    },
+    {
+      "symbol": "6770",
+      "date": "2026-11-24",
+      "archive_blob": "1dfe5e6de6c5f757219f44e2cf8e2d830cfa40a9",
+      "source_url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-11-24.csv",
+      "source_raw": {
+        "Date": "1151124",
+        "Code": "6770",
+        "Name": "力積電",
+        "TradeVolume": "6980374",
+        "TradeValue": "372053735",
+        "OpeningPrice": "53.30",
+        "HighestPrice": "53.30",
+        "LowestPrice": "53.30",
+        "ClosingPrice": "53.30",
+        "Change": "4.8000",
+        "Transaction": "3901"
+      },
+      "official_direct_verified": false,
+      "ohlcv_match": true,
+      "calculated_average": 53.29997146284712,
+      "difference_from_low": -0.000028537152878982397,
+      "turnover_difference_from_price_times_volume": -199.19999998807907,
+      "status": "quarantine_strict_range"
+    }
+  ],
+  "staged_seed": {
+    "path": "stock-training-android/data/core_daily_round84_app_seed_candidate.json",
+    "commit": "2f7cc340f50e89561128029c34b67e52d8d47f62",
+    "readback_verified": true,
+    "rows": 2500,
+    "average_fields": 2494
+  },
+  "fugle": {
+    "key_configured": false,
+    "authorized_requests": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/"
+  },
+  "dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "raw.githubusercontent.com"
+  ],
+  "new_daily_rows": 0,
+  "new_average_rows": 0,
+  "new_complete_minute_days": 0,
+  "new_qualified_5m": 0,
+  "prior_complete_minute_days": 0,
+  "prior_questions": 0,
+  "limitations": "No original core_daily_history.csv found; V03 import specification found in library. Direct TWSE HTTP query not accessible. Derived archive only. App source and APK untouched. No synthetic data."
+}
