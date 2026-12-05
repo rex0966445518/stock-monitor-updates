@@ -1,0 +1,72 @@
+{
+  "round": 85,
+  "as_of": "2026-12-06",
+  "previous_audit_blob": "ad68293cbdee590243cacff57be62ce6b60f1fe1",
+  "daily_blob": "2fc802e6ca9583c1d11970a591b66a594df34940",
+  "seed_blob": "ce6642c72abedb88b4d223bc8f7bc2b9c7bbfcca",
+  "daily": {
+    "rows": 2500,
+    "per_symbol": 250,
+    "invalid": 0,
+    "duplicates": 0,
+    "sort_errors": 0,
+    "average_present": 2495,
+    "average_strict": 2494,
+    "official_independent_full_verification": false
+  },
+  "seed": {
+    "rows": 2500,
+    "unique": 2500,
+    "ohlcv_mismatch": 0,
+    "average_turnover_mismatch": 0,
+    "quarantined_fields_omitted": 6,
+    "integrated_into_apk": false
+  },
+  "new": {
+    "daily": 0,
+    "average": 0,
+    "complete_1m_days": 0,
+    "qualified_5m_days": 0,
+    "questions": 0
+  },
+  "previous_complete_1m_days": 0,
+  "prior_questions": 0,
+  "fugle": {
+    "key_configured": false,
+    "authenticated_requests": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "rate_limit_doc": "https://developer.fugle.tw/docs/pricing/",
+    "documented_history_minute_start": "2023-05-23",
+    "requests_per_minute": 60,
+    "actual_entitlement_verified": false
+  },
+  "dns_failures": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "raw.githubusercontent.com",
+    "www.goodinfo.tw"
+  ],
+  "v03": {
+    "html_library_found": true,
+    "original_daily_csv_found": false,
+    "import_time_semantics": "bar completion time"
+  },
+  "normalization_required": {
+    "fugle_time_semantics": "bar start time",
+    "ordinary_1m": "convert to Asia/Taipei and use start+1 minute for completion; e.g. 09:00 -> 09:01",
+    "regular_close_auction": "13:30 single auction bar; keep separate, visible only after actual auction completion; do not shift into next regular interval",
+    "delayed_close": "quarantine until exchange-confirmed closing timestamp and importer support",
+    "five_minute": "aggregate only verified one-minute bars in aligned windows; disclose only once whole window is complete; isolate closing auction; no fabricated missing bars",
+    "volume": "multiply whole-lot stock/ETF minute volume by 1000; daily volume includes additional trading categories, not exact minute sum",
+    "adjustment": "use unadjusted historical prices and only corporate actions known by decision date; latest back-adjusted sequence can introduce hindsight",
+    "implementation_status": "requirements only, not integrated or validated against actual minute payload"
+  },
+  "alternative": {
+    "source": "https://www.fbs.com.tw/TradeAPI/docs/market-data/http-api/historical/candles/",
+    "status": "documented historical minute endpoint; actual access and no-cost entitlement unverified"
+  },
+  "official_twse_direct_query": "not accessible",
+  "changes": "Audit only; CSV and APK unchanged; no synthetic OHLCV."
+}
