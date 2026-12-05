@@ -251,6 +251,42 @@ function holdingChange(row,weeks){
  return {big:(p.b-q.b)/100,small:(p.s-q.s)/100,holdingDates:ds};
 }
 const tdccArchive=Object.freeze({"20261120":"https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/147fc2697f3e63cf95e3249b18530777830f27bb/snapshots/2026/2026-11-20.csv","20261127":"https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/ca7c30917ec8002e5e93e18da631e1914249e472/snapshots/2026/2026-11-27.csv"});
+// Resolve the public archive at one immutable Git commit. Never follow URLs
+// from its metadata, and never accept a date outside the existing comparison window.
+const archiveApi='https://api.github.com/repos/wirelessr/tdcc-opendata-archive';
+const archiveRaw='https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive';
+function archiveSha(meta){
+ const sha=meta?.sha;
+ if(typeof sha!=='string'||!/^[0-9a-f]{40}$/.test(sha))throw Error('集保備份版本未驗證');
+ return sha;
+}
+function archiveYears(current){
+ if(date(current)!==current)throw Error('集保官方日期無效');
+ return [...new Set([daysBack(current,3).slice(0,4),daysBack(current,10).slice(0,4)])];
+}
+function archiveCandidate(current,sha,lists){
+ archiveSha({sha});
+ const years=archiveYears(current);
+ if(!Array.isArray(lists)||lists.length!==years.length||lists.some(a=>!Array.isArray(a)))throw Error('集保備份目錄未驗證');
+ const dates=new Set();
+ for(let i=0;i<years.length;i++)for(const f of lists[i]){
+  if(f?.type!=='file'||typeof f.name!=='string'||!/^\d{4}-\d{2}-\d{2}[.]csv$/.test(f.name)||f.path!=='snapshots/'+years[i]+'/'+f.name)continue;
+  const d=date(f.name.slice(0,-4));
+  if(d&&d.slice(0,4)===years[i]&&d>=daysBack(current,10)&&d<=daysBack(current,3))dates.add(d);
+ }
+ const d=[...dates].sort().at(-1);
+ if(!d)throw Error('集保備份缺少相容前一期');
+ return {d,sha,url:archiveRaw+'/'+sha+'/snapshots/'+d.slice(0,4)+'/'+d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)+'.csv'};
+}
+async function discoverArchive(current){
+ const years=archiveYears(current),sha=archiveSha(await json(archiveApi+'/commits/main'));
+ const lists=[];
+ for(const y of years){
+  try{lists.push(await json(archiveApi+'/contents/snapshots/'+y+'?ref='+sha))}
+  catch(e){if(String(e.message)!=='HTTP 404')throw e;lists.push([])}
+ }
+ return archiveCandidate(current,sha,lists);
+}
 function archiveWeek(raw,expected){
  // Check every source row before parseHoldings filters out small or invalid
  // date groups. Otherwise a mixed-date archive can appear to be one week.
@@ -290,8 +326,16 @@ async function holdings(rows){
  if(officialDate&&($('big').checked||$('small').checked)&&rows.some(r=>r.d>=officialDate&&officialDate>=daysBack(r.d,14))){
   const prior=Object.keys(w).filter(d=>d<officialDate&&d>=daysBack(officialDate,10)&&d<=daysBack(officialDate,3)).sort().at(-1);
   if(!prior){
-   const d=Object.keys(tdccArchive).filter(d=>d<officialDate&&d>=daysBack(officialDate,10)&&d<=daysBack(officialDate,3)).sort().at(-1);
-   if(d)try{w[d]=archiveWeek(await request(tdccArchive[d]),d);origins[d]='TDCC 公開歷史備份（GitHub）';log('取得歷史備份 '+d+'，原始資料來源：集保結算所／政府資料開放授權第1版')}catch(e){log('歷史備份未取得：'+e.message)}
+   let found=false;
+   try{
+    const {d,sha,url}=await discoverArchive(officialDate);
+    w[d]=archiveWeek(await request(url),d);origins[d]='TDCC 公開歷史備份（GitHub '+sha.slice(0,12)+'）';found=true;
+    log('取得歷史備份 '+d+' @ '+sha+'，原始資料來源：集保結算所／政府資料開放授權第1版');
+   }catch(e){log('自動歷史備份未取得：'+e.message)}
+   if(!found){
+    const d=Object.keys(tdccArchive).filter(d=>d<officialDate&&d>=daysBack(officialDate,10)&&d<=daysBack(officialDate,3)).sort().at(-1);
+    if(d)try{w[d]=archiveWeek(await request(tdccArchive[d]),d);origins[d]='TDCC 公開歷史備份（GitHub 固定版本）';log('取得固定歷史備份 '+d+'，原始資料來源：集保結算所／政府資料開放授權第1版')}catch(e){log('固定歷史備份未取得：'+e.message)}
+   }
   }
  }
  const ds=Object.keys(w).sort().reverse().slice(0,4);w=Object.fromEntries(ds.map(d=>[d,w[d]]));origins=Object.fromEntries(ds.map(d=>[d,origins[d]||'本機既存集保快取']));
@@ -357,4 +401,4 @@ let lastWatchRender='';
 function renderWatch(){let root=$('watch');let fingerprint=JSON.stringify([liveWasRunning,watch]);if(fingerprint===lastWatchRender)return;lastWatchRender=fingerprint;root.replaceChildren();for(let [key,x] of Object.entries(watch)){let a=element('article',x.code+' '+x.name+'｜'+(x.status||'等待報價')+'｜價格 '+(x.price??'—')+'｜累計量 '+(x.vol??'—')+' 張｜'+(x.time??'—')+'｜均價 '+(x.avg??'—')+'｜開盤 '+(x.open??'—')+'｜觀察條件 '+(x.weak??'—'));let b=element('button','移除');b.disabled=liveWasRunning;b.onclick=()=>{if(liveWasRunning)return;let previous=watch[key];delete watch[key];try{save()}catch(e){watch[key]=previous;$('liveStatus').textContent='無法儲存清單';return}renderWatch();syncWatchButtons()};if(Array.isArray(x.signals)){let details=element('div','');for(let item of x.signals){let line=element('div',(item.state===1?'✓ ':item.state===0?'－ ':'? ')+item.label+(item.state===-1?'（資料不足）':''));line.className=item.state===1?'good':item.state===-1?'muted':'';details.append(line)}a.append(details)}a.append(document.createElement('br'),b);root.append(a)}}
 function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live'}
 if(typeof document!=='undefined'){$('red').onchange=syncWick;$('green').onchange=syncWick;syncWick();$('scanBtn').onclick=scan;$('apply').onclick=render;$('addAll').onclick=()=>{if(liveWasRunning||scanning)return;let count=0;for(const x of matches){if(Object.keys(watch).length>=WATCH_MAX)break;if(add(x,true))count++}$('addNotice').textContent='✓ 新增 '+count+' 檔；目前 '+Object.keys(watch).length+'/'+WATCH_MAX+' 檔';syncWatchButtons();renderWatch()};$('start').onclick=()=>{if(liveWasRunning)return;let rows=Object.values(watch);if(!rows.length||rows.length>WATCH_MAX){$('liveStatus').textContent='請保留1至20檔監控股';return}if(!Native.hasQuoteKey()){$('liveStatus').textContent='請先設定自己的富果免費 API 金鑰';return}Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
-if(typeof module!=='undefined')module.exports={ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,calendarSessions,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,fugleQuote,parseHoldings,holdingChange,readHoldingCache,sortMatches,archiveWeek,dailySignals,watchInsert,watchKey,WATCH_MAX};
+if(typeof module!=='undefined')module.exports={ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,calendarSessions,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,fugleQuote,parseHoldings,holdingChange,readHoldingCache,sortMatches,archiveWeek,archiveSha,archiveYears,archiveCandidate,dailySignals,watchInsert,watchKey,WATCH_MAX};

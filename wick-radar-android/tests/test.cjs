@@ -341,3 +341,22 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.equal(qualify({...x,foreign:[]},{...p,volume:true,lots:2000}),'no');
  console.log('18 complete three-day foreign-flow qualification regression assertions passed (synthetic)');
 }
+
+
+{
+ // The date/commit planner must never use arbitrary URLs from API metadata.
+ const {archiveSha,archiveYears,archiveCandidate}=require('../app/src/main/assets/radar.js');
+ const sha='a'.repeat(40),file=(d,extra={})=>({type:'file',name:d+'.csv',path:'snapshots/'+d.slice(0,4)+'/'+d+'.csv',download_url:'https://example.invalid/bad',...extra});
+ assert.equal(archiveSha({sha}),sha);
+ for(const bad of [null,{}, {sha:'main'},{sha:'a'.repeat(39)},{sha:'g'.repeat(40)}])assert.throws(()=>archiveSha(bad));
+ assert.deepEqual(archiveYears('20270105'),['2027','2026']);
+ assert.throws(()=>archiveYears('20261131'));
+ const pick=archiveCandidate('20261204',sha,[[file('2026-11-20'),file('2026-11-27'),file('2026-12-04'),file('2026-12-02'),file('2026-11-30',{type:'dir'}),file('2026-12-01',{path:'wrong'}),file('2026-11-31')]]);
+ assert.deepEqual(pick,{d:'20261127',sha,url:'https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/'+sha+'/snapshots/2026/2026-11-27.csv'});
+ assert.equal(archiveCandidate('20270105',sha,[[file('2027-01-02')],[file('2026-12-30')]]).d,'20270102');
+ assert.equal(archiveCandidate('20270105',sha,[[],[file('2026-12-30')]]).d,'20261230');
+ assert.throws(()=>archiveCandidate('20270105',sha,[[]]));
+ assert.throws(()=>archiveCandidate('20261204',sha,[[file('2026-11-23'),file('2026-12-02')]]));
+ assert.throws(()=>archiveCandidate('20261204','main',[[]]));
+ console.log('14 TDCC dynamic immutable archive discovery assertions passed (synthetic)');
+}
