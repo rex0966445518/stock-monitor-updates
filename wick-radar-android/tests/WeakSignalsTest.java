@@ -19,6 +19,16 @@ class WeakSignalsTest {
   check(WeakSignals.evaluate(a(98,101,102,103,97,98,120,t,55,55,d),prev)[5]==-1);
   check(WeakSignals.evaluate(a(98,101,102,103,98,98,120,t,55,55,d),prev)[6]==-1);
   check(Arrays.equals(WeakSignals.evaluate(a(98,101,102,103,105,98,0,t,55,55,d),prev),new int[]{-1,-1,-1,-1,-1,-1,-1,-1}));
-  System.out.println("12 experimental eight-signal assertions passed (synthetic only)");
+  // Valid delta alone cannot certify malformed cumulative snapshots.
+  WeakSignals.Sample impossible=a(100,101,102,103,105,99,100,t-15000000,95,90,d);
+  check(WeakSignals.evaluate(a(98,101,102,103,105,98,120,t,110,95,d),impossible)[7]==-1);
+  WeakSignals.Sample nearTotal=a(100,101,102,103,105,99,100,t-15000000,60,40,d);
+  check(WeakSignals.evaluate(a(98,101,102,103,105,98,120,t,75,46,d),nearTotal)[7]==-1);
+  // An opening auction may be excluded from the classified counters.
+  check(WeakSignals.evaluate(a(98,101,102,103,105,98,120,t,52,54,d),prev)[7]==1);
+  check(WeakSignals.evaluate(a(98,101,102,103,105,98,120,t,Long.MAX_VALUE,Long.MAX_VALUE,d),prev)[7]==-1);
+  check(!WeakSignals.classifiedValid(a(98,101,102,103,105,98,Long.MAX_VALUE,t,Long.MAX_VALUE,1,d)));
+  check(WeakSignals.classifiedValid(a(98,101,102,103,105,98,Long.MAX_VALUE,t,Long.MAX_VALUE-1,1,d)));
+  System.out.println("18 experimental eight-signal assertions passed (synthetic only)");
  }
 }
