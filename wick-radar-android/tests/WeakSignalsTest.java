@@ -58,6 +58,18 @@ class WeakSignalsTest {
   check(!WeakSignals.baselineFresh(olderUpdate,t/1000+44001));
   check(WeakSignals.evaluateAt(now,olderTotal,t/1000+45000)[0]==-1);
   check(WeakSignals.evaluateAt(now,olderUpdate,t/1000+45000)[7]==-1);
-  System.out.println("41 experimental eight-signal, snapshot-order and baseline-age assertions passed (synthetic only)");
+  // A newer trade can be packaged with a replayed total or quote update clock.
+  // All three clocks are individually fresh, but the accepted watermark must not regress.
+  WeakSignals.Sample replayTotal=new WeakSignals.Sample(98,101,102,103,105,98,120,t,t-16000000,t,55,55,d);
+  WeakSignals.Sample replayUpdate=new WeakSignals.Sample(98,101,102,103,105,98,120,t,t,t-16000000,55,55,d);
+  check(WeakSignals.baselineFresh(replayTotal,t/1000));
+  check(WeakSignals.baselineFresh(replayUpdate,t/1000));
+  check(WeakSignals.regressed(replayTotal,prev));
+  check(WeakSignals.regressed(replayUpdate,prev));
+  check(WeakSignals.evaluateAt(replayTotal,prev,t/1000)[0]==-1);
+  check(WeakSignals.evaluateAt(replayUpdate,prev,t/1000)[7]==-1);
+  WeakSignals.Sample sameClocks=new WeakSignals.Sample(100,101,102,103,105,99,100,prev.trade,prev.totalTime,prev.updated,40,50,d);
+  check(!WeakSignals.regressed(sameClocks,prev));
+  System.out.println("48 experimental eight-signal, snapshot-order and baseline-age assertions passed (synthetic only)");
  }
 }

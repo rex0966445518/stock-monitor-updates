@@ -20,7 +20,7 @@ final class WeakSignals {
  // verified sequence; do not promote it to the accepted watermark.
  static boolean regressed(Sample a,Sample b){
   return a!=null&&b!=null&&a.day!=null&&a.day.equals(b.day)&&
-   (a.trade<b.trade||a.vol<b.vol||(a.trade==b.trade&&(a.vol!=b.vol||Double.compare(a.price,b.price)!=0)));
+   (a.trade<b.trade||a.totalTime<b.totalTime||a.updated<b.updated||a.vol<b.vol||(a.trade==b.trade&&(a.vol!=b.vol||Double.compare(a.price,b.price)!=0)));
  }
  // Both observations must still be fresh at the decision time. Merely
  // limiting the distance between their timestamps can admit a stale baseline.
@@ -36,7 +36,7 @@ final class WeakSignals {
   r[1]=below(a.price,a.avg);r[2]=below(a.price,a.open);r[3]=below(a.price,a.prev);
   boolean range=pos(a.high)&&pos(a.low)&&a.high>=a.price&&a.low<=a.price;
   if(range){r[5]=(a.high-a.price)/a.high>=0.01-1e-12?YES:NO;if(a.high>a.low)r[6]=(a.price-a.low)/(a.high-a.low)<=0.2+1e-12?YES:NO;}
-  boolean pair=b!=null&&a.day!=null&&a.day.equals(b.day)&&a.trade>b.trade&&a.trade-b.trade<=60000000L&&b.vol>0&&a.vol>=b.vol&&pos(b.price);
+  boolean pair=b!=null&&!regressed(a,b)&&a.day!=null&&a.day.equals(b.day)&&a.trade>b.trade&&a.trade-b.trade<=60000000L&&b.vol>0&&a.vol>=b.vol&&pos(b.price);
   if(pair){
    r[0]=QuoteRules.weak(a.price,a.vol,a.trade,b.price,b.vol,b.trade)?YES:NO;
    if(range&&pos(b.low)&&b.low<=b.price&&a.low<=b.low&&pos(b.high)&&b.high>=b.price&&a.high>=b.high)r[4]=a.low<b.low?YES:NO;
