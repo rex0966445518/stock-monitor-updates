@@ -168,6 +168,7 @@ jobs:
           # vault success alone must not certify the archive or stopped-state checks.
           grep -Fx 'WICK_RADAR_STATE_PASS:isolated-stop-late-publish' "$RUNNER_TEMP/wick-empty.log"
           grep -Fx 'WICK_ARCHIVE_BRIDGE_PASS:public-https-webview' "$RUNNER_TEMP/wick-empty.log"
+          grep -Fx 'WICK_NOTIFICATION_PASS:os-denied-service-start' "$RUNNER_TEMP/wick-empty.log"
           # Preserve crash/exit evidence even when am start reports success but
           # the application process exits immediately afterwards.
           "$ADB" logcat -c
