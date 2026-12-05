@@ -1,0 +1,86 @@
+{
+  "round": 72,
+  "as_of": "2026-12-05T17:41:47+08:00",
+  "previous_report": "core_daily_round71_audit.json",
+  "daily_blob": "23a4327e39982884593bab1d903aeff2589686f2",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "structure_errors": 0,
+  "duplicates": 0,
+  "sort_errors": 0,
+  "latest": "2026-12-04",
+  "previous_union_rows": 2510,
+  "previous_official_direct_matches": 42,
+  "new_official_matches": 0,
+  "new_daily_rows": 0,
+  "new_complete_minute_days": 0,
+  "new_qualified_5m": 0,
+  "previous_confirmed_minute_days": 0,
+  "previous_confirmed_questions": 0,
+  "background_field_audit": {
+    "turnover_and_average_present": 1748,
+    "both_missing": 752,
+    "missing_by_symbol": {
+      "2327": 81,
+      "2408": 62,
+      "2449": 81,
+      "2454": 42,
+      "2880": 81,
+      "2886": 81,
+      "3661": 81,
+      "3711": 81,
+      "6770": 81,
+      "00631L": 81
+    },
+    "missing_source": "TWSE_OpenAPI_archive",
+    "one_field_only_missing": 0,
+    "formula_errors": 0,
+    "average_outside_ohlc": [
+      {
+        "symbol": "2408",
+        "date": "2026-03-05",
+        "low": 257.5,
+        "high": 257.5,
+        "average": 257.499971
+      }
+    ],
+    "rule": "Do not replace missing previous-day actual average with zero or OHLC arithmetic mean; use official turnover/volume, clearly label unavailable. Out-of-range average does not alone establish bad OHLCV; trading scope and rounding may differ."
+  },
+  "v03": "Library HTML found; exact original core_daily_history.csv not returned in Library/conversation title search",
+  "fugle": {
+    "key_present": false,
+    "authenticated_requests": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "entitlement_verified": false
+  },
+  "dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "query2.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "raw.githubusercontent.com"
+  ],
+  "official_attempts": [
+    "TWSE 3661 November 2026 rwd and legacy endpoint inaccessible",
+    "TWSE 2886 November 2026 rwd endpoint inaccessible"
+  ],
+  "alternate": {
+    "provider": "SnowyOwl",
+    "docs": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "authorization": "https://snowyowlstrategy.github.io/data/",
+    "finding": "5 trading day 1m endpoint documented; api.Data requires authorization; no data acquired; historical depth/free eligibility not established"
+  },
+  "limitations": "No new quotes; archive union and minute count from previous report, not recounted; no app/APK changes; no synthetic data."
+}
