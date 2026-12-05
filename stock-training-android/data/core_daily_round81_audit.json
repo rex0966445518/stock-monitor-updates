@@ -1,0 +1,169 @@
+{
+  "round": 81,
+  "as_of": "2026-12-06T02:39:44+08:00",
+  "previous_audit_blob": "4d440dd460baf807826baa1a5524da94f4b3844b",
+  "daily_blob": "2fc802e6ca9583c1d11970a591b66a594df34940",
+  "archive_blob": "cf5f26200def75a3add0ff397c94789069260185",
+  "official_sample_blob": "015475e17e415f732cd9f6859f9964b6907ce566",
+  "rolling_rows": 2500,
+  "archive_rows": 2438,
+  "rolling_archive_union": 2510,
+  "overlap_ohlcv_conflicts": 0,
+  "official_sample_rows": 62,
+  "official_sample_note": "File rows counted only; official endpoint not independently re-queried this round; prior direct-match count 42 not reverified.",
+  "counts": {
+    "2327": {
+      "daily": 250,
+      "with_average": 250,
+      "complete_minute_days_confirmed_this_round": 0
+    },
+    "2408": {
+      "daily": 250,
+      "with_average": 249,
+      "complete_minute_days_confirmed_this_round": 0
+    },
+    "2449": {
+      "daily": 250,
+      "with_average": 248,
+      "complete_minute_days_confirmed_this_round": 0
+    },
+    "2454": {
+      "daily": 250,
+      "with_average": 250,
+      "complete_minute_days_confirmed_this_round": 0
+    },
+    "2880": {
+      "daily": 250,
+      "with_average": 250,
+      "complete_minute_days_confirmed_this_round": 0
+    },
+    "2886": {
+      "daily": 250,
+      "with_average": 250,
+      "complete_minute_days_confirmed_this_round": 0
+    },
+    "3661": {
+      "daily": 250,
+      "with_average": 250,
+      "complete_minute_days_confirmed_this_round": 0
+    },
+    "3711": {
+      "daily": 250,
+      "with_average": 250,
+      "complete_minute_days_confirmed_this_round": 0
+    },
+    "6770": {
+      "daily": 250,
+      "with_average": 248,
+      "complete_minute_days_confirmed_this_round": 0
+    },
+    "00631L": {
+      "daily": 250,
+      "with_average": 250,
+      "complete_minute_days_confirmed_this_round": 0
+    }
+  },
+  "range_end": "2026-12-04",
+  "structural_checks": {
+    "ohlcv_invalid": 0,
+    "duplicate": 0,
+    "sort": 0,
+    "average_formula_error_over_1e_6": 0,
+    "average_outside_high_low": 1
+  },
+  "average_present": 2495,
+  "average_within_range": 2494,
+  "prior_missing_rechecked": [
+    {
+      "symbol": "2408",
+      "date": "2026-07-31",
+      "volume": 8135174,
+      "turnover": 2932729742,
+      "price": 360.5,
+      "average": 360.4999403823446,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv",
+      "disposition": "not imported; official endpoint unavailable; no tolerance change"
+    },
+    {
+      "symbol": "2449",
+      "date": "2026-07-31",
+      "volume": 6714788,
+      "turnover": 1500754882,
+      "price": 223.5,
+      "average": 223.4999648536931,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv",
+      "disposition": "not imported; official endpoint unavailable; no tolerance change"
+    },
+    {
+      "symbol": "6770",
+      "date": "2026-07-31",
+      "volume": 25422284,
+      "turnover": 1385514126,
+      "price": 54.5,
+      "average": 54.4999861538798,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv",
+      "disposition": "not imported; official endpoint unavailable; no tolerance change"
+    },
+    {
+      "symbol": "2449",
+      "date": "2026-11-24",
+      "volume": 15827620,
+      "turnover": 2730264326,
+      "price": 172.5,
+      "average": 172.49999216559408,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-11-24.csv",
+      "disposition": "not imported; official endpoint unavailable; no tolerance change"
+    },
+    {
+      "symbol": "6770",
+      "date": "2026-11-24",
+      "volume": 6980374,
+      "turnover": 372053735,
+      "price": 53.3,
+      "average": 53.29997146284712,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-11-24.csv",
+      "disposition": "not imported; official endpoint unavailable; no tolerance change"
+    }
+  ],
+  "existing_average_outside_range": {
+    "symbol": "2408",
+    "date": "2026-03-05",
+    "price": 257.5,
+    "volume": 21495563,
+    "turnover": 5535106842,
+    "average": 257.499971,
+    "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-03-05.csv",
+    "disposition": "flagged, existing row unchanged"
+  },
+  "minute_candidate": {
+    "source": "https://github.com/voidful/tw_stocker",
+    "sampled_symbols": 10,
+    "first_three_rows_per_symbol": "5-minute spacing in all 10; first bar zero volume with price movement in all 10; one UTC timestamp series",
+    "status": "not accepted; no 1-minute data verified; full history not audited; licensing and bar conventions need review"
+  },
+  "fugle": {
+    "key_present": false,
+    "authenticated_requests": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/"
+  },
+  "dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "raw.githubusercontent.com"
+  ],
+  "official_endpoint_web_access": false,
+  "v03": {
+    "html": "library search snippet located, import specification confirmed",
+    "original_csv": "not located by title search or project data directory"
+  },
+  "new_daily_rows": 0,
+  "new_average_rows": 0,
+  "new_complete_minute_days": 0,
+  "new_qualified_5m": 0,
+  "previous_confirmed_minute_days": 0,
+  "previous_confirmed_questions": 0,
+  "minute_inventory_scope": "current branch data directory contains daily files and audits only; other locations not fully inspected",
+  "limitations": "No changes to formal CSV or APK, no synthetic bars; source archive corroboration not independent official verification."
+}
