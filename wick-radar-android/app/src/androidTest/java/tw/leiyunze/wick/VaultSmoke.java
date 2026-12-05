@@ -62,6 +62,7 @@ public final class VaultSmoke extends Instrumentation {
     RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",bad));
     org.json.JSONObject rejected=new org.json.JSONObject(RadarService.snapshotAt(now)).getJSONObject("rows").getJSONObject("tse_2330");
     check(!rejected.getBoolean("verified")&&!rejected.has("weak")&&!rejected.has("signals"),"unverified snapshot hides scoring");
+    check("報價未驗證，禁止提示".equals(rejected.getString("status")),"unverified snapshot hides prior alert text");
    }
    RadarService.publish(false,"stopped fixture",new org.json.JSONObject().put("tse_2330",row));
    check(new org.json.JSONObject(RadarService.snapshotAt(now)).getJSONObject("rows").length()==0,"stopped snapshot cannot expose rows");

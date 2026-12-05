@@ -29,7 +29,11 @@ public class RadarService extends Service {
    if(!(s.opt("running") instanceof Boolean))throw new JSONException("running flag");
    if(!s.getBoolean("running")){s.put("rows",new JSONObject());return s.toString();}
    for(Iterator<String> it=rows.keys();it.hasNext();){JSONObject r=rows.getJSONObject(it.next());
-    if(!Boolean.TRUE.equals(r.opt("verified"))){r.put("verified",false);r.remove("weak");r.remove("signals");continue;}reported++;
+    if(!Boolean.TRUE.equals(r.opt("verified"))){
+     // Never leave a prior alert message visible on an unverified row.
+     if(r.has("weak")||r.has("signals")||"原三項轉弱觀察（非進場指令）".equals(r.opt("status")))r.put("status","報價未驗證，禁止提示");
+     r.put("verified",false);r.remove("weak");r.remove("signals");continue;
+    }reported++;
     // Use the same exact integer policy as the network parser; never coerce a
     // string or floating point timestamp into an apparently fresh quote.
     if(QuoteRules.fresh(now,r.optString("day"),integer(r,"tradeUs"),integer(r,"totalUs"),integer(r,"updatedUs"),false)){
