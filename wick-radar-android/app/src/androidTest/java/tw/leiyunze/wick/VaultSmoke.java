@@ -55,6 +55,30 @@ public final class VaultSmoke extends Instrumentation {
   check(done.await(4,java.util.concurrent.TimeUnit.SECONDS),"WebView evaluation timeout");
   return result.get();
  }
+ // On a clean API 34 install without -g, exercise the actual OS permission
+ // denial and real foreground-service start, not a mocked permission result.
+ // No key, trading session, quote request, or physical device is required.
+ private void checkNotificationDenied(MainActivity a) throws Exception {
+  check(android.os.Build.VERSION.SDK_INT>=33,"notification runtime permission test requires API 33+");
+  check(a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED,"clean install must not have notification permission");
+  check(!a.getSystemService(android.app.NotificationManager.class).areNotificationsEnabled(),"system notifications must be disabled");
+  check(!RadarService.active,"no monitor already running");
+  android.content.Intent service=new android.content.Intent(a,RadarService.class);
+  try{
+   runOnMainSync(()->a.startForegroundService(service));
+   long deadline=android.os.SystemClock.elapsedRealtime()+8000;
+   while(android.os.SystemClock.elapsedRealtime()<deadline){
+    org.json.JSONObject state=new org.json.JSONObject(RadarService.snapshot());
+    if(!RadarService.active&&!state.getBoolean("running")&&state.getString("status").equals("通知權限或監控通知頻道已關閉，停止監控及語音震動")){
+     check(state.getJSONObject("rows").length()==0,"permission denial must clear all rows");
+     return;
+    }
+    android.os.SystemClock.sleep(100);
+   }
+   throw new AssertionError("actual service did not stop on denied notification permission");
+  }finally{runOnMainSync(()->a.stopService(service));}
+ }
+
  private void checkArchiveBridge() throws Exception {
   android.content.Intent intent=new android.content.Intent(getTargetContext(),MainActivity.class);
   intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -67,6 +91,7 @@ public final class VaultSmoke extends Instrumentation {
     android.os.SystemClock.sleep(200);
    }
    check(ready,"archive JS bridge not ready");
+   checkNotificationDenied(a);
    evaluate(a,"window.__wickArchiveSmoke='pending'; (async()=>{try{"
      +"let denied=false;try{await request('https://api.github.com/repos/wirelessr/tdcc-opendata-archive/commits/main?unexpected=1')}catch(e){denied=String(e.message)==='禁止網址'};"
      +"if(!denied)throw Error('policy');"
@@ -113,7 +138,7 @@ public final class VaultSmoke extends Instrumentation {
     checkRadarStop();
     checkArchiveBridge();
    }else throw new IllegalArgumentException("unknown phase");
-   out.putString("stream","WICK_VAULT_PASS:"+phase+"\n"+("empty".equals(phase)?"WICK_RADAR_STATE_PASS:isolated-stop-late-publish\nWICK_ARCHIVE_BRIDGE_PASS:public-https-webview\n":""));
+   out.putString("stream","WICK_VAULT_PASS:"+phase+"\n"+("empty".equals(phase)?"WICK_RADAR_STATE_PASS:isolated-stop-late-publish\nWICK_ARCHIVE_BRIDGE_PASS:public-https-webview\nWICK_NOTIFICATION_PASS:os-denied-service-start\n":""));
    finish(Activity.RESULT_OK,out);
   }catch(Throwable e){out.putString("stream","WICK_VAULT_FAIL:"+phase+":"+e.getClass().getSimpleName()+"\n");finish(Activity.RESULT_CANCELED,out);}
  }
