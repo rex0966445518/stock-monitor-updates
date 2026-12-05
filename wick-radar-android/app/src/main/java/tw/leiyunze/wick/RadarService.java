@@ -26,7 +26,7 @@ public class RadarService extends Service {
  static String snapshotAt(long now){
   try{
    JSONObject s=new JSONObject(state),rows=s.getJSONObject("rows");int freshCount=0,reported=0;
-   if(!(s.opt("running") instanceof Boolean))throw new JSONException("running flag");
+   if(!(s.opt("running") instanceof Boolean)||!(s.opt("status") instanceof String))throw new JSONException("monitor metadata");
    if(!s.getBoolean("running")){s.put("rows",new JSONObject());return s.toString();}
    for(Iterator<String> it=rows.keys();it.hasNext();){JSONObject r=rows.getJSONObject(it.next());
     if(!Boolean.TRUE.equals(r.opt("verified"))){
@@ -50,7 +50,9 @@ public class RadarService extends Service {
    }
    if(s.optBoolean("running")&&reported>0&&freshCount<reported)s.put("status",s.optString("status")+"｜目前有效 "+freshCount+" 檔（部分報價已過期）");
    return s.toString();
-  }catch(JSONException e){return "{\"running\":false,\"status\":\"監控狀態格式錯誤，禁止提示\",\"rows\":{}}";}
+  // A malformed snapshot does not establish that the service stopped.
+  // The WebView treats a non-boolean running flag as unknown and leaves Stop available.
+  }catch(JSONException e){return "{\"running\":null,\"status\":\"監控狀態格式錯誤，禁止提示\",\"rows\":{}}";}
  }
  static void publish(boolean run,String msg,JSONObject rows){try{state=new JSONObject().put("running",run).put("status",msg).put("rows",rows).toString();}catch(JSONException ignored){}}
  long lastRequestStart=-1;
