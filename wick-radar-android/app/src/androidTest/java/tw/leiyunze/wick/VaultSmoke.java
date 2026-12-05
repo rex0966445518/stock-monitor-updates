@@ -104,6 +104,22 @@ public final class VaultSmoke extends Instrumentation {
     check(!after.getBoolean("running")&&after.getJSONObject("rows").length()==0,"late response cannot restore state");
     check("fixture stopped".equals(after.getString("status")),"first stop reason preserved");
     check(!service.requireNotification(),"ended service rejects pending alert without accessing system permission");
+    // Simulate a permission transition while a monitor is running, without
+    // waiting for a quote or changing the actual OS permission in this test.
+    final boolean[] allowed={true};
+    RadarService revoked=new RadarService(){@Override boolean notificationAllowed(){return allowed[0];}};
+    try{
+     check(revoked.publishActive("fixture running",pending),"permission fixture running");
+     revoked.permissionWatch.run();
+     check(revoked.main.hasCallbacks(revoked.permissionWatch),"permission watch independently reschedules");
+     allowed[0]=false;
+     revoked.permissionWatch.run();
+     org.json.JSONObject denied=new org.json.JSONObject(RadarService.snapshot());
+     check(revoked.ended&&!denied.getBoolean("running")&&denied.getJSONObject("rows").length()==0,"revocation clears running state without network");
+     check(!revoked.main.hasCallbacks(revoked.permissionWatch),"revocation cancels watchdog");
+     check(!revoked.publishActive("late response",pending)&&!revoked.requireNotification(),"revocation blocks late state and pending alert");
+     check(denied.getString("status").equals("通知權限或監控通知頻道已關閉，停止監控及語音震動"),"revocation reason visible");
+    }finally{revoked.main.removeCallbacksAndMessages(null);revoked.executor.shutdownNow();}
    }catch(Throwable e){failure.set(e);}
    finally{
     // This instance is deliberately not attached to Android's service manager.

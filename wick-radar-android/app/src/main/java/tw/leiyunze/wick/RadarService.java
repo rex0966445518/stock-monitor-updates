@@ -60,6 +60,9 @@ public class RadarService extends Service {
  final Map<String,WeakSignals.Sample> lastAccepted=new HashMap<>();
  final Map<String,Long> alertTimes=new HashMap<>();
  final Handler main=new Handler(Looper.getMainLooper());
+ // Check permission independently of the network worker: a blocked HTTPS
+ // request must not keep a revoked monitor running until its read timeout.
+ final Runnable permissionWatch=new Runnable(){public void run(){if(requireNotification())main.postDelayed(this,1000);}};
  final ScheduledExecutorService executor=Executors.newSingleThreadScheduledExecutor();
  volatile boolean ended=false; String key="";JSONArray symbols;TextToSpeech tts;volatile boolean voiceReady=false;PowerManager.WakeLock wake;String finalStatus="監控已停止";
  @Override public IBinder onBind(Intent i){return null;}
@@ -92,7 +95,7 @@ public class RadarService extends Service {
   if(!requireNotification())return START_NOT_STICKY;
   if(key.isEmpty()||symbols==null||!QuoteRules.canRun(System.currentTimeMillis())){finish("金鑰或交易時段不符");return START_NOT_STICKY;}
   try{wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"WickRadar:Session");wake.setReferenceCounted(false);wake.acquire(4*60*60*1000L+40*60*1000L);}catch(Exception e){finish("無法啟動熄屏服務");return START_NOT_STICKY;}
-  if(publishActive("背景服務啟動，等待第一輪",new JSONObject()))executor.execute(this::round);return START_NOT_STICKY;
+  if(publishActive("背景服務啟動，等待第一輪",new JSONObject())){main.postDelayed(permissionWatch,1000);executor.execute(this::round);}return START_NOT_STICKY;
  }
  // Serialize active status publication with stopping: a worker returning
  // from a request must not restore a running/verified snapshot after stop.
@@ -104,7 +107,8 @@ public class RadarService extends Service {
   if(ended)return;
   finalStatus=reason;ended=true;
   publish(false,reason,new JSONObject());
-  main.post(()->stopSelf());
+  main.removeCallbacks(permissionWatch);
+   main.post(()->{if(tts!=null)tts.stop();Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null)v.cancel();stopSelf();});
  }
  void schedule(long seconds){if(!ended)try{executor.schedule(this::round,seconds,TimeUnit.SECONDS);}catch(RejectedExecutionException ignored){}}
  JSONObject query(String symbol) throws Exception{
@@ -171,5 +175,5 @@ public class RadarService extends Service {
   }
   if(!ended)schedule(1);
  }
- @Override public void onDestroy(){synchronized(this){ended=true;publish(false,finalStatus,new JSONObject());}executor.shutdownNow();key="";if(wake!=null&&wake.isHeld())wake.release();if(tts!=null)tts.shutdown();synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+ @Override public void onDestroy(){synchronized(this){ended=true;publish(false,finalStatus,new JSONObject());}main.removeCallbacks(permissionWatch);executor.shutdownNow();key="";if(wake!=null&&wake.isHeld())wake.release();if(tts!=null)tts.shutdown();synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
 }
