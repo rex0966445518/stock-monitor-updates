@@ -1,0 +1,155 @@
+{
+  "round": 79,
+  "as_of": "2026-12-06T00:41:04+08:00",
+  "previous_blob": "4a9f008b9ddff586c7f55a628c80414321c6452c",
+  "rolling_rows": 2500,
+  "counts": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "missing_before": 202,
+  "patch": 120,
+  "missing": 82,
+  "missingBy": {
+    "2327": 8,
+    "2408": 8,
+    "2449": 9,
+    "2454": 8,
+    "2880": 8,
+    "2886": 8,
+    "3661": 8,
+    "3711": 8,
+    "6770": 9,
+    "00631L": 8
+  },
+  "filledBy": {
+    "2327": 12,
+    "2408": 12,
+    "2449": 12,
+    "2454": 12,
+    "2880": 12,
+    "2886": 12,
+    "3661": 12,
+    "3711": 12,
+    "6770": 12,
+    "00631L": 12
+  },
+  "invalid": 0,
+  "duplicates": 0,
+  "sort": 0,
+  "formula": 0,
+  "changed": 120,
+  "ohlcvChanged": 0,
+  "evidence": [
+    {
+      "date": "2026-08-24",
+      "blob": "667b0c3b487592eb1eecc36fdb2920d7c6a8de84",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-24.csv"
+    },
+    {
+      "date": "2026-08-21",
+      "blob": "8279d21d13849866bfb4bc21d64c9c47aaea2996",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-21.csv"
+    },
+    {
+      "date": "2026-08-20",
+      "blob": "339a48688359899e372dab7fe606088d6419d988",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-20.csv"
+    },
+    {
+      "date": "2026-08-19",
+      "blob": "411dd808236a349b18e8eea3b4094b494e7edcda",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-19.csv"
+    },
+    {
+      "date": "2026-08-18",
+      "blob": "102b4d90e7d6e4abe8f8606382f98a390f3f45ab",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-18.csv"
+    },
+    {
+      "date": "2026-08-17",
+      "blob": "98d1b0c53a7d83baeb5f36fd4bf50c5421fcd3ff",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-17.csv"
+    },
+    {
+      "date": "2026-08-14",
+      "blob": "9b0df88531f9cae2e9c13f742be6652b0126035b",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-14.csv"
+    },
+    {
+      "date": "2026-08-13",
+      "blob": "d1c2f2fa96d6f6844c6e5d626115b5837c641fa5",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-13.csv"
+    },
+    {
+      "date": "2026-08-12",
+      "blob": "f4a8e52c46c8df12086a92fd510d849ed993a97f",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-12.csv"
+    },
+    {
+      "date": "2026-08-11",
+      "blob": "e51b6ce5055b2f2c09625472750cdbaccdc39542",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-11.csv"
+    },
+    {
+      "date": "2026-08-10",
+      "blob": "df97d89bf13d40e491601ce2c42cc15e4f2c39f4",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-10.csv"
+    },
+    {
+      "date": "2026-08-07",
+      "blob": "161ab7d23230bbf1dfd7330261324bbe517eb08e",
+      "matched": 10,
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-08-07.csv"
+    }
+  ],
+  "fails": [],
+  "mismatch": [],
+  "new_daily_rows": 0,
+  "new_complete_minute_days": 0,
+  "new_qualified_5m": 0,
+  "previous_confirmed_minute_days": 0,
+  "previous_confirmed_questions": 0,
+  "previous_union_rows": 2510,
+  "previous_official_direct_matches": 42,
+  "v03": {
+    "html": "library search import spec",
+    "original_csv": "not located"
+  },
+  "fugle": {
+    "key_present": false,
+    "authenticated_requests": 0
+  },
+  "dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "raw.githubusercontent.com"
+  ],
+  "limitations": "Archive-derived corroboration, not official direct verification. No APK changes or synthetic minute bars. Minute inventory and archive union not recounted.",
+  "daily_readback_exact": true,
+  "patch_readback_exact": true,
+  "new_blob": "496dd374d7b913a8acb176cd16c35f15f3e0641c",
+  "daily_commit": "55f07723236cec8c08447480436226b90632d43b",
+  "patch_commit": "4e7cd55f0b871b5947d60c00c0a783b9c6011bed"
+}
