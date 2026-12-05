@@ -1,7 +1,7 @@
 package tw.leiyunze.wick;
 import java.util.Arrays;
 class WeakSignalsTest {
- static WeakSignals.Sample a(double p,double avg,double open,double prev,double h,double l,long v,long t,long b,long k,String d){return new WeakSignals.Sample(p,avg,open,prev,h,l,v,t,b,k,d);}
+ static WeakSignals.Sample a(double p,double avg,double open,double prev,double h,double l,long v,long t,long b,long k,String d){return new WeakSignals.Sample(p,avg,open,prev,h,l,v,t,t,t,b,k,d);}
  static void check(boolean x){if(!x)throw new AssertionError();}
  public static void main(String[] args){
   String d="2026-12-01";long t=1796088600000000L;
@@ -50,6 +50,14 @@ class WeakSignalsTest {
   check(!WeakSignals.baselineFresh(a(98,101,102,103,105,98,120,t,55,55,"2026-12-02"),t/1000));
   check(!WeakSignals.baselineFresh(now,t/1000+60001));
   check(WeakSignals.baselineFresh(now,t/1000+60000));
-  System.out.println("36 experimental eight-signal, snapshot-order and baseline-age assertions passed (synthetic only)");
+  // The other timestamps may expire before the trade timestamp.
+  WeakSignals.Sample olderTotal=new WeakSignals.Sample(100,101,102,103,105,99,100,t-15000000,t-16000000,t-15000000,40,50,d);
+  WeakSignals.Sample olderUpdate=new WeakSignals.Sample(100,101,102,103,105,99,100,t-15000000,t-15000000,t-16000000,40,50,d);
+  check(WeakSignals.baselineFresh(olderTotal,t/1000+44000));
+  check(!WeakSignals.baselineFresh(olderTotal,t/1000+44001));
+  check(!WeakSignals.baselineFresh(olderUpdate,t/1000+44001));
+  check(WeakSignals.evaluateAt(now,olderTotal,t/1000+45000)[0]==-1);
+  check(WeakSignals.evaluateAt(now,olderUpdate,t/1000+45000)[7]==-1);
+  System.out.println("41 experimental eight-signal, snapshot-order and baseline-age assertions passed (synthetic only)");
  }
 }

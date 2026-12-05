@@ -7,9 +7,9 @@ final class WeakSignals {
  static int below(double p,double ref){return pos(p)&&pos(ref)?(p<ref?YES:NO):UNKNOWN;}
  static final class Sample {
   final double price,avg,open,prev,high,low;
-  final long vol,trade,bid,ask;
+  final long vol,trade,totalTime,updated,bid,ask;
   final String day;
-  Sample(double p,double a,double o,double pc,double h,double l,long v,long t,long b,long k,String d){price=p;avg=a;open=o;prev=pc;high=h;low=l;vol=v;trade=t;bid=b;ask=k;day=d;}
+  Sample(double p,double a,double o,double pc,double h,double l,long v,long t,long totalTime,long updated,long b,long k,String d){price=p;avg=a;open=o;prev=pc;high=h;low=l;vol=v;trade=t;this.totalTime=totalTime;this.updated=updated;bid=b;ask=k;day=d;}
  }
  // Opening auction volume may be unclassified. The two classified cumulative
  // counters must nevertheless fit inside total volume for each snapshot.
@@ -25,7 +25,7 @@ final class WeakSignals {
  // Both observations must still be fresh at the decision time. Merely
  // limiting the distance between their timestamps can admit a stale baseline.
  static boolean baselineFresh(Sample b,long now){
-  return b!=null&&QuoteRules.fresh(now,b.day,b.trade,b.trade,b.trade,false);
+  return b!=null&&QuoteRules.fresh(now,b.day,b.trade,b.totalTime,b.updated,false);
  }
  static int[] evaluateAt(Sample a,Sample b,long now){
   return evaluate(a,baselineFresh(b,now)?b:null);

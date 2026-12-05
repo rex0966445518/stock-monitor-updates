@@ -40,9 +40,8 @@ public class RadarService extends Service {
      freshCount++;
      // A quote may remain fresh after its older comparison baseline expires.
      // Do not keep showing a previously computed momentum observation.
-     if(r.has("baselineUs")){
-      long base=integer(r,"baselineUs");
-      if(!QuoteRules.fresh(now,r.optString("day"),base,base,base,false)){
+     if(r.has("baselineUs")||r.has("baselineTotalUs")||r.has("baselineUpdatedUs")||"原三項轉弱觀察（非進場指令）".equals(r.opt("status"))){
+      if(!QuoteRules.fresh(now,r.optString("day"),integer(r,"baselineUs"),integer(r,"baselineTotalUs"),integer(r,"baselineUpdatedUs"),false)){
        r.remove("weak");r.remove("signals");r.put("status","比較基準已過期，等待重新評分");
       }
      }
@@ -149,13 +148,13 @@ public class RadarService extends Service {
     r.put("price",p).put("volume",vol);if(trade>=1000000000000000L&&trade<10000000000000000L)r.put("time",QuoteRules.local(trade/1000).toLocalTime().toString());
     if(!fresh){old.remove(id);r.put("status","過期／試撮／暫停，禁止提示");}
     else{
-     WeakSignals.Sample sample=new WeakSignals.Sample(p,avg,open,positive(q,"previousClose"),positive(q,"highPrice"),positive(q,"lowPrice"),vol,trade,integer(total,"tradeVolumeAtBid"),integer(total,"tradeVolumeAtAsk"),d);
+     WeakSignals.Sample sample=new WeakSignals.Sample(p,avg,open,positive(q,"previousClose"),positive(q,"highPrice"),positive(q,"lowPrice"),vol,trade,totalTime,updated,integer(total,"tradeVolumeAtBid"),integer(total,"tradeVolumeAtAsk"),d);
      if(WeakSignals.regressed(sample,lastAccepted.get(id))){
       old.remove(id);r.put("status","成交時間倒退或累計量矛盾，禁止提示");
      }else{
      lastAccepted.put(id,sample);
      r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
-     WeakSignals.Sample baseline=old.get(id);if(WeakSignals.baselineFresh(baseline,now))r.put("baselineUs",baseline.trade);int[] scores=WeakSignals.evaluateAt(sample,baseline,now);int yes=0,known=0;JSONArray detail=new JSONArray();
+     WeakSignals.Sample baseline=old.get(id);if(WeakSignals.baselineFresh(baseline,now))r.put("baselineUs",baseline.trade).put("baselineTotalUs",baseline.totalTime).put("baselineUpdatedUs",baseline.updated);int[] scores=WeakSignals.evaluateAt(sample,baseline,now);int yes=0,known=0;JSONArray detail=new JSONArray();
      for(int k=0;k<scores.length;k++){if(scores[k]>=0)known++;if(scores[k]==1)yes++;detail.put(new JSONObject().put("label",WeakSignals.LABELS[k]).put("state",scores[k]));}
      boolean core=scores[0]==1&&scores[1]==1&&scores[2]==1;
      r.put("signals",detail).put("weak",yes+"/8（可判定 "+known+" 項）").put("status",core?"原三項轉弱觀察（非進場指令）":"報價更新");

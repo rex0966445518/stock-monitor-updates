@@ -39,7 +39,7 @@ public final class VaultSmoke extends Instrumentation {
  private void checkSnapshotBaseline() throws Exception {
   long now=java.time.ZonedDateTime.of(2026,12,4,10,0,0,0,QuoteRules.TAIPEI).toInstant().toEpochMilli();
   long trade=(now-46000)*1000L, baseline=(now-61000)*1000L;
-  org.json.JSONObject row=new org.json.JSONObject().put("verified",true).put("day","2026-12-04").put("tradeUs",trade).put("totalUs",trade).put("updatedUs",trade).put("baselineUs",baseline).put("weak","3/8").put("signals",new org.json.JSONArray().put(1)).put("status","原三項轉弱觀察（非進場指令）");
+  org.json.JSONObject row=new org.json.JSONObject().put("verified",true).put("day","2026-12-04").put("tradeUs",trade).put("totalUs",trade).put("updatedUs",trade).put("baselineUs",baseline).put("baselineTotalUs",baseline).put("baselineUpdatedUs",baseline).put("weak","3/8").put("signals",new org.json.JSONArray().put(1)).put("status","原三項轉弱觀察（非進場指令）");
   try{
    RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",row));
    org.json.JSONObject valid=new org.json.JSONObject(RadarService.snapshotAt(now-1000)).getJSONObject("rows").getJSONObject("tse_2330");
@@ -64,6 +64,20 @@ public final class VaultSmoke extends Instrumentation {
     check(!rejected.getBoolean("verified")&&!rejected.has("weak")&&!rejected.has("signals"),"unverified snapshot hides scoring");
     check("報價未驗證，禁止提示".equals(rejected.getString("status")),"unverified snapshot hides prior alert text");
    }
+   // A fresh trade timestamp alone cannot certify an expired or missing baseline total/update.
+   for(String field:new String[]{"baselineTotalUs","baselineUpdatedUs"}){
+    for(Object value:new Object[]{baseline,org.json.JSONObject.NULL,Long.toString(trade)}){
+     org.json.JSONObject bad=new org.json.JSONObject(row.toString()).put("baselineUs",trade).put("baselineTotalUs",trade).put("baselineUpdatedUs",trade).put(field,value);
+     RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",bad));
+     org.json.JSONObject rejected=new org.json.JSONObject(RadarService.snapshotAt(now)).getJSONObject("rows").getJSONObject("tse_2330");
+     check(rejected.getBoolean("verified")&&!rejected.has("weak")&&!rejected.has("signals")&&"比較基準已過期，等待重新評分".equals(rejected.getString("status")),"invalid baseline clock rejected: "+field);
+    }
+   }
+   org.json.JSONObject noBaseline=new org.json.JSONObject(row.toString());
+   noBaseline.remove("baselineUs");noBaseline.remove("baselineTotalUs");noBaseline.remove("baselineUpdatedUs");
+   RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",noBaseline));
+   org.json.JSONObject noBaselineResult=new org.json.JSONObject(RadarService.snapshotAt(now)).getJSONObject("rows").getJSONObject("tse_2330");
+   check(!noBaselineResult.has("weak")&&!noBaselineResult.has("signals"),"core alert without baseline rejected");
    RadarService.publish(false,"stopped fixture",new org.json.JSONObject().put("tse_2330",row));
    check(new org.json.JSONObject(RadarService.snapshotAt(now)).getJSONObject("rows").length()==0,"stopped snapshot cannot expose rows");
    RadarService.state="{}";
