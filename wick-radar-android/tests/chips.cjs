@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');global.window={};global.localStorage={getItem:()=>null};
-const {normalize,qualify,table,tseMargin,otcMargin,fugleQuote}=require('../app/src/main/assets/radar.js');
+const {applyForeignHistory,normalize,qualify,table,tseMargin,otcMargin,fugleQuote}=require('../app/src/main/assets/radar.js');
 const get=k=>JSON.parse(fs.readFileSync('/tmp/wick-radar-probe/'+k+'.json','utf8'));
 const ds=get('dates'),d=ds[0],failures=[];
 function check(label,fn){try{return fn()}catch(e){const msg=label+': '+e.message;failures.push(msg);console.error(msg);return null}}
@@ -46,8 +46,7 @@ for(const m of ['tse','otc']){
  });
  const f=check(m+' foreign '+ds.join('/'),()=>{
   const maps=ds.map((day,i)=>table(get(m+'_foreign'+(i?'_'+day:'')),'foreign',m,day));
-  for(const x of rows){const a=maps.map(t=>t[x.code]);if(a.every(Number.isFinite))x.foreign=a}
-  const covered=rows.filter(x=>x.foreign).length;
+  const {complete:covered}=applyForeignHistory(rows,ds,maps);
   console.log(m,'sessions',ds,'foreign coverage',covered+'/'+rows.length);
   // Distinguish missing source records from rejected parser rows. Do not
   // interpret absent records as zero or relax the existing acceptance gate.

@@ -413,3 +413,20 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.equal(qualify({...red,multiple:Infinity},p),'no');
  console.log('8 wick threshold floating-point regression assertions passed (synthetic)');
 }
+
+{
+ const {applyForeignHistory}=require('../app/src/main/assets/radar.js');
+ const ds=['20261204','20261203','20261202'], rows=['1111','2222','3333'].map(code=>({code,d:ds[0],foreign:[-9,-9,-9]}));
+ const maps=[{'1111':-1,'2222':0},{'1111':-2,'2222':-2,'3333':-3},{'1111':-3,'2222':-4,'3333':'-5'}];
+ assert.deepEqual(applyForeignHistory(rows,ds,maps),{daily:[2,3,2],complete:2,total:3});
+ assert.deepEqual(rows[0].foreign,[-1,-2,-3]);
+ assert.deepEqual(rows[1].foreign,[0,-2,-4]);
+ assert.equal(rows[2].foreign,undefined);
+ assert.deepEqual(applyForeignHistory(rows,ds,[maps[0],null,maps[2]]),{daily:[2,0,2],complete:0,total:3});
+ assert(rows.every(x=>x.foreign===undefined));
+ assert.throws(()=>applyForeignHistory(rows,[ds[0],ds[0],ds[2]],maps));
+ assert.throws(()=>applyForeignHistory(rows,ds.slice(0,2),maps));
+ assert.throws(()=>applyForeignHistory([{code:'1111',d:ds[1]}],ds,maps));
+ assert.throws(()=>applyForeignHistory(rows,ds,maps.slice(0,2)));
+ console.log('10 foreign history coverage / explicit zero / partial source assertions passed (synthetic)');
+}
