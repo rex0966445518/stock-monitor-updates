@@ -185,6 +185,19 @@ public final class VaultSmoke extends Instrumentation {
     check(!after.getBoolean("running")&&after.getJSONObject("rows").length()==0,"late response cannot restore state");
     check("fixture stopped".equals(after.getString("status")),"first stop reason preserved");
     check(!service.requireNotification(),"ended service rejects pending alert without accessing system permission");
+    // Direct Android stopService (including key replacement/clear) can bypass
+    // finish. The shared output teardown must still attempt both devices.
+    java.util.List<Integer> silenced=new java.util.ArrayList<>();
+    RadarService outputService=new RadarService(){
+     @Override void stopVoiceOutput(){silenced.add(1);throw new IllegalStateException("fixture stop voice");}
+     @Override void cancelVibrationOutput(){silenced.add(2);}
+    };
+    try{
+     outputService.silenceOutputs();
+     check(silenced.equals(java.util.Arrays.asList(1,2)),"direct teardown cancels vibration despite voice failure");
+     silenced.clear();outputService.silenceOutputs();
+     check(silenced.equals(java.util.Arrays.asList(1,2)),"repeated teardown remains independent");
+    }finally{outputService.main.removeCallbacksAndMessages(null);outputService.executor.shutdownNow();}
     // Simulate a permission transition while a monitor is running, without
     // waiting for a quote or changing the actual OS permission in this test.
     final boolean[] allowed={true};
