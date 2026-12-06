@@ -138,14 +138,27 @@ public class RadarService extends Service {
   }
   return false;
  }
- void speak(String name,String day,long trade,long total,long updated,WeakSignals.Sample baseline){main.post(()->{long now=System.currentTimeMillis();if(!requireNotification()||!QuoteRules.fresh(now,day,trade,total,updated,false)||!WeakSignals.baselineFresh(baseline,now))return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
+ // A queued main-thread alert may outlive the quote that generated it.
+ // Require the current published row to still certify the exact observation.
+ static boolean alertStillCurrent(String id,String day,long trade,long total,long updated,WeakSignals.Sample baseline,long now){
+  if(!QuoteRules.fresh(now,day,trade,total,updated,false)||!WeakSignals.baselineFresh(baseline,now))return false;
+  try{
+   JSONObject state=new JSONObject(snapshotAt(now));
+   if(!Boolean.TRUE.equals(state.opt("running")))return false;
+   JSONObject row=state.getJSONObject("rows").getJSONObject(id);
+   return Boolean.TRUE.equals(row.opt("verified"))&&"原三項轉弱觀察（非進場指令）".equals(row.opt("status"))&&day.equals(row.opt("day"))&&
+    integer(row,"tradeUs")==trade&&integer(row,"totalUs")==total&&integer(row,"updatedUs")==updated&&
+    integer(row,"baselineUs")==baseline.trade&&integer(row,"baselineTotalUs")==baseline.totalTime&&integer(row,"baselineUpdatedUs")==baseline.updated;
+  }catch(JSONException e){return false;}
+ }
+ void speak(String id,String name,String day,long trade,long total,long updated,WeakSignals.Sample baseline){main.post(()->{long now=System.currentTimeMillis();if(!requireNotification()||!alertStillCurrent(id,day,trade,total,updated,baseline,now))return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
  void round(){
   if(!requireNotification())return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
   if(!QuoteRules.trading(now)){old.clear();lastAccepted.clear();if(publishActive("等待 09:00 正常交易",new JSONObject()))schedule(15);return;}
   JSONObject output=new JSONObject();try{output=new JSONObject(state).getJSONObject("rows");}catch(JSONException ignored){}
   for(int idx=0;idx<symbols.length();idx++){
    if(ended)return;if(!QuoteRules.trading(System.currentTimeMillis())){finish("收盤，監控停止");return;}
-   JSONObject s=symbols.optJSONObject(idx);String code=s.optString("code"),market=s.optString("m"),id=market+"_"+code;JSONObject r=new JSONObject();
+   JSONObject s=symbols.optJSONObject(idx);String code=s.optString("code"),market=s.optString("m"),id=market+"_"+code;JSONObject r=new JSONObject();Runnable pendingAlert=null;
    try{
     long elapsed=SystemClock.elapsedRealtime();
     if(lastRequestStart>=0){long wait=2000-(elapsed-lastRequestStart);if(wait>0)Thread.sleep(wait);}
@@ -172,7 +185,7 @@ public class RadarService extends Service {
      for(int k=0;k<scores.length;k++){if(scores[k]>=0)known++;if(scores[k]==1)yes++;detail.put(new JSONObject().put("label",WeakSignals.LABELS[k]).put("state",scores[k]));}
      boolean core=scores[0]==1&&scores[1]==1&&scores[2]==1;
      r.put("signals",detail).put("weak",yes+"/8（可判定 "+known+" 項）").put("status",core?"原三項轉弱觀察（非進場指令）":"報價更新");
-     if(core&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);speak(s.optString("name",code),d,trade,totalTime,updated,baseline);}
+     if(core&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);pendingAlert=()->speak(id,s.optString("name",code),d,trade,totalTime,updated,baseline);}
      old.put(id,sample);
      }
     }
@@ -181,6 +194,7 @@ public class RadarService extends Service {
    if(ended)return;
    String summary="富果輪詢｜"+(idx+1)+"/"+symbols.length()+"｜"+QuoteRules.local(System.currentTimeMillis()).toLocalTime().withNano(0)+"｜每次至少2秒";
    if(!publishActive(summary,output))return;
+   if(pendingAlert!=null)pendingAlert.run();
    if(idx==symbols.length()-1)main.post(()->{if(requireNotification())getSystemService(NotificationManager.class).notify(ID,notification(summary));});
   }
   if(!ended)schedule(1);
