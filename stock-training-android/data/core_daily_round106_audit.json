@@ -1,0 +1,1460 @@
+{
+  "round": 106,
+  "priorRoundRead": 105,
+  "priorCommit": "9a2a6d2fb0a17e9364cc56d17dcb9be614a5e462",
+  "v03": {
+    "file": "stock_training_v03.html",
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "sameAsPriorVerifiedFile": true,
+    "standaloneCsvFound": false
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "duplicates": 0,
+    "ordering": 0,
+    "structuralErrors": 0,
+    "missingTurnover": 0,
+    "strictAverage": 2494,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    }
+  },
+  "local": {
+    "keyConfigured": false,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "query2.finance.yahoo.com",
+      "ml-fugle-api.tssco.com.tw",
+      "www.twse.com.tw"
+    ]
+  },
+  "cloud": {
+    "initialRun": 47687159247,
+    "expandedRun": 47687223577,
+    "probe": {
+      "checked_at": "2026-12-07T02:45:43.825315+08:00",
+      "fugle_key_configured": false,
+      "requests": [
+        {
+          "source": "Yahoo",
+          "symbol": "2454",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2454.TW?interval=1m&range=5d&includePrePost=false",
+          "status": 200,
+          "strict_candidate": false,
+          "days": {
+            "2026-11-30": {
+              "rows": 263,
+              "first_minute": 542,
+              "last_minute": 804,
+              "missing_minutes": [
+                540,
+                541,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-01": {
+              "rows": 263,
+              "first_minute": 542,
+              "last_minute": 804,
+              "missing_minutes": [
+                540,
+                541,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-02": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-03": {
+              "rows": 263,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                726,
+                741,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-04": {
+              "rows": 266,
+              "first_minute": 540,
+              "last_minute": 810,
+              "missing_minutes": [],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": true,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": true
+            }
+          },
+          "not_certified": "provider session/volume/closing auction and redistribution not established"
+        },
+        {
+          "source": "Yahoo",
+          "symbol": "3661",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3661.TW?interval=1m&range=5d&includePrePost=false",
+          "status": 200,
+          "strict_candidate": false,
+          "days": {
+            "2026-11-30": {
+              "rows": 128,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                562,
+                567,
+                614,
+                624,
+                630,
+                632,
+                634,
+                635,
+                637,
+                640,
+                641,
+                646,
+                648,
+                649,
+                650,
+                651,
+                652,
+                653,
+                654,
+                658,
+                659,
+                660,
+                663,
+                664,
+                665,
+                666,
+                667,
+                668,
+                669,
+                670,
+                671,
+                672,
+                673,
+                674,
+                675,
+                677,
+                678,
+                679,
+                680,
+                681,
+                682,
+                683,
+                684,
+                685,
+                687,
+                688,
+                690,
+                691,
+                692,
+                695,
+                696,
+                697,
+                698,
+                699,
+                700,
+                702,
+                703,
+                704,
+                705,
+                706,
+                707,
+                708,
+                710,
+                711,
+                712,
+                713,
+                714,
+                715,
+                716,
+                717,
+                718,
+                720,
+                721,
+                722,
+                723,
+                725,
+                726,
+                727,
+                729,
+                730,
+                731,
+                732,
+                733,
+                734,
+                735,
+                736,
+                737,
+                738,
+                739,
+                740,
+                741,
+                742,
+                743,
+                744,
+                745,
+                746,
+                747,
+                748,
+                749,
+                750,
+                751,
+                752,
+                753,
+                757,
+                759,
+                760,
+                761,
+                762,
+                763,
+                764,
+                765,
+                767,
+                769,
+                770,
+                771,
+                773,
+                774,
+                775,
+                776,
+                778,
+                779,
+                780,
+                781,
+                782,
+                783,
+                787,
+                788,
+                791,
+                792,
+                793,
+                794,
+                795,
+                798,
+                799,
+                800,
+                802,
+                803,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-01": {
+              "rows": 247,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                584,
+                600,
+                621,
+                670,
+                696,
+                709,
+                713,
+                718,
+                742,
+                746,
+                747,
+                748,
+                755,
+                759,
+                773,
+                775,
+                777,
+                796,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-02": {
+              "rows": 256,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                703,
+                710,
+                712,
+                716,
+                731,
+                735,
+                754,
+                756,
+                795,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": false,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-03": {
+              "rows": 242,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                638,
+                645,
+                664,
+                665,
+                679,
+                692,
+                694,
+                696,
+                701,
+                710,
+                711,
+                718,
+                724,
+                725,
+                728,
+                735,
+                744,
+                747,
+                756,
+                771,
+                772,
+                774,
+                776,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": false,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-04": {
+              "rows": 262,
+              "first_minute": 540,
+              "last_minute": 810,
+              "missing_minutes": [
+                545,
+                593,
+                724,
+                758
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": true,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            }
+          },
+          "not_certified": "provider session/volume/closing auction and redistribution not established"
+        },
+        {
+          "source": "Yahoo",
+          "symbol": "3711",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3711.TW?interval=1m&range=5d&includePrePost=false",
+          "status": 200,
+          "strict_candidate": false,
+          "days": {
+            "2026-11-30": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-01": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-02": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-03": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-04": {
+              "rows": 266,
+              "first_minute": 540,
+              "last_minute": 810,
+              "missing_minutes": [],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": true,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": true
+            }
+          },
+          "not_certified": "provider session/volume/closing auction and redistribution not established"
+        },
+        {
+          "source": "Yahoo",
+          "symbol": "2408",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2408.TW?interval=1m&range=5d&includePrePost=false",
+          "status": 200,
+          "strict_candidate": false,
+          "days": {
+            "2026-11-30": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-01": {
+              "rows": 261,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                541,
+                665,
+                772,
+                781,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-02": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-03": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-04": {
+              "rows": 266,
+              "first_minute": 540,
+              "last_minute": 810,
+              "missing_minutes": [],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": true,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": true
+            }
+          },
+          "not_certified": "provider session/volume/closing auction and redistribution not established"
+        },
+        {
+          "source": "Yahoo",
+          "symbol": "2449",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2449.TW?interval=1m&range=5d&includePrePost=false",
+          "status": 200,
+          "strict_candidate": false,
+          "days": {
+            "2026-11-30": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-01": {
+              "rows": 266,
+              "first_minute": 540,
+              "last_minute": 805,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [
+                805
+              ],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": false,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-02": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-03": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-04": {
+              "rows": 266,
+              "first_minute": 540,
+              "last_minute": 810,
+              "missing_minutes": [],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": true,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": true
+            }
+          },
+          "not_certified": "provider session/volume/closing auction and redistribution not established"
+        },
+        {
+          "source": "Yahoo",
+          "symbol": "2327",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2327.TW?interval=1m&range=5d&includePrePost=false",
+          "status": 200,
+          "strict_candidate": false,
+          "days": {
+            "2026-11-30": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-01": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-02": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": false,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-03": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-04": {
+              "rows": 266,
+              "first_minute": 540,
+              "last_minute": 810,
+              "missing_minutes": [],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": true,
+              "matches_official_daily": {
+                "open": false,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            }
+          },
+          "not_certified": "provider session/volume/closing auction and redistribution not established"
+        },
+        {
+          "source": "Yahoo",
+          "symbol": "6770",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6770.TW?interval=1m&range=5d&includePrePost=false",
+          "status": 200,
+          "strict_candidate": false,
+          "days": {
+            "2026-11-30": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-01": {
+              "rows": 266,
+              "first_minute": 540,
+              "last_minute": 805,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [
+                805
+              ],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-02": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-03": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-04": {
+              "rows": 266,
+              "first_minute": 540,
+              "last_minute": 810,
+              "missing_minutes": [],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": true,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": true
+            }
+          },
+          "not_certified": "provider session/volume/closing auction and redistribution not established"
+        },
+        {
+          "source": "Yahoo",
+          "symbol": "00631L",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/00631L.TW?interval=1m&range=5d&includePrePost=false",
+          "status": 200,
+          "strict_candidate": false,
+          "days": {
+            "2026-11-30": {
+              "rows": 263,
+              "first_minute": 542,
+              "last_minute": 804,
+              "missing_minutes": [
+                540,
+                541,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": false,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-01": {
+              "rows": 264,
+              "first_minute": 542,
+              "last_minute": 805,
+              "missing_minutes": [
+                540,
+                541,
+                810
+              ],
+              "extra_minutes": [
+                805
+              ],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-02": {
+              "rows": 263,
+              "first_minute": 542,
+              "last_minute": 804,
+              "missing_minutes": [
+                540,
+                541,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": false,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-03": {
+              "rows": 263,
+              "first_minute": 542,
+              "last_minute": 804,
+              "missing_minutes": [
+                540,
+                541,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": false,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-04": {
+              "rows": 264,
+              "first_minute": 542,
+              "last_minute": 810,
+              "missing_minutes": [
+                540,
+                541
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": true,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": false,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            }
+          },
+          "not_certified": "provider session/volume/closing auction and redistribution not established"
+        },
+        {
+          "source": "Yahoo",
+          "symbol": "2886",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2886.TW?interval=1m&range=5d&includePrePost=false",
+          "status": 200,
+          "strict_candidate": false,
+          "days": {
+            "2026-11-30": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-01": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-02": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-03": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-04": {
+              "rows": 257,
+              "first_minute": 540,
+              "last_minute": 810,
+              "missing_minutes": [
+                604,
+                634,
+                651,
+                662,
+                686,
+                706,
+                712,
+                714,
+                723
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": true,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            }
+          },
+          "not_certified": "provider session/volume/closing auction and redistribution not established"
+        },
+        {
+          "source": "Yahoo",
+          "symbol": "2880",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2880.TW?interval=1m&range=5d&includePrePost=false",
+          "status": 200,
+          "strict_candidate": false,
+          "days": {
+            "2026-11-30": {
+              "rows": 265,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-01": {
+              "rows": 264,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                541,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-02": {
+              "rows": 266,
+              "first_minute": 540,
+              "last_minute": 805,
+              "missing_minutes": [
+                810
+              ],
+              "extra_minutes": [
+                805
+              ],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-03": {
+              "rows": 264,
+              "first_minute": 540,
+              "last_minute": 804,
+              "missing_minutes": [
+                700,
+                810
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": false,
+              "matches_official_daily": {
+                "open": true,
+                "close": false,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": true,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            },
+            "2026-12-04": {
+              "rows": 260,
+              "first_minute": 540,
+              "last_minute": 810,
+              "missing_minutes": [
+                571,
+                583,
+                629,
+                674,
+                697,
+                706
+              ],
+              "extra_minutes": [],
+              "ordered_unique": true,
+              "ohlcv_structure": true,
+              "has_1330": true,
+              "matches_official_daily": {
+                "open": true,
+                "close": true,
+                "high_within": true,
+                "low_within": true,
+                "volume_as_shares_within": false,
+                "positive_volume": true
+              },
+              "structurally_complete_candidate": false
+            }
+          },
+          "not_certified": "provider session/volume/closing auction and redistribution not established"
+        }
+      ],
+      "raw_data_published": false,
+      "note": "Candidate only; no market data published to public repository. No credential content or raw responses recorded."
+    },
+    "totalNonnullRows": 13036,
+    "candidates": [
+      {
+        "symbol": "2454",
+        "date": "2026-12-04"
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-12-04"
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-12-04"
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-12-04"
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-12-04"
+      }
+    ],
+    "certified": 0
+  },
+  "newMarketData": {
+    "certifiedDaily": 0,
+    "certifiedComplete1mDays": 0,
+    "derived5mDays": 0
+  },
+  "cumulative": {
+    "verifiedDailyStructure": 2500,
+    "complete1mDays": 0,
+    "usableQuestions": 0,
+    "phoneNotInspected": true
+  },
+  "note": "Candidate counts are not certified; no raw market data republished, pending provider volume/session scope and reuse terms. No formal CSV or APK changes."
+}
