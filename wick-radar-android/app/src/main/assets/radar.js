@@ -131,7 +131,7 @@ function putChip(out,bad,code,value){
 }
 function table(j,kind,m,d){
  // A nested table cannot override a contradictory official report date/status.
- if(!j||typeof j!=='object'||(m==='tse'&&j.stat&&j.stat!=='OK')||(d&&j.date!==undefined&&date(j.date)!==d))throw Error(kind+' 報表日期或狀態未驗證');
+ if(!j||typeof j!=='object'||(m==='tse'&&Object.prototype.hasOwnProperty.call(j,'stat')&&j.stat!=='OK')||(d&&j.date!==undefined&&date(j.date)!==d))throw Error(kind+' 報表日期或狀態未驗證');
  for(let t of j.tables||[j]){
   if(d&&date(t.date??j.date)!==d)continue;
   let f=t.fields||[],r=t.data||[],ci=f.findIndex(x=>/代號|代碼/.test(x));if(ci<0||!r.length)continue;
@@ -161,7 +161,7 @@ function table(j,kind,m,d){
 async function foreignDay(m,d){let u=m==='tse'?'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&selectType=ALLBUT0999&date='+d:'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&id=&response=json&date='+encodeURIComponent((Number(d.slice(0,4))-1911)+'/'+d.slice(4,6)+'/'+d.slice(6));let j=await json(u);if(j.date&&date(j.date)!==d)throw Error('日期不符');return table(j,'foreign',m,d)}
 function tseMargin(j,d){
  if(!j||typeof j!=='object')throw Error('上市資券格式未驗證');
- if(j.stat&&j.stat!=='OK')throw Error('上市資券 '+d+' 官方回覆：'+String(j.stat).slice(0,120)+'；本日資料未驗證，請稍後重掃');
+ if(Object.prototype.hasOwnProperty.call(j,'stat')&&j.stat!=='OK')throw Error('上市資券 '+d+' 官方回覆：'+String(j.stat).slice(0,120)+'；本日資料未驗證，請稍後重掃');
  if(date(j.date)!==d)throw Error('上市資券日期不符：要求 '+d+'，實際 '+(date(j.date)||'缺日期')+'；禁止使用舊資料');
  return table(j,'margin','tse',d);
 }
