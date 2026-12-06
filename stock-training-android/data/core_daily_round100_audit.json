@@ -1,0 +1,103 @@
+{
+  "round": 100,
+  "date": "2026-12-06",
+  "priorRoundRead": 99,
+  "daily": {
+    "blob": "2fc802e6ca9583c1d11970a591b66a594df34940",
+    "rows": 2500,
+    "structuralErrors": 0,
+    "duplicates": 0,
+    "ordering": 0,
+    "validAverage": 2494,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    }
+  },
+  "v03": {
+    "htmlRead": true,
+    "rawOccurrences": 184,
+    "uniqueRows": 92,
+    "matchedPrices": 92,
+    "standaloneCsvFound": false
+  },
+  "archiveReconciliation": {
+    "archiveBlob": "cf5f26200def75a3add0ff397c94789069260185",
+    "archiveRows": 2438,
+    "directRows": 62,
+    "overlap": 2428,
+    "matchingOHLCV": 2428,
+    "importOnly": 72,
+    "importOnlyAlsoDirect": 62,
+    "archiveOnly": 10,
+    "archiveOnlyDates": [
+      "2025-11-17",
+      "2025-11-21"
+    ],
+    "note": "Archive is older snapshot; do not replace canonical import with archive or sum counts."
+  },
+  "sourceTrace": {
+    "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-12-04.csv",
+    "blob": "707689fd87ebf5eb4079411bd614d93bd86ed34b",
+    "fields": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume",
+      "turnover"
+    ],
+    "matchedSymbols": [
+      "00631L",
+      "2327",
+      "2408",
+      "2449",
+      "2454",
+      "2880",
+      "2886",
+      "3661",
+      "3711",
+      "6770"
+    ],
+    "matchedFields": 60,
+    "note": "Same-source archive readback, not independent exchange validation."
+  },
+  "newMarketData": {
+    "daily": 0,
+    "complete1mDays": 0,
+    "derived5mDays": 0
+  },
+  "minuteCumulative": {
+    "priorConfirmed": 0,
+    "phoneNotInspected": true
+  },
+  "blockers": {
+    "fugleKeyEnvironmentPresent": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "officialDirectAccess": "web open inaccessible"
+  },
+  "officialSpec": {
+    "url": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "dailyFields": "open,high,low,close,volume,turnover",
+    "minuteFields": "open,high,low,close,volume,average",
+    "dateRange": "minute data since 2023-05-23; query less than one year; account entitlement not tested",
+    "alternate": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "alternateNote": "five trading days per request; account entitlement unknown"
+  },
+  "notes": "No market CSV or APK changes; restricted API data must not be published without redistribution rights."
+}
