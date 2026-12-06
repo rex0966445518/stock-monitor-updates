@@ -447,3 +447,24 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.deepEqual(tseMargin({...m,stat:'OK'},d)['1000'],{margin:-2,short:3});
  console.log('14 explicit invalid TWSE status / omitted field compatibility assertions passed (synthetic)');
 }
+
+{
+ // Explicit null/undefined nested dates cannot inherit the parent date.
+ const {table,tseMargin}=require('../app/src/main/assets/radar.js');
+ const d='20261204',codes=Array.from({length:101},(_,i)=>String(1000+i));
+ const f={fields:['證券代號','外資及陸資買賣超股數'],data:codes.map(c=>[c,'-1000'])};
+ const m={fields:['股票代號','前日餘額','今日餘額','前日餘額','今日餘額'],data:codes.map(c=>[c,'100','98','10','13'])};
+ for(const market of ['tse','otc']){
+  for(const bad of [null,undefined,'',false,0,'20261203'])
+   assert.throws(()=>table({date:d,tables:[{...f,date:bad}]},'foreign',market,d),/欄位未驗證/);
+  assert.throws(()=>table({date:undefined,tables:[{...f,date:d}]},'foreign',market,d),/報表日期或狀態未驗證/);
+  assert.equal(table({date:d,tables:[f]},'foreign',market,d)['1000'],-1000);
+  assert.equal(table({date:d,tables:[{...f,date:d}]},'foreign',market,d)['1000'],-1000);
+  assert.equal(table({tables:[{...f,date:d}]},'foreign',market,d)['1000'],-1000);
+ }
+ for(const bad of [null,undefined,'',false,0,'20261203'])
+  assert.throws(()=>tseMargin({date:d,tables:[{...m,date:bad}]},d),/欄位未驗證/);
+ assert.deepEqual(tseMargin({date:d,tables:[m]},d)['1000'],{margin:-2,short:3});
+ assert.deepEqual(tseMargin({date:d,tables:[{...m,date:d}]},d)['1000'],{margin:-2,short:3});
+ console.log('28 nested chip-report date isolation assertions passed (synthetic)');
+}
