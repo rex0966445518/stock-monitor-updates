@@ -1,0 +1,95 @@
+{
+  "round": 109,
+  "checkedAt": "2026-12-07T05:38:57+08:00",
+  "priorRoundRead": 108,
+  "priorAuditBlob": "25ac7e40a85d1010a033d6fd1b6bba2ca90d6572",
+  "v03": {
+    "libraryFileRead": true,
+    "parsedDailyArchiveRows": 92,
+    "uniqueRows": 92,
+    "matchingOHLCInCurrentCsv": 92,
+    "standaloneCsvFound": false,
+    "timeConvention": "CSV uses bar completion times; raw Fugle uses bar start times"
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "ohlcvStructuralErrors": 0,
+    "positiveTurnover": 2500,
+    "strictAverage": 2494,
+    "averageTolerance": 0.000001,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "latest": "2026-12-04",
+    "independentOfficialRowsNew": 0
+  },
+  "local": {
+    "fugleKeyConfigured": false,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com"
+    ]
+  },
+  "cloud": {
+    "lastKnownRunId": 47699801616,
+    "jobId": 146241005995,
+    "logsRead": true,
+    "conclusion": "success",
+    "keyConfigured": false,
+    "requests": 0,
+    "crosscheckedCandidates": 0,
+    "certifiedDays": 0,
+    "newRunTriggered": false
+  },
+  "newFindings": [
+    {
+      "source": "https://sinotrade.github.io/zh/tutor/market_data/historical/",
+      "provider": "Shioaji",
+      "documentedStockHistoryStart": "2020-03-02",
+      "maxCalendarDaysPerKbarsRequest": 30,
+      "alsoSupportsTicks": true,
+      "liveTest": "not executed; no authorized account credentials available",
+      "note": "Official example returns 270 bars; do not apply Fugle 266-bar grid to Shioaji without confirming timestamp/auction/volume scope against ticks."
+    },
+    {
+      "source": "https://sinotrade.github.io/zh/tutor/prepare/token/",
+      "note": "Requires authorized account API and Secret Key; use market-data-only permission, no trading permission."
+    },
+    {
+      "source": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "note": "Fugle raw time is bar start. Android fgConvert already shifts regular minute bars +1 minute and preserves 13:30 auction; CSV exports must follow end-time convention and not shift twice."
+    },
+    {
+      "note": "Android fgGet still requests average on daily candles although documented as minute-only; actual effect not tested. Android fgConvert accepts 20+ bars while dynEligible requires 266. Existing code not modified this round."
+    }
+  ],
+  "newMarketData": {
+    "daily": 0,
+    "complete1mDays": 0,
+    "derived5mDays": 0
+  },
+  "cumulative": {
+    "verifiedDailyStructure": 2500,
+    "complete1mDays": 0,
+    "usableQuestions": 0,
+    "phoneNotInspected": true
+  },
+  "limitations": [
+    "No authorized data request executed; no new market data or CSV/APK update.",
+    "V0.3 standalone core_daily_history.csv not located; prior Yahoo data not promoted.",
+    "Shioaji account permissions, free eligibility, volume and redistributability require confirmation."
+  ]
+}
