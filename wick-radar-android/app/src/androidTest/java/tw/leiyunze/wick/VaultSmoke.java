@@ -89,6 +89,21 @@ public final class VaultSmoke extends Instrumentation {
    check(RadarService.claimAlert(cooldown,"tse_2330",301000,true),"exact five-minute boundary dispatches");
    check(!RadarService.claimAlert(cooldown,"tse_2330",601000,false)&&cooldown.get("tse_2330")==301000L,"suppressed later alert preserves last dispatch time");
    check(RadarService.claimAlert(cooldown,"tse_2330",601001,true),"eligible alert after suppression dispatches");
+   // Exercise both output adapters through the production cooldown path.
+   java.util.Map<String,Long> attempts=new java.util.HashMap<>();
+   java.util.concurrent.atomic.AtomicInteger outputs=new java.util.concurrent.atomic.AtomicInteger();
+   java.util.function.BooleanSupplier accepted=()->{outputs.incrementAndGet();return true;};
+   java.util.function.BooleanSupplier rejected=()->{outputs.incrementAndGet();return false;};
+   java.util.function.BooleanSupplier broken=()->{outputs.incrementAndGet();throw new IllegalStateException("fixture output unavailable");};
+   check(!RadarService.claimAlert(attempts,"tse_2330",1000,false,accepted,accepted)&&outputs.get()==0,"ineligible alert never invokes outputs");
+   check(!RadarService.claimAlert(attempts,"tse_2330",1000,true,rejected,rejected)&&attempts.isEmpty()&&outputs.get()==2,"both rejected outputs do not claim cooldown");
+   check(!RadarService.claimAlert(attempts,"tse_2330",1001,true,broken,broken)&&attempts.isEmpty()&&outputs.get()==4,"both throwing outputs do not claim cooldown");
+   check(RadarService.claimAlert(attempts,"tse_2330",1002,true,broken,accepted)&&attempts.get("tse_2330")==1002L&&outputs.get()==6,"TTS exception still permits vibration");
+   check(!RadarService.claimAlert(attempts,"tse_2330",1003,true,accepted,accepted)&&outputs.get()==6,"cooldown blocks both output calls");
+   check(RadarService.claimAlert(attempts,"otc_3147",1003,true,accepted,broken)&&outputs.get()==8,"vibration exception still permits TTS");
+   check(!RadarService.claimAlert(attempts,"tse_2330",301002,true,rejected,broken)&&attempts.get("tse_2330")==1002L&&outputs.get()==10,"failed later delivery preserves earlier successful timestamp");
+   check(RadarService.claimAlert(attempts,"tse_2330",301003,true,accepted,accepted)&&outputs.get()==12,"both outputs attempted after unsuccessful dispatch");
+
    for(String field:new String[]{"tradeUs","totalUs","updatedUs","baselineUs","baselineTotalUs","baselineUpdatedUs"}){
     org.json.JSONObject replacement=new org.json.JSONObject(row.toString()).put(field,(field.startsWith("baseline")?baseline:trade)+1000);
     RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",replacement));
