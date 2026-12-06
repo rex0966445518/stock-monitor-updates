@@ -60,6 +60,7 @@ public class RadarService extends Service {
  // Retain the last accepted watermark across transient failures, while old
  // is cleared so a signal cannot bridge an invalid snapshot.
  final Map<String,WeakSignals.Sample> lastAccepted=new HashMap<>();
+ // Accessed only by the serialized main-thread delivery path.
  final Map<String,Long> alertTimes=new HashMap<>();
  final Handler main=new Handler(Looper.getMainLooper());
  // A blocked HTTPS request must not keep the monitor running after
@@ -151,7 +152,27 @@ public class RadarService extends Service {
     integer(row,"baselineUs")==baseline.trade&&integer(row,"baselineTotalUs")==baseline.totalTime&&integer(row,"baselineUpdatedUs")==baseline.updated;
   }catch(JSONException e){return false;}
  }
- void speak(String id,String name,String day,long trade,long total,long updated,WeakSignals.Sample baseline){main.post(()->{long now=System.currentTimeMillis();if(!requireNotification()||!alertStillCurrent(id,day,trade,total,updated,baseline,now))return;if(voiceReady&&tts!=null)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
+ // Only an alert that reaches the delivery path consumes its cooldown.
+ // The monotonic clock is independent of wall-clock adjustments.
+ static boolean claimAlert(Map<String,Long> times,String id,long elapsed,boolean eligible){
+  if(!eligible||elapsed<0)return false;
+  Long last=times.get(id);
+  if(last!=null&&(elapsed<last||elapsed-last<300000L))return false;
+  times.put(id,elapsed);return true;
+ }
+ void speak(String id,String name,String day,long trade,long total,long updated,WeakSignals.Sample baseline){
+  main.post(()->deliverAlert(id,name,day,trade,total,updated,baseline));
+ }
+ synchronized void deliverAlert(String id,String name,String day,long trade,long total,long updated,WeakSignals.Sample baseline){
+  long now=System.currentTimeMillis();
+  if(!requireNotification()||!alertStillCurrent(id,day,trade,total,updated,baseline,now))return;
+  boolean voice=voiceReady&&tts!=null;
+  Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);
+  boolean vibration=v!=null&&v.hasVibrator();
+  if(!claimAlert(alertTimes,id,SystemClock.elapsedRealtime(),voice||vibration))return;
+  if(voice)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(now));
+  if(vibration)v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));
+ }
  void round(){
   if(!requireNotification())return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
   if(!QuoteRules.trading(now)){old.clear();lastAccepted.clear();if(publishActive("等待 09:00 正常交易",new JSONObject()))schedule(15);return;}
@@ -185,7 +206,7 @@ public class RadarService extends Service {
      for(int k=0;k<scores.length;k++){if(scores[k]>=0)known++;if(scores[k]==1)yes++;detail.put(new JSONObject().put("label",WeakSignals.LABELS[k]).put("state",scores[k]));}
      boolean core=scores[0]==1&&scores[1]==1&&scores[2]==1;
      r.put("signals",detail).put("weak",yes+"/8（可判定 "+known+" 項）").put("status",core?"原三項轉弱觀察（非進場指令）":"報價更新");
-     if(core&&now-alertTimes.getOrDefault(id,0L)>=300000){alertTimes.put(id,now);pendingAlert=()->speak(id,s.optString("name",code),d,trade,totalTime,updated,baseline);}
+     if(core){pendingAlert=()->speak(id,s.optString("name",code),d,trade,totalTime,updated,baseline);}
      old.put(id,sample);
      }
     }
