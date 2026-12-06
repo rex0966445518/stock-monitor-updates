@@ -1,0 +1,75 @@
+{
+  "round": 105,
+  "localDate": "2026-12-07",
+  "localTime": "02:10",
+  "priorRoundRead": 104,
+  "priorCommit": "a77e9dbeb7d4dd24da7e4cecf1e4b80b3d87d5af",
+  "v03": {
+    "file": "stock_training_v03.html",
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "rawOccurrences": 184,
+    "unique": 92,
+    "androidSeedCanonicalChecksum": 2007600627,
+    "v03CanonicalChecksum": 2007600627,
+    "matchingOHLCViaSeed": 92,
+    "standaloneCsvFound": false
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "duplicates": 0,
+    "ordering": 0,
+    "structuralErrors": 0,
+    "missingTurnover": 0,
+    "strictAverage": 2494,
+    "averageOutOfRangeMax": 0.00006,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    }
+  },
+  "newMarketData": {
+    "daily": 0,
+    "complete1mDays": 0,
+    "derived5mDays": 0
+  },
+  "minuteCumulative": {
+    "completeRepositoryFilesFound": 0,
+    "priorConfirmed": 0,
+    "phoneNotInspected": true
+  },
+  "blockers": {
+    "fugleKeyEnvironmentPresent": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "api.github.com",
+      "ml-fugle-api.tssco.com.tw"
+    ]
+  },
+  "newFindings": {
+    "finmind": {
+      "docs": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+      "tier": "Sponsor",
+      "knownListedStocksTickGap": "2026-03-10 11:19:45–11:19:55",
+      "note": "Source-specific gap disclosed in documentation; do not certify affected minute completeness solely from row count. No actual downloaded rows or free entitlement."
+    },
+    "snowyowl": {
+      "docs": "https://snowyowlstrategy.github.io/data-tw-list/",
+      "note": "Table availability depends on account plan; get_table verifies access."
+    }
+  },
+  "next": "Use securely authorized Fugle key first; test 2454 recent and older dates, otherwise authorized Nova or SnowyOwl. No change to formal CSV or APK; no fabricated bars."
+}
