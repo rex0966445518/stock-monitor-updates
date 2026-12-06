@@ -74,6 +74,24 @@ public final class VaultSmoke extends Instrumentation {
    RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",row));
    org.json.JSONObject valid=new org.json.JSONObject(RadarService.snapshotAt(now-1000)).getJSONObject("rows").getJSONObject("tse_2330");
    check(valid.getBoolean("verified")&&valid.has("weak")&&valid.has("signals"),"baseline exactly 60s still valid");
+   // A queued alert must match the latest published observation at delivery.
+   WeakSignals.Sample prior=new WeakSignals.Sample(101,102,103,100,105,99,100,baseline,baseline,baseline,40,60,"2026-12-04");
+   check(RadarService.alertStillCurrent("tse_2330","2026-12-04",trade,trade,trade,prior,now-1000),"current alert can deliver");
+   check(!RadarService.alertStillCurrent("tse_2330","2026-12-04",trade,trade,trade,prior,now),"expired alert baseline blocked");
+   for(String field:new String[]{"tradeUs","totalUs","updatedUs","baselineUs","baselineTotalUs","baselineUpdatedUs"}){
+    org.json.JSONObject replacement=new org.json.JSONObject(row.toString()).put(field,(field.startsWith("baseline")?baseline:trade)+1000);
+    RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",replacement));
+    check(!RadarService.alertStillCurrent("tse_2330","2026-12-04",trade,trade,trade,prior,now-1000),"superseded alert blocked: "+field);
+   }
+   for(org.json.JSONObject replacement:new org.json.JSONObject[]{
+    new org.json.JSONObject(row.toString()).put("verified",false),
+    new org.json.JSONObject(row.toString()).put("status","報價更新")}){
+    RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",replacement));
+    check(!RadarService.alertStillCurrent("tse_2330","2026-12-04",trade,trade,trade,prior,now-1000),"invalid or non-core row blocks queued alert");
+   }
+   RadarService.publish(false,"fixture stopped",new org.json.JSONObject().put("tse_2330",row));
+   check(!RadarService.alertStillCurrent("tse_2330","2026-12-04",trade,trade,trade,prior,now-1000),"stopped monitor blocks queued alert");
+   RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",row));
    org.json.JSONObject stale=new org.json.JSONObject(RadarService.snapshotAt(now)).getJSONObject("rows").getJSONObject("tse_2330");
    check(stale.getBoolean("verified")&&!stale.has("weak")&&!stale.has("signals"),"fresh quote with stale baseline hides scoring");
    check(stale.getString("status").equals("比較基準已過期，等待重新評分"),"expired baseline status replaces old alert");
