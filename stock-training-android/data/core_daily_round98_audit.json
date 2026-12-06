@@ -1,0 +1,182 @@
+{
+  "round": 98,
+  "date": "2026-12-06",
+  "priorRoundRead": 97,
+  "sourceDailyBlob": "2fc802e6ca9583c1d11970a591b66a594df34940",
+  "dailyRows": 2500,
+  "structuralErrors": 0,
+  "duplicateRows": 0,
+  "orderingErrors": 0,
+  "validAverage": 2494,
+  "perSymbol": {
+    "2327": 250,
+    "2408": 250,
+    "2449": 250,
+    "2454": 250,
+    "2880": 250,
+    "2886": 250,
+    "3661": 250,
+    "3711": 250,
+    "6770": 250,
+    "00631L": 250
+  },
+  "v03": {
+    "htmlRead": true,
+    "seedCheck": {
+      "rows": 92,
+      "matchedPrices": 92
+    },
+    "standaloneCSVFound": false
+  },
+  "officialChecks": [
+    {
+      "symbol": "2408",
+      "date": "2026-12-04",
+      "fields": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "turnover"
+      ],
+      "official": [
+        385,
+        390,
+        356,
+        358.5,
+        44842065,
+        16609094564
+      ],
+      "actual": [
+        385,
+        390,
+        356,
+        358.5,
+        44842065,
+        16609094564
+      ],
+      "match": true,
+      "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=20261204&response=html&type=ALLBUT0999"
+    },
+    {
+      "symbol": "2449",
+      "date": "2026-12-04",
+      "fields": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "turnover"
+      ],
+      "official": [
+        213,
+        215.5,
+        201,
+        201,
+        40411324,
+        8417259565
+      ],
+      "actual": [
+        213,
+        215.5,
+        201,
+        201,
+        40411324,
+        8417259565
+      ],
+      "match": true,
+      "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=20261204&response=html&type=ALLBUT0999"
+    },
+    {
+      "symbol": "2449",
+      "date": "2026-12-02",
+      "fields": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "turnover"
+      ],
+      "official": [
+        206.5,
+        209,
+        191.5,
+        194.5,
+        21097356,
+        4209527655
+      ],
+      "actual": [
+        206.5,
+        209,
+        191.5,
+        194.5,
+        21097356,
+        4209527655
+      ],
+      "match": true,
+      "source": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261202&response=html&type=ALLBUT0999"
+    },
+    {
+      "symbol": "2454",
+      "date": "2026-12-02",
+      "fields": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "turnover"
+      ],
+      "official": [
+        4300,
+        4300,
+        3890,
+        3925,
+        13351946,
+        54428479465
+      ],
+      "actual": [
+        4300,
+        4300,
+        3890,
+        3925,
+        13351946,
+        54428479465
+      ],
+      "match": true,
+      "source": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261202&response=html&type=ALLBUT0999"
+    }
+  ],
+  "independentComparisonRows": 4,
+  "newMarketData": {
+    "daily": 0,
+    "complete1mDays": 0,
+    "derived5mDays": 0
+  },
+  "minuteCumulative": {
+    "previousConfirmed": 0,
+    "phoneNotInspected": true
+  },
+  "blockers": {
+    "fugleKeyEnvironmentPresent": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "query2.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ]
+  },
+  "nextSources": [
+    "Fugle",
+    "Shioaji",
+    "Fubon",
+    "SnowyOwl"
+  ],
+  "notes": "Official checks use visible search excerpts from TWSE; direct full report fetch failed. No change to market CSV/APK. No fabricated candles."
+}
