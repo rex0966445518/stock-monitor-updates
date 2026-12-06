@@ -1,0 +1,84 @@
+{
+  "round": 101,
+  "localDate": "2026-12-06",
+  "priorRoundRead": 100,
+  "daily": {
+    "blob": "2fc802e6ca9583c1d11970a591b66a594df34940",
+    "rows": 2500,
+    "structuralErrors": 0,
+    "duplicates": 0,
+    "ordering": 0,
+    "validAverage": 2494,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    }
+  },
+  "v03": {
+    "htmlRead": true,
+    "rawOccurrences": 184,
+    "uniqueRows": 92,
+    "structuralErrors": 0,
+    "standaloneCsvFound": false
+  },
+  "minuteCandidate": {
+    "url": "https://github.com/voidful/tw_stocker",
+    "manifest": "https://github.com/voidful/tw_stocker/blob/main/data/manifest.json",
+    "manifestCoreSymbols": 10,
+    "manifestEnd": "2026-04-01",
+    "samples": [
+      {
+        "symbol": "2454",
+        "blob": "98d71cfefeda8bdb4bc5b9adcf0b3ac5c4c51dca",
+        "date": "2024-02-15",
+        "first": "09:00",
+        "last": "09:50",
+        "intervalMinutes": 5,
+        "firstBarVolume": 0
+      },
+      {
+        "symbol": "00631L",
+        "blob": "9d1a1e0fcb052b33ca7492f7da7f5c7598317b61",
+        "date": "2024-02-16",
+        "first": "09:00",
+        "last": "09:50",
+        "intervalMinutes": 5,
+        "firstBarVolume": 0
+      }
+    ],
+    "note": "Manifest intraday classification does not establish 1m. Two actual samples are 5m; remaining files not tested, full sessions not validated, data redistribution rights not established. Do not import or count as derived 5m."
+  },
+  "newMarketData": {
+    "daily": 0,
+    "complete1mDays": 0,
+    "derived5mDays": 0
+  },
+  "minuteCumulative": {
+    "previousConfirmed": 0,
+    "repositoryCompleteMinuteFilesFound": 0,
+    "phoneNotInspected": true
+  },
+  "blockers": {
+    "fugleKeyEnvironmentPresent": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "query2.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ]
+  },
+  "fugleOfficial": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+  "next": "Authorized Fugle; alternative authorized Shioaji or SnowyOwl; search actual 1m rather than intraday labels",
+  "notes": "No changes to market data or APK; no newly independently verified prices."
+}
