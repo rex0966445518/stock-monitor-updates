@@ -433,12 +433,13 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
 
 {
  // An explicit invalid TWSE status is not equivalent to an omitted optional field.
+ const {table,tseMargin}=require('../app/src/main/assets/radar.js');
  const d='20261204',codes=Array.from({length:101},(_,i)=>String(1000+i));
  const f={date:d,fields:['證券代號','外資及陸資買賣超股數'],data:codes.map(c=>[c,'-1000'])};
  const m={date:d,fields:['股票代號','前日餘額','今日餘額','前日餘額','今日餘額'],data:codes.map(c=>[c,'100','98','10','13'])};
  for(const stat of [null,false,0,'',undefined]){
-  assert.throws(()=>table({...f,stat},'foreign','tse',d));
-  assert.throws(()=>tseMargin({...m,stat},d));
+  assert.throws(()=>table({...f,stat},'foreign','tse',d),/報表日期或狀態未驗證/);
+  assert.throws(()=>tseMargin({...m,stat},d),/官方回覆/);
  }
  assert.equal(table(f,'foreign','tse',d)['1000'],-1000);
  assert.equal(table({...f,stat:'OK'},'foreign','tse',d)['1000'],-1000);
