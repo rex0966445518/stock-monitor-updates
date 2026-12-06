@@ -1,0 +1,77 @@
+{
+  "round": 96,
+  "date": "2026-12-06",
+  "priorRoundRead": 95,
+  "daily": {
+    "blobSha": "2fc802e6ca9583c1d11970a591b66a594df34940",
+    "structuralRows": 2500,
+    "perSymbol": 250,
+    "structuralErrors": 0,
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "validAverage": 2494,
+    "newIndependentOfficialPriceChecks": 0,
+    "latestDate": "2026-12-04"
+  },
+  "v03": {
+    "htmlRead": true,
+    "standaloneCSVFound": false,
+    "embeddedRows": 92,
+    "matchedOHLC": 92,
+    "exactVolumeMatches": 42,
+    "missing": 0
+  },
+  "calendar": {
+    "nineStocksIdentical250Dates": true,
+    "ETF00631L": {
+      "missingRelativeTo2454": [
+        "2026-03-25",
+        "2026-03-26",
+        "2026-03-27",
+        "2026-03-30"
+      ],
+      "earlierDates": [
+        "2025-11-18",
+        "2025-11-19",
+        "2025-11-20",
+        "2025-11-21"
+      ]
+    }
+  },
+  "newMarketData": {
+    "daily": 0,
+    "completeOneMinuteDays": 0,
+    "derivedFiveMinuteDays": 0
+  },
+  "minuteCumulative": {
+    "previousConfirmed": 0,
+    "phoneNotInspected": true
+  },
+  "blockers": {
+    "fugleKeyEnvironmentPresent": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "raw.githubusercontent.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com"
+    ],
+    "yahooPublicEndpointUnavailable": true,
+    "twseIndividualReportUnavailable": true
+  },
+  "newBackup": {
+    "name": "Fubon Market Data",
+    "docs": "https://www.fbs.com.tw/TradeAPI/docs/market-data/http-api/historical/candles/",
+    "supportsOneMinuteDocumented": true,
+    "authorizationAndFreeEligibilityUnverified": true,
+    "downloadedRows": 0
+  },
+  "v03StaticTimeIsolation": {
+    "knownSliceBeforeSettlement": true,
+    "earlierDailyDatesOnly": true,
+    "partialFiveMinuteBarDisplayed": true,
+    "notRuntimeTested": true
+  },
+  "decision": "No new market data; keep official CSV unchanged; no APK update. Continue authorized sources; do not treat documentation as actual data."
+}
