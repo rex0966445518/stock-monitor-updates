@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - name: Check authorized Fugle and public Yahoo endpoints
+      - name: Check authorized Fugle only
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
         run: python3 stock-training-android/tools/minute_source_probe.py

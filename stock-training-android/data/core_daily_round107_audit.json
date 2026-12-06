@@ -1,0 +1,69 @@
+{
+  "round": 107,
+  "priorRoundRead": 106,
+  "priorCommit": "ecb3dcb4a38e23b1711840cc0b1ff8b5002caffe",
+  "v03": {
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "reacquired": true,
+    "unchangedFromPreviouslyVerified": true,
+    "standaloneCsvFound": false
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "duplicates": 0,
+    "ordering": 0,
+    "structuralErrors": 0,
+    "missingTurnover": 0,
+    "strictAverage": 2494,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    }
+  },
+  "local": {
+    "keyConfigured": false,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "ml-fugle-api.tssco.com.tw"
+    ]
+  },
+  "yahoo": {
+    "priorCandidates": 5,
+    "priorRawBars": 13036,
+    "certified": 0,
+    "decision": "No further automated access without express prior permission; no redistribution. Prior candidates quarantined, no raw bars recovered in this round.",
+    "terms": "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
+    "redistribution": "https://help.yahoo.com/kb/account/SLN2310.html"
+  },
+  "fugle": {
+    "documentation": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "rateLimit": "60/min per published plan",
+    "timestamp": "bar start, close auction 13:30 separately",
+    "volume": "regular lots times 1000; daily volume includes other sessions; exact equality not expected",
+    "scope": "Actual historical permissions untested until authorized key is available."
+  },
+  "changes": [
+    "Remove Yahoo automated fallback from cloud probe; preserve authorized Fugle probe and aggregate-only logs."
+  ],
+  "newMarketData": {
+    "certifiedDaily": 0,
+    "certifiedComplete1mDays": 0,
+    "derived5mDays": 0
+  },
+  "cumulative": {
+    "verifiedDailyStructure": 2500,
+    "complete1mDays": 0,
+    "usableQuestions": 0,
+    "phoneNotInspected": true
+  }
+}

@@ -1,4 +1,4 @@
-"""One-run source probe; no credentials, raw licensed data or response bodies in logs."""
+"""Authorized Fugle source probe; no credentials, raw licensed data or response bodies in logs. No unauthorized Yahoo fallback."""
 import csv, datetime as dt, json, math, os, socket, time, urllib.request, urllib.parse, urllib.error
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -43,28 +43,6 @@ def fugle(sym,date,tf,key):
         r["strict_candidate"]=set(times)==EXPECTED and r["ordered_unique"] and match
     except Exception: r["structure_error"]=True
     return r
-def yahoo(sym):
-    url="https://query1.finance.yahoo.com/v8/finance/chart/"+sym+".TW?interval=1m&range=5d&includePrePost=false"
-    status,obj=get(url,{"Accept":"application/json","User-Agent":"stock-training-data-check/1.0"})
-    r={"source":"Yahoo","symbol":sym,"url":url,"status":status,"strict_candidate":False}
-    try:
-        a=obj["chart"]["result"][0]; stamps=a["timestamp"];q=a["indicators"]["quote"][0];groups={}
-        for i,t in enumerate(stamps):
-            v=[q[k][i] for k in ("open","high","low","close","volume")]
-            if all(map(number,v)):
-                d=dt.datetime.fromtimestamp(t,TZ);groups.setdefault(d.date().isoformat(),[]).append((d.hour*60+d.minute,*v))
-        r["days"]={}
-        for date,rows in groups.items():
-            times=[x[0] for x in rows];ts=set(times);valid=all(0<x[3]<=min(x[1],x[4])<=max(x[1],x[4])<=x[2] and x[5]>=0 and int(x[5])==x[5] for x in rows)
-            d=DAILY.get((sym,date));vsum=sum(x[5] for x in rows)
-            chk={"rows":len(rows),"first_minute":min(times),"last_minute":max(times),"missing_minutes":sorted(EXPECTED-ts),"extra_minutes":sorted(ts-EXPECTED),"ordered_unique":times==sorted(ts),"ohlcv_structure":valid,"has_1330":810 in ts,"matches_official_daily":None}
-            if d:
-                chk["matches_official_daily"]={"open":abs(rows[0][1]-float(d["open"]))<=.011,"close":abs(rows[-1][4]-float(d["close"]))<=.011,"high_within":max(x[2] for x in rows)<=float(d["high"])+.011,"low_within":min(x[3] for x in rows)>=float(d["low"])-.011,"volume_as_shares_within":vsum<=int(d["volume"]),"positive_volume":vsum>0}
-            chk["structurally_complete_candidate"]=ts==EXPECTED and chk["ordered_unique"] and valid and chk["matches_official_daily"] is not None and all(chk["matches_official_daily"].values())
-            r["days"][date]=chk
-        r["not_certified"]="provider session/volume/closing auction and redistribution not established"
-    except Exception: pass
-    return r
 def main():
     key=os.getenv("FUGLE_API_KEY")
     out={"checked_at":dt.datetime.now(TZ).isoformat(),"fugle_key_configured":bool(key),"requests":[],"raw_data_published":False,"note":"Candidate only; no market data published to public repository. No credential content or raw responses recorded."}
@@ -72,11 +50,9 @@ def main():
         for sym,date,tf in [(s,DATE,"1") for s in SYMS]+[("2454",DATE,"5"),("2454",DATE,"D"),("2454",OLD,"1")]:
             r=fugle(sym,date,tf,key);out["requests"].append(r);time.sleep(1.4)
             if r["status"] in (401,403,429): break
-    if not any(r.get("strict_candidate") for r in out["requests"]):
-        for s in SYMS:
-            r=yahoo(s);out["requests"].append(r)
-            if r["status"] in (401,403,429): break
-            time.sleep(1.5)
+    out["yahoo_status"]="disabled: express prior permission not established; no automated Yahoo request"
+    if not key: out["fugle_status"]="skipped: authorized key not configured"
+    out["certified_complete_days"]=0
     print(json.dumps(out,ensure_ascii=False,indent=2))
     Path("minute-source-probe.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
 if __name__=="__main__": main()
