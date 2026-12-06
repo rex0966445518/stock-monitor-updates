@@ -96,6 +96,15 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.throws(()=>latestOfficialDate([{...row,TradeVolume:'--'}],today));
  assert.throws(()=>latestOfficialDate([{...row,Transaction:'0'}],today));
  console.log('9 independent official latest-session reference assertions passed (synthetic)');
+ assert.throws(()=>latestOfficialDate([row],'20261232'));
+ assert.throws(()=>latestOfficialDate([{...row,TradeVolume:'1.5'}],today));
+ assert.throws(()=>latestOfficialDate([{...row,Transaction:'2.5'}],today));
+ assert.throws(()=>latestOfficialDate([{...row,TradeVolume:'9007199254740992'}],today));
+ assert.throws(()=>latestOfficialDate([{...row,Transaction:'9007199254740992'}],today));
+ assert.throws(()=>latestOfficialDate([row,{...row,Date:'20261201',Transaction:'4524686'}],today));
+ assert.throws(()=>latestOfficialDate([row,{...row,TAIEX:'41541.04'}],today));
+ assert.equal(latestOfficialDate([row,{...row,Date:'20261201',TradeVolume:'12,604,360,605'}],today),'20261201');
+ console.log('8 independent market-reference integer/date/duplicate regression assertions passed (synthetic)');
 }
 
 

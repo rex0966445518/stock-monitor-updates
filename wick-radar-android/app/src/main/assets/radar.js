@@ -66,16 +66,18 @@ function reconcileTse(j,d,master,previousCount){
 // stock feeds is not evidence that either represents the latest published day.
 const dailyReferenceUrl='https://openapi.twse.com.tw/v1/exchangeReport/FMTQIK';
 function latestOfficialDate(raw,today){
- if(!Array.isArray(raw)||!raw.length||!/^20\d{6}$/.test(today))throw Error('官方市場成交日期未驗證');
- const dates=raw.map(x=>{
-  const d=date(x?.Date),iso=d&&d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6);
-  const ms=iso?Date.parse(iso+'T00:00:00Z'):NaN;
-  if(!d||!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==iso||d>today||
-     !['TradeVolume','Transaction','TAIEX'].every(k=>{const v=n(x[k]);return Number.isFinite(v)&&v>0}))
+ if(!Array.isArray(raw)||!raw.length||date(today)!==today)throw Error('官方市場成交日期未驗證');
+ const seen=new Map();
+ for(const x of raw){
+  const d=date(x?.Date),v=n(x?.TradeVolume),t=n(x?.Transaction),index=n(x?.TAIEX);
+  // Market turnover and number of transactions are positive integer counts.
+  if(!d||d>today||!Number.isSafeInteger(v)||v<=0||!Number.isSafeInteger(t)||t<=0||!Number.isFinite(index)||index<=0)
    throw Error('官方市場成交日期或欄位未驗證');
-  return d;
- });
- return dates.sort().at(-1);
+  const key=JSON.stringify([v,t,index]);
+  if(seen.has(d)&&seen.get(d)!==key)throw Error('官方市場成交資料衝突');
+  seen.set(d,key);
+ }
+ return [...seen.keys()].sort().at(-1);
 }
 // Confirm a lagging OpenAPI reference using the independent official monthly
 // market turnover report, not a stock quote's date or the requested URL alone.
