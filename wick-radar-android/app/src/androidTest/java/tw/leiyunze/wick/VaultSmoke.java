@@ -52,6 +52,13 @@ public final class VaultSmoke extends Instrumentation {
    try{AppUpdater.validateManifest(missing);}catch(java.io.IOException expected){rejected=true;}
    check(rejected,"missing update manifest integer rejected: "+field);
   }
+  // Test wire-format numbers too; JSONObject.put alone does not exercise parsing.
+  for(String raw:new String[]{"221.0","2.21e2","9223372036854775808","\"221\""}){
+   org.json.JSONObject fixture=new org.json.JSONObject("{\"package\":\""+UpdatePolicy.PACKAGE+"\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"versionCode\":"+raw+",\"size\":56311}");
+   boolean rejected=false;
+   try{AppUpdater.validateManifest(fixture);}catch(java.io.IOException expected){rejected=true;}
+   check(rejected,"malformed wire version rejected");
+  }
   for(String field:new String[]{"package","sha256"}){
    org.json.JSONObject fixture=new org.json.JSONObject(valid.toString()).put(field,123);
    boolean rejected=false;
@@ -248,6 +255,7 @@ public final class VaultSmoke extends Instrumentation {
  }
  @Override public void onStart(){
   Bundle out=new Bundle();String phase=args.getString("phase","");
+  String stage="keystore";
   try{
    Context c=getTargetContext();
    SharedPreferences p=c.getSharedPreferences(PREF,Context.MODE_PRIVATE);
@@ -269,14 +277,26 @@ public final class VaultSmoke extends Instrumentation {
     KeyVault.clear(c);check(KeyVault.load(c).isEmpty()&&p.getAll().isEmpty(),"clear persisted key");
    }else if("empty".equals(phase)){
     check(KeyVault.load(c).isEmpty()&&p.getAll().isEmpty(),"clear survives separate process");
-    checkQuoteJson();
-    checkUpdateManifest();
-    checkSnapshotBaseline();
-    checkRadarStop();
-    checkArchiveBridge();
+    stage="quote-json";checkQuoteJson();
+    stage="update-manifest";checkUpdateManifest();
+    stage="snapshot-baseline";checkSnapshotBaseline();
+    stage="radar-stop";checkRadarStop();
+    stage="archive-bridge";checkArchiveBridge();
    }else throw new IllegalArgumentException("unknown phase");
    out.putString("stream","WICK_VAULT_PASS:"+phase+"\n"+("empty".equals(phase)?"WICK_RADAR_STATE_PASS:isolated-stop-late-publish\nWICK_ARCHIVE_BRIDGE_PASS:public-https-webview\nWICK_NOTIFICATION_PASS:os-denied-service-start\n":""));
    finish(Activity.RESULT_OK,out);
-  }catch(Throwable e){out.putString("stream","WICK_VAULT_FAIL:"+phase+":"+e.getClass().getSimpleName()+"\n");finish(Activity.RESULT_CANCELED,out);}
+  }catch(Throwable e){
+   // Only fixed stage labels and source locations; never log exception messages,
+   // preferences, request URLs, credentials or any live payload.
+   StringBuilder detail=new StringBuilder("WICK_VAULT_FAIL:").append(phase).append(":").append(e.getClass().getSimpleName()).append("\nWICK_FAILURE_STAGE:").append(stage).append("\n");
+   for(Throwable failure=e;failure!=null;failure=failure.getCause()){
+    for(StackTraceElement frame:failure.getStackTrace()){
+     if(VaultSmoke.class.getName().equals(frame.getClassName())){
+      detail.append("WICK_FAILURE_LOCATION:").append(frame.getMethodName()).append(":").append(frame.getLineNumber()).append("\n");break;
+     }
+    }
+   }
+   out.putString("stream",detail.toString());finish(Activity.RESULT_CANCELED,out);
+  }
  }
 }
