@@ -66,7 +66,10 @@ for(const m of ['tse','otc']){
    const accepted=rows.filter(x=>Number.isFinite(maps[i][x.code]));
    console.log(m,'foreign session diagnostics',ds[i],JSON.stringify({accepted:accepted.length,absent:absent.length,presentButNotAccepted:rejected.length,absentSample:absent.slice(0,12).map(x=>x.code),rejectedSample:rejected.slice(0,12).map(x=>x.code)}));
   }
-  assert(covered>rows.length*.8,'foreign coverage must exceed 80%; actual '+covered+'/'+rows.length+' ('+(100*covered/rows.length).toFixed(4)+'%)');return maps;
+  // Keep parsed evidence available for partial intersection diagnostics, but
+  // record the coverage failure independently and never relax the release gate.
+  check(m+' foreign coverage '+ds.join('/'),()=>assert(covered>rows.length*.8,'foreign coverage must exceed 80%; actual '+covered+'/'+rows.length+' ('+(100*covered/rows.length).toFixed(4)+'%)'));
+  return maps;
  });
  const mm=check(m+' credit '+d,()=>{
   const raw=get(m+'_margin');
@@ -74,12 +77,16 @@ for(const m of ['tse','otc']){
   for(const x of rows)if(map[x.code])Object.assign(x,map[x.code]);
   const credit=rows.filter(x=>x.margin!==undefined).length;
   console.log(m,d,'credit coverage',credit+'/'+rows.length);
-  assert(credit>rows.length*.7,'credit coverage below 70%');return map;
+  check(m+' credit coverage '+d,()=>assert(credit>rows.length*.7,'credit coverage below 70%'));return map;
  });
  if(f&&mm){
-  const hit=rows.filter(x=>qualify(x,{red:true,green:true,ratio:.5,multiple:2,volume:true,lots:1000,foreign:true,margin:true,short:true})==='yes');
-  console.log(m,'intersection',hit.length,JSON.stringify(hit.map(x=>({code:x.code,foreign:x.foreign,margin:x.margin,short:x.short}))));
- }else console.log(m,'intersection NOT VERIFIED (missing required same-date data)');
+  const options={red:true,green:true,ratio:.5,multiple:2,volume:true,lots:1000,foreign:true,margin:true,short:true};
+  const counts={yes:0,no:0,missing:0};const hit=[];
+  for(const x of rows){const verdict=qualify(x,options);assert(Object.hasOwn(counts,verdict),'unexpected filter result');counts[verdict]++;if(verdict==='yes')hit.push(x)}
+  assert.equal(counts.yes+counts.no+counts.missing,rows.length);
+  const gateOK=rows.filter(x=>x.foreign).length>rows.length*.8&&rows.filter(x=>x.margin!==undefined).length>rows.length*.7;
+  console.log(m,'intersection diagnostics',JSON.stringify({date:d,coverageGatePassed:gateOK,universe:rows.length,counts,verifiedMatches:hit.map(x=>({code:x.code,foreign:x.foreign,margin:x.margin,short:x.short})),note:'verified matches only; missing candidates are not classified as matches; coverage failure remains blocking'}));
+ }else console.log(m,'intersection NOT VERIFIED (required same-date feed could not be parsed)');
 }
 let now=Date.parse('2026-12-01T01:30:10Z'),t=(now-3000)*1000;
 let q={symbol:'2330',type:'EQUITY',market:'TSE',date:'2026-12-01',lastTrade:{price:600,time:t},total:{tradeVolume:100,time:t},lastUpdated:t};
