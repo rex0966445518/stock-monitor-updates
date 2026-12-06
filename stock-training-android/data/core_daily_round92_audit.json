@@ -1,0 +1,220 @@
+{
+  "round": 92,
+  "date": "2026-12-06",
+  "priorRound": 91,
+  "daily": {
+    "blobSha": "2fc802e6ca9583c1d11970a591b66a594df34940",
+    "structuralRows": 2500,
+    "strictAverage": 2494,
+    "counts": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "independentCrosscheckThisRound": 0
+  },
+  "alternateArchive": {
+    "repo": "voidful/tw_stocker",
+    "rows": [
+      {
+        "symbol": "2454",
+        "sha": "98d71cfefeda8bdb4bc5b9adcf0b3ac5c4c51dca",
+        "rows": 47321,
+        "first": "2024-02-15 09:00:00+08:00",
+        "last": "2026-04-01 05:20:00+00:00",
+        "targetDateOverlap": 83,
+        "duplicateTimestampRows": 19988,
+        "conflictingDuplicateRows": 369,
+        "outsideRegularSessionRows": 0,
+        "backwardTimestampSteps": 19,
+        "adjacentOneMinuteSteps": 0,
+        "zeroVolumeRows": 811,
+        "ohlcErrors": 0,
+        "url": "https://github.com/voidful/tw_stocker/blob/main/data/2454.csv"
+      },
+      {
+        "symbol": "3661",
+        "sha": "462389e9de73dc2e9d9adae89959b780942a8927",
+        "rows": 46499,
+        "first": "2024-02-15 09:00:00+08:00",
+        "last": "2026-04-01 05:20:00+00:00",
+        "targetDateOverlap": 83,
+        "duplicateTimestampRows": 19544,
+        "conflictingDuplicateRows": 337,
+        "outsideRegularSessionRows": 0,
+        "backwardTimestampSteps": 19,
+        "adjacentOneMinuteSteps": 0,
+        "zeroVolumeRows": 798,
+        "ohlcErrors": 0,
+        "url": "https://github.com/voidful/tw_stocker/blob/main/data/3661.csv"
+      },
+      {
+        "symbol": "3711",
+        "sha": "cc7a27a1bbb6522bb1664b6d9a111180401187a1",
+        "rows": 47333,
+        "first": "2024-02-15 09:00:00+08:00",
+        "last": "2026-04-01 05:20:00+00:00",
+        "targetDateOverlap": 83,
+        "duplicateTimestampRows": 19997,
+        "conflictingDuplicateRows": 348,
+        "outsideRegularSessionRows": 0,
+        "backwardTimestampSteps": 19,
+        "adjacentOneMinuteSteps": 0,
+        "zeroVolumeRows": 807,
+        "ohlcErrors": 0,
+        "url": "https://github.com/voidful/tw_stocker/blob/main/data/3711.csv"
+      },
+      {
+        "symbol": "2408",
+        "sha": "4ece0dbe1463a0629054b4e8d3b8e5fff6185027",
+        "rows": 46950,
+        "first": "2024-02-15 09:00:00+08:00",
+        "last": "2026-04-01 05:20:00+00:00",
+        "targetDateOverlap": 83,
+        "duplicateTimestampRows": 20000,
+        "conflictingDuplicateRows": 416,
+        "outsideRegularSessionRows": 0,
+        "backwardTimestampSteps": 19,
+        "adjacentOneMinuteSteps": 0,
+        "zeroVolumeRows": 825,
+        "ohlcErrors": 0,
+        "url": "https://github.com/voidful/tw_stocker/blob/main/data/2408.csv"
+      },
+      {
+        "symbol": "2449",
+        "sha": "0a1aaf9f70ce20e7e4d1270f635fefa9498ecaac",
+        "rows": 47204,
+        "first": "2024-02-15 09:00:00+08:00",
+        "last": "2026-04-01 05:20:00+00:00",
+        "targetDateOverlap": 83,
+        "duplicateTimestampRows": 19952,
+        "conflictingDuplicateRows": 376,
+        "outsideRegularSessionRows": 0,
+        "backwardTimestampSteps": 19,
+        "adjacentOneMinuteSteps": 0,
+        "zeroVolumeRows": 799,
+        "ohlcErrors": 0,
+        "url": "https://github.com/voidful/tw_stocker/blob/main/data/2449.csv"
+      },
+      {
+        "symbol": "2327",
+        "sha": "686186e4fd83f095d042b363f99e07ea8767ed92",
+        "rows": 46780,
+        "first": "2024-02-15 09:00:00+08:00",
+        "last": "2026-04-01 05:20:00+00:00",
+        "targetDateOverlap": 83,
+        "duplicateTimestampRows": 19904,
+        "conflictingDuplicateRows": 374,
+        "outsideRegularSessionRows": 0,
+        "backwardTimestampSteps": 19,
+        "adjacentOneMinuteSteps": 0,
+        "zeroVolumeRows": 798,
+        "ohlcErrors": 0,
+        "url": "https://github.com/voidful/tw_stocker/blob/main/data/2327.csv"
+      },
+      {
+        "symbol": "6770",
+        "sha": "79349bc8453c8c41dd1c8c666cd9fa332cc67751",
+        "rows": 45637,
+        "first": "2024-03-18 01:00:00+00:00",
+        "last": "2026-04-01 05:20:00+00:00",
+        "targetDateOverlap": 83,
+        "duplicateTimestampRows": 19422,
+        "conflictingDuplicateRows": 368,
+        "outsideRegularSessionRows": 0,
+        "backwardTimestampSteps": 9,
+        "adjacentOneMinuteSteps": 0,
+        "zeroVolumeRows": 775,
+        "ohlcErrors": 0,
+        "url": "https://github.com/voidful/tw_stocker/blob/main/data/6770.csv"
+      },
+      {
+        "symbol": "00631L",
+        "sha": "9d1a1e0fcb052b33ca7492f7da7f5c7598317b61",
+        "rows": 46375,
+        "first": "2024-02-16 09:00:00+08:00",
+        "last": "2026-04-01 05:20:00+00:00",
+        "targetDateOverlap": 83,
+        "duplicateTimestampRows": 19572,
+        "conflictingDuplicateRows": 470,
+        "outsideRegularSessionRows": 0,
+        "backwardTimestampSteps": 12,
+        "adjacentOneMinuteSteps": 0,
+        "zeroVolumeRows": 826,
+        "ohlcErrors": 0,
+        "url": "https://github.com/voidful/tw_stocker/blob/main/data/00631L.csv"
+      },
+      {
+        "symbol": "2886",
+        "sha": "e4aa17274480c644fd959f8edc523af18257ea90",
+        "rows": 47351,
+        "first": "2024-02-15 09:00:00+08:00",
+        "last": "2026-04-01 05:20:00+00:00",
+        "targetDateOverlap": 83,
+        "duplicateTimestampRows": 20005,
+        "conflictingDuplicateRows": 393,
+        "outsideRegularSessionRows": 0,
+        "backwardTimestampSteps": 19,
+        "adjacentOneMinuteSteps": 0,
+        "zeroVolumeRows": 812,
+        "ohlcErrors": 0,
+        "url": "https://github.com/voidful/tw_stocker/blob/main/data/2886.csv"
+      },
+      {
+        "symbol": "2880",
+        "sha": "63b230d27bd90b7348fd9fbbf1216561dee4d896",
+        "rows": 47303,
+        "first": "2024-02-15 09:00:00+08:00",
+        "last": "2026-04-01 05:20:00+00:00",
+        "targetDateOverlap": 83,
+        "duplicateTimestampRows": 19976,
+        "conflictingDuplicateRows": 396,
+        "outsideRegularSessionRows": 0,
+        "backwardTimestampSteps": 19,
+        "adjacentOneMinuteSteps": 0,
+        "zeroVolumeRows": 798,
+        "ohlcErrors": 0,
+        "url": "https://github.com/voidful/tw_stocker/blob/main/data/2880.csv"
+      }
+    ],
+    "decision": "Quarantine: five-minute archive, not one-minute data; duplicate normalized timestamps and/or session/volume anomalies; no redistribution permission confirmed. No imported rows."
+  },
+  "newMarketData": {
+    "daily": 0,
+    "completeOneMinuteDays": 0,
+    "derivedFiveMinuteDays": 0
+  },
+  "minuteCumulative": {
+    "confirmedInProjectDataDirectory": 0,
+    "phoneStorageNotInspected": true
+  },
+  "v03": {
+    "htmlLocatedInLibrary": true,
+    "originalCSVNotFound": true
+  },
+  "blockers": {
+    "fugleKeyEnvironmentPresent": false,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "api.finmindtrade.com",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "www.goodinfo.tw"
+    ],
+    "authorizedRequests": 0
+  },
+  "docs": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "finlab": "https://studio.finlab.finance/docs/details/intraday",
+    "snowyowl": "https://snowyowlstrategy.github.io/data-tw-intraday/"
+  },
+  "changes": "Audit only. No market data or APK changes."
+}
