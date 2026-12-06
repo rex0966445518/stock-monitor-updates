@@ -152,12 +152,22 @@ public class RadarService extends Service {
     integer(row,"baselineUs")==baseline.trade&&integer(row,"baselineTotalUs")==baseline.totalTime&&integer(row,"baselineUpdatedUs")==baseline.updated;
   }catch(JSONException e){return false;}
  }
- // Only an alert that reaches the delivery path consumes its cooldown.
+ // Only a successful submission to at least one output consumes cooldown.
  // The monotonic clock is independent of wall-clock adjustments.
  static boolean claimAlert(Map<String,Long> times,String id,long elapsed,boolean eligible){
+  return claimAlert(times,id,elapsed,eligible,()->true,()->false);
+ }
+ static boolean attemptOutput(java.util.function.BooleanSupplier output){
+  try{return output.getAsBoolean();}catch(RuntimeException ignored){return false;}
+ }
+ static boolean claimAlert(Map<String,Long> times,String id,long elapsed,boolean eligible,
+                           java.util.function.BooleanSupplier voice,java.util.function.BooleanSupplier vibration){
   if(!eligible||elapsed<0)return false;
   Long last=times.get(id);
   if(last!=null&&(elapsed<last||elapsed-last<300000L))return false;
+  // Attempt both independently: a failing TTS engine must not suppress vibration.
+  boolean spoke=attemptOutput(voice), vibrated=attemptOutput(vibration);
+  if(!spoke&&!vibrated)return false;
   times.put(id,elapsed);return true;
  }
  void speak(String id,String name,String day,long trade,long total,long updated,WeakSignals.Sample baseline){
@@ -166,12 +176,11 @@ public class RadarService extends Service {
  synchronized void deliverAlert(String id,String name,String day,long trade,long total,long updated,WeakSignals.Sample baseline){
   long now=System.currentTimeMillis();
   if(!requireNotification()||!alertStillCurrent(id,day,trade,total,updated,baseline,now))return;
-  boolean voice=voiceReady&&tts!=null;
-  Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);
-  boolean vibration=v!=null&&v.hasVibrator();
-  if(!claimAlert(alertTimes,id,SystemClock.elapsedRealtime(),voice||vibration))return;
-  if(voice)tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,Long.toString(now));
-  if(vibration)v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));
+  claimAlert(alertTimes,id,SystemClock.elapsedRealtime(),true,
+   ()->voiceReady&&tts!=null&&tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,id+"-"+now)==TextToSpeech.SUCCESS,
+   ()->{Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);
+    if(v==null||!v.hasVibrator())return false;
+    v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));return true;});
  }
  void round(){
   if(!requireNotification())return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
