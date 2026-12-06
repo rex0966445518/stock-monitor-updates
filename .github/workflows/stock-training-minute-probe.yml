@@ -1,0 +1,26 @@
+name: Stock training minute source probe
+on:
+  push:
+    branches: [stock-training-android-v06]
+    paths:
+      - 'stock-training-android/tools/minute_source_probe.py'
+      - '.github/workflows/stock-training-minute-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check authorized Fugle and public Yahoo endpoints
+        env:
+          FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
+        run: python3 stock-training-android/tools/minute_source_probe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minute-source-probe
+          path: minute-source-probe.json
+          if-no-files-found: error
+          retention-days: 7
