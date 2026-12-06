@@ -1,0 +1,115 @@
+{
+  "round": 95,
+  "date": "2026-12-06",
+  "priorRoundRead": 94,
+  "daily": {
+    "blobSha": "2fc802e6ca9583c1d11970a591b66a594df34940",
+    "structuralRows": 2500,
+    "perSymbol": 250,
+    "structuralErrors": 0,
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "newIndependentOfficialPriceChecks": 0
+  },
+  "v03": {
+    "htmlRead": true,
+    "standaloneCSVFound": false,
+    "uniqueEmbeddedSeedRows": 92,
+    "allSeedKeysFoundInCurrentCSV": true,
+    "priceOHLCMatches": 92,
+    "exactVolumeMatches": 42,
+    "roundedVolumeDifferences": 50,
+    "maxAbsoluteShareDifference": 457,
+    "allAbsoluteDifferencesBelow1000": true,
+    "conflictingDuplicateSeedRecords": 0,
+    "comparisonType": "Cross-version consistency; not independent exchange verification",
+    "perSymbol": {
+      "2327": [
+        8,
+        0,
+        444
+      ],
+      "2408": [
+        21,
+        21,
+        0
+      ],
+      "2449": [
+        6,
+        0,
+        437
+      ],
+      "2454": [
+        21,
+        21,
+        0
+      ],
+      "2880": [
+        8,
+        0,
+        455
+      ],
+      "2886": [
+        7,
+        0,
+        457
+      ],
+      "3661": [
+        7,
+        0,
+        415
+      ],
+      "3711": [
+        7,
+        0,
+        365
+      ],
+      "6770": [
+        4,
+        0,
+        415
+      ],
+      "00631L": [
+        3,
+        0,
+        439
+      ]
+    },
+    "perSymbolColumns": [
+      "matchedRows",
+      "exactVolumeMatches",
+      "maxAbsoluteShareDifference"
+    ]
+  },
+  "newMarketData": {
+    "daily": 0,
+    "completeOneMinuteDays": 0,
+    "derivedFiveMinuteDays": 0
+  },
+  "minuteCumulative": {
+    "previousConfirmed": 0,
+    "phoneNotInspected": true
+  },
+  "blockers": {
+    "fugleKeyEnvironmentPresent": false,
+    "shioajiKeyEnvironmentPresent": false,
+    "shioajiSecretEnvironmentPresent": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "api.github.com",
+      "www.snowyowl.com.tw"
+    ]
+  },
+  "sourceDocs": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "rateLimit": "https://developer.fugle.tw/docs/pricing/",
+    "finmind": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+    "finmindKBarTier": "Sponsor",
+    "snowyowl": "https://snowyowlstrategy.github.io/data-tw-intraday/"
+  },
+  "decision": "Use exact-share archive for daily background rather than rounded V0.3 seeds; retain raw values. No new quotes or APK changes. Continue seeking authorized 1-minute data."
+}
