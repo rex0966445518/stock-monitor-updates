@@ -22,8 +22,11 @@
   },
   "v03": {
     "htmlRead": true,
-    "seedRowsParsed": 184,
-    "matchedPrices": 184,
+    "rawOccurrences": 184,
+    "uniqueSymbolDateRows": 92,
+    "duplicateOccurrences": 92,
+    "duplicateConflicts": 0,
+    "matchedUniquePrices": 92,
     "standaloneCSVFound": false
   },
   "officialChecks": [
