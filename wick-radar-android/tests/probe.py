@@ -39,7 +39,7 @@ def date_gate(target,a,b,today):
  # for the independent market-wide reference or silently accept a stale one.
  print('Observed official dates: FMTQIK='+target+' TWSE='+a+' TPEx='+b+' Taipei='+today,flush=True)
  if target>today or max(a,b)>target:raise ValueError('Market reference and stock feed dates disagree; no latest-session acceptance')
-def dated_market_reference(report,observed,today):
+def validated_market_sessions(report,observed,today):
  if fmt(observed)!=observed or fmt(today)!=today or observed>today or not isinstance(report,dict) or report.get('stat')!='OK' or fmt(report.get('date'))[:6]!=observed[:6]:raise ValueError('Invalid dated market report')
  fields=report.get('fields');rows=report.get('data')
  keys=['日期','成交股數','成交金額','成交筆數','發行量加權股價指數']
@@ -59,8 +59,18 @@ def dated_market_reference(report,observed,today):
   if d[:6]!=observed[:6] or d>today or any(v!=v.to_integral_value() or v>9007199254740991 for v in vals[:3]) or vals[3]>Decimal('1.7976931348623157e308'):raise ValueError('Invalid dated market date or units')
   if d in seen and seen[d]!=vals:raise ValueError('Conflicting dated market duplicate')
   seen[d]=vals
- if observed not in seen:raise ValueError('Dated market report does not confirm '+observed)
- return max(seen)
+ return sorted(seen,reverse=True)
+def dated_market_reference(report,observed,today):
+ dates=validated_market_sessions(report,observed,today)
+ if observed not in dates:raise ValueError('Dated market report does not confirm '+observed)
+ return dates[0]
+def trading_calendar(report,d,previous=None):
+ current=validated_market_sessions(report,d,d)
+ if current[0]!=d:raise ValueError('Trading calendar does not confirm '+d)
+ if len(current)>=3:return current[:3]
+ if previous is None:return current
+ prev=(datetime.strptime(d,'%Y%m%d').replace(day=1)-timedelta(days=1)).strftime('%Y%m%d')
+ return (current+validated_market_sessions(previous,prev,d))[:3]
 def sessions(rows,d):
  return sorted({fmt(r[0]) for r in rows if fmt(r[0])<=d},reverse=True)[:3]
 def retryable(e):
@@ -137,7 +147,15 @@ def main():
    try:dated_market_reference(bad,'20261202','20261202')
    except ValueError:pass
    else:raise AssertionError('accepted unconfirmed dated market reference')
+  prior={**fixture,'date':'20261101','data':[['115/11/26','1,000','2,000','10','40,000.00','1'],['115/11/27','1,000','2,000','10','40,000.00','1'],['115/11/30','2,000','4,000','20','40,001.00','1']]}
+  assert trading_calendar(fixture,'20261202')==['20261202','20261201']
+  assert trading_calendar(fixture,'20261202',prior)==['20261202','20261201','20261130']
+  for report,previous in (({**fixture,'stat':'error'},prior),({**fixture,'date':'20261101'},prior),({**fixture,'data':fixture['data'][:1]},prior),({**fixture,'data':fixture['data']+[['115/12/03','2,000','4,000','20','40,001.00','1']]},prior),(fixture,{**prior,'stat':'error'}),(fixture,{**prior,'date':'20261001'}),(fixture,{**prior,'data':prior['data']+[['115/11/30','3,000','4,000','20','40,001.00','1']]})):
+   try:trading_calendar(report,'20261202',previous)
+   except (ValueError,TypeError):pass
+   else:raise AssertionError('accepted unverified trading calendar')
   print('9 original + 18 strict date + 9 dated market report assertions passed (synthetic)')
+  print('9 independent trading calendar assertions passed (synthetic)')
   return
  if '--holdings' in sys.argv:required(holdings);return
  if '--chips' not in sys.argv and '--optional' not in sys.argv:
@@ -169,12 +187,14 @@ def main():
  d=max(fmt(x['Date']) for x in json.loads((root/'tse_quote.json').read_bytes()))
  base='https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='
  required({'calendar':base+d})
- rows=json.loads((root/'calendar.json').read_bytes())['data']
- dates=sessions(rows,d)
- if len(dates)<3:
-  prev=(datetime.strptime(d,'%Y%m%d').replace(day=1)-timedelta(days=1)).strftime('%Y%m%d')
-  required({'calendar_previous':base+prev})
-  dates=sessions(rows+json.loads((root/'calendar_previous.json').read_bytes())['data'],d)
+ report=json.loads((root/'calendar.json').read_bytes())
+ try:
+  dates=trading_calendar(report,d)
+  if len(dates)<3:
+   prev=(datetime.strptime(d,'%Y%m%d').replace(day=1)-timedelta(days=1)).strftime('%Y%m%d')
+   required({'calendar_previous':base+prev})
+   dates=trading_calendar(report,d,json.loads((root/'calendar_previous.json').read_bytes()))
+ except (ValueError,TypeError) as exc:sys.exit('Trading calendar rejected: '+str(exc))
  if len(dates)!=3 or dates[0]!=d:sys.exit('Three actual trading sessions unavailable')
  sources={'tse_margin':'https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+d,'otc_margin':'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance'}
  for i,day in enumerate(dates):
