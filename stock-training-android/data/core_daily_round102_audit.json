@@ -1,0 +1,91 @@
+{
+  "round": 102,
+  "localDate": "2026-12-06",
+  "priorRoundRead": 101,
+  "daily": {
+    "blob": "2fc802e6ca9583c1d11970a591b66a594df34940",
+    "rows": 2500,
+    "structuralErrors": 0,
+    "duplicates": 0,
+    "ordering": 0,
+    "validAverage": 2494,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    }
+  },
+  "v03": {
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "rawOccurrences": 184,
+    "uniqueRows": 92,
+    "structuralErrors": 0,
+    "standaloneCsvFound": false
+  },
+  "corporateAction": {
+    "symbol": "00631L",
+    "missingRelativeTo2454": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "replacementEarlierDates": [
+      "2025-11-18",
+      "2025-11-19",
+      "2025-11-20",
+      "2025-11-21"
+    ],
+    "officialAnnouncement": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260326&fund=00631L&seq=2&type=all",
+    "splitRatio": 22,
+    "effective": "2026-03-31",
+    "suspensionConfirmed": true,
+    "rawBoundaryRows": [
+      "00631L,2026-03-24,459.15,460.95,435.50,443.15,9701092,4347993907,448.196338,TWSE_MI_INDEX_archive,https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-24.csv,2026-12-03T18:43:35+08:00,archived official OHLCV; exact shares; average derived from turnover",
+      "00631L,2026-03-31,19.67,19.88,19.10,19.26,317428710,6177634875,19.461488,TWSE_MI_INDEX_archive,https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-31.csv,2026-12-03T18:43:35+08:00,archived official OHLCV; exact shares; average derived from turnover"
+    ],
+    "policy": "Keep raw OHLCV. Do not generate candles during suspension. Split-adjust only indicator inputs using events effective by decision time; do not treat raw price gap as trade loss."
+  },
+  "minuteAdmissionIssue": {
+    "sourceBlob": "406e7691208174b3f65505460537a9c1c7d1fb63",
+    "function": "fgConvert",
+    "observation": "g.size>=20 plus endpoint checks may accept days with missing interior minutes, while dynEligible requires 265 continuous minute slots plus close; static analysis only, no live test or APK change",
+    "official": "https://developer.fugle.tw/docs/data/http-api/historical/candles/"
+  },
+  "alternative": {
+    "FinLab": "https://studio.finlab.finance/docs/details/intraday",
+    "freeSample": "2330 on 2026-06-01 only; not core symbols; login required",
+    "actualDownload": false
+  },
+  "newMarketData": {
+    "daily": 0,
+    "complete1mDays": 0,
+    "derived5mDays": 0
+  },
+  "minuteCumulative": {
+    "previousConfirmed": 0,
+    "repositoryCompleteMinuteFilesFound": 0,
+    "phoneNotInspected": true
+  },
+  "blockers": {
+    "fugleKeyEnvironmentPresent": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "api.github.com"
+    ]
+  },
+  "next": "Authorized Fugle then Shioaji/SnowyOwl; enforce strict minute eligibility before counting import; document split boundary.",
+  "notes": "No market CSV or APK modified; no new independently verified OHLCV."
+}
