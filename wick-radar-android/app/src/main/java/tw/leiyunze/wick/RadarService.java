@@ -118,8 +118,13 @@ public class RadarService extends Service {
   finalStatus=reason;ended=true;
   publish(false,reason,new JSONObject());
   main.removeCallbacks(permissionWatch);
-   main.post(()->{runCleanup(()->{if(tts!=null)tts.stop();},()->{Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null)v.cancel();});stopSelf();});
+   main.post(()->{silenceOutputs();stopSelf();});
  }
+ // Both the explicit stop and Android-driven destruction (including API key changes)
+ // must silence existing outputs; the latter can bypass finish entirely.
+ void stopVoiceOutput(){if(tts!=null)tts.stop();}
+ void cancelVibrationOutput(){Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null)v.cancel();}
+ void silenceOutputs(){runCleanup(this::stopVoiceOutput,this::cancelVibrationOutput);}
  // A failing device output must not prevent other cleanup or service stop.
  static void runCleanup(Runnable... actions){
   for(Runnable action:actions)try{action.run();}catch(RuntimeException ignored){}
@@ -233,5 +238,5 @@ public class RadarService extends Service {
   }
   if(!ended)schedule(1);
  }
- @Override public void onDestroy(){synchronized(this){ended=true;publish(false,finalStatus,new JSONObject());}main.removeCallbacks(permissionWatch);key="";runCleanup(()->executor.shutdownNow(),()->{if(wake!=null&&wake.isHeld())wake.release();},()->{if(tts!=null)tts.shutdown();});synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+ @Override public void onDestroy(){synchronized(this){ended=true;publish(false,finalStatus,new JSONObject());}main.removeCallbacksAndMessages(null);key="";voiceReady=false;silenceOutputs();runCleanup(()->executor.shutdownNow(),()->{if(wake!=null&&wake.isHeld())wake.release();},()->{if(tts!=null)tts.shutdown();});synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
 }
