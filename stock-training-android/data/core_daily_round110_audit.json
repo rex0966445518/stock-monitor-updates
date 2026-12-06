@@ -1,0 +1,89 @@
+{
+  "round": 110,
+  "checkedAt": "2026-12-07T06:45:22+08:00",
+  "priorRoundRead": 109,
+  "priorAuditBlob": "567911315191408a81f66db04c1c186702438e98",
+  "branch": "stock-training-android-v06",
+  "v03": {
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "rows": 92,
+    "unique": 92,
+    "structuralErrors": 0,
+    "standaloneCsvFound": false
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "duplicates": 0,
+    "ohlcvStructuralErrors": 0,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "newRows": 0,
+    "independentOfficialRowsNew": 0,
+    "archiveRechecks": [
+      {
+        "date": "2025-11-24",
+        "rows": 10,
+        "matched": 10,
+        "fields": "OHLC,volume,turnover",
+        "source": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2025/2025-11-24.csv"
+      },
+      {
+        "date": "2026-03-31",
+        "rows": 10,
+        "matched": 10,
+        "fields": "OHLC,volume,turnover",
+        "source": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2026/2026-03-31.csv"
+      },
+      {
+        "date": "2026-10-30",
+        "rows": 10,
+        "matched": 10,
+        "fields": "OHLC,volume,turnover",
+        "source": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2026/2026-10-30.csv"
+      }
+    ],
+    "archiveRecheckNote": "Same-source archived TWSE rows; not independent new market data."
+  },
+  "minute": {
+    "newRows": 0,
+    "complete1mDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "api.github.com"
+    ],
+    "cloud": {
+      "lastKnownRunId": 47699801616,
+      "jobId": 146241005995,
+      "logsRead": true,
+      "keyConfigured": false,
+      "requests": 0,
+      "selfTestPassed": true,
+      "certifiedDays": 0
+    }
+  },
+  "newFinding": {
+    "source": "https://eshop.twse.com.tw/zh/product/detail/0000000063ce6ab00163d860b694000a",
+    "note": "TWSE historical transaction-file product is paid, excludes latest year, and is restricted to internal use; not suitable under free-only requirements."
+  },
+  "limitations": [
+    "No authorized minute request executed, no new market data, CSV or APK changes.",
+    "Phone-local data not inspected.",
+    "Default main does not contain training data; actual branch stock-training-android-v06 verified."
+  ]
+}
