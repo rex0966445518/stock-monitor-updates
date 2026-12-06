@@ -237,6 +237,41 @@ if(!overlap.length)throw Error('no validated overlap; inspect exact official buy
   except (OSError,subprocess.TimeoutExpired) as exc:print('OTC FOREIGN candidate diagnostic unavailable:',str(exc),flush=True)
  else:print('OTC FOREIGN candidate unavailable; not accepted',flush=True)
  print('OTC FOREIGN discovery only; no substitution or gate relaxation',flush=True)
+ # Government dataset 11746 documents the separate foreign-flow summary.
+ # Inspect only the latest snapshot; never interpret a missing ranked row
+ # as zero or use rounded lots as exact shares. No change to the gate.
+ name='otc_foreign_summary_candidate'
+ if fetch((name,'https://www.tpex.org.tw/openapi/v1/tpex_3insti_qfii_trading')):
+  summary_script=r"""
+const fs=require('fs');global.window={};global.localStorage={getItem:()=>null};
+const {date,normalize,table}=require(process.argv[1]);
+const d=process.argv[2],get=k=>JSON.parse(fs.readFileSync('/tmp/wick-radar-probe/'+k+'.json','utf8'));
+const raw=get('otc_foreign_summary_candidate');
+if(!Array.isArray(raw)||!raw.length||!raw.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))throw Error('invalid summary snapshot shape');
+console.log('OTC FOREIGN SUMMARY fields',JSON.stringify(Object.keys(raw[0])),'sample',JSON.stringify(raw[0]),'rows',raw.length);
+const dates=[...new Set(raw.map(x=>date(x.Date)||'INVALID'))].sort();
+console.log('OTC FOREIGN SUMMARY expected',d,'observed',JSON.stringify(dates));
+if(dates.length!==1||dates[0]!==d)throw Error('summary session not confirmed by exact Date field');
+const rows=normalize(get('otc_quote'),get('otc_master'),'otc').rows;
+if(!rows.every(x=>x.d===d))throw Error('universe date mismatch');
+const allowed=new Set(rows.map(x=>x.code)),primary=table(get('otc_foreign'),'foreign','otc',d);
+if(!raw.every(x=>Object.hasOwn(x,'SecuritiesCompanyCode')))throw Error('inspect exact summary code column');
+const codes=new Set(),duplicates=new Set();
+for(const x of raw){
+ const c=String(x.SecuritiesCompanyCode??'').trim();
+ if(!allowed.has(c))continue;
+ if(codes.has(c))duplicates.add(c);
+ codes.add(c);
+}
+const extra=[...codes].filter(c=>!Number.isSafeInteger(primary[c]));
+console.log('OTC FOREIGN SUMMARY membership only',JSON.stringify({universe:allowed.size,reportedOrdinary:codes.size,duplicateCodes:duplicates.size,primaryOverlap:[...codes].filter(c=>Number.isSafeInteger(primary[c])).length,summaryOnly:extra.length,summaryOnlySample:extra.slice(0,20),primaryOnly:[...allowed].filter(c=>Number.isSafeInteger(primary[c])&&!codes.has(c)).length}));
+console.log('OTC FOREIGN SUMMARY not accepted: exact foreign excluding dealers, units, arithmetic, duplicate and historical coverage remain to be verified');
+"""
+  try:
+   result=subprocess.run(['node','-e',summary_script,str(pathlib.Path(__file__).resolve().parents[1]/'app/src/main/assets/radar.js'),d],check=False,timeout=30)
+   if result.returncode:print('OTC FOREIGN SUMMARY diagnostic rejected',flush=True)
+  except (OSError,subprocess.TimeoutExpired) as exc:print('OTC FOREIGN SUMMARY diagnostic unavailable:',str(exc),flush=True)
+ else:print('OTC FOREIGN SUMMARY candidate unavailable; not accepted',flush=True)
  # Discovery only: distinguish the ownership percentage feed from daily net
  # purchases. Never allow these unvalidated responses into the scan or gate.
  candidates={
