@@ -179,6 +179,18 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
   assert.equal(table(f,'foreign',market,d)['1000'],-1000);
  }
  console.log('10 foreign column specificity and ambiguity assertions passed (synthetic)');
+ // The integration parser must reject a contradictory parent report even
+ // when its nested table carries the requested session.
+ for(const market of ['tse','otc']){
+  assert.equal(table({date:d,tables:[f]},'foreign',market,d)['1000'],-1000);
+  assert.equal(table({tables:[f]},'foreign',market,d)['1000'],-1000);
+  for(const wrong of ['20261130','20261232',null]){
+   assert.throws(()=>table({date:wrong,tables:[f]},'foreign',market,d));
+  }
+ }
+ assert.throws(()=>table({stat:'查無資料',date:d,tables:[f]},'foreign','tse',d));
+ assert.equal(table({stat:'OK',date:d,tables:[f]},'foreign','tse',d)['1000'],-1000);
+ console.log('12 parent report date and status assertions passed (synthetic)');
 }
 
 {
