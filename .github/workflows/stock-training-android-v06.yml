@@ -1,10 +1,15 @@
-name: Build Stock Training Android V0.19
+name: Build Stock Training Android V0.20
 on:
   push:
     branches: [stock-training-android-v06]
+    paths:
+      - "stock-training-android/app/**"
+      - "stock-training-android/*.gradle"
+      - "stock-training-android/test-practice.cjs"
+      - ".github/workflows/stock-training-android-v06.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,11 +37,23 @@ jobs:
       - run: gradle --no-daemon -p stock-training-android assembleDebug
       - run: |
           mkdir -p dist
-          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk "dist/股市實戰操練神器_V0.19.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "dist/股市實戰操練神器_V0.19.apk"
-          sha256sum "dist/股市實戰操練神器_V0.19.apk" > dist/SHA256SUMS.txt
+          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk "dist/股市實戰操練神器_V0.20.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "dist/股市實戰操練神器_V0.20.apk"
+          sha256sum "dist/股市實戰操練神器_V0.20.apk" > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: 股市實戰操練神器_V0.19
+          name: 股市實戰操練神器_V0.20
           path: dist/
           if-no-files-found: error
+      - name: Publish verified APK release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=stock-training-v0.20
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; preserving original assets."
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "AI 股市實戰操練神器 V0.20" --notes "Compact K/RSI/MACD panels, fee-inclusive simulated P&L and same-question retry. Debug-signed test APK; existing installations may require matching signing certificate." dist/*
+          fi

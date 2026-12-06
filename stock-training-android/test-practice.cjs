@@ -159,3 +159,18 @@ assert.ok(indicatorEls.dynMacd&&indicatorEls.dynRsi&&painted.length>40);
 vm.runInContext('dynDrawIndicators(bars.slice(0,10),{start:0,end:10,count:10},null)',drawVM);
 assert.equal(indicatorEls.dynRsiValue.textContent,'—');assert.equal(indicatorEls.dynDeaValue.textContent,'DEA —');
 console.log('Separate RSI/MACD canvases, rendering with real calculated series, warm-up and no gesture hint PASS');
+
+const pnlVM=vm.createContext({});
+vm.runInContext(js.slice(js.indexOf('const DYN_QTY='),js.indexOf('function dynEligible(')),pnlVM);
+const pnl=x=>JSON.parse(vm.runInContext('JSON.stringify('+x+')',pnlVM));
+assert.equal(pnl("dynPnlSummary(null)").net,null);
+assert.equal(pnl("dynPnlSummary({position:null,result:null})").net,0);
+assert.equal(pnl("dynPnlSummary({position:{side:'long',price:50.3},d:{bars:[{c:50.5}]},i:0})").net,282);
+assert.equal(pnl("dynPnlSummary({position:{side:'short',price:50.5},d:{bars:[{c:50.3}]},i:0})").net,282);
+assert.equal(pnl("dynPnlSummary({position:{side:'long',price:50.3},result:{net:282,gross:1000,cost:718},d:{bars:[{c:99}]},i:0})").net,282);
+const reset=pnl("dynRestartState({d:{symbol:'2454',date:'2026-12-04'},i:100,startIndex:33,position:{side:'long'},done:true,result:{net:99}})");
+assert.equal(reset.i,33);assert.equal(reset.d.symbol,'2454');assert.equal(reset.position,null);assert.equal(reset.done,false);assert.equal(reset.result,null);assert.equal(reset.retry,true);
+assert.ok(html.indexOf('id="dynMacdPanel"')<html.indexOf('id="dynPnlCard"')&&html.indexOf('id="dynPnlCard"')<html.indexOf('id="dynBuy"'));
+assert.ok(html.indexOf('id="dynRedo"')>html.indexOf('id="dynQuickNext"')&&dock.includes('id="dynRedo"'));
+assert.ok(js.includes("$('dynRedo').onclick=dynRedo"));
+console.log('Compact dashboard, fee-inclusive floating/realized P&L, same-question restart state and bottom redo button PASS');
