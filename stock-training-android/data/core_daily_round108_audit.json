@@ -1,0 +1,73 @@
+{
+  "round": 108,
+  "priorRoundRead": 107,
+  "priorCommit": "5435a5a8d096c095bd55cd5f06964b3ac11cddf2",
+  "v03": {
+    "reacquired": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "embeddedRows": 184,
+    "uniqueDailyRows": 92,
+    "structuralErrors": 0,
+    "standaloneCsvFound": false
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "missingTurnover": 0,
+    "strictAverage": 2494,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "latest": "2026-12-04"
+  },
+  "local": {
+    "keyConfigured": false,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com"
+    ]
+  },
+  "cloud": {
+    "sourceCommit": "45dfe2ebb1e005ea81d5c6632c705b8595c29bfd",
+    "runId": 47699801616,
+    "jobId": 146241005995,
+    "conclusion": "success",
+    "validatorSelfTestPassed": true,
+    "keyConfigured": false,
+    "requests": 0,
+    "rawDataPublished": false,
+    "crosscheckedCandidates": 0
+  },
+  "changes": [
+    "Expanded authorized probe to all ten symbols across 1m, 5m and daily; compare independently fetched 5m with 1m aggregation; keep 13:30 closing auction separate; reject invalid time grids, duplicates, unordered or zero-volume bars; synthetic self-test only."
+  ],
+  "reference": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+  "newMarketData": {
+    "certifiedDaily": 0,
+    "certifiedComplete1mDays": 0,
+    "derived5mDays": 0
+  },
+  "cumulative": {
+    "verifiedDailyStructure": 2500,
+    "complete1mDays": 0,
+    "usableQuestions": 0,
+    "phoneNotInspected": true
+  },
+  "limitations": [
+    "No authorized API key in either tested environment; no live request executed. Cross-check exact 5m provider alignment remains to be confirmed against authorized market data.",
+    "No data CSV or APK modification; no candidate promoted. Prior Yahoo candidates remain quarantined."
+  ]
+}
