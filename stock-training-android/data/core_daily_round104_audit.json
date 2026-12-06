@@ -64,18 +64,14 @@
   },
   "archiveGapProbes": [
     {
-      "day": "2026-07-31",
-      "status": "read",
-      "sha": "0739f7ea5e489a162f8e68cfc285b58455e3224b",
-      "header": "﻿Date,Code,Name,TradeVolume,TradeValue,OpeningPrice,HighestPrice,LowestPrice,ClosingPrice,Change,Transaction\r",
-      "matching": []
+      "date": "2026-07-31",
+      "blob": "0739f7ea5e489a162f8e68cfc285b58455e3224b",
+      "url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv"
     },
     {
-      "day": "2026-11-24",
-      "status": "read",
-      "sha": "1dfe5e6de6c5f757219f44e2cf8e2d830cfa40a9",
-      "header": "﻿Date,Code,Name,TradeVolume,TradeValue,OpeningPrice,HighestPrice,LowestPrice,ClosingPrice,Change,Transaction\r",
-      "matching": []
+      "date": "2026-11-24",
+      "blob": "1dfe5e6de6c5f757219f44e2cf8e2d830cfa40a9",
+      "url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-11-24.csv"
     }
   ],
   "newFindings": {
@@ -95,5 +91,60 @@
       "entitlement": "not tested"
     }
   },
-  "next": "Fugle authorized history first; Nova and Fubon as potential long-history alternatives; ESUN only recent incremental if authorized. No purchase or entitlement bypass. No APK or formal CSV changes."
+  "next": "Fugle authorized history first; Nova and Fubon as potential long-history alternatives; ESUN only recent incremental if authorized. No purchase or entitlement bypass. Formal CSV and historical archive turnover fields patched; no APK changes.",
+  "turnoverRecovery": {
+    "count": 5,
+    "formalRowsUpdated": 5,
+    "archiveRowsUpdated": 5,
+    "evidence": [
+      {
+        "key": "2408 2026-07-31",
+        "old": "2408,2026-07-31,360.50,360.50,360.50,360.50,8135174,,,TWSE_OpenAPI_archive,https://github.com/88jiayu/tw-chip-open-data/blob/d3410d333d3ded2eed4816fe4843420d486fb9fa/data/official/price_twse/2026-07-31.json,2026-08-03T16:22:39.205968+00:00,archived official OHLCV; exact shares; turnover and average unavailable",
+        "new": "2408,2026-07-31,360.50,360.50,360.50,360.50,8135174,2932729742,360.499940,TWSE_MI_INDEX_archive,https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv,2026-12-07T00:41:18+08:00,archived official OHLCV matched; exact shares; turnover recovered; average derived from turnover",
+        "sourceBlob": "0739f7ea5e489a162f8e68cfc285b58455e3224b",
+        "turnover": 2932729742,
+        "average": 360.4999403823446,
+        "strictInRange": false
+      },
+      {
+        "key": "2449 2026-07-31",
+        "old": "2449,2026-07-31,223.50,223.50,223.50,223.50,6714788,,,TWSE_OpenAPI_archive,https://github.com/88jiayu/tw-chip-open-data/blob/d3410d333d3ded2eed4816fe4843420d486fb9fa/data/official/price_twse/2026-07-31.json,2026-08-03T16:22:39.205968+00:00,archived official OHLCV; exact shares; turnover and average unavailable",
+        "new": "2449,2026-07-31,223.50,223.50,223.50,223.50,6714788,1500754882,223.499965,TWSE_MI_INDEX_archive,https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv,2026-12-07T00:41:18+08:00,archived official OHLCV matched; exact shares; turnover recovered; average derived from turnover",
+        "sourceBlob": "0739f7ea5e489a162f8e68cfc285b58455e3224b",
+        "turnover": 1500754882,
+        "average": 223.4999648536931,
+        "strictInRange": false
+      },
+      {
+        "key": "2449 2026-11-24",
+        "old": "2449,2026-11-24,172.5,172.5,172.5,172.5,15827620,,,TWSE_OpenAPI_archive,https://github.com/88jiayu/tw-chip-open-data/blob/d3410d333d3ded2eed4816fe4843420d486fb9fa/data/official/price_twse/2026-11-24.json,2026-11-24T23:22:55.608929+00:00,archived official OHLCV; exact shares; turnover and average unavailable",
+        "new": "2449,2026-11-24,172.5,172.5,172.5,172.5,15827620,2730264326,172.499992,TWSE_MI_INDEX_archive,https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-11-24.csv,2026-12-07T00:41:18+08:00,archived official OHLCV matched; exact shares; turnover recovered; average derived from turnover",
+        "sourceBlob": "1dfe5e6de6c5f757219f44e2cf8e2d830cfa40a9",
+        "turnover": 2730264326,
+        "average": 172.49999216559408,
+        "strictInRange": false
+      },
+      {
+        "key": "6770 2026-07-31",
+        "old": "6770,2026-07-31,54.50,54.50,54.50,54.50,25422284,,,TWSE_OpenAPI_archive,https://github.com/88jiayu/tw-chip-open-data/blob/d3410d333d3ded2eed4816fe4843420d486fb9fa/data/official/price_twse/2026-07-31.json,2026-08-03T16:22:39.205968+00:00,archived official OHLCV; exact shares; turnover and average unavailable",
+        "new": "6770,2026-07-31,54.50,54.50,54.50,54.50,25422284,1385514126,54.499986,TWSE_MI_INDEX_archive,https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv,2026-12-07T00:41:18+08:00,archived official OHLCV matched; exact shares; turnover recovered; average derived from turnover",
+        "sourceBlob": "0739f7ea5e489a162f8e68cfc285b58455e3224b",
+        "turnover": 1385514126,
+        "average": 54.4999861538798,
+        "strictInRange": false
+      },
+      {
+        "key": "6770 2026-11-24",
+        "old": "6770,2026-11-24,53.3,53.3,53.3,53.3,6980374,,,TWSE_OpenAPI_archive,https://github.com/88jiayu/tw-chip-open-data/blob/d3410d333d3ded2eed4816fe4843420d486fb9fa/data/official/price_twse/2026-11-24.json,2026-11-24T23:22:55.608929+00:00,archived official OHLCV; exact shares; turnover and average unavailable",
+        "new": "6770,2026-11-24,53.3,53.3,53.3,53.3,6980374,372053735,53.299971,TWSE_MI_INDEX_archive,https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-11-24.csv,2026-12-07T00:41:18+08:00,archived official OHLCV matched; exact shares; turnover recovered; average derived from turnover",
+        "sourceBlob": "1dfe5e6de6c5f757219f44e2cf8e2d830cfa40a9",
+        "turnover": 372053735,
+        "average": 53.29997146284712,
+        "strictInRange": false
+      }
+    ],
+    "sourceType": "public archived TWSE daily CSV; not a new direct official download",
+    "strictAverageAfter": 2494,
+    "missingTurnoverAfter": 0
+  }
 }
