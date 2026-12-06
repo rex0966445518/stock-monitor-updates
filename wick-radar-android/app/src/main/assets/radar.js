@@ -128,6 +128,8 @@ function putChip(out,bad,code,value){
  out[code]=value;
 }
 function table(j,kind,m,d){
+ // A nested table cannot override a contradictory official report date/status.
+ if(!j||typeof j!=='object'||(m==='tse'&&j.stat&&j.stat!=='OK')||(d&&j.date!==undefined&&date(j.date)!==d))throw Error(kind+' 報表日期或狀態未驗證');
  for(let t of j.tables||[j]){
   if(d&&date(t.date??j.date)!==d)continue;
   let f=t.fields||[],r=t.data||[],ci=f.findIndex(x=>/代號|代碼/.test(x));if(ci<0||!r.length)continue;
