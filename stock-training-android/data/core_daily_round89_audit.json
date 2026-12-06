@@ -1,0 +1,103 @@
+{
+  "round": 89,
+  "date": "2026-12-06",
+  "prior_round": 88,
+  "daily": {
+    "url": "https://github.com/rex0966445518/stock-monitor-updates/blob/stock-training-android-v06/stock-training-android/data/core_daily_import.csv",
+    "blob_sha": "2fc802e6ca9583c1d11970a591b66a594df34940",
+    "rows": 2500,
+    "counts": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "errors": {
+      "ohlcv": 0,
+      "duplicate": 0,
+      "order": 0,
+      "fields": 0
+    },
+    "avg": {
+      "present": 2495,
+      "strict": 2494
+    },
+    "last": {
+      "2327": "2026-12-04",
+      "2408": "2026-12-04",
+      "2449": "2026-12-04",
+      "2454": "2026-12-04",
+      "2880": "2026-12-04",
+      "2886": "2026-12-04",
+      "3661": "2026-12-04",
+      "3711": "2026-12-04",
+      "6770": "2026-12-04",
+      "00631L": "2026-12-04"
+    },
+    "scope": "structural validation only; not independent exchange verification"
+  },
+  "new_market_data": {
+    "daily": 0,
+    "minute_complete_days": 0,
+    "five_minute_days": 0
+  },
+  "minute_cumulative": {
+    "verified_this_round": 0,
+    "prior_report": 0,
+    "not_full_inventory": true
+  },
+  "v03": {
+    "file": "stock_training_v03.html",
+    "original_csv_found": false,
+    "tests": [
+      {
+        "name": "sparse_20",
+        "rows": 20,
+        "accepted": true,
+        "step": 1
+      },
+      {
+        "name": "full_270",
+        "rows": 270,
+        "accepted": true,
+        "step": 1
+      },
+      {
+        "name": "delayed_1333",
+        "rows": 270,
+        "accepted": false
+      },
+      {
+        "name": "duplicate",
+        "rows": 271,
+        "accepted": false
+      }
+    ],
+    "fixture": "TEST/2000-01-01 synthetic parser unit tests only; no fixtures imported or saved as market data",
+    "recommendation": "require independent minute completeness gate with documented no-trade gaps and close-auction verification; explicit timeframe; support verified delayed closing; do not accept merely 20 bars"
+  },
+  "blockers": {
+    "fugle_key_configured": false,
+    "dns_failures": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "query2.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "official_twse_direct": "web requests inaccessible"
+  },
+  "sources": [
+    "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "https://developer.fugle.tw/docs/pricing/",
+    "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md"
+  ],
+  "changes": "audit only; no APK or market data modified"
+}
