@@ -78,6 +78,17 @@ public final class VaultSmoke extends Instrumentation {
    WeakSignals.Sample prior=new WeakSignals.Sample(101,102,103,100,105,99,100,baseline,baseline,baseline,40,60,"2026-12-04");
    check(RadarService.alertStillCurrent("tse_2330","2026-12-04",trade,trade,trade,prior,now-1000),"current alert can deliver");
    check(!RadarService.alertStillCurrent("tse_2330","2026-12-04",trade,trade,trade,prior,now),"expired alert baseline blocked");
+   // A suppressed queued alert must not consume the five-minute cooldown.
+   java.util.Map<String,Long> cooldown=new java.util.HashMap<>();
+   check(!RadarService.claimAlert(cooldown,"tse_2330",1000,RadarService.alertStillCurrent("tse_2330","2026-12-04",trade,trade,trade,prior,now))&&cooldown.isEmpty(),"expired alert does not consume cooldown");
+   check(!RadarService.claimAlert(cooldown,"tse_2330",1000,false)&&cooldown.isEmpty(),"no output available does not consume cooldown");
+   check(RadarService.claimAlert(cooldown,"tse_2330",1000,RadarService.alertStillCurrent("tse_2330","2026-12-04",trade,trade,trade,prior,now-1000)),"first eligible alert can dispatch before five minutes uptime");
+   check(!RadarService.claimAlert(cooldown,"tse_2330",300999,true)&&cooldown.get("tse_2330")==1000L,"cooldown blocks duplicate without extending window");
+   check(!RadarService.claimAlert(cooldown,"tse_2330",999,true),"backward elapsed time rejected");
+   check(RadarService.claimAlert(cooldown,"otc_3147",1001,true),"other symbol independent");
+   check(RadarService.claimAlert(cooldown,"tse_2330",301000,true),"exact five-minute boundary dispatches");
+   check(!RadarService.claimAlert(cooldown,"tse_2330",601000,false)&&cooldown.get("tse_2330")==301000L,"suppressed later alert preserves last dispatch time");
+   check(RadarService.claimAlert(cooldown,"tse_2330",601001,true),"eligible alert after suppression dispatches");
    for(String field:new String[]{"tradeUs","totalUs","updatedUs","baselineUs","baselineTotalUs","baselineUpdatedUs"}){
     org.json.JSONObject replacement=new org.json.JSONObject(row.toString()).put(field,(field.startsWith("baseline")?baseline:trade)+1000);
     RadarService.publish(true,"fixture",new org.json.JSONObject().put("tse_2330",replacement));
