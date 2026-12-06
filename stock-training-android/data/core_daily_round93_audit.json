@@ -1,0 +1,68 @@
+{
+  "round": 93,
+  "date": "2026-12-06",
+  "previousAuditBlob": "7611adae9987b90b593ad5724aa1434d452e026e",
+  "daily": {
+    "blobSha": "2fc802e6ca9583c1d11970a591b66a594df34940",
+    "structuralRows": 2500,
+    "strictAverage": 2494,
+    "duplicateSymbolDates": 0,
+    "orderingErrors": 0,
+    "ohlcvErrors": 0,
+    "perSymbol": 250,
+    "independentPriceChecksThisRound": 0
+  },
+  "corporateAction": {
+    "symbol": "00631L",
+    "ratioNewToOld": 22,
+    "suspensionTradingDates": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "resumeDate": "2026-03-31",
+    "extraHistoricalDates": [
+      "2025-11-18",
+      "2025-11-19",
+      "2025-11-20",
+      "2025-11-21"
+    ],
+    "officialSource": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260326&fund=00631L&seq=2&type=all",
+    "rules": [
+      "Suspension is not missing data; do not fabricate candles.",
+      "Use original prices in storage; normalize historical price indicators only for corporate actions effective by the decision time; do not compute a raw overnight return across the split.",
+      "Do not use future corporate actions to adjust earlier simulated decisions."
+    ]
+  },
+  "newMarketData": {
+    "daily": 0,
+    "completeOneMinuteDays": 0,
+    "derivedFiveMinuteDays": 0
+  },
+  "minuteCumulative": {
+    "previousConfirmed": 0,
+    "phoneNotInspected": true
+  },
+  "v03": {
+    "htmlLocatedInLibrary": true,
+    "originalCSVNotFound": true
+  },
+  "blockers": {
+    "fugleKeyEnvironmentPresent": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "api.finmindtrade.com",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "api.github.com"
+    ]
+  },
+  "alternate": {
+    "finmindTick": "Backer tier, not acquired",
+    "snowyowl": "Authorization and coverage not verified"
+  },
+  "changes": "Audit metadata only; no changes to CSV or APK."
+}
