@@ -13,6 +13,6 @@ try{
  if(r.error)throw r.error;
  assert.equal(r.status,0,r.stderr);
  const result=r.stdout.match(/data-wick-ui-result="([^"]+)"/)?.[1];
- assert.equal(result,'PASS:43','Browser UI result: '+result);
- console.log('43 headless browser watch-list, monitor fail-closed and updater UI assertions passed (fixture data, not Android device)');
+ assert.equal(result,'PASS:47','Browser UI result: '+result);
+ console.log('47 headless browser watch-list, monitor fail-closed and updater UI assertions passed (fixture data, not Android device)');
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
