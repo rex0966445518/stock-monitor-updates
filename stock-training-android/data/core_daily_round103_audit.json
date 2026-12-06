@@ -1,0 +1,110 @@
+{
+  "round": 103,
+  "localDate": "2026-12-06",
+  "priorRoundRead": 102,
+  "priorCommit": "dc757347eae4c64a0aed39d2458f390f5bf9431a",
+  "v03": {
+    "file": "stock_training_v03.html",
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "rawOccurrences": 184,
+    "unique": 92,
+    "invalid": 0,
+    "standaloneCsvFound": false
+  },
+  "daily": {
+    "blob": "2fc802e6ca9583c1d11970a591b66a594df34940",
+    "rows": 2500,
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "strictAverage": 2494,
+    "toleranceAverage": 2495,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "averageException": {
+      "symbol": "2408",
+      "date": "2026-03-05",
+      "ohlc": 257.5,
+      "average": 257.499971,
+      "turnover": 5535106842,
+      "volume": 21495563,
+      "note": "Strict out-of-range by 0.000029; retained, flagged; not substituted"
+    },
+    "missingTurnover": [
+      [
+        "2408",
+        "2026-07-31"
+      ],
+      [
+        "2449",
+        "2026-07-31"
+      ],
+      [
+        "2449",
+        "2026-11-24"
+      ],
+      [
+        "6770",
+        "2026-07-31"
+      ],
+      [
+        "6770",
+        "2026-11-24"
+      ]
+    ]
+  },
+  "newMarketData": {
+    "daily": 0,
+    "complete1mDays": 0,
+    "derived5mDays": 0
+  },
+  "minuteCumulative": {
+    "repositoryCompleteFilesFound": 0,
+    "previousConfirmed": 0,
+    "phoneNotInspected": true
+  },
+  "blockers": {
+    "fugleKeyEnvironmentPresent": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "api.github.com"
+    ],
+    "yahooWebRequest": "not accessible"
+  },
+  "newFindings": {
+    "fugleDocs": {
+      "endpoint": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "pricing": "https://developer.fugle.tw/pricing",
+      "homepage": "https://developer.fugle.tw/",
+      "historyStart": "2023-05-23",
+      "maxDateRange": "strictly less than one year",
+      "requestsPerMinute": 60,
+      "homepageFAQ": "near 30 days of minute data",
+      "note": "Docs and FAQ differ; actual account reach must be tested. No entitlement verified."
+    },
+    "sourceTimeSemantics": {
+      "fugle": "start timestamp; normal closing auction 13:30 special bar",
+      "snowyowl": "end timestamp",
+      "snowyowlDocs": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+      "finmind": "documented exceptional 13:33 delayed close; paid tier not used",
+      "finmindDocs": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+      "app": "fgConvert rejects times >13:30 and dynEligible requires 13:30. Preserve exceptions separately; do not shift timestamps or manufacture data."
+    }
+  },
+  "next": "Authorized Fugle test with one current and one older trading day for 1/5/D; then authorized Shioaji or SnowyOwl. Verify provider time conventions and actual entitlement before counting. No CSV or APK changed."
+}
