@@ -133,7 +133,13 @@ function table(j,kind,m,d){
   let f=t.fields||[],r=t.data||[],ci=f.findIndex(x=>/代號|代碼/.test(x));if(ci<0||!r.length)continue;
   let out={},bad=new Set();
   if(kind==='foreign'){
-   let i=f.findIndex(x=>/外.*資.*買賣超/.test(x)&&(/不含.*自營商/.test(x)||!/自營商/.test(x)));
+   // Prefer the explicit foreign-excluding-dealers column regardless of order.
+   // A generic total must never shadow a more precise official column.
+   const columns=f.map((x,i)=>({label:String(x),i})).filter(x=>/外.*資.*買賣超/.test(x.label));
+   const exclusive=columns.filter(x=>/不含.*自營商/.test(x.label));
+   const generic=columns.filter(x=>!/自營商/.test(x.label));
+   if(exclusive.length>1||(!exclusive.length&&generic.length>1))continue;
+   let i=exclusive[0]?.i??generic[0]?.i??-1;
    if(i<0&&m==='otc'&&[24,25].includes(f.length)&&/買賣超/.test(f[4])){
     let valid=r.filter(x=>[4,7,10,13,16,19,22,23].every(k=>Number.isSafeInteger(n(x[k]))));
     if(valid.length>100&&valid.every(x=>n(x[4])+n(x[7])===n(x[10])&&n(x[16])+n(x[19])===n(x[22])&&n(x[4])+n(x[13])+n(x[22])===n(x[23])))i=4;

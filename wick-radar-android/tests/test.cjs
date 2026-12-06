@@ -168,6 +168,17 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.deepEqual(tseMargin({...t,data:[...t.data,t.data[0]]},d)['1000'],{margin:-2,short:3});
  assert.deepEqual(otcMargin([...o,o[0]],d)['1000'],{margin:-2,short:3});
  console.log('16 strict integer and duplicate-conflict chip assertions passed (synthetic)');
+ // A combined total can have the opposite sign to foreign excluding dealers.
+ const combined='外資及陸資買賣超股數',exclusive='外資及陸資買賣超股數(不含外資自營商)';
+ for(const market of ['tse','otc']){
+  const reordered={date:d,fields:['證券代號',combined,exclusive],data:codes.map(c=>[c,'1000','-1000'])};
+  assert.equal(table(reordered,'foreign',market,d)['1000'],-1000);
+  assert.equal(table({...reordered,fields:['證券代號',exclusive,combined],data:codes.map(c=>[c,'-1000','1000'])},'foreign',market,d)['1000'],-1000);
+  assert.throws(()=>table({...reordered,fields:['證券代號',exclusive,exclusive]},'foreign',market,d));
+  assert.throws(()=>table({...reordered,fields:['證券代號',combined,'外陸資買賣超股數']},'foreign',market,d));
+  assert.equal(table(f,'foreign',market,d)['1000'],-1000);
+ }
+ console.log('10 foreign column specificity and ambiguity assertions passed (synthetic)');
 }
 
 {
