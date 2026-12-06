@@ -103,6 +103,11 @@ public final class VaultSmoke extends Instrumentation {
    check(RadarService.claimAlert(attempts,"otc_3147",1003,true,accepted,broken)&&outputs.get()==8,"vibration exception still permits TTS");
    check(!RadarService.claimAlert(attempts,"tse_2330",301002,true,rejectedOutput,broken)&&attempts.get("tse_2330")==1002L&&outputs.get()==10,"failed later delivery preserves earlier successful timestamp");
    check(RadarService.claimAlert(attempts,"tse_2330",301003,true,accepted,accepted)&&outputs.get()==12,"both outputs attempted after unsuccessful dispatch");
+   java.util.List<Integer> cleanupCalls=new java.util.ArrayList<>();
+   RadarService.runCleanup(()->{cleanupCalls.add(1);throw new IllegalStateException("fixture TTS stop");},()->cleanupCalls.add(2),()->{cleanupCalls.add(3);throw new SecurityException("fixture release");},()->cleanupCalls.add(4));
+   check(cleanupCalls.equals(java.util.Arrays.asList(1,2,3,4)),"cleanup exceptions do not skip subsequent service teardown steps");
+   cleanupCalls.clear();RadarService.runCleanup(()->cleanupCalls.add(1),()->cleanupCalls.add(2));
+   check(cleanupCalls.equals(java.util.Arrays.asList(1,2)),"successful cleanup steps run in order once");
 
    for(String field:new String[]{"tradeUs","totalUs","updatedUs","baselineUs","baselineTotalUs","baselineUpdatedUs"}){
     org.json.JSONObject replacement=new org.json.JSONObject(row.toString()).put(field,(field.startsWith("baseline")?baseline:trade)+1000);
