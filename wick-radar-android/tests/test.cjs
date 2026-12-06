@@ -383,3 +383,19 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.throws(()=>archiveCandidate('20261204','main',[[]]));
  console.log('14 TDCC dynamic immutable archive discovery assertions passed (synthetic)');
 }
+
+{
+ // Exact 50% and 2x upper wick using decimal-price OHLC, not pre-rounded ratios.
+ const p={red:true,green:true,ratio:.5,multiple:2,volume:true,lots:1000};
+ const candle=(o,c,h,l)=>{const u=h-Math.max(o,c);return {o,c,h,l,v:1000001,ratio:u/(h-l),multiple:u/Math.abs(c-o)}};
+ const red=candle(10.2,10.3,10.5,10.1),green=candle(10.3,10.2,10.5,10.1);
+ assert(red.ratio<.5&&red.multiple<2,'fixture must reproduce binary rounding');
+ assert.equal(qualify(red,p),'yes');
+ assert.equal(qualify(green,p),'yes');
+ assert.equal(qualify(candle(10.2,10.3,10.5,10.09),p),'no');
+ assert.equal(qualify(candle(10.2,10.3,10.49,10.12),p),'no');
+ assert.equal(qualify({...red,v:1000000},p),'no');
+ assert.equal(qualify({...red,ratio:NaN},p),'no');
+ assert.equal(qualify({...red,multiple:Infinity},p),'no');
+ console.log('8 wick threshold floating-point regression assertions passed (synthetic)');
+}
