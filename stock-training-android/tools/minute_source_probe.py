@@ -19,7 +19,54 @@ def get(url,headers):
     except urllib.error.HTTPError as e: return e.code,None
     except Exception as e: return type(e).__name__,None
 def number(x): return type(x) in (float,int) and math.isfinite(x)
-def fugle(sym,date,tf,key):
+def canonical_bars(rows,date,tf):
+    """Fugle bar-start times; strict regular-session shape, no filling."""
+    if tf not in ("1","5"): raise ValueError("timeframe")
+    out=[]
+    for x in rows:
+        d=dt.datetime.fromisoformat(x["date"])
+        if d.utcoffset()!=dt.timedelta(hours=8) or d.date().isoformat()!=date or d.second or d.microsecond: raise ValueError("timestamp")
+        o,h,l,c,v=[x[k] for k in ("open","high","low","close","volume")]
+        if not all(map(number,(o,h,l,c,v))) or not(0<l<=min(o,c)<=max(o,c)<=h) or v<=0 or v!=int(v): raise ValueError("OHLCV")
+        out.append((d.hour*60+d.minute,o,h,l,c,int(v)*1000))
+    times=[x[0] for x in out]
+    if times!=sorted(set(times)): raise ValueError("duplicate or unordered")
+    expected=EXPECTED if tf=="1" else set(range(540,805,5))|{810}
+    if set(times)-expected: raise ValueError("unexpected time")
+    return out,expected-set(times)
+def aggregate5(bars):
+    """Independent 5-minute rollup; 13:30 auction stays separate."""
+    groups={}
+    for m,o,h,l,c,v in bars:
+        k=810 if m==810 else m//5*5
+        if k not in groups: groups[k]=[k,o,h,l,c,v]
+        else:
+            b=groups[k];b[2]=max(b[2],h);b[3]=min(b[3],l);b[4]=c;b[5]+=v
+    return [tuple(x) for x in groups.values()]
+def crosscheck(a,b):
+    if not a or not b:return False
+    calc=aggregate5(a)
+    return len(calc)==len(b) and all(x[0]==y[0] and x[5]==y[5] and all(abs(x[i]-y[i])<=1e-6 for i in range(1,5)) for x,y in zip(calc,b))
+def self_test():
+    # Synthetic fixtures exercise the algorithm only; never count as market data.
+    date="2026-12-04"
+    def row(m):
+        return {"date":f"{date}T{m//60:02d}:{m%60:02d}:00+08:00","open":100,"high":101,"low":99,"close":100,"volume":2}
+    rows=[row(m) for m in sorted(EXPECTED)]
+    a,missing=canonical_bars(rows,date,"1")
+    assert len(a)==266 and not missing and a[0][5]==2000
+    b=aggregate5(a)
+    assert len(b)==54 and b[-2][0]==800 and b[-1][0]==810 and b[-1][5]==2000 and b[0][5]==10000
+    assert crosscheck(a,b) and not crosscheck(a,b[:-1])
+    altered=list(b);altered[0]=(540,100,101,99,100,9999)
+    assert not crosscheck(a,altered)
+    assert canonical_bars(rows[:-1],date,"1")[1]=={810}
+    for bad in (rows+[rows[-1]],rows[::-1],rows+[row(805)], [dict(rows[0],volume=0)]):
+        try: canonical_bars(bad,date,"1")
+        except ValueError: pass
+        else: raise AssertionError("invalid fixture accepted")
+    return True
+def fugle(sym,date,tf,key,cache):
     fields="open,high,low,close,volume,"+("turnover" if tf=="D" else "average")
     query=urllib.parse.urlencode({"from":date,"to":date,"timeframe":tf,"fields":fields,"sort":"asc",**({"adjusted":"false"} if tf=="D" else {})})
     url="https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/"+sym+"?"+query
@@ -27,8 +74,19 @@ def fugle(sym,date,tf,key):
     r={"source":"Fugle","symbol":sym,"date":date,"timeframe":tf,"url":url,"status":status}
     if not isinstance(obj,dict) or obj.get("symbol")!=sym or str(obj.get("timeframe"))!=tf or not isinstance(obj.get("data"),list): return r
     a=obj["data"];r["rows"]=len(a)
-    if tf!="1": return r
+    if tf=="D":
+        r["matching_daily_date"]=len(a)==1 and a[0].get("date")==date
+        return r
     try:
+        normalized,missing=canonical_bars(a,date,tf)
+        cache[(sym,date,tf)]=normalized
+        r["missing_regular_minutes" if tf=="1" else "missing_5m_buckets"]=len(missing)
+        r["complete_time_grid"]=not missing
+        if tf=="5":
+            one=cache.get((sym,date,"1"))
+            r["matches_aggregated_1m"]=crosscheck(one,normalized) if one else None
+            return r
+
         times=[];vol=0
         for x in a:
             d=dt.datetime.fromisoformat(x["date"])
@@ -46,12 +104,15 @@ def fugle(sym,date,tf,key):
 def main():
     key=os.getenv("FUGLE_API_KEY")
     out={"checked_at":dt.datetime.now(TZ).isoformat(),"fugle_key_configured":bool(key),"requests":[],"raw_data_published":False,"note":"Candidate only; no market data published to public repository. No credential content or raw responses recorded."}
+    out["validator_self_test_passed"]=self_test()
+    cache={}
     if key:
-        for sym,date,tf in [(s,DATE,"1") for s in SYMS]+[("2454",DATE,"5"),("2454",DATE,"D"),("2454",OLD,"1")]:
-            r=fugle(sym,date,tf,key);out["requests"].append(r);time.sleep(1.4)
+        for sym,date,tf in [(s,DATE,tf) for s in SYMS for tf in ("1","5","D")]+[("2454",OLD,"1")]:
+            r=fugle(sym,date,tf,key,cache);out["requests"].append(r);time.sleep(1.4)
             if r["status"] in (401,403,429): break
     out["yahoo_status"]="disabled: express prior permission not established; no automated Yahoo request"
     if not key: out["fugle_status"]="skipped: authorized key not configured"
+    out["crosschecked_candidates"]=[{"symbol":r["symbol"],"date":r["date"]} for r in out["requests"] if r.get("strict_candidate") and any(b.get("matches_aggregated_1m") is True and b.get("complete_time_grid") and (b["symbol"],b["date"])==(r["symbol"],r["date"]) for b in out["requests"])]
     out["certified_complete_days"]=0
     print(json.dumps(out,ensure_ascii=False,indent=2))
     Path("minute-source-probe.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
