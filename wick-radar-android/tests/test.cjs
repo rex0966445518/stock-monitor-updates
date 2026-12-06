@@ -468,3 +468,20 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.deepEqual(tseMargin({date:d,tables:[{...m,date:d}]},d)['1000'],{margin:-2,short:3});
  console.log('28 nested chip-report date isolation assertions passed (synthetic)');
 }
+
+{
+ // A nested TWSE table must not override its own explicit error status.
+ const {table,tseMargin}=require('../app/src/main/assets/radar.js');
+ const d='20261204',codes=Array.from({length:101},(_,i)=>String(1000+i));
+ const f={fields:['證券代號','外資及陸資買賣超股數'],data:codes.map(c=>[c,'-1000'])};
+ const m={fields:['股票代號','前日餘額','今日餘額','前日餘額','今日餘額'],data:codes.map(c=>[c,'100','98','10','13'])};
+ for(const stat of [null,false,0,'',undefined,'ERROR']){
+  assert.throws(()=>table({date:d,stat:'OK',tables:[{...f,stat}]},'foreign','tse',d),/欄位未驗證/);
+  assert.throws(()=>tseMargin({date:d,stat:'OK',tables:[{...m,stat}]},d),/欄位未驗證/);
+ }
+ assert.equal(table({date:d,stat:'OK',tables:[null,{...f,stat:'ERROR'},f]},'foreign','tse',d)['1000'],-1000);
+ assert.equal(table({date:d,tables:[{...f,stat:'OK'}]},'foreign','tse',d)['1000'],-1000);
+ assert.deepEqual(tseMargin({date:d,tables:[m]},d)['1000'],{margin:-2,short:3});
+ assert.deepEqual(tseMargin({date:d,tables:[{...m,stat:'OK'}]},d)['1000'],{margin:-2,short:3});
+ console.log('16 nested TWSE status and malformed-table isolation assertions passed (synthetic)');
+}

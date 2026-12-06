@@ -47,7 +47,7 @@ function datedTseRows(j,d){
  const keys=['證券代號','證券名稱','開盤價','最高價','最低價','收盤價','成交股數'];
  const tables=j.tables.filter(t=>Array.isArray(t.fields)&&Array.isArray(t.data)&&keys.every(k=>t.fields.filter(f=>String(f).trim()===k).length===1));
  if(tables.length!==1)throw Error('證交所指定日行情欄位未驗證');
- const t=tables[0];if(Object.hasOwn(t,'date')&&date(t.date)!==d)throw Error('證交所指定日行情表日期不符');
+ const t=tables[0];if(Object.prototype.hasOwnProperty.call(t,'date')&&date(t.date)!==d)throw Error('證交所指定日行情表日期不符');
  const ix=keys.map(k=>t.fields.findIndex(f=>String(f).trim()===k));
  const fields=sources.tse.fields;
  // Preserve an identifiable malformed row as invalid OHLCV so normalize()
@@ -131,9 +131,10 @@ function putChip(out,bad,code,value){
 }
 function table(j,kind,m,d){
  // A nested table cannot override a contradictory official report date/status.
- if(!j||typeof j!=='object'||(m==='tse'&&Object.prototype.hasOwnProperty.call(j,'stat')&&j.stat!=='OK')||(d&&Object.hasOwn(j,'date')&&date(j.date)!==d))throw Error(kind+' 報表日期或狀態未驗證');
+ if(!j||typeof j!=='object'||(m==='tse'&&Object.prototype.hasOwnProperty.call(j,'stat')&&j.stat!=='OK')||(d&&Object.prototype.hasOwnProperty.call(j,'date')&&date(j.date)!==d))throw Error(kind+' 報表日期或狀態未驗證');
  for(let t of j.tables||[j]){
-  if(d&&date(Object.hasOwn(t,'date')?t.date:j.date)!==d)continue;
+  if(!t||typeof t!=='object'||Array.isArray(t)||(m==='tse'&&Object.prototype.hasOwnProperty.call(t,'stat')&&t.stat!=='OK'))continue;
+  if(d&&date(Object.prototype.hasOwnProperty.call(t,'date')?t.date:j.date)!==d)continue;
   let f=t.fields||[],r=t.data||[],ci=f.findIndex(x=>/代號|代碼/.test(x));if(ci<0||!r.length)continue;
   let out={},bad=new Set();
   if(kind==='foreign'){
