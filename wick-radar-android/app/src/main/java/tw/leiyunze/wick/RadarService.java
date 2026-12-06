@@ -118,7 +118,11 @@ public class RadarService extends Service {
   finalStatus=reason;ended=true;
   publish(false,reason,new JSONObject());
   main.removeCallbacks(permissionWatch);
-   main.post(()->{if(tts!=null)tts.stop();Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null)v.cancel();stopSelf();});
+   main.post(()->{runCleanup(()->{if(tts!=null)tts.stop();},()->{Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null)v.cancel();});stopSelf();});
+ }
+ // A failing device output must not prevent other cleanup or service stop.
+ static void runCleanup(Runnable... actions){
+  for(Runnable action:actions)try{action.run();}catch(RuntimeException ignored){}
  }
  void schedule(long seconds){if(!ended)try{executor.schedule(this::round,seconds,TimeUnit.SECONDS);}catch(RejectedExecutionException ignored){}}
  JSONObject query(String symbol) throws Exception{
@@ -229,5 +233,5 @@ public class RadarService extends Service {
   }
   if(!ended)schedule(1);
  }
- @Override public void onDestroy(){synchronized(this){ended=true;publish(false,finalStatus,new JSONObject());}main.removeCallbacks(permissionWatch);executor.shutdownNow();key="";if(wake!=null&&wake.isHeld())wake.release();if(tts!=null)tts.shutdown();synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+ @Override public void onDestroy(){synchronized(this){ended=true;publish(false,finalStatus,new JSONObject());}main.removeCallbacks(permissionWatch);key="";runCleanup(()->executor.shutdownNow(),()->{if(wake!=null&&wake.isHeld())wake.release();},()->{if(tts!=null)tts.shutdown();});synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
 }
