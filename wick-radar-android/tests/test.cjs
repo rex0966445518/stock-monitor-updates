@@ -62,6 +62,11 @@ assert.throws(()=>datedTseRows({...report,tables:[report.tables[1],report.tables
 assert.throws(()=>datedTseRows({...report,tables:[{...report.tables[1],date:'20261130'}]},d));
 assert.throws(()=>reconcileTse(report,d,master,140));
 console.log('11 dated TWSE close fallback schema, date, units and coverage assertions passed (synthetic)');
+// A missing optional inner date is compatible; an explicitly invalid date is not.
+for(const value of [null,'',0,false,undefined])assert.throws(()=>datedTseRows({...report,tables:[{...report.tables[1],date:value}]},d));
+assert.equal(datedTseRows({...report,tables:[{...report.tables[1],date:d}]},d).length,110);
+assert.equal(datedTseRows(report,d).length,110);
+console.log('7 dated TWSE explicit inner date regression assertions passed (synthetic)');
 
 const {tseMargin,otcMargin}=require('../app/src/main/assets/radar.js');
 const creditRows=Array.from({length:110},(_,i)=>({Date:d,SecuritiesCompanyCode:String(1000+i),MarginPurchaseBalancePreviousDay:'100',MarginPurchaseBalance:'98',ShortSaleBalancePreviousDay:'10',ShortSaleBalance:'13'}));

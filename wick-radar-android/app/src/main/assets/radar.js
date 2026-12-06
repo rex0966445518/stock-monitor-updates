@@ -47,7 +47,7 @@ function datedTseRows(j,d){
  const keys=['證券代號','證券名稱','開盤價','最高價','最低價','收盤價','成交股數'];
  const tables=j.tables.filter(t=>Array.isArray(t.fields)&&Array.isArray(t.data)&&keys.every(k=>t.fields.filter(f=>String(f).trim()===k).length===1));
  if(tables.length!==1)throw Error('證交所指定日行情欄位未驗證');
- const t=tables[0];if(t.date&&date(t.date)!==d)throw Error('證交所指定日行情表日期不符');
+ const t=tables[0];if(Object.hasOwn(t,'date')&&date(t.date)!==d)throw Error('證交所指定日行情表日期不符');
  const ix=keys.map(k=>t.fields.findIndex(f=>String(f).trim()===k));
  const fields=sources.tse.fields;
  // Preserve an identifiable malformed row as invalid OHLCV so normalize()
