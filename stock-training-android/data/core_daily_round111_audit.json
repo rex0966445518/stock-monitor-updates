@@ -1,0 +1,81 @@
+{
+  "round": 111,
+  "checkedDateTaipei": "2026-12-07",
+  "priorRoundRead": 110,
+  "priorCommit": "dde19fe6e463b2b355f3dd43ac61f4d7fc9bf241",
+  "branch": "stock-training-android-v06",
+  "v03": {
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "csvFound": true,
+    "csvSha256": "81870f78abf2621b6259ad2162a80c8760123085dbfff784a538d302728bcd4d",
+    "csvRows": 92,
+    "htmlRows": 92,
+    "duplicateRows": 0,
+    "structuralErrors": 0,
+    "htmlCsvOHLCVMatches": 92,
+    "sourceCounts": {
+      "TWSE": 42,
+      "Goodinfo": 50
+    },
+    "formalDailyComparison": {
+      "ohlcMatches": 92,
+      "exactVolumeMatches": 42,
+      "roundedVolumeRows": 50,
+      "roundedVolumeDifferenceLessThan1000Shares": 50,
+      "missing": 0
+    }
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "latestDate": "2026-12-04",
+    "newRows": 0,
+    "newIndependentMarketRows": 0
+  },
+  "minute": {
+    "newRows": 0,
+    "certifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.github.com",
+      "api.finmindtrade.com"
+    ],
+    "cloud": {
+      "runId": 47699801616,
+      "jobId": 146241005995,
+      "logRead": true,
+      "keyConfigured": false,
+      "requests": 0,
+      "validatorSelfTestPassed": true,
+      "certifiedDays": 0
+    }
+  },
+  "officialDocs": {
+    "url": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "note": "Adjusted historical prices are recomputed based on latest corporate actions; use raw historical prices and only corporate actions known as of the decision time for blind replay. This is a validation requirement, not an implemented change."
+  },
+  "limitations": [
+    "No new live or historical authorized data request; no independent price verification this round.",
+    "Original V0.3 files located in private file library; raw copies not republished.",
+    "Phone-local data not inspected; no market CSV or APK changes."
+  ]
+}
