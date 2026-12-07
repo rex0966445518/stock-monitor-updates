@@ -1,0 +1,70 @@
+{
+  "round": 120,
+  "checkedAtTaipei": "2026-12-07T16:44:18+08:00",
+  "priorRoundRead": 119,
+  "priorReportBlob": "6c0fd9f89f86029e3563339f6cb5aa4d7cd2ff57",
+  "v03": {
+    "csvSha256": "81870f78abf2621b6259ad2162a80c8760123085dbfff784a538d302728bcd4d",
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "csvRows": 92,
+    "htmlRows": 92,
+    "matchingOHLCV": 92
+  },
+  "daily": {
+    "blob": "c351a17743c98da6837b965a5003b38df84164e1",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "lastDate": "2026-12-07",
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "averageOutsideHighLow": 6,
+    "missingSourceOrRetrievedAt": 0,
+    "newRows": 10,
+    "rolledOutRows": 10,
+    "previousWindowPlusNewRows": 2510,
+    "addedBlob": "f0f1711da084ccdde0e68d8a22d5f2e3b78974e5",
+    "rolledOutBlob": "0c5fd5e03fd90545097334a243ab14908eeebff2",
+    "importCommit": "2b61a101c4c643737d60a664e59b1ce2fd5d3412",
+    "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=%25s&response=html&type=ALLBUT0999",
+    "reportDateHeader": "115年12月07日 每日收盤行情",
+    "verification": "10 new rows manually transcribed from official TWSE report; OHLC and exact volume/turnover checked for structure; readback identical. No claim all prior rows independently reverified. Report may update after late block trades; compare dated official archive when available."
+  },
+  "minute": {
+    "newRows": 0,
+    "verifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com"
+    ],
+    "cloudRechecked": false,
+    "sourceAttempts": [
+      "TWSE JSON and date-specific HTML unavailable via web, found indexed official HTML with explicit report date",
+      "joy40217/TWSE-daily 2026-12-07 returned 404",
+      "Yahoo HK historical 2454 close inconsistent with official report; Taiwan Yahoo close and Investing OHLC agree but regular-session volume not full-day"
+    ],
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "rate": "https://developer.fugle.tw/pricing/"
+  },
+  "limitations": [
+    "No authorized Fugle request; current cloud and phone data not checked.",
+    "APK not rebuilt; older archive not altered; rolling-out rows kept in separate CSV.",
+    "Fugle docs state daily block trades typically appended after 18:00; recheck today's full-day totals later. Do not substitute regular-session volumes."
+  ]
+}
