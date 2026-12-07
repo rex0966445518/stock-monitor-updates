@@ -245,6 +245,34 @@ def main():
   for m in ('tse','otc'):sources[m+'_foreign'+('_'+day if i else '')]=foreign(m,day)
  (root/'dates.json').write_text(json.dumps(dates))
  required(sources,partial_diagnostics=True)
+ # Diagnose delayed TPEx credit snapshots with the official dated report.
+ # Candidate evidence only: never substitute an unverified schema or date.
+ try:
+  margin_raw=json.loads((root/'otc_margin.json').read_bytes())
+  observed=sorted({fmt(x['Date']) for x in margin_raw})
+  if observed!=[d]:
+   print('OTC MARGIN OpenAPI expected',d,'observed',observed,'; dated report discovery only',flush=True)
+   for target in dict.fromkeys([d,dates[1]]):
+    roc=str(int(target[:4])-1911)+'/'+target[4:6]+'/'+target[6:]
+    name='otc_margin_dated_'+target
+    url='https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php?l=zh-tw&o=json&d='+urllib.parse.quote(roc,safe='')
+    if not fetch((name,url)):
+     print(name,'unavailable; not accepted',flush=True)
+     continue
+    candidate=json.loads((root/(name+'.json')).read_bytes())
+    if not isinstance(candidate,dict):
+     print(name,'unexpected schema; not accepted',flush=True)
+     continue
+    print(name,'expected',target,'keys',list(candidate),'metadata',json.dumps({k:candidate[k] for k in ('date','reportDate','reportDateStr','reportTitle','title','stat','iTotalRecords','total','sDate','sTitle') if k in candidate},ensure_ascii=False)[:2000],flush=True)
+    tables=candidate.get('tables')
+    if not isinstance(tables,list):tables=[candidate]
+    for t in tables[:10]:
+     if not isinstance(t,dict):continue
+     rows=t.get('data',t.get('aaData'))
+     print(name,'table',json.dumps({k:t[k] for k in ('date','title','fields','columns','stat','total','iTotalRecords') if k in t},ensure_ascii=False)[:3000],'rows',len(rows) if isinstance(rows,list) else None,'sample',json.dumps(rows[0] if isinstance(rows,list) and rows else None,ensure_ascii=False)[:1500],flush=True)
+   print('OTC MARGIN dated report diagnostic only; original source and acceptance gates unchanged',flush=True)
+ except (ValueError,TypeError,KeyError,AttributeError,OSError) as exc:
+  print('OTC MARGIN discovery unavailable:',str(exc)[:200],flush=True)
  # Discovery only: compare the documented TPEx OpenAPI snapshot against
  # the actual app's dated-report parser. Never substitute candidate values.
  name='otc_foreign_openapi_candidate'
