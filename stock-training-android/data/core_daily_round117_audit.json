@@ -1,0 +1,106 @@
+{
+  "round": 117,
+  "checkedAtTaipei": "2026-12-07T13:45:00+08:00",
+  "priorReportCommit": "ef69ba051229c7488e64dd7cacec32009ea778fd",
+  "priorRoundRead": 116,
+  "branch": "stock-training-android-v06",
+  "v03": {
+    "csvSha256": "81870f78abf2621b6259ad2162a80c8760123085dbfff784a538d302728bcd4d",
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "csvRows": 92,
+    "htmlRows": 92,
+    "matchingOHLCV": 92,
+    "duplicates": 0,
+    "structuralErrors": 0,
+    "sourceCounts": {
+      "TWSE": 42,
+      "Goodinfo": 50
+    }
+  },
+  "daily": {
+    "importBlob": "e5d692612bb43d0b97462f981c18348905e3b",
+    "importRows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "firstDate": "2025-11-18",
+    "lastDate": "2026-12-04",
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "missingTurnover": 0,
+    "averageOutsideHighLow": 6,
+    "archiveBlob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "archiveRows": 2438,
+    "archivePerSymbol": {
+      "2327": 250,
+      "2408": 229,
+      "2449": 250,
+      "2454": 209,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "overlap": 2428,
+    "ohlcvDifferences": 0,
+    "onlyImport": 72,
+    "onlyArchive": 10,
+    "onlyImportSources": {
+      "TWSE_MI_INDEX_archive": 10,
+      "TWSE": 62
+    },
+    "finding": "Archive is a partial older source file, not the current import snapshot. Ten old archive-only rows rolled outside the import window; 72 import-only rows include 10 from 2026-12-04 and 62 direct TWSE rows. Do not replace or append blindly. Cross-file concordance is not independent market-source validation.",
+    "newRows": 0
+  },
+  "minute": {
+    "newRows": 0,
+    "newCompleteDays": 0,
+    "verifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "api.github.com"
+    ],
+    "cloudKeyStatus": "Not tested; no authorized API requests performed this round",
+    "officialDocs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing",
+    "officialHistoricalUpdate": "16:30 Asia/Taipei; same-day full daily turnover may be later",
+    "fallback": "Shioaji / Fubon Neo authorized account only"
+  },
+  "sourceAttempts": [
+    {
+      "source": "TWSE STOCK_DAY 2454 December 2026",
+      "result": "Web fetch unavailable; local DNS failed"
+    },
+    {
+      "source": "joy40217/TWSE-daily 2026-12-07",
+      "result": "404"
+    },
+    {
+      "source": "88jiayu/tw-chip-open-data 2026-12-07",
+      "result": "404"
+    }
+  ],
+  "limitations": [
+    "No actual new data; no formal CSV or APK changes.",
+    "Android completeness defect identified round 116 not repaired or retested this round.",
+    "No cloud secret or phone storage inspection; no independently verified current market rows.",
+    "Main/default branch does not contain training project; use explicit stock-training-android-v06 branch."
+  ]
+}
