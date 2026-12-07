@@ -1,0 +1,166 @@
+{
+  "round": 124,
+  "checkedAtTaipei": "2026-12-07T20:38:13+08:00",
+  "previousAuditBlob": "8b025ffeab7cabf7ecc3d3fdf0187aed6defd6c6",
+  "v03": {
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "rows": 92,
+    "unique": 92,
+    "structuralErrors": 0,
+    "csv": "not found in repository paths or Library/conversation title search"
+  },
+  "daily": {
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "duplicates": 0,
+    "orderErrors": 0,
+    "structuralErrors": 0,
+    "meanOutsideRange": 6,
+    "missingProvenance": 0,
+    "backupBlob": "0c5fd5e03fd90545097334a243ab14908eeebff2",
+    "backupRows": 10,
+    "backupOverlap": 0,
+    "newRows": 0,
+    "sourceRevalidation": "No additional market-source validation of existing daily rows this round."
+  },
+  "candidate": {
+    "repo": "https://github.com/voidful/tw_stocker",
+    "path": "data/{symbol}.csv",
+    "note": "Candidate raw 5-minute archive, not accepted. Source licensing/redistribution and session semantics unverified. Normalize timestamp to UTC+8 before duplicate check; grid is only a provisional 09:00–13:25 diagnostic (54 starts), not a complete-session certificate. Do not import or derive 1m.",
+    "rows": 468753,
+    "duplicateTimestampExcessRows": 198360,
+    "provisionalUnique5mGridDays": 203,
+    "provisionalGridOverlapDaily": 54,
+    "overlapExactOHLCWithin001": 11,
+    "overlapExactVolume": 0,
+    "full1mDays": 0,
+    "perSymbol": [
+      {
+        "symbol": "2454",
+        "blob": "98d71cfefeda8bdb4bc5b9adcf0b3ac5c4c51dca",
+        "rows": 47321,
+        "duplicateTimestampExcessRows": 19988,
+        "provisionalGridDays": 34,
+        "overlapDaily": 7,
+        "ohlcMatch": 1
+      },
+      {
+        "symbol": "3661",
+        "blob": "462389e9de73dc2e9d9adae89959b780942a8927",
+        "rows": 46499,
+        "duplicateTimestampExcessRows": 19544,
+        "provisionalGridDays": 4,
+        "overlapDaily": 1,
+        "ohlcMatch": 0
+      },
+      {
+        "symbol": "3711",
+        "blob": "cc7a27a1bbb6522bb1664b6d9a111180401187a1",
+        "rows": 47333,
+        "duplicateTimestampExcessRows": 19997,
+        "provisionalGridDays": 24,
+        "overlapDaily": 5,
+        "ohlcMatch": 0
+      },
+      {
+        "symbol": "2408",
+        "blob": "4ece0dbe1463a0629054b4e8d3b8e5fff6185027",
+        "rows": 46950,
+        "duplicateTimestampExcessRows": 20000,
+        "provisionalGridDays": 29,
+        "overlapDaily": 8,
+        "ohlcMatch": 2
+      },
+      {
+        "symbol": "2449",
+        "blob": "0a1aaf9f70ce20e7e4d1270f635fefa9498ecaac",
+        "rows": 47204,
+        "duplicateTimestampExcessRows": 19952,
+        "provisionalGridDays": 20,
+        "overlapDaily": 2,
+        "ohlcMatch": 1
+      },
+      {
+        "symbol": "2327",
+        "blob": "686186e4fd83f095d042b363f99e07ea8767ed92",
+        "rows": 46780,
+        "duplicateTimestampExcessRows": 19904,
+        "provisionalGridDays": 11,
+        "overlapDaily": 6,
+        "ohlcMatch": 4
+      },
+      {
+        "symbol": "6770",
+        "blob": "79349bc8453c8c41dd1c8c666cd9fa332cc67751",
+        "rows": 45637,
+        "duplicateTimestampExcessRows": 19422,
+        "provisionalGridDays": 29,
+        "overlapDaily": 9,
+        "ohlcMatch": 1
+      },
+      {
+        "symbol": "00631L",
+        "blob": "9d1a1e0fcb052b33ca7492f7da7f5c7598317b61",
+        "rows": 46375,
+        "duplicateTimestampExcessRows": 19572,
+        "provisionalGridDays": 3,
+        "overlapDaily": 1,
+        "ohlcMatch": 0
+      },
+      {
+        "symbol": "2886",
+        "blob": "e4aa17274480c644fd959f8edc523af18257ea90",
+        "rows": 47351,
+        "duplicateTimestampExcessRows": 20005,
+        "provisionalGridDays": 27,
+        "overlapDaily": 8,
+        "ohlcMatch": 2
+      },
+      {
+        "symbol": "2880",
+        "blob": "63b230d27bd90b7348fd9fbbf1216561dee4d896",
+        "rows": 47303,
+        "duplicateTimestampExcessRows": 19976,
+        "provisionalGridDays": 22,
+        "overlapDaily": 7,
+        "ohlcMatch": 0
+      }
+    ]
+  },
+  "minute": {
+    "newRows": 0,
+    "verifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "api.github.com",
+      "snowyowlstrategy.github.io"
+    ],
+    "cloudRechecked": false,
+    "phoneRechecked": false,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "finlab": "https://studio.finlab.finance/docs/details/intraday",
+    "finlabFreeSample": "2330 on 2026-06-01 only; not core ten; actual download not tested"
+  },
+  "limitations": [
+    "No new accepted market data; no daily CSV or APK changes. No redistribution of unverified candidate bars."
+  ]
+}
