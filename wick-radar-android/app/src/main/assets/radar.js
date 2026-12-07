@@ -341,9 +341,9 @@ function archiveWeek(raw,expected){
  if(Object.keys(w).length!==1||!w[expected])throw Error('集保備份日期不符');
  return w[expected];
 }
-// Legacy aggregates were parsed before strict duplicate validation; refetch
-// rather than migrate aggregates without the original raw tier rows.
-const holdingCacheKey='wickHoldingCacheV3';
+// V3 aggregates predate strict CSV quoting, count and precision checks.
+// Refetch instead of trusting aggregates without original tier rows.
+const holdingCacheKey='wickHoldingCacheV4';
 function readHoldingCache(storage){
  const empty=()=>({weeks:{},origins:{}});
  try{
