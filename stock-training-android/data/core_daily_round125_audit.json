@@ -1,0 +1,626 @@
+{
+  "round": 125,
+  "checkedAtTaipei": "2026-12-07T21:41:00+08:00",
+  "previousAuditBlob": "e54481b7d949229ef03e4f3437ced34f2e89a7c0",
+  "v03": {
+    "htmlFile": "stock_training_v03.html",
+    "embeddedOccurrences": 184,
+    "unique": 92,
+    "structuralErrors": 0,
+    "missingFromFormal": 0,
+    "priceDifferences": 0,
+    "volumeDifferences": 50,
+    "allDifferencesNearest1000": true,
+    "maxAbsVolumeDifference": 457,
+    "csv": "not found in Library/title search or tested repository path",
+    "volumeDifferencesDetail": [
+      {
+        "symbol": "00631L",
+        "date": "2026-10-07",
+        "v03": 98280000,
+        "formal": 98279840,
+        "difference": 160,
+        "nearest1000": true
+      },
+      {
+        "symbol": "00631L",
+        "date": "2026-10-08",
+        "v03": 148412000,
+        "formal": 148411561,
+        "difference": 439,
+        "nearest1000": true
+      },
+      {
+        "symbol": "00631L",
+        "date": "2026-10-12",
+        "v03": 130463000,
+        "formal": 130463306,
+        "difference": -306,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-10",
+        "v03": 60474000,
+        "formal": 60474142,
+        "difference": -142,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-11",
+        "v03": 44805000,
+        "formal": 44804634,
+        "difference": 366,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-12",
+        "v03": 37380000,
+        "formal": 37380306,
+        "difference": -306,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-13",
+        "v03": 37300000,
+        "formal": 37299919,
+        "difference": 81,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-16",
+        "v03": 42985000,
+        "formal": 42985444,
+        "difference": -444,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-17",
+        "v03": 57307000,
+        "formal": 57306586,
+        "difference": 414,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-18",
+        "v03": 57763000,
+        "formal": 57763006,
+        "difference": -6,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-19",
+        "v03": 61486000,
+        "formal": 61486056,
+        "difference": -56,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-06",
+        "v03": 28180000,
+        "formal": 28179612,
+        "difference": 388,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-09",
+        "v03": 44115000,
+        "formal": 44114908,
+        "difference": 92,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-10",
+        "v03": 46427000,
+        "formal": 46426975,
+        "difference": 25,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-11",
+        "v03": 15931000,
+        "formal": 15931345,
+        "difference": -345,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-12",
+        "v03": 19171000,
+        "formal": 19171437,
+        "difference": -437,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-13",
+        "v03": 26719000,
+        "formal": 26718758,
+        "difference": 242,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-10",
+        "v03": 18101000,
+        "formal": 18101206,
+        "difference": -206,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-11",
+        "v03": 13134000,
+        "formal": 13134455,
+        "difference": -455,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-12",
+        "v03": 9444000,
+        "formal": 9443688,
+        "difference": 312,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-13",
+        "v03": 15066000,
+        "formal": 15065981,
+        "difference": 19,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-16",
+        "v03": 18502000,
+        "formal": 18501744,
+        "difference": 256,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-17",
+        "v03": 19499000,
+        "formal": 19499026,
+        "difference": -26,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-18",
+        "v03": 17689000,
+        "formal": 17689089,
+        "difference": -89,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-19",
+        "v03": 17297000,
+        "formal": 17297423,
+        "difference": -423,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-06",
+        "v03": 35723000,
+        "formal": 35722703,
+        "difference": 297,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-09",
+        "v03": 39303000,
+        "formal": 39303309,
+        "difference": -309,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-10",
+        "v03": 31964000,
+        "formal": 31964015,
+        "difference": -15,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-11",
+        "v03": 31919000,
+        "formal": 31918991,
+        "difference": 9,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-12",
+        "v03": 20176000,
+        "formal": 20175748,
+        "difference": 252,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-13",
+        "v03": 22949000,
+        "formal": 22949457,
+        "difference": -457,
+        "nearest1000": true
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-17",
+        "v03": 33236000,
+        "formal": 33235996,
+        "difference": 4,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-05",
+        "v03": 2752000,
+        "formal": 2751691,
+        "difference": 309,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-06",
+        "v03": 3261000,
+        "formal": 3260619,
+        "difference": 381,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-09",
+        "v03": 660000,
+        "formal": 660225,
+        "difference": -225,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-10",
+        "v03": 4646000,
+        "formal": 4645742,
+        "difference": 258,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-11",
+        "v03": 3964000,
+        "formal": 3963733,
+        "difference": 267,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-12",
+        "v03": 5341000,
+        "formal": 5341415,
+        "difference": -415,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-13",
+        "v03": 4209000,
+        "formal": 4208801,
+        "difference": 199,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-05",
+        "v03": 32030000,
+        "formal": 32029747,
+        "difference": 253,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-06",
+        "v03": 43145000,
+        "formal": 43145321,
+        "difference": -321,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-09",
+        "v03": 30415000,
+        "formal": 30415215,
+        "difference": -215,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-10",
+        "v03": 33676000,
+        "formal": 33676365,
+        "difference": -365,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-11",
+        "v03": 19775000,
+        "formal": 19774892,
+        "difference": 108,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-12",
+        "v03": 23611000,
+        "formal": 23611233,
+        "difference": -233,
+        "nearest1000": true
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-13",
+        "v03": 20216000,
+        "formal": 20215935,
+        "difference": 65,
+        "nearest1000": true
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-06",
+        "v03": 149715000,
+        "formal": 149714585,
+        "difference": 415,
+        "nearest1000": true
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-09",
+        "v03": 49855000,
+        "formal": 49855395,
+        "difference": -395,
+        "nearest1000": true
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-10",
+        "v03": 134620000,
+        "formal": 134620134,
+        "difference": -134,
+        "nearest1000": true
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-11",
+        "v03": 116899000,
+        "formal": 116898895,
+        "difference": 105,
+        "nearest1000": true
+      }
+    ]
+  },
+  "daily": {
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "unique": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "structuralErrors": 0,
+    "meanOutsideRange": 6,
+    "missingProvenance": 0,
+    "orderErrors": 0,
+    "backupRows": 10,
+    "backupOverlap": 0,
+    "backupBlob": "0c5fd5e03fd90545097334a243ab14908eeebff2",
+    "newRows": 0,
+    "archiveRechecks": [
+      {
+        "date": "2026-12-03",
+        "blob": "c5d5c8922cf8e63ba548c8bb2d0fdbebdb9a1b21",
+        "url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-12-03.csv",
+        "rows": 10,
+        "matched": 10,
+        "compare": [
+          {
+            "symbol": "00631L",
+            "match": true
+          },
+          {
+            "symbol": "2327",
+            "match": true
+          },
+          {
+            "symbol": "2408",
+            "match": true
+          },
+          {
+            "symbol": "2449",
+            "match": true
+          },
+          {
+            "symbol": "2454",
+            "match": true
+          },
+          {
+            "symbol": "2880",
+            "match": true
+          },
+          {
+            "symbol": "2886",
+            "match": true
+          },
+          {
+            "symbol": "3661",
+            "match": true
+          },
+          {
+            "symbol": "3711",
+            "match": true
+          },
+          {
+            "symbol": "6770",
+            "match": true
+          }
+        ]
+      },
+      {
+        "date": "2026-03-24",
+        "blob": "4843fe18622fdb3d8439394bb45929d7d11578fa",
+        "url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-03-24.csv",
+        "rows": 10,
+        "matched": 10,
+        "compare": [
+          {
+            "symbol": "00631L",
+            "match": true
+          },
+          {
+            "symbol": "2327",
+            "match": true
+          },
+          {
+            "symbol": "2408",
+            "match": true
+          },
+          {
+            "symbol": "2449",
+            "match": true
+          },
+          {
+            "symbol": "2454",
+            "match": true
+          },
+          {
+            "symbol": "2880",
+            "match": true
+          },
+          {
+            "symbol": "2886",
+            "match": true
+          },
+          {
+            "symbol": "3661",
+            "match": true
+          },
+          {
+            "symbol": "3711",
+            "match": true
+          },
+          {
+            "symbol": "6770",
+            "match": true
+          }
+        ]
+      },
+      {
+        "date": "2026-03-31",
+        "blob": "d23f4de7f034e848070e9ba7c6f39bc0201df785",
+        "url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-03-31.csv",
+        "rows": 10,
+        "matched": 10,
+        "compare": [
+          {
+            "symbol": "00631L",
+            "match": true
+          },
+          {
+            "symbol": "2327",
+            "match": true
+          },
+          {
+            "symbol": "2408",
+            "match": true
+          },
+          {
+            "symbol": "2449",
+            "match": true
+          },
+          {
+            "symbol": "2454",
+            "match": true
+          },
+          {
+            "symbol": "2880",
+            "match": true
+          },
+          {
+            "symbol": "2886",
+            "match": true
+          },
+          {
+            "symbol": "3661",
+            "match": true
+          },
+          {
+            "symbol": "3711",
+            "match": true
+          },
+          {
+            "symbol": "6770",
+            "match": true
+          }
+        ]
+      }
+    ]
+  },
+  "corporateAction": {
+    "symbol": "00631L",
+    "effectiveDate": "2026-03-31",
+    "announcementDate": "2026-03-30",
+    "splitRatio": 22,
+    "priorTradingDate": "2026-03-24",
+    "priorRawClose": 443.15,
+    "referencePrice": 20.14,
+    "firstOpen": 19.67,
+    "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=other",
+    "note": "Preserve raw prices; use split-aware reference in training. Exclude suspension dates from missing-day count; do not compute unadjusted overnight return across split. No APK changes."
+  },
+  "minute": {
+    "newRows": 0,
+    "verifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "api.github.com"
+    ],
+    "cloudRechecked": false,
+    "phoneRechecked": false,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/"
+  },
+  "limitations": [
+    "No new accepted market data. Daily archive comparison is not independent market source; original V0.3 CSV unavailable. No CSV or APK changes."
+  ]
+}
