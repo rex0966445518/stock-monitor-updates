@@ -551,3 +551,23 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.deepEqual(tseMargin({date:d,tables:[{...m,stat:'OK'}]},d)['1000'],{margin:-2,short:3});
  console.log('16 nested TWSE status and malformed-table isolation assertions passed (synthetic)');
 }
+
+(async()=>{
+ const {otcCreditFields:fields,otcMarginDated,fetchOtcMargin}=require('../app/src/main/assets/radar.js');
+ const d='20261207',rows=Array.from({length:120},(_,i)=>({code:String(1000+i),m:'otc',d})),allowed=new Set(rows.map(x=>x.code));
+ const data=rows.map(({code})=>{const z=Array(20).fill('');z[0]=code;z[2]='1,000';z[6]='998';z[10]='0';z[14]='3';return z});
+ const fixture={date:d,stat:'ok',tables:[{date:'115/12/07',title:'上櫃股票融資融券餘額',fields,data}]};
+ const parse=x=>otcMarginDated(x,d,allowed),withTable=x=>({...fixture,tables:[{...fixture.tables[0],...x}]});
+ assert.deepEqual(parse(fixture)['1000'],{margin:-2,short:3});
+ assert.equal(Object.keys(parse(withTable({data:[...data,data[0]]}))).length,120);
+ for(const x of [{...fixture,date:'20261204'},{...fixture,stat:'error'},withTable({date:'115/12/04'}),withTable({stat:'error'}),withTable({fields:fields.slice().reverse()}),withTable({data:[]}),withTable({data:data.slice(0,84)}),withTable({data:[data[0].slice(0,19)]}),{...fixture,tables:[fixture.tables[0],fixture.tables[0]]}])assert.throws(()=>parse(x));
+ for(const v of ['','-1','1.5','9007199254740992','1,00']){const z=data[0].slice();z[6]=v;assert.throws(()=>parse(withTable({data:[...data,z]})))}
+ const conflict=data[0].slice();conflict[2]='1,001';conflict[6]='999';assert.throws(()=>parse(withTable({data:[...data,conflict]})));
+ const primary=rows.map(x=>({Date:d,SecuritiesCompanyCode:x.code,MarginPurchaseBalancePreviousDay:'1000',MarginPurchaseBalance:'998',ShortSaleBalancePreviousDay:'0',ShortSaleBalance:'3'}));
+ let urls=[];
+ const result=await fetchOtcMargin(rows,d,async u=>{urls.push(u);if(urls.length===1)throw Error('stale');return fixture});
+ assert.equal(urls.length,2);assert(urls[1].includes('115%2F12%2F07'));assert.deepEqual(result.map['1000'],{margin:-2,short:3});
+ urls=[];const fresh=await fetchOtcMargin(rows,d,async u=>{urls.push(u);return primary});assert.equal(urls.length,1);assert.equal(fresh.source,'OpenAPI');
+ await assert.rejects(()=>fetchOtcMargin(rows,d,async u=>u.includes('openapi')?[]:{...fixture,date:'20261204'}));
+ console.log('23 TPEx dated credit parser and primary/fallback isolation assertions passed (synthetic)');
+})().catch(e=>{console.error(e);process.exitCode=1});
