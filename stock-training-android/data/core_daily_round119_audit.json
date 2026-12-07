@@ -1,0 +1,80 @@
+{
+  "round": 119,
+  "checkedAtTaipei": "2026-12-07T15:41:03+08:00",
+  "priorRoundRead": 118,
+  "priorReportBlob": "63b643f0bb3ae77cd0387de905615e9a314aab06",
+  "v03": {
+    "csvSha256": "81870f78abf2621b6259ad2162a80c8760123085dbfff784a538d302728bcd4d",
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "csvRows": 92,
+    "htmlRows": 92,
+    "matchingOHLCV": 92,
+    "csvDuplicates": 0,
+    "csvStructuralErrors": 0
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "lastDate": "2026-12-04",
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "averageOutsideHighLow": 6,
+    "missingSourceOrRetrievedAt": 0,
+    "newRows": 0,
+    "verification": "Re-read CSV and recomputed structure only, not independent market-source verification. V0.3 rows not additive."
+  },
+  "minute": {
+    "newRows": 0,
+    "verifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com"
+    ],
+    "cloud": {
+      "lastVisibleProbeRun": 47699801616,
+      "job": 146241005995,
+      "runAt": "2026-12-07T04:47:23+08:00",
+      "keyConfigured": false,
+      "requests": 0,
+      "validatorSelfTestPassed": true,
+      "certifiedCompleteDays": 0,
+      "logUrl": "https://github.com/rex0966445518/stock-monitor-updates/actions/runs/47699801616/job/146241005995",
+      "note": "Read back existing cloud log; no new cloud run or authorization request."
+    },
+    "sourceAttempts": [
+      "TWSE MI_INDEX 20261207 inaccessible via web",
+      "joy40217/TWSE-daily 2026-12-07 CSV returned 404",
+      "Fugle docs: daily historical update by 16:30, as of this round not yet due"
+    ],
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "rate": "https://developer.fugle.tw/pricing/"
+  },
+  "newFinding": {
+    "androidBlob": "406e7691208174b3f65505460537a9c1c7d1fb63",
+    "details": "fgGet daily branch requests fields=open,high,low,close,volume,turnover,average; official historical response field table limits average to minute bars (cumulative VWAP), turnover to D/W/M. Remove average from D request; derive daily average from turnover / share volume (previousContext already prioritizes that calculation). API response behavior for unsupported field untested, do not claim HTTP 400. Daily volume includes other sessions/trade types unlike regular-minute volume; do not require exact equality. fgValues currently rounds volumes before checking integer safety; reject undocumented fractional lot values instead of rounding without evidence.",
+    "codeChanged": false
+  },
+  "limitations": [
+    "No new market rows or independent source verification, no formal CSV or APK modification.",
+    "Phone local storage not accessed; latest visible cloud run checked but current cloud credential status not independently established.",
+    "No purchased service or raw licensed market data published."
+  ]
+}
