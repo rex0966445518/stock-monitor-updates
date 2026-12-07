@@ -1,0 +1,74 @@
+{
+  "round": 118,
+  "checkedAtTaipei": "2026-12-07T14:45:07+08:00",
+  "priorRoundRead": 117,
+  "priorReportCommit": "839cdb229e6d8bb0446159c31e5a242de4d74ebe",
+  "v03": {
+    "csvSha256": "81870f78abf2621b6259ad2162a80c8760123085dbfff784a538d302728bcd4d",
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "csvRows": 92,
+    "htmlRows": 92,
+    "matchingOHLCV": 92,
+    "duplicates": 0,
+    "structuralErrors": 0
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "lastDate": "2026-12-04",
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "averageOutsideHighLow": 6,
+    "newRows": 0,
+    "verification": "Recomputed structural checks; no fresh independent market-source verification."
+  },
+  "minute": {
+    "newRows": 0,
+    "verifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com"
+    ],
+    "cloudKeyStatus": "not tested; no authorized requests",
+    "source": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "rate": "https://developer.fugle.tw/pricing/",
+    "sourceAttempts": [
+      "TWSE MI_INDEX 20261207 inaccessible via web",
+      "TWSE STOCK_DAY_ALL OpenAPI inaccessible via web",
+      "joy40217/TWSE-daily 2026-12-07 path returned 404",
+      "88jiayu/tw-chip-open-data attempted path returned 404"
+    ],
+    "fallbackFinding": "FinMind TaiwanStockKBar requires Sponsor; official documentation identifies 2026-03-10 11:19:45–11:19:55 missing listed-stock ticks. No paid access attempted.",
+    "fallbackDocs": "https://finmind.github.io/tutor/TaiwanMarket/Technical/"
+  },
+  "newFinding": {
+    "title": "Delayed close exception",
+    "official": "https://www.twse.com.tw/zh/products/system/trading.html",
+    "provider": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+    "androidBlob": "406e7691208174b3f65505460537a9c1c7d1fb63",
+    "details": "TWSE permits 13:33 closing match under price stabilization. FinMind describes 13:33 bar. Current dynEligible requires last minute 810, parseCSV rejects minutes >810, fgConvert rejects >810 and requires 810. Thus valid delayed-close sessions cannot pass current gate; verify source-specific timestamps and official event evidence; never invent a 13:30 bar or expose delayed closing price before actual event. Fugle representation of this exception remains untested. Keep quarantine until proven. No APK code changed."
+  },
+  "limitations": [
+    "No new market rows; formal CSV and APK untouched.",
+    "Phone local storage and cloud credentials not inspected.",
+    "No new independently validated source records."
+  ]
+}
