@@ -1,0 +1,106 @@
+{
+  "round": 129,
+  "checkedAtTaipei": "2026-12-08T01:43:26+08:00",
+  "priorRound": 128,
+  "branchResolution": {
+    "defaultBranch": "main",
+    "defaultHead": "6a184a178a2c48c34638d79d7ca0a8004f69e6b9",
+    "defaultPathStatus": 404,
+    "correctBranch": "stock-training-android-v06",
+    "verifiedHead": "974083addfc6a3e318884bb8e1aafecf7630335f",
+    "directoryRead": true,
+    "treeTruncated": false
+  },
+  "v03": {
+    "html": "stock_training_v03.html",
+    "actualUniqueRows": 92,
+    "structuralErrors": 0,
+    "originalCsv": "not found in library or target branch",
+    "htmlToFormalComparison": "not repeated this round"
+  },
+  "formal": {
+    "sha": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "duplicate": 0,
+    "structuralErrors": 0,
+    "unsorted": 0,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "meanOutsideRange": [
+      "2408/2026-03-05",
+      "2408/2026-07-31",
+      "2449/2026-07-31",
+      "2449/2026-11-24",
+      "6770/2026-07-31",
+      "6770/2026-11-24"
+    ]
+  },
+  "archive": {
+    "rows": 2438,
+    "sha": "8c7ba117c4126a3c319f66835531bd86cae3ceaf"
+  },
+  "backups": [
+    {
+      "rows": 10,
+      "sha": "0c5fd5e03fd90545097334a243ab14908eeebff2"
+    },
+    {
+      "rows": 10,
+      "sha": "5cf7283201414cee624f0e4f369e4b7d3ac883d5"
+    }
+  ],
+  "union": {
+    "unique": 2520,
+    "ohlcvConflicts": 0,
+    "scope": "structural recheck only; not fresh independent verification"
+  },
+  "minute": {
+    "newRows": 0,
+    "completeDaysAccessibleRepository": 0,
+    "qualifiedQuestions": 0,
+    "localKeyPresent": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "latestVisibleCloudProbe": {
+      "id": 47699801616,
+      "jobId": 146241005995,
+      "completed": "2026-12-07T04:47:34+08:00",
+      "conclusion": "success",
+      "keyConfiguredAtRun": false,
+      "requests": 0,
+      "certifiedCompleteDays": 0,
+      "validatorSelfTestPassed": true
+    },
+    "currentCloudKeyStatus": "unknown; historical run does not establish current secret setting"
+  },
+  "sources": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing",
+    "finmind": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+    "finlab": "https://studio.finlab.finance/docs/details/intraday"
+  },
+  "newMarketDailyRows": 0,
+  "newIndependentMarketVerification": 0,
+  "limitations": [
+    "No new authenticated API requests; no raw minutes acquired",
+    "No phone database access",
+    "No new formal CSV or APK changes",
+    "No data license bypass or paid purchase"
+  ],
+  "next": "Use correct branch; authorized Fugle probe and SnowyOwl free entitlement check; do not retry main path or count duplicate daily audits as additions."
+}
