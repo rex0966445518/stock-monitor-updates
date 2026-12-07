@@ -189,6 +189,42 @@ function otcMargin(a,d){
  if(Object.keys(mm).length<100)throw Error('上櫃資券 '+d+' 欄位或有效筆數不足：'+Object.keys(mm).length+'；本日資料未驗證');
  return mm;
 }
+// TPEx specified-session official credit report. Schema and lots were
+// cross-checked against 780 same-session OpenAPI ordinary-share tuples.
+const otcCreditFields=['代號','名稱','前資餘額(張)','資買','資賣','現償','資餘額','資屬證金','資使用率(%)','資限額','前券餘額(張)','券賣','券買','券償','券餘額','券屬證金','券使用率(%)','券限額','資券相抵(張)','備註'];
+function otcMarginDated(raw,d,allowed){
+ const need=(ok,msg)=>{if(!ok)throw Error('上櫃指定日資券：'+msg)};
+ need(date(d)===d&&raw&&raw.stat==='ok'&&date(raw.date)===d,'日期或狀態不符');
+ need(Array.isArray(raw.tables)&&raw.tables.length===1,'報表不唯一');
+ const t=raw.tables[0];
+ need(t&&t.title==='上櫃股票融資融券餘額'&&date(t.date)===d&&(!Object.hasOwn(t,'stat')||t.stat==='ok'),'內層日期、名稱或狀態不符');
+ need(Array.isArray(t.fields)&&t.fields.length===otcCreditFields.length&&t.fields.every((f,i)=>f===otcCreditFields[i]),'欄位未驗證');
+ need(Array.isArray(t.data)&&t.data.length>0&&t.data.every(row=>Array.isArray(row)&&row.length===otcCreditFields.length),'空白或異常報表');
+ const tuples=new Map();
+ for(const row of t.data){
+  const code=String(row[0]??'').trim();if(!allowed.has(code))continue;
+  const z=[2,6,10,14].map(i=>n(row[i])),prior=tuples.get(code);
+  need(z.every(v=>Number.isSafeInteger(v)&&v>=0)&&(!prior||prior.every((v,i)=>v===z[i])),'普通股 '+code+' 餘額異常或重複衝突');
+  tuples.set(code,z);
+ }
+ need(tuples.size>allowed.size*.7,'有效普通股覆蓋不足 '+tuples.size+'/'+allowed.size);
+ return Object.fromEntries([...tuples].map(([code,z])=>[code,{margin:z[1]-z[0],short:z[3]-z[2]}]));
+}
+async function fetchOtcMargin(rows,d,read=json){
+ if(date(d)!==d||!rows.length||!rows.every(x=>x.m==='otc'&&x.d===d))throw Error('上櫃資券需要同日普通股行情');
+ const allowed=new Set(rows.map(x=>x.code));
+ let failure;
+ try{
+  const map=otcMargin(await read('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance'),d);
+  if([...allowed].filter(k=>Object.hasOwn(map,k)).length<=allowed.size*.7)throw Error('普通股資券覆蓋不足');
+  return {map,source:'OpenAPI'};
+ }catch(e){failure=e.message}
+ const roc=(Number(d.slice(0,4))-1911)+'/'+d.slice(4,6)+'/'+d.slice(6);
+ try{
+  const raw=await read('https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php?l=zh-tw&o=json&d='+encodeURIComponent(roc));
+  return {map:otcMarginDated(raw,d,allowed),source:'指定日官方報表（OpenAPI：'+failure+'）'};
+ }catch(e){throw Error('OpenAPI：'+failure+'；備援：'+e.message)}
+}
 // Official combined foreign and mainland ownership; same-session ordinary shares only.
 function requireOwnership(ok,msg){if(!ok)throw Error(msg)}
 const ownershipFields=['證券代號','發行股數','全體外資及陸資持有股數','全體外資及陸資持股比率'];
@@ -244,7 +280,7 @@ function applyForeignHistory(rows,ds,fs){
  return {daily,complete,total:rows.length};
 }
 async function enrich(rows,m,d){if(ownershipLimit()!==null)try{const {out,bad}=applyOwnership(rows,await ownershipDay(m,d),m,d);log(m+' 外資及陸資持股 '+d+' '+out.size+'/'+rows.length+' 檔｜異常 '+bad.size)}catch(e){log(m+' 外資及陸資持股：'+e.message)}if($('foreign').checked)try{let ds=await calendar(d),fs=[];for(let q of ds){try{fs.push(await foreignDay(m,q))}catch(e){fs.push(null);log(m+' 外資 '+q+' 取得失敗：'+e.message)}}const coverage=applyForeignHistory(rows,ds,fs);for(let i=0;i<ds.length;i++)log(m+' 外資 '+ds[i]+' '+coverage.daily[i]+'/'+coverage.total+' 檔');log(m+' 外資三日完整 '+coverage.complete+'/'+coverage.total+' 檔（'+(coverage.total?100*coverage.complete/coverage.total:0).toFixed(2)+'%）；缺失 '+(coverage.total-coverage.complete)+' 檔不視為零'+(coverage.complete<=coverage.total*.8?'；覆蓋未達驗收門檻':'') )}catch(e){log(m+' 外資：'+e.message)}
- if($('margin').checked||$('short').checked)try{let mm={};if(m==='tse'){let j=await json('https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+d);mm=tseMargin(j,d)}else{let a=await json('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance');mm=otcMargin(a,d)}for(let x of rows)if(mm[x.code])Object.assign(x,mm[x.code]);log(m+' 資券 '+rows.filter(x=>x.margin!==undefined).length+' 檔')}catch(e){log(m+' 資券：'+e.message)}}
+ if($('margin').checked||$('short').checked)try{let mm={};if(m==='tse'){let j=await json('https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+d);mm=tseMargin(j,d)}else{const result=await fetchOtcMargin(rows,d);mm=result.map;log(m+' 資券來源：'+result.source)}for(let x of rows)if(mm[x.code])Object.assign(x,mm[x.code]);log(m+' 資券 '+rows.filter(x=>x.margin!==undefined).length+' 檔')}catch(e){log(m+' 資券：'+e.message)}}
 // Reject malformed quoting rather than silently converting corrupt numeric
 // fields into valid values. Support quoted fields and LF/CRLF records.
 function csv(s){
@@ -496,4 +532,4 @@ let lastWatchRender='';
 function renderWatch(){let root=$('watch');let fingerprint=JSON.stringify([liveWasRunning,watch]);if(fingerprint===lastWatchRender)return;lastWatchRender=fingerprint;root.replaceChildren();for(let [key,x] of Object.entries(watch)){let a=element('article',x.code+' '+x.name+'｜'+(x.status||'等待報價')+'｜價格 '+(x.price??'—')+'｜累計量 '+(x.vol??'—')+' 張｜'+(x.time??'—')+'｜均價 '+(x.avg??'—')+'｜開盤 '+(x.open??'—')+'｜觀察條件 '+(x.weak??'—'));let b=element('button','移除');b.disabled=liveWasRunning;b.onclick=()=>{if(liveWasRunning)return;let previous=watch[key];delete watch[key];try{save()}catch(e){watch[key]=previous;$('liveStatus').textContent='無法儲存清單';return}renderWatch();syncWatchButtons()};if(Array.isArray(x.signals)){let details=element('div','');for(let item of x.signals){let line=element('div',(item.state===1?'✓ ':item.state===0?'－ ':'? ')+item.label+(item.state===-1?'（資料不足）':''));line.className=item.state===1?'good':item.state===-1?'muted':'';details.append(line)}a.append(details)}a.append(document.createElement('br'),b);root.append(a)}}
 function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live'}
 if(typeof document!=='undefined'){$('red').onchange=syncWick;$('green').onchange=syncWick;for(const input of $('scan').querySelectorAll('input'))input.addEventListener('change',invalidateScanMatches);syncWick();$('scanBtn').onclick=scan;$('apply').onclick=()=>{if(!scanning)render()};$('addAll').onclick=()=>{if(liveWasRunning||scanning)return;let count=0;for(const x of matches){if(Object.keys(watch).length>=WATCH_MAX)break;if(add(x,true))count++}$('addNotice').textContent='✓ 新增 '+count+' 檔；目前 '+Object.keys(watch).length+'/'+WATCH_MAX+' 檔';syncWatchButtons();renderWatch()};$('start').onclick=()=>{if(liveWasRunning)return;let rows=Object.values(watch);if(!rows.length||rows.length>WATCH_MAX){$('liveStatus').textContent='請保留1至20檔監控股';return}if(!Native.hasQuoteKey()){$('liveStatus').textContent='請先設定自己的富果免費 API 金鑰';return}Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
-if(typeof module!=='undefined')module.exports={marketReferenceAnchor,applyForeignHistory,ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,calendarSessions,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,fugleQuote,parseHoldings,holdingChange,readHoldingCache,sortMatches,archiveWeek,archiveSha,archiveYears,archiveCandidate,dailySignals,watchInsert,watchKey,WATCH_MAX};
+if(typeof module!=='undefined')module.exports={marketReferenceAnchor,applyForeignHistory,ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,calendarSessions,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,otcMarginDated,fetchOtcMargin,otcCreditFields,fugleQuote,parseHoldings,holdingChange,readHoldingCache,sortMatches,archiveWeek,archiveSha,archiveYears,archiveCandidate,dailySignals,watchInsert,watchKey,WATCH_MAX};
