@@ -1,0 +1,96 @@
+{
+  "round": 113,
+  "checkedDateTaipei": "2026-12-07",
+  "priorRoundRead": 112,
+  "priorReportCommit": "9b44f30697187ab278f7c91bf2d4300d91c9672a",
+  "branch": "stock-training-android-v06",
+  "v03": {
+    "csvSha256": "81870f78abf2621b6259ad2162a80c8760123085dbfff784a538d302728bcd4d",
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "csvRows": 92,
+    "htmlRows": 92,
+    "matchingOHLCV": 92,
+    "csvDuplicateRows": 0,
+    "csvStructuralErrors": 0
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "missingTurnover": 0,
+    "newRows": 0,
+    "latestDate": "2026-12-04",
+    "newIndependentCloseFieldChecks": 1
+  },
+  "corporateAction": {
+    "symbol": "00631L",
+    "type": "split",
+    "ratio": 22,
+    "lastTradingDate": "2026-03-24",
+    "lastClose": 443.15,
+    "confirmedNoTradingDates": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "resumeDate": "2026-03-31",
+    "referencePrice": 20.14,
+    "resumeCloseInCsv": 19.26,
+    "sourceUrls": [
+      "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260210&fund=00631L&seq=1&type=other",
+      "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=other"
+    ],
+    "disposition": "Confirmed four absent dates are planned non-trading dates; do not fabricate bars. Preserve raw prices; when decision date is on/after effective date use known split ratio for cross-date indicators and holdings; not an implementation or APK change."
+  },
+  "minute": {
+    "newRows": 0,
+    "certifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "authorizedRequestsThisRound": 0,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com",
+      "www.snowyowl.net"
+    ],
+    "cloudKeyStatus": "Not retested this round"
+  },
+  "backupProbe": {
+    "provider": "FinLab",
+    "source": "https://studio.finlab.finance/docs/details/intraday",
+    "freeSample": {
+      "symbol": "2330",
+      "date": "2026-06-01"
+    },
+    "coreFreeAccess": "Not included in documented free sample",
+    "actualDownload": false,
+    "notes": "Requires login; no purchase. Sample can be used only after authorization and not counted toward core 10."
+  },
+  "officialDocs": [
+    "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "https://developer.fugle.tw/docs/pricing/"
+  ],
+  "limitations": [
+    "No new OHLCV rows. Existing daily dataset structurally checked, not independently verified in entirety. One existing close matched issuer notice.",
+    "No minute data or phone-local verification; no formal CSV or APK modifications.",
+    "No credential read or printed. Cloud key not retested."
+  ]
+}
