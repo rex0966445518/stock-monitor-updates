@@ -1,0 +1,94 @@
+{
+  "round": 114,
+  "checkedDateTaipei": "2026-12-07",
+  "priorRoundRead": 113,
+  "priorReportCommit": "4a6045e00b4726dd876e8543585805f18b0ec9ab",
+  "branch": "stock-training-android-v06",
+  "v03": {
+    "csvSha256": "81870f78abf2621b6259ad2162a80c8760123085dbfff784a538d302728bcd4d",
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "csvRows": 92,
+    "htmlRows": 92,
+    "matchingOHLCV": 92,
+    "duplicates": 0,
+    "structuralErrors": 0
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "latestDate": "2026-12-04",
+    "newRows": 0,
+    "sourceReplay": {
+      "date": "2026-12-04",
+      "rows": 10,
+      "matchedFields": 60,
+      "totalFields": 60,
+      "fields": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "turnover"
+      ],
+      "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-12-04.csv",
+      "sourceBlob": "707689fd87ebf5eb4079411bd614d93bd86ed34b",
+      "independentSource": false
+    }
+  },
+  "minute": {
+    "newRows": 0,
+    "certifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "localDnsNoAddress": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "api.finlab.tw",
+      "raw.githubusercontent.com"
+    ],
+    "authorizedRequestsThisRound": 0,
+    "cloudHistoricalRun": {
+      "runId": 47699801616,
+      "jobId": 146241005995,
+      "status": "skipped: authorized key not configured",
+      "note": "Read historical log only; current cloud key configuration not retested"
+    }
+  },
+  "newFindings": {
+    "fugleDocsConflict": {
+      "faq": "https://developer.fugle.tw/",
+      "faqMinuteCoverage": "near 30 days",
+      "endpoint": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "endpointMinuteCoverage": "since 2023-05-23",
+      "decision": "Use documented endpoint for authorized date-range test; do not claim full historical access until actual older-than-30-day response."
+    },
+    "usage": {
+      "source": "https://developer.fugle.tw/docs/data/intro/",
+      "updated": "2026-11-16",
+      "decision": "Do not publish licensed minute CSVs in public GitHub or bundle in distributable APK absent permission. Prefer authorized local use."
+    }
+  },
+  "limitations": [
+    "No new OHLCV rows; source replay is not independent verification.",
+    "Default branch returned 404; project branch explicitly fetched successfully.",
+    "No phone-local verification, no authorized minute API request, no formal CSV or APK modification."
+  ]
+}
