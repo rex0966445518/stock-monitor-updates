@@ -260,7 +260,8 @@ function csv(s){
 }
 function parseHoldings(raw){
  const a=csv(raw.replace(/^\uFEFF/,'')),by=Object.create(null);
- if(a[0]?.length!==6||!a[0][0].includes('日期')||!a[0][1].includes('代號')||!a[0][2].includes('分級')||!a[0][5].includes('比例'))throw Error('集保欄位未驗證');
+ const fields=['資料日期','證券代號','持股分級','人數','股數','占集保庫存數比例%'];
+ if(a[0]?.length!==fields.length||fields.some((field,i)=>a[0][i].trim()!==field))throw Error('集保欄位未驗證');
  for(const r of a.slice(1)){
   const d=date(r[0]),code=String(r[1]??'').trim(),k=n(r[2]),p=n(r[5]);
   if(!d||!/^\d{4}$/.test(code)||!Number.isInteger(k)||k<1||k>15)continue;
@@ -341,9 +342,9 @@ function archiveWeek(raw,expected){
  if(Object.keys(w).length!==1||!w[expected])throw Error('集保備份日期不符');
  return w[expected];
 }
-// V3 aggregates predate strict CSV quoting, count and precision checks.
+// V4 aggregates predate strict verification of every CSV header field.
 // Refetch instead of trusting aggregates without original tier rows.
-const holdingCacheKey='wickHoldingCacheV4';
+const holdingCacheKey='wickHoldingCacheV5';
 function readHoldingCache(storage){
  const empty=()=>({weeks:{},origins:{}});
  try{
