@@ -198,6 +198,34 @@ def main():
   if a<target:
    print('TWSE OpenAPI lag',a,'official market reference',target,'request dated official report',flush=True)
    required({'tse_dated':'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&type=ALLBUT0999&date='+target})
+  if b<target:
+   # Discovery only. Compare the public all-trades dated report and the
+   # separate OpenAPI close snapshot. Never substitute an unverified schema
+   # or the no-fixed-price report into the existing all-trades OHLCV gate.
+   print('TPEx OpenAPI lag',b,'expected',target,'; alternative source discovery only',flush=True)
+   dated_url='https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?response=json&date='
+   candidates={'otc_dated_candidate':dated_url+urllib.parse.quote(target[:4]+'/'+target[4:6]+'/'+target[6:],safe=''),
+               'otc_dated_baseline':dated_url+urllib.parse.quote(b[:4]+'/'+b[4:6]+'/'+b[6:],safe=''),
+               'otc_close_candidate':'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes'}
+   for name,url in candidates.items():
+    if not fetch((name,url)):
+     print(name,'unavailable; not accepted',flush=True)
+     continue
+    raw=json.loads((root/(name+'.json')).read_bytes())
+    if isinstance(raw,list):
+     first=raw[0] if raw and isinstance(raw[0],dict) else {}
+     dates=sorted({str(x.get('Date')) for x in raw if isinstance(x,dict)})
+     print(name,'rows',len(raw),'dates',dates[:12],'fields',list(first),'sample',json.dumps(first,ensure_ascii=False)[:1500],flush=True)
+    elif isinstance(raw,dict):
+     print(name,'metadata',json.dumps({k:v for k,v in raw.items() if k in ('stat','date','reportDate','title','iTotalRecords','total','code','message')},ensure_ascii=False)[:1500],'keys',list(raw),flush=True)
+     tables=raw.get('tables')
+     if not isinstance(tables,list):tables=[raw]
+     for t in tables[:10]:
+      if not isinstance(t,dict):continue
+      rows=t.get('data',t.get('aaData'))
+      print(name,'table',json.dumps({k:v for k,v in t.items() if k in ('date','title','fields','stat','total')},ensure_ascii=False)[:3000],'rows',len(rows) if isinstance(rows,list) else None,'sample',json.dumps(rows[0] if isinstance(rows,list) and rows else None,ensure_ascii=False)[:1500],flush=True)
+    else:print(name,'unknown response shape',flush=True)
+   print('TPEx candidate diagnostics only; original source, date and coverage gates unchanged',flush=True)
   return
  (root/'dates.json').unlink(missing_ok=True)
  d=max(fmt(x['Date']) for x in json.loads((root/'tse_quote.json').read_bytes()))
