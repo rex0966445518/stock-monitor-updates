@@ -1,0 +1,108 @@
+{
+  "round": 116,
+  "checkedDateTaipei": "2026-12-07",
+  "priorRoundRead": 115,
+  "priorReportCommit": "01fd989c8898e6cd67e8894c436284af4862a68b",
+  "v03": {
+    "csvSha256": "81870f78abf2621b6259ad2162a80c8760123085dbfff784a538d302728bcd4d",
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "csvRows": 92,
+    "htmlRows": 92,
+    "matchingOHLCV": 92,
+    "unique": 92,
+    "structuralErrors": 0
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "averageOutsideHighLow": 6,
+    "averageFindings": "All six have identical daily high and low and a reported derived average slightly below low; maximum discrepancy 0.000060 TWD. Consistent with rounding/truncation but exact cause not independently verified. Keep flags, no prices changed.",
+    "newRows": 0,
+    "verification": "Structural validation only; not a fresh independent market-source replay."
+  },
+  "minute": {
+    "newRows": 0,
+    "certifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "api.finlab.tw"
+    ],
+    "cloudKeyStatus": "Not retested; no authorized requests in current run",
+    "officialDocs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/docs/pricing/",
+    "fallback": "https://studio.finlab.finance/docs/details/intraday"
+  },
+  "androidRegression": {
+    "path": "stock-training-android/app/src/main/assets/index.html",
+    "blob": "406e7691208174b3f65505460537a9c1c7d1fb63",
+    "method": "Extracted and executed exact parseLine, parseCSV, dynEligible, fgValues, fgConvert, aggregate functions in isolated JS using synthetic fixtures only.",
+    "csv": [
+      {
+        "rows": 20,
+        "accepted": true,
+        "dynamic": false
+      },
+      {
+        "rows": 266,
+        "accepted": true,
+        "dynamic": true
+      },
+      {
+        "rows": 54,
+        "step": 5,
+        "accepted": true,
+        "dynamic": false
+      },
+      {
+        "rows": 265,
+        "missingOne": true,
+        "accepted": true,
+        "dynamic": false
+      }
+    ],
+    "fugleConvert": [
+      {
+        "rows": 20,
+        "accepted": true,
+        "dynamic": false
+      },
+      {
+        "rows": 266,
+        "accepted": true,
+        "dynamic": true
+      },
+      {
+        "rows": 265,
+        "missingOne": true,
+        "accepted": true,
+        "dynamic": false
+      }
+    ],
+    "finding": "Both CSV and API import accept incomplete series and coverage counts archive length as complete days. Dynamic mode rejects gaps and 5m only, but does not establish provenance; static pool uses trainingArchive without dynEligible. Incomplete API candidate can overwrite existing complete same-day archive entry. No phone or APK runtime test.",
+    "recommended": "Require completeness before writing certified archive, quarantine missing-minute records unless source proves no trades, preserve prior complete data, filter both static/dynamic modes and count certified separately; require source provenance. Test all fixtures and no-trade evidence before APK release."
+  },
+  "limitations": [
+    "No new actual market rows; no formal CSV or APK modification.",
+    "No authorized API call; phone and cloud secret status not verified this round."
+  ]
+}
