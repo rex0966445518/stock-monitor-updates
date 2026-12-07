@@ -11,6 +11,7 @@ public final class VaultSmoke extends Instrumentation {
  private static final String FIXTURE="test-fixture-not-a-real-api-key";
  private static final String SECOND="replacement-fixture-not-a-real-key";
  private Bundle args;
+ private String archiveStage="not-started";
  @Override public void onCreate(Bundle arguments){super.onCreate(arguments);args=arguments;start();}
  private static void check(boolean ok,String why){if(!ok)throw new AssertionError(why);}
 
@@ -285,8 +286,10 @@ public final class VaultSmoke extends Instrumentation {
  private void checkArchiveBridge() throws Exception {
   android.content.Intent intent=new android.content.Intent(getTargetContext(),MainActivity.class);
   intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+  archiveStage="activity-start";
   MainActivity a=(MainActivity)startActivitySync(intent);
   try{
+   archiveStage="bridge-ready";
    long deadline=android.os.SystemClock.elapsedRealtime()+10000;
    boolean ready=false;
    while(android.os.SystemClock.elapsedRealtime()<deadline){
@@ -294,22 +297,32 @@ public final class VaultSmoke extends Instrumentation {
     android.os.SystemClock.sleep(200);
    }
    check(ready,"archive JS bridge not ready");
+   archiveStage="notification-denied";
    checkNotificationDenied(a);
-   evaluate(a,"window.__wickArchiveSmoke='pending'; (async()=>{try{"
+   archiveStage="js-dispatch";
+   evaluate(a,"window.__wickArchiveSmoke='pending'; (async()=>{let stage='policy';try{"
      +"let denied=false;try{await request('https://api.github.com/repos/wirelessr/tdcc-opendata-archive/commits/main?unexpected=1')}catch(e){denied=String(e.message)==='禁止網址'};"
      +"if(!denied)throw Error('policy');"
-     +"const official=parseHoldings(await request('https://opendata.tdcc.com.tw/getOD.ashx?id=1-5'));"
+     +"stage='official-fetch'; const raw=await request('https://opendata.tdcc.com.tw/getOD.ashx?id=1-5');"
+     +"stage='official-parse'; const official=parseHoldings(raw);"
      +"const current=Object.keys(official).sort().at(-1);"
-     +"const picked=await discoverArchive(current);"
-     +"const previous=archiveWeek(await request(picked.url),picked.d);"
-     +"if(Object.keys(previous).length<=1000)throw Error('coverage');"
+     +"stage='archive-discovery'; const picked=await discoverArchive(current);"
+     +"stage='archive-fetch'; const historical=await request(picked.url);"
+     +"stage='archive-parse'; const previous=archiveWeek(historical,picked.d);"
+     +"stage='coverage'; if(Object.keys(previous).length<=1000)throw Error('coverage');"
      +"window.__wickArchiveSmoke='pass';"
-     +"}catch(e){window.__wickArchiveSmoke='fail'}})(); true");
+     +"}catch(e){const m=String(e&&e.message||''); const kind=/^HTTP (403|404|429|500|502|503|504|520)$/.test(m)?m.replace('HTTP ','http-'):retryableRead(e)?'network-retryable':'validation-or-other';window.__wickArchiveSmoke='fail:'+stage+':'+kind}})(); true");
+   archiveStage="js-wait";
    deadline=android.os.SystemClock.elapsedRealtime()+55000;
    while(android.os.SystemClock.elapsedRealtime()<deadline){
     String value=evaluate(a,"window.__wickArchiveSmoke");
     if("\"pass\"".equals(value))return;
-    check(!"\"fail\"".equals(value),"archive bridge public network or policy failed");
+    // Only fixed stage/category tokens may leave the public-network fixture.
+    if(value!=null&&value.startsWith("\"fail:")){
+     if(value.matches("\"fail:(policy|official-fetch|official-parse|archive-discovery|archive-fetch|archive-parse|coverage):(http-(403|404|429|500|502|503|504|520)|network-retryable|validation-or-other)\""))archiveStage=value.substring(1,value.length()-1);
+     else archiveStage="js-failure-unclassified";
+     throw new AssertionError("archive bridge public network or policy failed");
+    }
     android.os.SystemClock.sleep(400);
    }
    throw new AssertionError("archive bridge public network timeout");
@@ -351,6 +364,7 @@ public final class VaultSmoke extends Instrumentation {
    // Only fixed stage labels and source locations; never log exception messages,
    // preferences, request URLs, credentials or any live payload.
    StringBuilder detail=new StringBuilder("WICK_VAULT_FAIL:").append(phase).append(":").append(e.getClass().getSimpleName()).append("\nWICK_FAILURE_STAGE:").append(stage).append("\n");
+   if("archive-bridge".equals(stage))detail.append("WICK_ARCHIVE_STAGE:").append(archiveStage).append("\n");
    for(Throwable failure=e;failure!=null;failure=failure.getCause()){
     for(StackTraceElement frame:failure.getStackTrace()){
      if(VaultSmoke.class.getName().equals(frame.getClassName())){
