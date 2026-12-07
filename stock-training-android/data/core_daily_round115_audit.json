@@ -1,0 +1,112 @@
+{
+  "round": 115,
+  "checkedDateTaipei": "2026-12-07",
+  "priorRoundRead": 114,
+  "priorReportCommit": "5b4fa9af0eab07d84597b281efa8c086472b132f",
+  "branch": "stock-training-android-v06",
+  "v03": {
+    "csvSha256": "81870f78abf2621b6259ad2162a80c8760123085dbfff784a538d302728bcd4d",
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "csvRows": 92,
+    "htmlRows": 92,
+    "matchingOHLCV": 92,
+    "duplicates": 0,
+    "structuralErrors": 0,
+    "htmlSource": "Library raw file; same SHA256 as prior round"
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "firstDate": "2025-11-24 (except 00631L: 2025-11-18)",
+    "latestDate": "2026-12-04",
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "missingTurnover": 0,
+    "averageOutsideHighLow": 6,
+    "newRows": 0,
+    "verification": "Structure only; no new independent source replay this round"
+  },
+  "minute": {
+    "newRows": 0,
+    "certifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "localDnsNoAddress": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "api.finlab.tw",
+      "raw.githubusercontent.com"
+    ],
+    "authorizedRequestsThisRound": 0,
+    "cloudKeyStatus": "Not retested; prior round read historical run only"
+  },
+  "newFindings": {
+    "v03ImportRegression": {
+      "testMethod": "Executed original parseLine and parseCSV from unmodified HTML using Node.js. Synthetic fixtures only, no market data.",
+      "fixtures": [
+        {
+          "name": "incomplete_1m",
+          "minutes": "09:01–09:19 and 13:30 only",
+          "rows": 20,
+          "accepted": true,
+          "step": 1,
+          "expected": "reject as incomplete; 246 missing required regular minute bars"
+        },
+        {
+          "name": "full_1m",
+          "minutes": "09:01–13:25 and 13:30",
+          "rows": 266,
+          "accepted": true,
+          "step": 1,
+          "expected": "structural candidate only, actual provenance still required"
+        },
+        {
+          "name": "5m_only",
+          "minutes": "09:05–13:25 every 5 min and 13:30",
+          "rows": 54,
+          "accepted": true,
+          "step": 5,
+          "expected": "reject from certified 1m pool"
+        }
+      ],
+      "cause": "Legacy V0.3 checks at least 20 rows, start by 09:05, final 13:30, and no duplicate timestamps; no exact minute grid or certification gate.",
+      "decision": "Preserve V0.3 original as baseline. Require strict 1m grid in completion-time convention before import into certified pool; use separate proven no-trade metadata for legitimate gaps rather than fabricate bars. Only derive 5m from accepted 1m, keep closing auction separate, never count synthetic test fixtures. Android importer not assessed by this test; no APK change."
+    },
+    "fubonNeo": {
+      "documentation": "https://www.fbs.com.tw/TradeAPI/docs/market-data/http-api/historical/candles/",
+      "rateLimit": "https://www.fbs.com.tw/TradeAPI/docs/market-data/rate-limit/",
+      "keyPermissions": "https://www.fbs.com.tw/TradeAPI/docs/trading/api-key-apply/",
+      "usage": "https://www.fbs.com.tw/TradeAPI/docs/market-data/intro/",
+      "minuteCoverageFrom": "2023-05-23",
+      "queryRange": "less than one year",
+      "historicalRatePerMinute": 60,
+      "regularMinuteVolume": "lots",
+      "dailyVolume": "shares",
+      "readOnlyKeySupported": true,
+      "freeEntitlement": "unconfirmed",
+      "actualAuthorizedDownload": false,
+      "independentOfFugle": false,
+      "notes": "Fugle team provides Fubon market data service, not necessarily independent evidence. Use only with authorized account; no trading permission or public redistribution."
+    }
+  },
+  "limitations": [
+    "No new real OHLCV; synthetic test fixtures not counted.",
+    "No current cloud-key retest or phone-local verification. No authorized requests, no formal CSV or APK modification.",
+    "No new independent validation of entire daily set; six average values outside OHLC range remain flagged."
+  ]
+}
