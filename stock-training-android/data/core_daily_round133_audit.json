@@ -1,0 +1,116 @@
+{
+  "round": 133,
+  "checkedDateTaipei": "2026-12-08",
+  "priorRoundRead": 132,
+  "v03": {
+    "htmlMaterialized": true,
+    "rows": 92,
+    "unique": 92,
+    "identicalSeedArrays": true,
+    "invalidOHLCV": 0,
+    "originalCsv": "not found in Library title search or repository data path"
+  },
+  "formal": {
+    "sha": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "duplicates": 0,
+    "invalidOHLCV": 0,
+    "unsorted": 0,
+    "meanOutsideRange": 6,
+    "lastDate": "2026-12-07",
+    "scope": "structural recheck only; not a new independent market-source verification"
+  },
+  "archiveUnion": {
+    "priorReported": 2520,
+    "revalidated": false
+  },
+  "minute": {
+    "newRows": 0,
+    "qualifiedNewDays": 0,
+    "qualifiedQuestionsVerified": 0,
+    "priorQualifiedDays": 0,
+    "localKeyConfigured": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "cloud": "not rerun; latest authorization not independently checked",
+    "repositoryDataDirectory": "no qualified minute CSV found in this directory; not proof of absence on phone"
+  },
+  "newMarketDailyRows": 0,
+  "appQualityFix": {
+    "beforeSha": "406e7691208174b3f65505460537a9c1c7d1fb63",
+    "afterSha": "e696e1a736beb7ab4b005cce96aba2c81af91134",
+    "commit": "6fa75ce4709f6661dd4ac66dbccb669566b3fa05",
+    "sourceReadBackExact": true,
+    "problem": "Fugle importer accepted only 20 bars if open/close present, and static quiz pool used unfiltered archive. Dynamic eligibility already rejected missing minute grid.",
+    "fix": "Require all 266 regular-session 1m candles for Fugle import; positive integer lots; both static and dynamic historical selection filter through strict minute eligibility. Coverage distinguishes candidate sessions and quarantined sessions, not source-certified truth. No archive deletion.",
+    "syntheticTests": [
+      {
+        "fixture": "266 regular bars",
+        "beforeAccepted": 1,
+        "afterAccepted": 1
+      },
+      {
+        "fixture": "20 bars with open and close",
+        "beforeAccepted": 1,
+        "afterAccepted": 0
+      },
+      {
+        "fixture": "missing one minute",
+        "afterAccepted": 0
+      },
+      {
+        "fixture": "duplicate",
+        "afterAccepted": 0
+      },
+      {
+        "fixture": "zero volume",
+        "afterAccepted": 0
+      },
+      {
+        "fixture": "fractional lots",
+        "afterAccepted": 0
+      }
+    ],
+    "poolTest": {
+      "total": 4,
+      "eligible": 1,
+      "quarantined": 3,
+      "wrongFavorite": 0
+    },
+    "syntaxChecked": true,
+    "testsScope": "isolated functions and full script syntax; not full Android build, browser integration, or live API test",
+    "conservativeExclusions": "genuine no-trade minutes and delayed auctions need separate corroboration; do not fabricate missing bars",
+    "noNewMarketDataFromTests": true
+  },
+  "sources": [
+    "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "https://developer.fugle.tw/pricing",
+    "https://finmind.github.io/en/DataQuality/TaiwanStockPriceTick/",
+    "https://studio.finlab.finance/docs/details/intraday"
+  ],
+  "limitations": [
+    "No new actual authorized API requests",
+    "No new qualified market rows",
+    "No mobile database or APK validation",
+    "No formal CSV modification",
+    "Actual source authenticity cannot be inferred from structural eligibility"
+  ],
+  "next": "Obtain authorized Fugle 1-minute data, check closing auction, crosscheck 5m rollup and regular-session volume; lawful Shioaji or SnowyOwl backup. No synthetic market rows."
+}
