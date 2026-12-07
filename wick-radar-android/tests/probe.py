@@ -64,6 +64,9 @@ def dated_market_reference(report,observed,today):
  dates=validated_market_sessions(report,observed,today)
  if observed not in dates:raise ValueError('Dated market report does not confirm '+observed)
  return dates[0]
+def market_reference_anchor(target,observed,today):
+ if any(fmt(d)!=d for d in (target,observed,today)) or target>today or observed>today:raise ValueError('Unverified market or stock feed date')
+ return max(target,observed) if target<today or observed>target else None
 def trading_calendar(report,d,previous=None):
  current=validated_market_sessions(report,d,d)
  if current[0]!=d:raise ValueError('Trading calendar does not confirm '+d)
@@ -156,6 +159,18 @@ def main():
    else:raise AssertionError('accepted unverified trading calendar')
   print('9 original + 18 strict date + 9 dated market report assertions passed (synthetic)')
   print('9 independent trading calendar assertions passed (synthetic)')
+  advanced={**fixture,'data':fixture['data']+[['115/12/03','2,000','4,000','20','40,001.00','1']]}
+  assert market_reference_anchor('20261202','20261202','20261203')=='20261202'
+  assert market_reference_anchor('20261202','20261203','20261203')=='20261203'
+  assert market_reference_anchor('20261203','20261202','20261203') is None
+  assert dated_market_reference(advanced,'20261202','20261203')=='20261203'
+  assert dated_market_reference(fixture,'20261202','20261203')=='20261202'
+  assert trading_calendar(advanced,'20261203')==['20261203','20261202','20261201']
+  for args in (('20261204','20261202','20261203'),('20261202','20261204','20261203'),('20261202','20261232','20261203')):
+   try:market_reference_anchor(*args)
+   except ValueError:pass
+   else:raise AssertionError('accepted future or malformed session')
+  print('9 lagging market-reference assertions passed (synthetic)')
   return
  if '--holdings' in sys.argv:required(holdings);return
  if '--chips' not in sys.argv and '--optional' not in sys.argv:
@@ -171,10 +186,11 @@ def main():
   dated_ref.unlink(missing_ok=True)
   observed=max(a,b)
   if target>today or observed>today:sys.exit('Future market or stock feed date')
-  if observed>target:
-   print('OpenAPI market reference lag',target,'stock feeds',a,b,'request independent dated market turnover report',flush=True)
-   required({'market_reference_dated':'https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='+observed})
-   try:target=dated_market_reference(json.loads(dated_ref.read_bytes()),observed,today)
+  anchor=market_reference_anchor(target,observed,today)
+  if anchor:
+   print('Recheck monthly market reference',target,'stock feeds',a,b,'anchor',anchor,flush=True)
+   required({'market_reference_dated':'https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='+anchor})
+   try:target=dated_market_reference(json.loads(dated_ref.read_bytes()),anchor,today)
    except (ValueError,TypeError) as exc:sys.exit('Dated market reference rejected: '+str(exc))
   try:date_gate(target,a,b,today)
   except ValueError as exc:sys.exit(str(exc))

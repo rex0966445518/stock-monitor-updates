@@ -1,5 +1,5 @@
 const fs=require('fs');const assert=require('assert');global.window={};global.localStorage={getItem:()=>null};
-const {normalize,qualify,reconcileTse,latestOfficialDate,datedMarketReference}=require('../app/src/main/assets/radar.js');
+const {normalize,qualify,reconcileTse,latestOfficialDate,datedMarketReference,marketReferenceAnchor}=require('../app/src/main/assets/radar.js');
 const get=k=>JSON.parse(fs.readFileSync('/tmp/wick-radar-probe/'+k+'.json','utf8'));
 const cfg={red:true,green:true,ratio:0.5,multiple:2,volume:true,lots:1000};
 const dir='/tmp/wick-radar-probe/';
@@ -9,9 +9,9 @@ let target=latestOfficialDate(get('market_reference'),todayKey);
 let original=normalize(get('tse_quote'),get('tse_master'),'tse');
 const otc=normalize(get('otc_quote'),get('otc_master'),'otc');
 const observed=[original.d,otc.d].sort().at(-1);
-if(observed>target){
- assert(observed<=todayKey,'stock feed future date');
- target=datedMarketReference(get('market_reference_dated'),observed,todayKey);
+const anchor=marketReferenceAnchor(target,observed,todayKey);
+if(anchor){
+ target=datedMarketReference(get('market_reference_dated'),anchor,todayKey);
  console.log('Independent dated market turnover report confirmed',target);
 }
 assert(original.d<=target&&otc.d<=target,'stock feed newer than independent market reference');

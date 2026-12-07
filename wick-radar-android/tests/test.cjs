@@ -246,6 +246,27 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
 }
 
 {
+ // Real Dec 7 shape: the requested date selects a month, not a single day.
+ const {marketReferenceAnchor,datedMarketReference,calendarSessions}=require('../app/src/main/assets/radar.js');
+ const fields=['日期','成交股數','成交金額','成交筆數','發行量加權股價指數'];
+ const report={stat:'OK',date:'20261204',fields,data:['01','02','03','04','07'].map(d=>['115/12/'+d,'2,000','3,000','100','22,000.50'])};
+ const target='20261204',today='20261207';
+ assert.equal(marketReferenceAnchor(target,target,today),target);
+ assert.equal(marketReferenceAnchor(target,today,today),today);
+ assert.equal(marketReferenceAnchor(today,today,today),null);
+ assert.equal(marketReferenceAnchor(today,target,today),null);
+ assert.equal(datedMarketReference(report,marketReferenceAnchor(target,target,today),today),today);
+ assert.deepEqual(calendarSessions(report,today),[today,target,'20261203']);
+ assert.throws(()=>calendarSessions(report,target));
+ assert.throws(()=>datedMarketReference(report,target,'20261206'));
+ assert.throws(()=>marketReferenceAnchor(target,'20261208',today));
+ assert.throws(()=>marketReferenceAnchor('20261208',target,today));
+ assert.throws(()=>marketReferenceAnchor(target,'20261232',today));
+ assert.equal(datedMarketReference({...report,data:report.data.slice(0,4)},target,today),target);
+ console.log('12 lagging market-reference and same-month calendar assertions passed (synthetic)');
+}
+
+{
  const {parseHoldings}=require('../app/src/main/assets/radar.js');
  const header='資料日期,證券代號,持股分級,人數,股數,占集保庫存數比例%';
  const day='20261127',code='1000';
