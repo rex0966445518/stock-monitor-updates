@@ -1,0 +1,90 @@
+{
+  "round": 112,
+  "checkedDateTaipei": "2026-12-07",
+  "priorRoundRead": 111,
+  "priorReportCommit": "a6cde329f8f4ef390cdcf565ec9bfb64aee24281",
+  "branch": "stock-training-android-v06",
+  "v03": {
+    "csvSha256": "81870f78abf2621b6259ad2162a80c8760123085dbfff784a538d302728bcd4d",
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "bothMatchPriorAudit": true,
+    "csvRows": 92,
+    "csvDuplicateRows": 0,
+    "csvStructuralErrors": 0
+  },
+  "daily": {
+    "blob": "e5d692612bb43d0b90c97462f981c18348905e3b",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "missingTurnover": 0,
+    "latestDate": "2026-12-04",
+    "nineEquityFirstDate": "2025-11-24",
+    "etfFirstDate": "2025-11-18",
+    "etfDatesAbsentRelativeToEquities": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "newRows": 0,
+    "newIndependentlyVerifiedRows": 0
+  },
+  "minute": {
+    "newRows": 0,
+    "certifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com",
+      "api.github.com"
+    ],
+    "cloudKeyStatus": "Not retested this round; previous audit says unconfigured",
+    "authorizedRequestsThisRound": 0
+  },
+  "backupProbe": {
+    "repository": "https://github.com/voidful/tw_stocker",
+    "manifest": "https://github.com/voidful/tw_stocker/blob/main/data/manifest.json",
+    "coreSymbolsPresent": 10,
+    "sampledSymbols": [
+      "2454",
+      "3661",
+      "3711",
+      "2408",
+      "2449",
+      "2327",
+      "6770",
+      "00631L",
+      "2886",
+      "2880"
+    ],
+    "sampleIntervalMinutes": 5,
+    "firstSampleVolumeZeroCount": 10,
+    "latestManifestDate": "2026-04-01",
+    "mixedTimezones": true,
+    "disposition": "Not imported. Sample interval is five minutes, not one. Source rights and volume completeness are unverified; README requires user verification. No reverse derivation."
+  },
+  "officialDocs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+  "limitations": [
+    "No new certified market rows. No independent verification of all existing prices; structural verification only.",
+    "No phone-local inspection, no market CSV or APK changes.",
+    "No credential read or printed. No unlicensed archive copied or republished."
+  ]
+}
