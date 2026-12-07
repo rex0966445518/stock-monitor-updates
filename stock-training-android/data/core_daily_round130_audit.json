@@ -1,0 +1,88 @@
+{
+  "round": 130,
+  "checkedAtTaipei": "2026-12-08T02:47:32+08:00",
+  "priorRoundRead": 129,
+  "v03": {
+    "htmlRows": 92,
+    "unique": 92,
+    "structuralErrors": 0,
+    "originalCsv": "not found in library or checked branch path"
+  },
+  "formal": {
+    "sha": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "unique": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "lastDate": "2026-12-07",
+    "structuralErrors": 0,
+    "unsorted": 0,
+    "meanOutsideRange": [
+      "2408/2026-03-05",
+      "2408/2026-07-31",
+      "2449/2026-07-31",
+      "2449/2026-11-24",
+      "6770/2026-07-31",
+      "6770/2026-11-24"
+    ],
+    "scope": "structure only; same blob as prior report"
+  },
+  "priorUnion": {
+    "rows": 2520,
+    "scope": "prior report, not re-read this round"
+  },
+  "minute": {
+    "newRows": 0,
+    "certifiedNewDays": 0,
+    "qualifiedNewQuestions": 0,
+    "priorCertifiedDays": 0,
+    "localKeyConfigured": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "cloudProbe": {
+      "runId": 47699801616,
+      "jobId": 146894202098,
+      "artifactId": 16093037521,
+      "checkedAtTaipei": "2026-12-08T02:47:32.357691+08:00",
+      "conclusion": "success",
+      "keyConfigured": false,
+      "requests": 0,
+      "validatorSelfTestPassed": true,
+      "certifiedCompleteDays": 0
+    }
+  },
+  "sources": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing/",
+    "shioaji": "https://sinotrade.github.io/zh/tutor/market_data/historical/",
+    "shioajiLimits": "https://sinotrade.github.io/zh/tutor/limit/",
+    "snowyowl": "https://snowyowlstrategy.github.io/data-tw-intraday/"
+  },
+  "alternative": {
+    "shioaji": "Official stock history from 2020-03-02, Kbars max 30-day interval, 500 MB daily data quota at zero API trades. Account entitlement and data license unverified; no authenticated downloads."
+  },
+  "newMarketDailyRows": 0,
+  "newIndependentMarketVerification": 0,
+  "limitations": [
+    "No authorized API requests, no new market rows",
+    "Prior archive union not re-read",
+    "No formal CSV, phone database or APK changes",
+    "No paid purchase, credential exposure or authorization bypass"
+  ],
+  "next": "Use an already authorized market-data credential only; consider Shioaji as alternate if entitlement is verified; no repeated cloud reruns solely for unchanged absent secret."
+}
