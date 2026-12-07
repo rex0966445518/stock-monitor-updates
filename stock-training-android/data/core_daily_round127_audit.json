@@ -1,0 +1,198 @@
+{
+  "round": 127,
+  "checkedAtTaipei": "2026-12-07T23:43:26+08:00",
+  "priorRound": 126,
+  "v03": {
+    "htmlUnique": 92,
+    "structuralErrors": 0,
+    "ohlcMatchFormalOrBackup": 92,
+    "csv": "not found"
+  },
+  "formal": {
+    "sha": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "unique": 2500,
+    "structuralErrors": 0,
+    "meanOutsideRange": [
+      "2408/2026-03-05",
+      "2408/2026-07-31",
+      "2449/2026-07-31",
+      "2449/2026-11-24",
+      "6770/2026-07-31",
+      "6770/2026-11-24"
+    ],
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    }
+  },
+  "archive": {
+    "sha": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "missingTurnover": 747,
+    "overlapWithFormalAndBackup": 2428,
+    "ohlcvConflicts": 0,
+    "nonmissingTurnoverConflicts": 0,
+    "additionalHistoricalKeys": [
+      {
+        "key": "00631L/2025-11-17",
+        "source_sha": "826b80128e8ea6b9dfd7a51f66cf2090e5801a2b",
+        "match": true,
+        "values": [
+          332.5,
+          334.2,
+          329.6,
+          329.9,
+          4270599,
+          1416413740
+        ]
+      },
+      {
+        "key": "2327/2025-11-21",
+        "source_sha": "9a72c3003255f1da91bbf3f7d1cf28709dbda3eb",
+        "match": true,
+        "values": [
+          226,
+          232.5,
+          225.5,
+          229,
+          37314999,
+          8553604143
+        ]
+      },
+      {
+        "key": "2408/2025-11-21",
+        "source_sha": "9a72c3003255f1da91bbf3f7d1cf28709dbda3eb",
+        "match": true,
+        "values": [
+          141.5,
+          145,
+          140,
+          140,
+          134957835,
+          19109788240
+        ]
+      },
+      {
+        "key": "2449/2025-11-21",
+        "source_sha": "9a72c3003255f1da91bbf3f7d1cf28709dbda3eb",
+        "match": true,
+        "values": [
+          200.5,
+          208,
+          196.5,
+          204.5,
+          42360998,
+          8624735320
+        ]
+      },
+      {
+        "key": "2454/2025-11-21",
+        "source_sha": "9a72c3003255f1da91bbf3f7d1cf28709dbda3eb",
+        "match": true,
+        "values": [
+          1130,
+          1155,
+          1130,
+          1145,
+          7912862,
+          9031425135
+        ]
+      },
+      {
+        "key": "2880/2025-11-21",
+        "source_sha": "9a72c3003255f1da91bbf3f7d1cf28709dbda3eb",
+        "match": true,
+        "values": [
+          29,
+          29.45,
+          28.6,
+          29.2,
+          17685328,
+          516425552
+        ]
+      },
+      {
+        "key": "2886/2025-11-21",
+        "source_sha": "9a72c3003255f1da91bbf3f7d1cf28709dbda3eb",
+        "match": true,
+        "values": [
+          39.65,
+          39.85,
+          39.15,
+          39.5,
+          20466488,
+          809347657
+        ]
+      },
+      {
+        "key": "3661/2025-11-21",
+        "source_sha": "9a72c3003255f1da91bbf3f7d1cf28709dbda3eb",
+        "match": true,
+        "values": [
+          2985,
+          3080,
+          2965,
+          2990,
+          2279357,
+          6855692750
+        ]
+      },
+      {
+        "key": "3711/2025-11-21",
+        "source_sha": "9a72c3003255f1da91bbf3f7d1cf28709dbda3eb",
+        "match": true,
+        "values": [
+          210,
+          212,
+          206,
+          209,
+          33914940,
+          7068364435
+        ]
+      },
+      {
+        "key": "6770/2025-11-21",
+        "source_sha": "9a72c3003255f1da91bbf3f7d1cf28709dbda3eb",
+        "match": true,
+        "values": [
+          33.5,
+          34.25,
+          32,
+          33,
+          271984541,
+          8975079599
+        ]
+      }
+    ]
+  },
+  "backup": {
+    "sha": "0c5fd5e03fd90545097334a243ab14908eeebff2",
+    "rows": 10
+  },
+  "union": {
+    "formalPlusBackup": 2510,
+    "allKeys": 2520,
+    "extraVerifiedSameSource": 10
+  },
+  "newMarketRows": 0,
+  "newMinute": 0,
+  "completeMinuteDaysInAccessibleDataDirectory": 0,
+  "qualifiedQuestions": 0,
+  "limitations": [
+    "FUGLE_API_KEY absent locally; no authenticated calls",
+    "DNS resolution failed for five data hosts",
+    "cloud latest authorization not verified; filtered workflow runs request rejected",
+    "no phone database access",
+    "archive source recheck is not independent",
+    "no formal CSV or APK modification"
+  ]
+}
