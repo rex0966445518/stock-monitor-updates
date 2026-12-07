@@ -264,13 +264,14 @@ function parseHoldings(raw){
  for(const r of a.slice(1)){
   const d=date(r[0]),code=String(r[1]??'').trim(),k=n(r[2]),p=n(r[5]);
   if(!d||!/^\d{4}$/.test(code)||!Number.isInteger(k)||k<1||k>15)continue;
-  const x=((by[d]??=Object.create(null))[code]??={values:Object.create(null),bad:false});
-  // A malformed percentage in an identified tier is a conflict, not a row
-  // that may be silently dropped in favor of a later valid duplicate.
-  if(r.length!==6||p===null||p<0||p>100){x.bad=true;continue;}
-  const value=Math.round(p*100);
-  if(x.values[k]!==undefined&&x.values[k]!==value)x.bad=true;
-  x.values[k]=value;
+  const x=((by[d]??=Object.create(null))[code]??={values:Object.create(null),counts:Object.create(null),bad:false});
+  // An identified tier with invalid counts or sub-cent percentage precision
+  // is a conflict. Do not round corrupt precision into an identical duplicate.
+  const holders=n(r[3]),shares=n(r[4]),value=p===null?NaN:Math.round(p*100);
+  if(r.length!==6||!Number.isSafeInteger(holders)||holders<0||!Number.isSafeInteger(shares)||shares<0||p===null||p<0||p>100||Math.abs(p*100-value)>1e-8){x.bad=true;continue;}
+  const counts=holders+':'+shares;
+  if(x.values[k]!==undefined&&(x.values[k]!==value||x.counts[k]!==counts))x.bad=true;
+  x.values[k]=value;x.counts[k]=counts;
  }
  const weeks=Object.create(null);
  for(const [d,codes] of Object.entries(by)){

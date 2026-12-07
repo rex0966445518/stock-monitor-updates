@@ -266,6 +266,21 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.deepEqual(parseHoldings(quoted+'\r\n')[day][code],read(rows)[code]);
  assert.deepEqual(parseHoldings(base+'\n')[day][code],read(rows)[code]);
  console.log('9 TDCC CSV quote and line-ending regression assertions passed (synthetic)');
+ // Validate integer holder/share counts and exact two-decimal percentage
+ // precision before accepting or collapsing an identified duplicate tier.
+ for(const [holders,shares,pct] of [
+  ['--',100,1],[-1,100,1],[1.5,100,1],[1,'--',1],[1,-1,1],
+  [1,100.5,1],[1,'9007199254740993',1],[1,100,'1.001'],
+  [2,100,1],[1,101,1]
+ ]){
+  const bad=[day,code,1,holders,shares,pct].join(',');
+  assert.equal(read([...rows,bad])[code],undefined);
+  assert.equal(read([bad,...rows])[code],undefined);
+ }
+ assert.deepEqual(read([...rows,[day,code,1,'01','0100','1.00'].join(',')])[code],read(rows)[code]);
+ const changed=rows.map((r,i)=>i===0?[day,code,1,1,100,'1.01'].join(','):r);
+ assert.equal(read(changed)[code].s,301);
+ console.log('22 TDCC count, precision and duplicate consistency assertions passed (synthetic)');
 }
 
 {
