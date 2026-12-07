@@ -250,9 +250,9 @@ def main():
  try:
   margin_raw=json.loads((root/'otc_margin.json').read_bytes())
   observed=sorted({fmt(x['Date']) for x in margin_raw})
-  if observed!=[d]:
+  if len(observed)==1 and observed[0]<=d:
    print('OTC MARGIN OpenAPI expected',d,'observed',observed,'; dated report discovery only',flush=True)
-   for target in dict.fromkeys([d,dates[1]]):
+   for target in dict.fromkeys([d,observed[0]]):
     roc=str(int(target[:4])-1911)+'/'+target[4:6]+'/'+target[6:]
     name='otc_margin_dated_'+target
     url='https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php?l=zh-tw&o=json&d='+urllib.parse.quote(roc,safe='')
@@ -270,8 +270,67 @@ def main():
      if not isinstance(t,dict):continue
      rows=t.get('data',t.get('aaData'))
      print(name,'table',json.dumps({k:t[k] for k in ('date','title','fields','columns','stat','total','iTotalRecords') if k in t},ensure_ascii=False)[:3000],'rows',len(rows) if isinstance(rows,list) else None,'sample',json.dumps(rows[0] if isinstance(rows,list) and rows else None,ensure_ascii=False)[:1500],flush=True)
+   margin_script=r"""
+const fs=require('fs'),assert=require('assert/strict');global.window={};global.localStorage={getItem:()=>null};
+const {date,n,normalize,otcMargin}=require(process.argv[1]);
+const d=process.argv[2],baseline=process.argv[3],get=k=>JSON.parse(fs.readFileSync('/tmp/wick-radar-probe/'+k+'.json','utf8'));
+const fields=['代號','名稱','前資餘額(張)','資買','資賣','現償','資餘額','資屬證金','資使用率(%)','資限額','前券餘額(張)','券賣','券買','券償','券餘額','券屬證金','券使用率(%)','券限額','資券相抵(張)','備註'];
+const primaryKeys=['MarginPurchaseBalancePreviousDay','MarginPurchaseBalance','ShortSaleBalancePreviousDay','ShortSaleBalance'];
+function tuples(entries,allowed){
+ const out=new Map(),bad=new Set();
+ for(const [rawCode,...values] of entries){
+  const code=String(rawCode??'').trim();
+  if(!allowed.has(code)||bad.has(code))continue;
+  const z=values.map(n),prior=out.get(code);
+  if(z.length!==4||!z.every(v=>Number.isSafeInteger(v)&&v>=0)||(prior&&z.some((v,i)=>v!==prior[i]))){out.delete(code);bad.add(code);continue}
+  out.set(code,z);
+ }
+ return {out,bad};
+}
+function dated(raw,day,allowed){
+ assert.equal(date(day),day);
+ assert(raw&&raw.stat==='ok'&&date(raw.date)===day,'dated parent status/date mismatch');
+ assert(Array.isArray(raw.tables)&&raw.tables.length===1,'ambiguous dated tables');
+ const t=raw.tables[0];
+ assert(t&&t.title==='上櫃股票融資融券餘額'&&date(t.date)===day,'dated table title/date mismatch');
+ assert(!Object.hasOwn(t,'stat')||t.stat==='ok','dated table status mismatch');
+ assert.deepEqual(t.fields,fields,'dated exact header mismatch');
+ assert(Array.isArray(t.data)&&t.data.length>0&&t.data.every(x=>Array.isArray(x)&&x.length===fields.length),'dated malformed/empty rows');
+ return tuples(t.data.map(x=>[x[0],x[2],x[6],x[10],x[14]]),allowed);
+}
+const row=Array(20).fill('');row[0]='1234';row[2]='1,000';row[6]='998';row[10]='0';row[14]='3';
+const fixture={date:'20261207',stat:'ok',tables:[{title:'上櫃股票融資融券餘額',date:'115/12/07',fields,data:[row]}]},only=new Set(['1234']);
+const parse=f=>dated(f,'20261207',only),withTable=t=>({...fixture,tables:[{...fixture.tables[0],...t}]});
+assert.deepEqual(parse(fixture).out.get('1234'),[1000,998,0,3]);
+assert.equal(parse(withTable({data:[row,row]})).out.size,1);
+for(const bad of [{...fixture,date:'20261204'},{...fixture,stat:'error'},withTable({date:'115/12/04'}),withTable({stat:'error'}),withTable({fields:fields.slice().reverse()}),withTable({data:[]}),withTable({data:[row.slice(0,19)]}),{...fixture,tables:[fixture.tables[0],fixture.tables[0]]}])assert.throws(()=>parse(bad));
+for(const v of ['','-1','1.5','9007199254740992','1,00']){
+ const changed=row.slice();changed[6]=v;
+ assert.equal(parse(withTable({data:[row,changed]})).out.size,0);
+}
+const conflict=row.slice();conflict[2]='1,001';conflict[6]='999';
+assert.equal(parse(withTable({data:[row,conflict]})).out.size,0);
+console.log('OTC MARGIN exact schema, same-day and duplicate tuple fixture checks passed (synthetic)');
+const rows=normalize(get('otc_quote'),get('otc_master'),'otc').rows;
+assert(rows.every(x=>x.d===d),'universe date mismatch');
+const allowed=new Set(rows.map(x=>x.code));
+const raw=get('otc_margin');
+assert(Array.isArray(raw)&&raw.length&&raw.every(x=>date(x.Date)===baseline),'primary baseline date mismatch');
+const p=tuples(raw.map(x=>[x.SecuritiesCompanyCode,...primaryKeys.map(k=>x[k])]),allowed);
+const app=otcMargin(raw,baseline);
+const b=dated(get('otc_margin_dated_'+baseline),baseline,allowed),c=dated(get('otc_margin_dated_'+d),d,allowed);
+const overlap=[...b.out.keys()].filter(k=>p.out.has(k));
+const mismatches=overlap.filter(k=>b.out.get(k).some((v,i)=>v!==p.out.get(k)[i]));
+const appMismatch=overlap.filter(k=>{const z=b.out.get(k);return app[k]?.margin!==z[1]-z[0]||app[k]?.short!==z[3]-z[2]});
+const result={session:d,baseline,universe:allowed.size,primary:p.out.size,baselineDated:b.out.size,overlap:overlap.length,tupleMismatches:mismatches.length,appDeltaMismatches:appMismatch.length,latestDated:c.out.size,latestInvalid:c.bad.size,baselineInvalid:b.bad.size,primaryInvalid:p.bad.size,primaryOnly:[...p.out.keys()].filter(k=>!b.out.has(k)).length,datedOnly:[...b.out.keys()].filter(k=>!p.out.has(k)).length,mismatchSample:mismatches.slice(0,10)};
+console.log('OTC MARGIN exact balance crosscheck',JSON.stringify(result));
+assert(overlap.length>allowed.size*.7&&c.out.size>allowed.size*.7&&mismatches.length===0&&appMismatch.length===0&&c.bad.size===0&&b.bad.size===0&&p.bad.size===0,'dated credit equivalence/coverage not established');
+console.log('OTC MARGIN candidate evidence passed; not yet wired into app or acceptance gate');
+"""
+   result=subprocess.run(['node','-e',margin_script,str(pathlib.Path(__file__).resolve().parents[1]/'app/src/main/assets/radar.js'),d,observed[0]],check=False,timeout=30)
+   if result.returncode:print('OTC MARGIN exact crosscheck failed; candidate not accepted',flush=True)
    print('OTC MARGIN dated report diagnostic only; original source and acceptance gates unchanged',flush=True)
- except (ValueError,TypeError,KeyError,AttributeError,OSError) as exc:
+ except (ValueError,TypeError,KeyError,AttributeError,OSError,subprocess.TimeoutExpired) as exc:
   print('OTC MARGIN discovery unavailable:',str(exc)[:200],flush=True)
  # Discovery only: compare the documented TPEx OpenAPI snapshot against
  # the actual app's dated-report parser. Never substitute candidate values.
