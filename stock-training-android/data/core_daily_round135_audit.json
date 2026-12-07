@@ -1,0 +1,102 @@
+{
+  "round": 135,
+  "checkedAtTaipei": "2026-12-08",
+  "priorRound": {
+    "round": 134,
+    "sha": "a16fc2d1334b707b2635bc06c2bcf109fdb50741"
+  },
+  "v03": {
+    "htmlMaterialized": true,
+    "rows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "embeddedMinuteArchiveEmpty": true,
+    "originalCsv": "not found in Library or expected repository path"
+  },
+  "formal": {
+    "sha": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "unique": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "invalidOHLCV": 0,
+    "unsorted": 0,
+    "firstDate": "2025-11-19",
+    "lastDate": "2026-12-07",
+    "meanOutsideRange": [
+      "2408 2026-03-05",
+      "2408 2026-07-31",
+      "2449 2026-07-31",
+      "2449 2026-11-24",
+      "6770 2026-07-31",
+      "6770 2026-11-24"
+    ],
+    "scope": "structural, not independent verification; archive union 2520 not revalidated"
+  },
+  "minute": {
+    "newQualifiedRows": 0,
+    "newQualifiedDays": 0,
+    "qualifiedQuestionsVerified": 0,
+    "priorQualifiedDays": 0,
+    "localKeyConfigured": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "www.snowyowl.tech"
+    ],
+    "cloud": "not retested; current entitlement unknown"
+  },
+  "newMarketDailyRows": 0,
+  "newSource": {
+    "url": "https://github.com/voidful/tw_stocker",
+    "manifestUrl": "https://github.com/voidful/tw_stocker/blob/main/data/manifest.json",
+    "manifestReportedCoreRows": 468753,
+    "manifestReportedEnd": "2026-04-01",
+    "sampledAllTen": true,
+    "sampleFirstThreeRowsPerSymbol": 30,
+    "observedIntervalMinutes": 5,
+    "allTenFirstSampleVolumeZero": true,
+    "example": {
+      "symbol": "2454",
+      "date": "2024-02-15",
+      "rows": 53,
+      "first": "09:00",
+      "last": "13:20",
+      "zeroVolumeRows": 1,
+      "sourceUrl": "https://github.com/voidful/tw_stocker/blob/main/data/2454.csv",
+      "sha": "98d71cfefeda8bdb4bc5b9adcf0b3ac5c4c51dca"
+    },
+    "disposition": "Reject for 1m question bank: 5m sample, no full session or volume provenance verification, licensing not confirmed; manifest counts not actual validated rows. No source raw data republished."
+  },
+  "otherSource": {
+    "finlab": "https://studio.finlab.finance/docs/details/intraday",
+    "freeSample": "2330 / 2026-06-01 only per current documentation; no core symbol access confirmed"
+  },
+  "fugle": {
+    "documentation": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/docs/pricing/",
+    "historicalFrom": "2023-05-23",
+    "ratePerMinute": 60,
+    "range": "less than one year",
+    "authorizedRequests": 0
+  },
+  "limitations": [
+    "No new qualified market rows; no CSV merge or APK modifications",
+    "No current cloud/phone verification",
+    "No complete download or licensing confirmation for external archive"
+  ],
+  "next": "Fugle with authorized secret; SnowyOwl or Shioaji only after entitlement; don't use 5m archive to fabricate 1m."
+}
