@@ -255,6 +255,17 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  }
  assert.equal(Object.keys(read([...rows,[day,code,1,1,100,'--'].join(',')])).length,119);
  console.log('13 TDCC malformed and conflicting tier duplicate regression assertions passed (synthetic)');
+ // A malformed quote must reject the complete report, not be stripped
+ // from a numeric field or swallow records until the end of the file.
+ const base=[header,...rows].join('\n');
+ for(const bad of ['"1','1""','"1"0','"1" ','1"2"'])
+  assert.throws(()=>parseHoldings(base+'\n'+[day,code,1,1,100,bad].join(',')),/集保 CSV 引號/);
+ const quoted=[header,...rows.map(r=>r.split(',').map(v=>'"'+v+'"').join(','))].join('\r\n');
+ assert.equal(Object.keys(parseHoldings(quoted)[day]).length,120);
+ assert.deepEqual(parseHoldings(quoted)[day][code],read(rows)[code]);
+ assert.deepEqual(parseHoldings(quoted+'\r\n')[day][code],read(rows)[code]);
+ assert.deepEqual(parseHoldings(base+'\n')[day][code],read(rows)[code]);
+ console.log('9 TDCC CSV quote and line-ending regression assertions passed (synthetic)');
 }
 
 {

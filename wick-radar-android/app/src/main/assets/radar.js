@@ -237,7 +237,27 @@ function applyForeignHistory(rows,ds,fs){
 }
 async function enrich(rows,m,d){if(ownershipLimit()!==null)try{const {out,bad}=applyOwnership(rows,await ownershipDay(m,d),m,d);log(m+' 外資及陸資持股 '+d+' '+out.size+'/'+rows.length+' 檔｜異常 '+bad.size)}catch(e){log(m+' 外資及陸資持股：'+e.message)}if($('foreign').checked)try{let ds=await calendar(d),fs=[];for(let q of ds){try{fs.push(await foreignDay(m,q))}catch(e){fs.push(null);log(m+' 外資 '+q+' 取得失敗：'+e.message)}}const coverage=applyForeignHistory(rows,ds,fs);for(let i=0;i<ds.length;i++)log(m+' 外資 '+ds[i]+' '+coverage.daily[i]+'/'+coverage.total+' 檔');log(m+' 外資三日完整 '+coverage.complete+'/'+coverage.total+' 檔（'+(coverage.total?100*coverage.complete/coverage.total:0).toFixed(2)+'%）；缺失 '+(coverage.total-coverage.complete)+' 檔不視為零'+(coverage.complete<=coverage.total*.8?'；覆蓋未達驗收門檻':'') )}catch(e){log(m+' 外資：'+e.message)}
  if($('margin').checked||$('short').checked)try{let mm={};if(m==='tse'){let j=await json('https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&selectType=ALL&date='+d);mm=tseMargin(j,d)}else{let a=await json('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance');mm=otcMargin(a,d)}for(let x of rows)if(mm[x.code])Object.assign(x,mm[x.code]);log(m+' 資券 '+rows.filter(x=>x.margin!==undefined).length+' 檔')}catch(e){log(m+' 資券：'+e.message)}}
-function csv(s){let out=[],r=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(q&&s[i+1]==='"'){v+='"';i++}else q=!q}else if(!q&&c===','){r.push(v);v=''}else if(!q&&c==='\n'){r.push(v.replace(/\r$/,''));out.push(r);r=[];v=''}else v+=c}if(v||r.length){r.push(v);out.push(r)}return out}
+// Reject malformed quoting rather than silently converting corrupt numeric
+// fields into valid values. Support quoted fields and LF/CRLF records.
+function csv(s){
+ let out=[],r=[],v='',q=false,closed=false;
+ const field=()=>{r.push(v);v='';closed=false};
+ const record=()=>{field();out.push(r);r=[]};
+ for(let i=0;i<s.length;i++){
+  let c=s[i];
+  if(q){
+   if(c==='"'){if(s[i+1]==='"'){v+='"';i++}else{q=false;closed=true}}
+   else v+=c;
+  }else if(c===','){field()}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;record()}
+  else if(closed){throw Error('集保 CSV 引號格式錯誤')}
+  else if(c==='"'){if(v!=='')throw Error('集保 CSV 引號格式錯誤');q=true}
+  else v+=c;
+ }
+ if(q)throw Error('集保 CSV 引號未閉合');
+ if(v||r.length||closed)record();
+ return out;
+}
 function parseHoldings(raw){
  const a=csv(raw.replace(/^\uFEFF/,'')),by=Object.create(null);
  if(a[0]?.length!==6||!a[0][0].includes('日期')||!a[0][1].includes('代號')||!a[0][2].includes('分級')||!a[0][5].includes('比例'))throw Error('集保欄位未驗證');
