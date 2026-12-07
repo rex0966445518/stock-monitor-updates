@@ -1,0 +1,85 @@
+{
+  "round": 122,
+  "checkedAtTaipei": "2026-12-07T18:40:32+08:00",
+  "priorRoundRead": 121,
+  "priorReportBlob": "e2741d75e193905ed3dc39ebb2deb1eaa00cfb5f",
+  "v03": {
+    "htmlRows": 92,
+    "htmlUniqueRows": 92,
+    "htmlStructuralErrors": 0,
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "csv": "not located in library or tested repository paths; no new CSV/HTML equality claim"
+  },
+  "daily": {
+    "previousBlob": "c351a17743c98da6837b965a5003b38df84164e1",
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "commit": "eb7892727483c6a7af82b5e5443716bc4ffce7ae",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "newRows": 0,
+    "datedArchiveRechecked": 10,
+    "ohlcMatches": 40,
+    "volumeTurnoverMatches": 18,
+    "correctedMarketRows": 1,
+    "updatedProvenanceRows": 10,
+    "changedLines": 10,
+    "nonDec7Changed": 0,
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "averageOutsideHighLow": 6,
+    "rolledOutRows": 10,
+    "windowPlusRound120Backup": 2510,
+    "archiveUrl": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-12-07.csv",
+    "archiveBlob": "75ff3b19c3cffe54cfac4ecdfe3a689ac42b77b8",
+    "archiveRows": 1395,
+    "originalSourceUrl": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=%25s&response=html&type=ALLBUT0999",
+    "correction": {
+      "symbol": "2454",
+      "date": "2026-12-07",
+      "oldVolume": 9779078,
+      "newVolume": 9914078,
+      "oldTurnover": 36308988735,
+      "newTurnover": 36828738735,
+      "oldAverage": 3712.925568,
+      "newAverage": 3714.79211
+    },
+    "verification": "Archive retrieved after 18:00; archive describes same official TWSE report, not independent source; direct dated TWSE endpoint inaccessible. Previous values remain in prior commit. Cause of discrepancy unconfirmed."
+  },
+  "minute": {
+    "newRows": 0,
+    "verifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com"
+    ],
+    "cloudRechecked": false,
+    "phoneRechecked": false,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "notes": [
+      "Minute volume is regular-lot intraday only; daily volume includes additional trade types, so equality is not an acceptance criterion.",
+      "No candles for no-trade minutes; closing auction gap 13:25–13:29; 13:30 close candle separate.",
+      "Minute timestamps are start times; avoid revealing a bar until its interval has ended."
+    ]
+  },
+  "limitations": [
+    "No APK change or new minute data. No direct official revalidation of all daily rows. Archive correction provisional pending direct official source."
+  ]
+}
