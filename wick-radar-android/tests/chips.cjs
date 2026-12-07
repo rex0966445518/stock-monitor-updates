@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');global.window={};global.localStorage={getItem:()=>null};
-const {applyForeignHistory,normalize,qualify,table,tseMargin,otcMargin,fugleQuote}=require('../app/src/main/assets/radar.js');
+const {applyForeignHistory,normalize,qualify,table,tseMargin,fetchOtcMargin,fugleQuote}=require('../app/src/main/assets/radar.js');
 const get=k=>JSON.parse(fs.readFileSync('/tmp/wick-radar-probe/'+k+'.json','utf8'));
 const ds=get('dates'),d=ds[0],failures=[];
 function check(label,fn){try{return fn()}catch(e){const msg=label+': '+e.message;failures.push(msg);console.error(msg);return null}}
@@ -35,6 +35,7 @@ const {ownershipFields,ownership,applyOwnership}=require('../app/src/main/assets
  assert.throws(()=>applyOwnership([{...base}],{...fixture,data:[]},'tse',d));
  console.log('22 ownership parser, coverage, stale date and strict-threshold fixture assertions passed (synthetic)');
 }
+async function main(){
 for(const m of ['tse','otc']){
  const rows=normalize(get(m+'_quote'),get(m+'_master'),m).rows;
  check(m+' ownership '+d,()=>{
@@ -70,14 +71,29 @@ for(const m of ['tse','otc']){
   check(m+' foreign coverage '+ds.join('/'),()=>assert(covered>rows.length*.8,'foreign coverage must exceed 80%; actual '+covered+'/'+rows.length+' ('+(100*covered/rows.length).toFixed(4)+'%)'));
   return maps;
  });
- const mm=check(m+' credit '+d,()=>{
-  const raw=get(m+'_margin');
-  const map=m==='tse'?tseMargin(raw,d):otcMargin(raw,d);
+ let mm=null;
+ try{
+  let map;
+  if(m==='tse')map=tseMargin(get(m+'_margin'),d);
+  else{
+   // Replay actual official responses through the app's router; never call this a device/network test.
+   const read=async url=>url.includes('/openapi/')?get('otc_margin'):get('otc_margin_dated_'+d);
+   const selected=await fetchOtcMargin(rows,d,read);
+   map=selected.map;
+   const calls=[];
+   const forced=await fetchOtcMargin(rows,d,async url=>{calls.push(url);if(url.includes('/openapi/'))throw Error('fixture: primary unavailable');return read(url)});
+   assert.equal(calls.length,2,'fallback must use exactly two reads');
+   assert(forced.source.startsWith('指定日官方報表'),'fallback source not reported');
+   const allowed=new Set(rows.map(x=>x.code));
+   const selectedOrdinary=Object.fromEntries(Object.entries(map).filter(([code])=>allowed.has(code)));
+   assert.deepEqual(forced.map,selectedOrdinary,'same-session primary/fallback ordinary-share deltas differ');
+   console.log('OTC MARGIN app router actual-response replay',JSON.stringify({date:d,selected: selected.source,forcedFallback:Object.keys(forced.map).length,mismatches:0,note:'captured official responses; primary failure injected; not Android live network'}));
+  }
   for(const x of rows)if(map[x.code])Object.assign(x,map[x.code]);
   const credit=rows.filter(x=>x.margin!==undefined).length;
   console.log(m,d,'credit coverage',credit+'/'+rows.length);
-  check(m+' credit coverage '+d,()=>assert(credit>rows.length*.7,'credit coverage below 70%'));return map;
- });
+  check(m+' credit coverage '+d,()=>assert(credit>rows.length*.7,'credit coverage below 70%'));mm=map;
+ }catch(e){const msg=m+' credit '+d+': '+e.message;failures.push(msg);console.error(msg)}
  if(f&&mm){
   const options={red:true,green:true,ratio:.5,multiple:2,volume:true,lots:1000,foreign:true,margin:true,short:true};
   const counts={yes:0,no:0,missing:0};const hit=[];
@@ -91,3 +107,6 @@ let now=Date.parse('2026-12-01T01:30:10Z'),t=(now-3000)*1000;
 let q={symbol:'2330',type:'EQUITY',market:'TSE',date:'2026-12-01',lastTrade:{price:600,time:t},total:{tradeVolume:100,time:t},lastUpdated:t};
 let stock={code:'2330',m:'tse'};assert(fugleQuote(q,stock,now).fresh);assert(!fugleQuote({...q,isTrial:true},stock,now).fresh);assert(!fugleQuote(q,stock,now+90000).fresh);assert.throws(()=>fugleQuote({...q,total:{}},stock,now));console.log('Fugle schema fixtures passed (not live authentication)');
 assert.equal(failures.length,0,'Required independent chip checks failed: '+failures.join(' | '));
+
+}
+main().catch(e=>{console.error(e);process.exitCode=1});
