@@ -1,0 +1,94 @@
+{
+  "round": 134,
+  "checkedAtTaipei": "2026-12-08T06:45:57+08:00",
+  "priorRoundRead": {
+    "round": 133,
+    "sha": "02ce8d41d43fb9f160bdef8bef8d3871a9c897e1"
+  },
+  "v03": {
+    "htmlRead": true,
+    "rows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "originalCsv": "not found in current Library title search or repository data directory"
+  },
+  "formal": {
+    "sha": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "duplicates": 0,
+    "invalidOHLCV": 0,
+    "unsorted": 0,
+    "meanOutsideRange": 6,
+    "missingSourceMetadata": 0,
+    "firstDate": "2025-11-19",
+    "lastDate": "2026-12-07",
+    "scope": "structural validation only; not a new independent market-source verification"
+  },
+  "archiveUnion": {
+    "priorReported": 2520,
+    "revalidated": false
+  },
+  "newMarketDailyRows": 0,
+  "minute": {
+    "newRows": 0,
+    "qualifiedNewDays": 0,
+    "qualifiedQuestionsVerified": 0,
+    "priorQualifiedDays": 0,
+    "localKeyConfigured": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "www.snowyowl.tech"
+    ],
+    "cloud": "not retested; current secret status unknown",
+    "repositoryDataDirectory": "no qualified minute CSV found"
+  },
+  "sourceFindings": {
+    "snowyOwl": {
+      "authorizationRequiredForData": true,
+      "freeAccountMinuteEntitlement": "not verified",
+      "source": "https://snowyowlstrategy.github.io/data/"
+    },
+    "fugle": {
+      "source": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "pricing": "https://developer.fugle.tw/pricing",
+      "historyFrom": "2023-05-23",
+      "ratePerMinute": 60,
+      "range": "less than one year",
+      "note": "Historical daily volume may be revised after 18:00 when block transactions are merged. Native minute volume refers to regular-session lots only."
+    },
+    "appReview": {
+      "sha": "e696e1a736beb7ab4b005cce96aba2c81af91134",
+      "findings": [
+        "fgGet requests average for daily data although current documentation lists average only for minute candles; actual API behavior not tested.",
+        "fgRun downloads native 1m and daily but does not perform native 5m crosscheck for each downloaded batch; cloud probe already implements crosscheck.",
+        "fgConvert converts volume lots to shares for all custom symbols; OTC emerging-market share units require separate handling before extension.",
+        "Current app saves provider but not full source URL, retrieval time and data-quality evidence on each imported minute session."
+      ],
+      "modified": false
+    }
+  },
+  "limitations": [
+    "No authorized market requests or new actual data",
+    "No formal CSV or APK change",
+    "No phone data validation",
+    "No archive revalidation",
+    "Source documentation alone does not establish account entitlement"
+  ],
+  "next": "Prioritize authorized Fugle 1m, native 5m and daily checks; use SnowyOwl only after Data API authorization is established; fix provenance and custom-symbol unit handling before expansion."
+}
