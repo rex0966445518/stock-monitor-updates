@@ -45,9 +45,10 @@ function normalize(raw,master,m){
 function datedTseRows(j,d){
  if(!/^20\d{6}$/.test(d)||!j||j.stat!=='OK'||date(j.date)!==d||!Array.isArray(j.tables))throw Error('證交所指定日行情日期或狀態不符');
  const keys=['證券代號','證券名稱','開盤價','最高價','最低價','收盤價','成交股數'];
- const tables=j.tables.filter(t=>Array.isArray(t.fields)&&Array.isArray(t.data)&&keys.every(k=>t.fields.filter(f=>String(f).trim()===k).length===1));
+ const tables=j.tables.filter(t=>t&&typeof t==='object'&&!Array.isArray(t)&&Array.isArray(t.fields)&&Array.isArray(t.data)&&keys.every(k=>t.fields.filter(f=>String(f).trim()===k).length===1));
  if(tables.length!==1)throw Error('證交所指定日行情欄位未驗證');
  const t=tables[0];if(Object.prototype.hasOwnProperty.call(t,'date')&&date(t.date)!==d)throw Error('證交所指定日行情表日期不符');
+ if(Object.prototype.hasOwnProperty.call(t,'stat')&&t.stat!=='OK')throw Error('證交所指定日行情表狀態不符');
  const ix=keys.map(k=>t.fields.findIndex(f=>String(f).trim()===k));
  const fields=sources.tse.fields;
  // Preserve an identifiable malformed row as invalid OHLCV so normalize()

@@ -67,6 +67,12 @@ for(const value of [null,'',0,false,undefined])assert.throws(()=>datedTseRows({.
 assert.equal(datedTseRows({...report,tables:[{...report.tables[1],date:d}]},d).length,110);
 assert.equal(datedTseRows(report,d).length,110);
 console.log('7 dated TWSE explicit inner date regression assertions passed (synthetic)');
+// A valid outer status cannot certify a contradictory nested close table.
+for(const stat of ['ERROR',null,false,0,'',undefined])assert.throws(()=>datedTseRows({...report,tables:[{...report.tables[1],stat}]},d),/行情表狀態不符/);
+assert.equal(datedTseRows({...report,tables:[{...report.tables[1],stat:'OK'}]},d).length,110);
+assert.equal(datedTseRows({...report,tables:[null,0,false,[],report.tables[1]]},d).length,110);
+assert.throws(()=>datedTseRows({...report,tables:[null,0,false,[]]},d),/欄位未驗證/);
+console.log('9 dated TWSE nested status and malformed table assertions passed (synthetic)');
 
 const {tseMargin,otcMargin}=require('../app/src/main/assets/radar.js');
 const creditRows=Array.from({length:110},(_,i)=>({Date:d,SecuritiesCompanyCode:String(1000+i),MarginPurchaseBalancePreviousDay:'100',MarginPurchaseBalance:'98',ShortSaleBalancePreviousDay:'10',ShortSaleBalance:'13'}));
