@@ -1,0 +1,78 @@
+{
+  "round": 131,
+  "checkedDateTaipei": "2026-12-08",
+  "priorRoundRead": 130,
+  "v03": {
+    "htmlMaterialized": true,
+    "rows": 92,
+    "unique": 92,
+    "invalidOHLC": 0,
+    "originalCsv": "not found in library title search or checked repository path"
+  },
+  "formal": {
+    "sha": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "unique": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "lastDate": "2026-12-07",
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "unsorted": 0,
+    "sourceMonthQueryRows": 62,
+    "meanOutsideRange": 6,
+    "scope": "structural recheck only; no new independent market verification"
+  },
+  "previousArchiveUnion": {
+    "reportedRows": 2520,
+    "revalidated": false
+  },
+  "minute": {
+    "newRows": 0,
+    "qualifiedNewDays": 0,
+    "qualifiedQuestionsVerified": 0,
+    "priorQualifiedDays": 0,
+    "localKeyConfigured": false,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "cloud": "Prior round 130 reports key absent; no new cloud rerun, current cloud configuration not independently established."
+  },
+  "newMarketDailyRows": 0,
+  "newIndependentMarketVerification": 0,
+  "acceptanceNotes": {
+    "status": "requirements only; not applied to APK or certified on live data",
+    "delayedOpening": "TWSE allows 09:02 opening; require documented exception rather than automatically rejecting missing 09:00/09:01 bars",
+    "delayedClose": "TWSE permits 13:33 closing auction instead of 13:30. Keep actual closing auction and require evidence for exception; do not use 14:30 after-hours fixed-price as regular close.",
+    "availability": "For start-labeled minute candles, reveal only after minute interval ends; delay settlement until actual closing auction known.",
+    "volume": "Fugle listed stock/ETF minute volume in lots; multiply by 1000; daily volume in shares. Minute sum not equal to all-day volume by design."
+  },
+  "sources": [
+    "https://www.twse.com.tw/zh/products/system/trading.html",
+    "https://accessibility.twse.com.tw/zh/products/system/trading.html",
+    "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+    "https://snowyowlstrategy.github.io/data-tw-intraday/"
+  ],
+  "next": "Authorized Fugle key or lawful SnowyOwl/Shioaji access, verify actual historical minute samples; no paid subscription or repeated unauthenticated tests.",
+  "limitations": [
+    "No new market data",
+    "No original V0.3 CSV",
+    "No current cloud or mobile database validation",
+    "No formal CSV/APK modification"
+  ]
+}
