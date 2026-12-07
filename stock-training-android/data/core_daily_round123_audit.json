@@ -1,0 +1,116 @@
+{
+  "round": 123,
+  "checkedAtTaipei": "2026-12-07T19:46:04+08:00",
+  "prior": {
+    "round": 122,
+    "blob": "cd1a2f365202cef19741c7cd39413e197d8004c8"
+  },
+  "v03": {
+    "htmlSha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "htmlRows": 92,
+    "unique": 92,
+    "structuralErrors": 0,
+    "csv": "not found in library/conversation title search or tested repository path; no equality claim"
+  },
+  "daily": {
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "duplicates": 0,
+    "orderingErrors": 0,
+    "structuralErrors": 0,
+    "missingProvenance": 0,
+    "averageOutsideHighLow": 6,
+    "backupBlob": "0c5fd5e03fd90545097334a243ab14908eeebff2",
+    "backupRows": 10,
+    "backupOverlap": 0,
+    "totalDistinctRows": 2510,
+    "newRows": 0,
+    "sourceRecheck": {
+      "repo": "https://github.com/joy40217/TWSE-daily",
+      "fields": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "turnover"
+      ],
+      "rows": 51,
+      "matches": 306,
+      "mismatches": 0,
+      "dates": [
+        [
+          "2026-12-07",
+          10,
+          "75ff3b19c3cffe54cfac4ecdfe3a689ac42b77b8"
+        ],
+        [
+          "2025-11-25",
+          10,
+          "c0f7a001891a22082245ffa3cbf570a517a02391"
+        ],
+        [
+          "2025-11-19",
+          1,
+          "c1c41df3e3daa8bbc522c1382a590ccc44d1cb2c"
+        ],
+        [
+          "2026-07-31",
+          10,
+          "0739f7ea5e489a162f8e68cfc285b58455e3224b"
+        ],
+        [
+          "2026-11-24",
+          10,
+          "1dfe5e6de6c5f757219f44e2cf8e2d830cfa40a9"
+        ],
+        [
+          "2026-03-05",
+          10,
+          "0f8c6dd014afbb18cae042ab14f8c784063fef8e"
+        ]
+      ],
+      "note": "Same-report archive, not independent official verification. Includes all six prior mean-price anomalies; source OHLC, volume and turnover match. Preserve flags; cause not proven."
+    }
+  },
+  "minute": {
+    "newRows": 0,
+    "verifiedCompleteDays": 0,
+    "derived5mDays": 0,
+    "usableQuestions": 0,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "api.github.com"
+    ],
+    "cloudRechecked": false,
+    "phoneRechecked": false,
+    "fugleDocs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "snowyOwl": {
+      "docs": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+      "auth": "https://snowyowlstrategy.github.io/login/",
+      "batch": "5 trading days ending at chosen date; end-time timestamps rather than Fugle start-time",
+      "status": "requires authorized login; actual free coverage not tested"
+    },
+    "lookahead": "Fugle adjusted daily history uses latest corporate action, not point-in-time versions; do not use latest adjusted prices as historical execution prices."
+  },
+  "limitations": [
+    "Direct TWSE endpoint inaccessible in web and local DNS; no new market data or APK change."
+  ]
+}
