@@ -1,0 +1,79 @@
+{
+  "round": 144,
+  "dateTaipei": "2026-12-08",
+  "prior": {
+    "round": 143,
+    "blob": "6193cf74cfc7e5415f4a9cb2106164b8550cc032",
+    "read": true
+  },
+  "formal": {
+    "path": "stock-training-android/data/core_daily_import.csv",
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "perSymbol": 250,
+    "through": "2026-12-07",
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "unsorted": 0,
+    "missingSourceMetadata": 0,
+    "meanOutsideRange": 6
+  },
+  "backup": {
+    "rows": 2438,
+    "overlap": 2418,
+    "overlapOHLCVDifferences": 0,
+    "unionUnique": 2520,
+    "invalidOHLCV": 0
+  },
+  "v03": {
+    "htmlRead": true,
+    "rows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "originalCSV": "not found in library title search or main and project branch tree"
+  },
+  "newAcceptedDaily": 0,
+  "minute": {
+    "newRows": 0,
+    "newQualifiedDays": 0,
+    "priorQualifiedDays": 0,
+    "verifiedQuestions": 0,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "phoneArchiveNotRecounted": true,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com"
+    ],
+    "cloudPriorJobConclusion": "success; no fresh authorized data established"
+  },
+  "today": {
+    "officialRankedReport": "https://www.twse.com.tw/exchangeReport/MI_INDEX20?date=&response=html",
+    "date": "2026-12-08",
+    "candidate": {
+      "symbol": "00631L",
+      "open": 24.07,
+      "high": 25.04,
+      "low": 24.01,
+      "close": 24.68,
+      "shares": 366340283,
+      "earlierSearchSnapshotShares": 364785000,
+      "turnover": null,
+      "scope": "regular, odd-lot, after-hours fixed-price; excludes block trades auctions and tenders",
+      "status": "quarantined pending full daily report and turnover"
+    },
+    "archive404": true,
+    "codexSnapshotBlobUnchanged": "5981e7c8081b6832cf138aca7c99034779a58573",
+    "candidatePath": "stock-training-android/data/core_daily_round144_candidate.csv"
+  },
+  "fugleDocs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+  "limitations": [
+    "No new formal CSV or APK changes",
+    "No fresh authorized minute request",
+    "No full independent market recheck",
+    "Timestamp is round start, not exchange publication time"
+  ],
+  "next": "Check dated TWSE daily archive after publication; authorized Fugle first, Shioaji fallback."
+}
