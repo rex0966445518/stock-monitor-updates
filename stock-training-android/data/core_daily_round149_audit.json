@@ -1,0 +1,90 @@
+{
+  "round": 149,
+  "dateTaipei": "2026-12-08",
+  "priorAuditCommit": "54cf2d44975ff561a97fb0f8248951230da11ca5",
+  "newDaily": 0,
+  "newMinuteRows": 0,
+  "newQualifiedDays": 0,
+  "formal": {
+    "blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+    "rows": 2510,
+    "perSymbol": 251,
+    "through": "2026-12-08",
+    "duplicates": 0,
+    "unsorted": 0,
+    "invalidOHLCV": 0,
+    "missingSourceMetadata": 0,
+    "strictMeanOutsideRange": 6
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "overlap": 2418,
+    "overlapOHLCVConflicts": 0,
+    "only": 20,
+    "invalidOHLCV": 0,
+    "union": 2530,
+    "verification": "structural; not all source rows independently reverified"
+  },
+  "v03": {
+    "htmlRead": true,
+    "seedRows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "initialMinuteArchiveEmpty": true,
+    "originalCSV": "not found by title search",
+    "phoneArchiveNotInspected": true
+  },
+  "corporateAction": {
+    "symbol": "00631L",
+    "type": "split",
+    "effectiveDate": "2026-03-31",
+    "lastTradeBefore": "2026-03-24",
+    "suspendedTradingDates": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "ratioNewToOld": 22,
+    "priorRawClose": 443.15,
+    "officialResumptionReference": 20.14,
+    "resumptionRawClose": 19.26,
+    "naivePercent": -95.6538418142841,
+    "officialReferencePercent": -4.369414101290959,
+    "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=other",
+    "finding": "V0.3 chartBars() directly combines earlier raw daily OHLC with the current partial daily candle and does not implement corporate action adjustment. Raw prices are valid, but chart continuity across split would be misleading.",
+    "recommendation": "Preserve original execution OHLCV. For display only, convert pre-split prices to the current question-date share basis after effective date; keep raw traded volume with clear unit or separately labeled comparable volume. Do not use future corporate actions in earlier questions; use official reference for resumption day comparison. No synthetic candles on suspension days.",
+    "implemented": false
+  },
+  "minute": {
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "confirmedCompleteDays": 0,
+    "confirmedQuestions": 0,
+    "cloudAndPhoneNotRetested": true
+  },
+  "fugleDocs": {
+    "historical": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/docs/pricing/",
+    "faq": "https://developer.fugle.tw/",
+    "documentedHistoryStart": "2023-05-23",
+    "faqDescribes": "near 30 days of minute candles",
+    "accountEntitlement": "unknown; docs differ in scope, no authorized requests",
+    "limitPerMinute": 60,
+    "requestRange": "less than one year",
+    "timestamp": "start of bar; V0.3 expects end of bar; do not expose bar before completion; auction timestamp special handling"
+  },
+  "limitations": [
+    "No new market rows; no CSV or APK changed; latest APK source/phone not inspected; no authorized minute download performed.",
+    "No paid services or raw licensed data published."
+  ],
+  "next": "Authorized Fugle tests on recent and older dates (1/5/D) to resolve FAQ scope, then Shioaji or SnowyOwl where authorized; corporate action display regression test before using split-crossing questions."
+}
