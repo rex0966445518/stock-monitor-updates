@@ -1,0 +1,281 @@
+{
+  "round": 158,
+  "as_of": "2026-12-09T06:43:30+08:00",
+  "previous_audit": "https://github.com/rex0966445518/stock-monitor-updates/blob/stock-training-android-v06/stock-training-android/data/core_daily_round157_audit.json",
+  "previous_audit_blob": "a8949d823191e7d632173e0dfff6fe328d9f56c2",
+  "daily_blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+  "daily_source": "https://github.com/rex0966445518/stock-monitor-updates/blob/stock-training-android-v06/stock-training-android/data/core_daily_import.csv",
+  "formal_rows": 2510,
+  "per_symbol": {
+    "2327": {
+      "daily_structural": 251,
+      "goal": 250,
+      "minute_verified_this_run": 0,
+      "prior_minute_verified": 0,
+      "first": "2025-11-25",
+      "last": "2026-12-08"
+    },
+    "2408": {
+      "daily_structural": 251,
+      "goal": 250,
+      "minute_verified_this_run": 0,
+      "prior_minute_verified": 0,
+      "first": "2025-11-25",
+      "last": "2026-12-08"
+    },
+    "2449": {
+      "daily_structural": 251,
+      "goal": 250,
+      "minute_verified_this_run": 0,
+      "prior_minute_verified": 0,
+      "first": "2025-11-25",
+      "last": "2026-12-08"
+    },
+    "2454": {
+      "daily_structural": 251,
+      "goal": 250,
+      "minute_verified_this_run": 0,
+      "prior_minute_verified": 0,
+      "first": "2025-11-25",
+      "last": "2026-12-08"
+    },
+    "2880": {
+      "daily_structural": 251,
+      "goal": 250,
+      "minute_verified_this_run": 0,
+      "prior_minute_verified": 0,
+      "first": "2025-11-25",
+      "last": "2026-12-08"
+    },
+    "2886": {
+      "daily_structural": 251,
+      "goal": 250,
+      "minute_verified_this_run": 0,
+      "prior_minute_verified": 0,
+      "first": "2025-11-25",
+      "last": "2026-12-08"
+    },
+    "3661": {
+      "daily_structural": 251,
+      "goal": 250,
+      "minute_verified_this_run": 0,
+      "prior_minute_verified": 0,
+      "first": "2025-11-25",
+      "last": "2026-12-08"
+    },
+    "3711": {
+      "daily_structural": 251,
+      "goal": 250,
+      "minute_verified_this_run": 0,
+      "prior_minute_verified": 0,
+      "first": "2025-11-25",
+      "last": "2026-12-08"
+    },
+    "6770": {
+      "daily_structural": 251,
+      "goal": 250,
+      "minute_verified_this_run": 0,
+      "prior_minute_verified": 0,
+      "first": "2025-11-25",
+      "last": "2026-12-08"
+    },
+    "00631L": {
+      "daily_structural": 251,
+      "goal": 250,
+      "minute_verified_this_run": 0,
+      "prior_minute_verified": 0,
+      "first": "2025-11-19",
+      "last": "2026-12-08"
+    }
+  },
+  "validation": {
+    "errors": 0,
+    "duplicates": 0,
+    "order": 0,
+    "source": 0,
+    "flags": 6
+  },
+  "v03": {
+    "html_sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "seed_rows": 92,
+    "invalid": 0,
+    "duplicates": 0,
+    "original_csv": "not found via library and repo root"
+  },
+  "prior_backup_union": 2530,
+  "backup_reverified": false,
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "qualified_questions": 0,
+  "local_fugle_key_configured": false,
+  "authorized_requests": 0,
+  "dns_failed": [
+    "api.fugle.tw",
+    "api.finmindtrade.com",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "snowyowlstrategy.github.io",
+    "api.github.com"
+  ],
+  "external_candidate_audit": [
+    {
+      "symbol": "2454",
+      "sha": "98d71cfefeda8bdb4bc5b9adcf0b3ac5c4c51dca",
+      "source_url": "https://github.com/voidful/tw_stocker/blob/main/data/2454.csv",
+      "rows": 47321,
+      "header": "Datetime,Open,High,Low,Close,Volume,Dividends,Stock Splits",
+      "non_5min_grid_rows": 0,
+      "zero_volume_rows": 811,
+      "invalid_timestamps": 0,
+      "first": "2024-02-15 09:00:00+08:00",
+      "last": "2026-04-01 05:20:00+00:00",
+      "distinct_dates": 516,
+      "decision": "excluded: no evidence of true 1-minute resolution; no redistribution permission verified"
+    },
+    {
+      "symbol": "3661",
+      "sha": "462389e9de73dc2e9d9adae89959b780942a8927",
+      "source_url": "https://github.com/voidful/tw_stocker/blob/main/data/3661.csv",
+      "rows": 46499,
+      "header": "Datetime,Open,High,Low,Close,Volume,Dividends,Stock Splits",
+      "non_5min_grid_rows": 0,
+      "zero_volume_rows": 798,
+      "invalid_timestamps": 0,
+      "first": "2024-02-15 09:00:00+08:00",
+      "last": "2026-04-01 05:20:00+00:00",
+      "distinct_dates": 516,
+      "decision": "excluded: no evidence of true 1-minute resolution; no redistribution permission verified"
+    },
+    {
+      "symbol": "3711",
+      "sha": "cc7a27a1bbb6522bb1664b6d9a111180401187a1",
+      "source_url": "https://github.com/voidful/tw_stocker/blob/main/data/3711.csv",
+      "rows": 47333,
+      "header": "Datetime,Open,High,Low,Close,Volume,Dividends,Stock Splits",
+      "non_5min_grid_rows": 0,
+      "zero_volume_rows": 807,
+      "invalid_timestamps": 0,
+      "first": "2024-02-15 09:00:00+08:00",
+      "last": "2026-04-01 05:20:00+00:00",
+      "distinct_dates": 516,
+      "decision": "excluded: no evidence of true 1-minute resolution; no redistribution permission verified"
+    },
+    {
+      "symbol": "2408",
+      "sha": "4ece0dbe1463a0629054b4e8d3b8e5fff6185027",
+      "source_url": "https://github.com/voidful/tw_stocker/blob/main/data/2408.csv",
+      "rows": 46950,
+      "header": "Datetime,Open,High,Low,Close,Volume,Dividends,Stock Splits",
+      "non_5min_grid_rows": 0,
+      "zero_volume_rows": 825,
+      "invalid_timestamps": 0,
+      "first": "2024-02-15 09:00:00+08:00",
+      "last": "2026-04-01 05:20:00+00:00",
+      "distinct_dates": 516,
+      "decision": "excluded: no evidence of true 1-minute resolution; no redistribution permission verified"
+    },
+    {
+      "symbol": "2449",
+      "sha": "0a1aaf9f70ce20e7e4d1270f635fefa9498ecaac",
+      "source_url": "https://github.com/voidful/tw_stocker/blob/main/data/2449.csv",
+      "rows": 47204,
+      "header": "Datetime,Open,High,Low,Close,Volume,Dividends,Stock Splits",
+      "non_5min_grid_rows": 0,
+      "zero_volume_rows": 799,
+      "invalid_timestamps": 0,
+      "first": "2024-02-15 09:00:00+08:00",
+      "last": "2026-04-01 05:20:00+00:00",
+      "distinct_dates": 515,
+      "decision": "excluded: no evidence of true 1-minute resolution; no redistribution permission verified"
+    },
+    {
+      "symbol": "2327",
+      "sha": "686186e4fd83f095d042b363f99e07ea8767ed92",
+      "source_url": "https://github.com/voidful/tw_stocker/blob/main/data/2327.csv",
+      "rows": 46780,
+      "header": "Datetime,Open,High,Low,Close,Volume,Dividends,Stock Splits",
+      "non_5min_grid_rows": 0,
+      "zero_volume_rows": 798,
+      "invalid_timestamps": 0,
+      "first": "2024-02-15 09:00:00+08:00",
+      "last": "2026-04-01 05:20:00+00:00",
+      "distinct_dates": 509,
+      "decision": "excluded: no evidence of true 1-minute resolution; no redistribution permission verified"
+    },
+    {
+      "symbol": "6770",
+      "sha": "79349bc8453c8c41dd1c8c666cd9fa332cc67751",
+      "source_url": "https://github.com/voidful/tw_stocker/blob/main/data/6770.csv",
+      "rows": 45637,
+      "header": "Datetime,Open,High,Low,Close,Volume,Dividends,Stock Splits",
+      "non_5min_grid_rows": 0,
+      "zero_volume_rows": 775,
+      "invalid_timestamps": 0,
+      "first": "2024-03-18 01:00:00+00:00",
+      "last": "2026-04-01 05:20:00+00:00",
+      "distinct_dates": 495,
+      "decision": "excluded: no evidence of true 1-minute resolution; no redistribution permission verified"
+    },
+    {
+      "symbol": "00631L",
+      "sha": "9d1a1e0fcb052b33ca7492f7da7f5c7598317b61",
+      "source_url": "https://github.com/voidful/tw_stocker/blob/main/data/00631L.csv",
+      "rows": 46375,
+      "header": "Datetime,Open,High,Low,Close,Volume,Dividends,Stock Splits,Capital Gains",
+      "non_5min_grid_rows": 0,
+      "zero_volume_rows": 826,
+      "invalid_timestamps": 0,
+      "first": "2024-02-16 09:00:00+08:00",
+      "last": "2026-04-01 05:20:00+00:00",
+      "distinct_dates": 511,
+      "decision": "excluded: no evidence of true 1-minute resolution; no redistribution permission verified"
+    },
+    {
+      "symbol": "2886",
+      "sha": "e4aa17274480c644fd959f8edc523af18257ea90",
+      "source_url": "https://github.com/voidful/tw_stocker/blob/main/data/2886.csv",
+      "rows": 47351,
+      "header": "Datetime,Open,High,Low,Close,Volume,Dividends,Stock Splits",
+      "non_5min_grid_rows": 0,
+      "zero_volume_rows": 812,
+      "invalid_timestamps": 0,
+      "first": "2024-02-15 09:00:00+08:00",
+      "last": "2026-04-01 05:20:00+00:00",
+      "distinct_dates": 516,
+      "decision": "excluded: no evidence of true 1-minute resolution; no redistribution permission verified"
+    },
+    {
+      "symbol": "2880",
+      "sha": "63b230d27bd90b7348fd9fbbf1216561dee4d896",
+      "source_url": "https://github.com/voidful/tw_stocker/blob/main/data/2880.csv",
+      "rows": 47303,
+      "header": "Datetime,Open,High,Low,Close,Volume,Dividends,Stock Splits",
+      "non_5min_grid_rows": 0,
+      "zero_volume_rows": 798,
+      "invalid_timestamps": 0,
+      "first": "2024-02-15 09:00:00+08:00",
+      "last": "2026-04-01 05:20:00+00:00",
+      "distinct_dates": 516,
+      "decision": "excluded: no evidence of true 1-minute resolution; no redistribution permission verified"
+    }
+  ],
+  "source_limits": [
+    {
+      "source": "FinMind",
+      "url": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+      "note": "TaiwanStockKBar Sponsor tier; no paid purchase"
+    },
+    {
+      "source": "FinLab",
+      "url": "https://studio.finlab.finance/docs/details/intraday",
+      "note": "free member sample limited to 2330 2026-06-01; outside core universe"
+    },
+    {
+      "source": "SnowyOwl",
+      "url": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+      "note": "five trading day request; account permission not verified"
+    }
+  ],
+  "note": "No minute OHLCV accepted. No raw external data copied into public project. Existing probe requires fixed regular session grid; gaps remain unverified. No APK or data CSV changes. DNS failure transient; connector GitHub reads succeeded."
+}
