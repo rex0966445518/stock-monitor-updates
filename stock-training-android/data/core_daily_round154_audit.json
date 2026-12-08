@@ -1,0 +1,69 @@
+{
+  "round": 154,
+  "dateTaipei": "2026-12-09",
+  "priorAudit": "core_daily_round153_audit.json",
+  "newDaily": 0,
+  "newMinuteRows": 0,
+  "newQualifiedDays": 0,
+  "formal": {
+    "blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+    "rows": 2510,
+    "perSymbol": 251,
+    "through": "2026-12-08",
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "unsorted": 0,
+    "missingSourceURL": 0,
+    "strictMeanOutsideRange": 6
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "invalidOHLCV": 0,
+    "missingTurnover": 747,
+    "overlap": 2418,
+    "conflictsOHLCV": 0,
+    "overlapBlankTurnoverAndAverage": 747,
+    "union": 2530
+  },
+  "v03": {
+    "htmlRead": true,
+    "seedRows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "originalCSV": "not found in library search or branch tree",
+    "phoneNotInspected": true
+  },
+  "minute": {
+    "localKeyConfigured": false,
+    "localDNSFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "snowyowlstrategy.github.io",
+      "raw.githubusercontent.com"
+    ],
+    "confirmedCompleteDays": 0,
+    "confirmedQuestions": 0,
+    "cloudProbe": {
+      "run": 48120920081,
+      "job": 147670951309,
+      "head": "b6cc58bb158da9222387ea2629ced3dd2ad256f8",
+      "conclusion": "success",
+      "validatorSelfTestPassed": true,
+      "keyConfigured": false,
+      "requests": 0,
+      "latest": "2026-12-08",
+      "older": "2026-10-29",
+      "certifiedCompleteDays": 0,
+      "logTimestampUTC": "2026-12-08T17:39:38Z"
+    }
+  },
+  "sources": [
+    "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "https://snowyowlstrategy.github.io/data-tw-intraday/"
+  ],
+  "limitations": "No authorized requests or live minute data, no formal CSV or APK changes. Daily checks structural, not independent source verification. Synthetic validator test is not market data. Backup missing turnover not interpreted as zero. Actual account permissions/date limits untested.",
+  "next": "Configure authorized key on private execution host; retest latest and older dates; alternatively authorized SnowyOwl five-day batch; do not publish licensed raw data."
+}
