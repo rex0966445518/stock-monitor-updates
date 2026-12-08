@@ -11,7 +11,7 @@ const otc=normalize(get('otc_quote'),get('otc_master'),'otc');
 const observed=[original.d,otc.d].sort().at(-1);
 const anchor=marketReferenceAnchor(target,observed,todayKey);
 if(anchor){
- target=datedMarketReference(get('market_reference_dated'),anchor,todayKey);
+ target=datedMarketReference(get('market_reference_dated'),anchor,todayKey,[target,observed].sort().at(-1));
  console.log('Independent dated market turnover report confirmed',target);
 }
 assert(original.d<=target&&otc.d<=target,'stock feed newer than independent market reference');

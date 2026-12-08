@@ -264,6 +264,16 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.throws(()=>marketReferenceAnchor(target,'20261232',today));
  assert.equal(datedMarketReference({...report,data:report.data.slice(0,4)},target,today),target);
  console.log('12 lagging market-reference and same-month calendar assertions passed (synthetic)');
+ const stale='20261130',now='20261205';
+ assert.equal(marketReferenceAnchor(stale,stale,now),now);
+ assert.equal(marketReferenceAnchor(stale,'20261204',now),'20261204');
+ assert.equal(datedMarketReference({...report,data:report.data.slice(0,4)},now,now,stale),'20261204');
+ assert.throws(()=>datedMarketReference({...report,data:[]},now,now,stale));
+ assert.throws(()=>datedMarketReference({...report,date:stale},now,now,stale));
+ assert.throws(()=>datedMarketReference(report,now,now,stale));
+ assert.throws(()=>datedMarketReference({...report,data:report.data.slice(0,4)},now,now,'20261203'));
+ assert.equal(marketReferenceAnchor('20261231','20261231','20270102'),'20270102');
+ console.log('8 cross-month market-reference assertions passed (synthetic)');
 }
 
 {

@@ -60,13 +60,19 @@ def validated_market_sessions(report,observed,today):
   if d in seen and seen[d]!=vals:raise ValueError('Conflicting dated market duplicate')
   seen[d]=vals
  return sorted(seen,reverse=True)
-def dated_market_reference(report,observed,today):
+def dated_market_reference(report,observed,today,minimum=None):
+ minimum=observed if minimum is None else minimum
+ if fmt(minimum)!=minimum or minimum>observed:raise ValueError('Unverified market reference minimum')
  dates=validated_market_sessions(report,observed,today)
- if observed not in dates:raise ValueError('Dated market report does not confirm '+observed)
+ if minimum[:6]==observed[:6]:
+  if minimum!=observed or observed not in dates:raise ValueError('Dated market report does not confirm '+observed)
+ elif observed!=today or dates[0]<=minimum:raise ValueError('Cross-month market reference not confirmed')
  return dates[0]
 def market_reference_anchor(target,observed,today):
  if any(fmt(d)!=d for d in (target,observed,today)) or target>today or observed>today:raise ValueError('Unverified market or stock feed date')
- return max(target,observed) if target<today or observed>target else None
+ anchor=max(target,observed)
+ if anchor[:6]!=today[:6]:return today
+ return anchor if target<today or observed>target else None
 def trading_calendar(report,d,previous=None):
  current=validated_market_sessions(report,d,d)
  if current[0]!=d:raise ValueError('Trading calendar does not confirm '+d)
@@ -171,6 +177,16 @@ def main():
    except ValueError:pass
    else:raise AssertionError('accepted future or malformed session')
   print('9 lagging market-reference assertions passed (synthetic)')
+  stale,now='20261130','20261205'
+  assert market_reference_anchor(stale,stale,now)==now
+  assert market_reference_anchor(stale,'20261203',now)=='20261203'
+  assert dated_market_reference(advanced,now,now,stale)=='20261203'
+  assert market_reference_anchor('20261231','20261231','20270102')=='20270102'
+  for report,minimum in (({**advanced,'data':[]},stale),({**advanced,'date':stale},stale),(advanced,'20261202'),({**advanced,'data':advanced['data']+[['115/12/06','2,000','4,000','20','40,001.00','1']]},stale)):
+   try:dated_market_reference(report,now,now,minimum)
+   except ValueError:pass
+   else:raise AssertionError('accepted invalid cross-month market reference')
+  print('8 cross-month market-reference assertions passed (synthetic)')
   return
  if '--holdings' in sys.argv:required(holdings);return
  if '--chips' not in sys.argv and '--optional' not in sys.argv:
@@ -190,7 +206,7 @@ def main():
   if anchor:
    print('Recheck monthly market reference',target,'stock feeds',a,b,'anchor',anchor,flush=True)
    required({'market_reference_dated':'https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date='+anchor})
-   try:target=dated_market_reference(json.loads(dated_ref.read_bytes()),anchor,today)
+   try:target=dated_market_reference(json.loads(dated_ref.read_bytes()),anchor,today,max(target,observed))
    except (ValueError,TypeError) as exc:sys.exit('Dated market reference rejected: '+str(exc))
   try:date_gate(target,a,b,today)
   except ValueError as exc:sys.exit(str(exc))
