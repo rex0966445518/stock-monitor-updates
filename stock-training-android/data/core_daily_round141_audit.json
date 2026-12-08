@@ -1,0 +1,94 @@
+{
+  "round": 141,
+  "dateTaipei": "2026-12-08",
+  "prior": {
+    "round": 140,
+    "blob": "0ac85359b263a361aa5da1c808235e6bc3c279fd",
+    "read": true
+  },
+  "formal": {
+    "path": "stock-training-android/data/core_daily_import.csv",
+    "branch": "stock-training-android-v06",
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "duplicates": 0,
+    "invalidOHLCV": 0,
+    "unsorted": 0,
+    "missingSourceMetadata": 0,
+    "meanOutsideRange": 6,
+    "independentMarketRecheck": false
+  },
+  "backup": {
+    "path": "stock-training-android/data/core_daily_archive_verified.csv",
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "duplicates": 0,
+    "invalidOHLCV": 0,
+    "missingTurnoverOrAverage": 747,
+    "meanOutsideRangeWhenPresent": 6,
+    "overlapWithFormal": 2418,
+    "overlapNumericOHLCVDifferences": 0,
+    "backupOnly": 20,
+    "formalOnly": 82,
+    "unionUnique": 2520,
+    "policy": "20 older existing rows are not new market acquisitions; do not overwrite formal import with less complete backup; union only structural, no independent source recheck"
+  },
+  "v03": {
+    "htmlRead": true,
+    "rows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "embeddedMinuteArchiveEmpty": true,
+    "originalCSV": "not found"
+  },
+  "minute": {
+    "newRows": 0,
+    "newQualifiedDays": 0,
+    "priorQualifiedDays": 0,
+    "verifiedQuestionsThisRound": 0,
+    "currentPhoneArchiveNotRecounted": true,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "cloud": {
+      "latestRun": 47699801616,
+      "job": 146894202098,
+      "completedUTC": "2026-12-07T18:47:37Z",
+      "keyConfigured": false,
+      "status": "skipped: authorized key not configured",
+      "newRunNotTriggered": true
+    }
+  },
+  "newMarketDailyRows": 0,
+  "sources": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing",
+    "shioaji": "https://sinotrade.github.io/zh/tutor/market_data/historical/"
+  },
+  "limitations": [
+    "No new CSV or APK modification",
+    "No current phone archive audit",
+    "No credential values read or output",
+    "No new market data",
+    "Cloud status from latest existing log, not a fresh request"
+  ],
+  "next": "Authorized Fugle historical 1/5/D tests, or Shioaji authorized historical kbars after hours; do not publicly distribute licensed data."
+}
