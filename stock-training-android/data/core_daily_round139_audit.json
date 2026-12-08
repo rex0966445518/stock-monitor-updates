@@ -1,0 +1,99 @@
+{
+  "round": 139,
+  "dateTaipei": "2026-12-08",
+  "prior": {
+    "round": 138,
+    "blob": "9b38094f3c976f0dc0f4c0f075308767d986d9ac",
+    "read": true
+  },
+  "formal": {
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "lastDate": "2026-12-07",
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "unsorted": 0,
+    "meanOutsideRange": 6,
+    "independentMarketRecheck": false
+  },
+  "v03": {
+    "libraryRead": true,
+    "rows": 92,
+    "invalidOHLCV": 0,
+    "OHLCMatchesFormal": 92,
+    "volumeExactMatches": 42,
+    "embeddedMinuteArchiveEmpty": true,
+    "originalCSV": "not found in library search or tested repository path"
+  },
+  "calendar": {
+    "nineSymbolsSame250Dates": true,
+    "nineRange": [
+      "2025-11-25",
+      "2026-12-07"
+    ],
+    "etfRange": [
+      "2025-11-19",
+      "2026-12-07"
+    ],
+    "etfSuspendedTradingDays": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "etfExtraEarlierDays": [
+      "2025-11-19",
+      "2025-11-20",
+      "2025-11-21",
+      "2025-11-24"
+    ],
+    "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=other",
+    "officialResumptionReference": 20.14,
+    "policy": "count individual tradable days, not common market dates; no synthetic suspension candles"
+  },
+  "minute": {
+    "newRows": 0,
+    "newQualifiedDays": 0,
+    "priorQualifiedDays": 0,
+    "currentFullArchiveNotRecounted": true,
+    "verifiedQuestionsThisRound": 0,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "api.github.com"
+    ],
+    "cloud": "not retested",
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing"
+  },
+  "persistence": {
+    "repositoryVisibility": "public",
+    "sourceTerms": "https://developer.fugle.tw/docs/data/intro/",
+    "policy": "Do not upload licensed raw market data or bundle into publicly distributed APK unless redistribution rights explicitly verified. Keep authorized data in local user storage; only public-safe code and audit metadata in repo. No change to repo visibility."
+  },
+  "newMarketDailyRows": 0,
+  "limitations": [
+    "No new market data",
+    "No CSV merge or APK modification",
+    "No credential read/output",
+    "No current mobile database audit"
+  ],
+  "next": "Authorized Fugle date-range tests and local user-only storage, or legally authorized Shioaji; consider daily after-close intraday collection within entitlement."
+}
