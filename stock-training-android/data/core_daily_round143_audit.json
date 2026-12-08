@@ -1,0 +1,102 @@
+{
+  "round": 143,
+  "dateTaipei": "2026-12-08",
+  "prior": {
+    "round": 142,
+    "blob": "3f5adb00b5033b2ccfc1548bddf4ed65191e1f82",
+    "read": true
+  },
+  "formal": {
+    "path": "stock-training-android/data/core_daily_import.csv",
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "through": "2026-12-07",
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "unsorted": 0,
+    "missingSourceMetadata": 0,
+    "meanOutsideRange": 6
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "overlap": 2418,
+    "overlapOHLCVDifferences": 0,
+    "invalidOHLCV": 0,
+    "unionUnique": 2520
+  },
+  "v03": {
+    "htmlRead": true,
+    "rows": 92,
+    "unique": 92,
+    "invalidOHLC": 0,
+    "initialMinuteArchiveEmpty": true,
+    "originalCSV": "not found in conversation/library title search or checked repository path"
+  },
+  "crosscheck": {
+    "date": "2026-12-07",
+    "source": "https://github.com/u159753123-G/codex-taiwan-market-data/blob/HEAD/data/market/codex_stock_prices_latest.json",
+    "blob": "5981e7c8081b6832cf138aca7c99034779a58573",
+    "rowsCompared": 10,
+    "fieldsCompared": 60,
+    "differences": 0,
+    "scope": "separate archive of the same official TWSE feed, not independent exchange source"
+  },
+  "newMarketDailyRows": 0,
+  "minute": {
+    "newRows": 0,
+    "newQualifiedDays": 0,
+    "priorQualifiedDays": 0,
+    "verifiedQuestions": 0,
+    "phoneArchiveNotRecounted": true,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "openapi.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "cloudStatusNotRetested": true
+  },
+  "dailyToday": {
+    "date": "2026-12-08",
+    "joy40217Archive": "404",
+    "codexSnapshotDate": "2026-12-07",
+    "directTWSE": "web inaccessible",
+    "accepted": 0,
+    "quarantinedCandidate": {
+      "symbol": "2454",
+      "yahooTWClose": 3775,
+      "yahooHKHistoryClose": 3820,
+      "investingHistoricalClose": 3780,
+      "reason": "inconsistent intraday snapshots and no verified exact full-day share count",
+      "sources": [
+        "https://tw.finance.yahoo.com/quote/2454.TW",
+        "https://hk.finance.yahoo.com/quote/2454.TW/history/",
+        "https://hk.investing.com/equities/mediatek-historical-data"
+      ]
+    }
+  },
+  "fugleDocs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+  "limitations": [
+    "No new CSV, app or APK changes",
+    "No independent comprehensive market source recheck",
+    "No authorized minute requests"
+  ],
+  "next": "Check dated TWSE archive and CODEx snapshot after official publication; authorized Fugle first, Shioaji fallback."
+}
