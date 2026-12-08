@@ -1,0 +1,110 @@
+{
+  "round": 142,
+  "dateTaipei": "2026-12-08",
+  "prior": {
+    "round": 141,
+    "blob": "04bd960234a6f4325a4d28128df7fb232c9f2130",
+    "read": true
+  },
+  "formal": {
+    "path": "stock-training-android/data/core_daily_import.csv",
+    "branch": "stock-training-android-v06",
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "through": "2026-12-07",
+    "duplicates": 0,
+    "invalidOHLCV": 0,
+    "unsorted": 0,
+    "missingSourceMetadata": 0,
+    "meanOutsideRange": 6,
+    "independentMarketRecheck": false
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "duplicates": 0,
+    "invalidOHLCV": 0,
+    "missingTurnoverOrAverage": 747,
+    "overlap": 2418,
+    "overlapOHLCVDifferences": 0,
+    "unionUnique": 2520
+  },
+  "v03": {
+    "htmlRead": true,
+    "rows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "initialMinuteArchiveEmpty": true,
+    "originalCSV": "not found in file title search"
+  },
+  "newMarketDailyRows": 0,
+  "minute": {
+    "newRows": 0,
+    "newQualifiedDays": 0,
+    "priorQualifiedDays": 0,
+    "verifiedQuestions": 0,
+    "phoneArchiveNotRecounted": true,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "cloudLatestListedProbe": {
+      "id": 47699801616,
+      "updatedUTC": "2026-12-07T18:47:37Z",
+      "newRunNotTriggered": true,
+      "keyStatusFromPriorLog": "not configured"
+    }
+  },
+  "dailyToday": {
+    "date": "2026-12-08",
+    "joy40217Archive": "404",
+    "twChipOpenDataArchive": "404",
+    "directTWSE": "web fetch inaccessible",
+    "openapiTWSE": "web fetch inaccessible",
+    "accepted": 0
+  },
+  "build": {
+    "run": 47926842762,
+    "conclusion": "success",
+    "head": "6fa75ce4709f6661dd4ac66dbccb669566b3fa05",
+    "artifact": {
+      "id": 16107631732,
+      "name": "股市實戰操練神器_V0.20",
+      "sizeBytes": 53241,
+      "expired": false
+    },
+    "artifactContentsNotVerified": true,
+    "notNewBuildThisRound": true
+  },
+  "sources": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing",
+    "shioaji": "https://sinotrade.github.io/zh/tutor/market_data/historical/",
+    "finmind": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md"
+  },
+  "limitations": [
+    "No new market CSV, app or APK changes",
+    "No raw credential read or output",
+    "No new authorization probe",
+    "Current day archives not available at query time",
+    "No independent comprehensive recheck"
+  ],
+  "next": "Try public daily archives again after official data publication; use authorized Fugle first for minute bars and Shioaji after hours if authorized. Do not publicly distribute licensed data."
+}
