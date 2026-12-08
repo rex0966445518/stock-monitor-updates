@@ -1,0 +1,140 @@
+{
+  "round": 150,
+  "dateTaipei": "2026-12-08",
+  "priorAuditCommit": "d4c61379a26d8cab2d8f11ca489c294bbcc2aba9",
+  "newDaily": 0,
+  "newMinuteRows": 0,
+  "newQualifiedDays": 0,
+  "formal": {
+    "blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+    "rows": 2510,
+    "perSymbol": 251,
+    "through": "2026-12-08",
+    "duplicates": 0,
+    "unsorted": 0,
+    "invalidOHLCV": 0,
+    "strictMeanOutsideRange": 6
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "overlap": 2418,
+    "conflictsOHLCV": 0,
+    "union": 2530,
+    "invalidOHLCV": 0
+  },
+  "v03": {
+    "htmlRead": true,
+    "seedRows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "initialMinuteArchiveEmpty": true,
+    "originalCSV": "not found in file search",
+    "phoneArchiveNotInspected": true
+  },
+  "meanAudit": {
+    "finding": "All six strict mean exceptions are single-price days. Re-read source CSVs from current archive; source OHLCV and turnover match the six formal rows. Turnover deficit per trade is 0.03267–0.07115 TWD; consistent with possible sub-dollar rounding but daily reporting methodology not independently established. Keep strict exception flag; do not change source values.",
+    "rows": [
+      [
+        "2408",
+        "2026-03-05",
+        257.5,
+        21495563,
+        5535106842,
+        11659,
+        630.5
+      ],
+      [
+        "2408",
+        "2026-07-31",
+        360.5,
+        8135174,
+        2932729742,
+        6817,
+        485
+      ],
+      [
+        "2449",
+        "2026-07-31",
+        223.5,
+        6714788,
+        1500754882,
+        3640,
+        236
+      ],
+      [
+        "6770",
+        "2026-07-31",
+        54.5,
+        25422284,
+        1385514126,
+        10774,
+        352
+      ],
+      [
+        "2449",
+        "2026-11-24",
+        172.5,
+        15827620,
+        2730264326,
+        2250,
+        124
+      ],
+      [
+        "6770",
+        "2026-11-24",
+        53.3,
+        6980374,
+        372053735,
+        3901,
+        199.2
+      ]
+    ],
+    "columns": [
+      "symbol",
+      "date",
+      "single_price",
+      "shares",
+      "turnover",
+      "trades",
+      "turnover_deficit_TWD"
+    ],
+    "archiveBlobs": {
+      "2026-03-05": "0f8c6dd014afbb18cae042ab14f8c784063fef8e",
+      "2026-07-31": "0739f7ea5e489a162f8e68cfc285b58455e3224b",
+      "2026-11-24": "1dfe5e6de6c5f757219f44e2cf8e2d830cfa40a9"
+    },
+    "sourceRepository": "https://github.com/joy40217/TWSE-daily"
+  },
+  "minute": {
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "api.github.com"
+    ],
+    "confirmedCompleteDays": 0,
+    "confirmedQuestions": 0,
+    "cloudAndPhoneNotRetested": true
+  },
+  "newBackup": {
+    "name": "Taishin Nova API",
+    "docs": "https://ml-fugle-api.tssco.com.tw/FugleSDK/docs/market-data/http-api/historical/candles/",
+    "documentedMinuteStart": "2023-05-23",
+    "timeframes": [
+      "1",
+      "5",
+      "D"
+    ],
+    "authorization": "broker login and market-data permission needed; cost and actual entitlement unverified",
+    "downloadedRows": 0
+  },
+  "limitations": [
+    "No new market data; structural validation does not prove all historic rows independently; no formal CSV or APK changes. No paid services or unauthorized requests."
+  ],
+  "next": "Authorized Fugle 1/5/D recent and older tests; Shioaji, SnowyOwl or Nova only where authorized and free; preserve mean flags pending exact reporting rule."
+}
