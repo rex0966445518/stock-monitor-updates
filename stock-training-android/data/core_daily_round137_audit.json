@@ -1,0 +1,86 @@
+{
+  "round": 137,
+  "dateTaipei": "2026-12-08",
+  "priorRound": {
+    "round": 136,
+    "blob": "80b9da143090e0c3ddf5f9e9219beda307552962",
+    "read": true
+  },
+  "formal": {
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "unique": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "invalidOHLCV": 0,
+    "unsorted": 0,
+    "provenanceFieldsPresent": 2500,
+    "lastDate": "2026-12-07",
+    "meanOutsideRange": 6,
+    "scope": "structural only, no fresh independent market verification"
+  },
+  "v03": {
+    "htmlRead": true,
+    "rows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "embeddedMinuteArchiveEmpty": true,
+    "originalCsv": "not located via Library and expected GitHub paths",
+    "OHLCMatchesFormal": 92,
+    "volumeExactMatches": 42,
+    "volumeMismatch": 50,
+    "allMismatchMatchNearest1000Shares": true,
+    "maxAbsoluteVolumeDelta": 457,
+    "example": {
+      "symbol": "2886",
+      "date": "2026-11-13",
+      "v03": 22949000,
+      "formal": 22949457
+    },
+    "decision": "Keep existing formal exact-share volume; legacy volume is rounded and cannot be treated as exact. No source-level recheck this round."
+  },
+  "minute": {
+    "newQualifiedRows": 0,
+    "newQualifiedDays": 0,
+    "qualifiedQuestionsVerifiedThisRound": 0,
+    "priorQualifiedDays": 0,
+    "currentFullArchiveNotIndependentlyRecounted": true,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "query2.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "developer.fugle.tw"
+    ],
+    "cloud": "not retested"
+  },
+  "newMarketDailyRows": 0,
+  "timestampContract": {
+    "source": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "fugle": "start time: 09:00 includes 09:00:00 through 09:00:59",
+    "v03": "CSV time denotes completed bar",
+    "risk": "one-minute look-ahead if source start timestamp is copied directly to completion-time importer",
+    "proposed": "preserve start timestamp and explicitly derive availability timestamp; regular 09:00 bar visible at 09:01; final auction separately handled; 5m only aggregate fully available constituent bars; validate against provider 5m; not implemented or tested in APK"
+  },
+  "next": "Authorized Fugle or Shioaji; test historical entitlement and time mapping; SnowyOwl if entitled.",
+  "limitations": [
+    "No new real market data or CSV merge",
+    "No APK change",
+    "No full current minute archive or device check",
+    "No credentials read or output"
+  ]
+}
