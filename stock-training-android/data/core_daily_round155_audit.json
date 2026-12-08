@@ -1,0 +1,72 @@
+{
+  "round": 155,
+  "dateTaipei": "2026-12-09",
+  "priorAudit": "core_daily_round154_audit.json",
+  "newDaily": 0,
+  "newMinuteRows": 0,
+  "newQualifiedDays": 0,
+  "formal": {
+    "blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+    "rows": 2510,
+    "perSymbol": 251,
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "missingSourceURL": 0,
+    "strictMeanOutsideRange": 6,
+    "distinctDates": 255,
+    "through": "2026-12-08"
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "invalidOHLCV": 0,
+    "overlap": 2418,
+    "conflictsOHLCV": 0,
+    "union": 2530
+  },
+  "coverage": {
+    "latest250DistinctArchiveDates": [
+      "2025-11-26",
+      "2026-12-08"
+    ],
+    "otherNine": 250,
+    "00631L": 246,
+    "suspensionDates": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "suspensionVerified": true,
+    "suspensionSource": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260210&fund=00631L&seq=1&type=other",
+    "note": "250 dates drawn from union of formal CSV, not independent exchange calendar. Each symbol has 251 actual dated OHLCV rows. For 00631L include preceding eligible actual trading dates instead of synthesizing suspension bars."
+  },
+  "v03": {
+    "htmlRead": true,
+    "seedRows": 92,
+    "invalidOHLCV": 0,
+    "ohlcConflictsAgainstFormal": 0,
+    "originalCSV": "not found in library search or expected repo path"
+  },
+  "minute": {
+    "localKeyConfigured": false,
+    "localDNSFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "snowyowlstrategy.github.io",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com",
+      "query1.finance.yahoo.com"
+    ],
+    "authorizedRequestsThisRound": 0,
+    "confirmedCompleteDays": 0,
+    "confirmedQuestions": 0,
+    "cloudProbe": "prior round only; not rerun"
+  },
+  "sources": [
+    "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "https://snowyowlstrategy.github.io/data-tw-intraday/"
+  ],
+  "limitations": "No new live market data, no independent full market-calendar check, no phone inspection, no formal CSV, app or APK changes. OHLCV structural checks only. No credentials accessed or published.",
+  "next": "Authorized Fugle private execution, or authorized SnowyOwl five-day requests. Validate actual trading dates excluding suspensions; no manufactured bars."
+}
