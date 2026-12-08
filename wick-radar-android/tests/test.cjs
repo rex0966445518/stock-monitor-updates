@@ -571,3 +571,19 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  await assert.rejects(()=>fetchOtcMargin(rows,d,async u=>u.includes('openapi')?[]:{...fixture,date:'20261204'}));
  console.log('23 TPEx dated credit parser and primary/fallback isolation assertions passed (synthetic)');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+{
+ const {fugleQuote}=require('../app/src/main/assets/radar.js');
+ const now=Date.parse('2026-12-01T01:00:10Z'),t=(now-3000)*1000,stock={code:'2330',m:'tse'},q={symbol:'2330',type:'EQUITY',market:'TSE',date:'2026-12-01',lastTrade:{price:600,size:5,time:t},total:{tradeVolume:100,time:t},lastUpdated:t};
+ let count=0;const check=b=>{assert(b);count++},reject=x=>{assert.throws(()=>fugleQuote(x,stock,now));count++};
+ check(fugleQuote(q,stock,now).fresh);
+ for(const x of [undefined,0,-1,101,1.5,'5'])reject({...q,lastTrade:{...q.lastTrade,size:x}});
+ for(const x of [undefined,0,-1,4,100.5,'100'])reject({...q,total:{...q.total,tradeVolume:x}});
+ reject({...q,lastTrade:{...q.lastTrade,price:'600'}});reject({...q,market:'tse'});reject({...q,lastUpdated:t+0.5});reject({...q,lastUpdated:String(t)});
+ for(const k of ['isTrial','isClose','isDelayedOpen','isDelayedClose','isLimitUpHalt','isLimitDownHalt']){for(const x of [true,null,0,'false'])check(!fugleQuote({...q,[k]:x},stock,now).fresh);check(fugleQuote({...q,[k]:false},stock,now).fresh)}
+ for(const x of [null,{}, {isHalted:true},{isHalted:'false'}])check(!fugleQuote({...q,tradingHalt:x},stock,now).fresh);check(fugleQuote({...q,tradingHalt:{isHalted:false}},stock,now).fresh);
+ for(const x of [(now-20000)*1000,(now-61000)*1000,now*1000+1]){check(!fugleQuote({...q,lastTrade:{...q.lastTrade,time:x}},stock,now).fresh);check(!fugleQuote({...q,total:{...q.total,time:x}},stock,now).fresh);check(!fugleQuote({...q,lastUpdated:x},stock,now).fresh)}
+ check(!fugleQuote({...q,date:'20261130'},stock,now).fresh);check(!fugleQuote({...q,date:'20261201'},stock,now).fresh);
+ for(const [day,at] of [['2026-12-01','05:30:00'],['2026-12-05','01:30:00']]){const n=Date.parse(day+'T'+at+'Z'),u=(n-1000)*1000;check(!fugleQuote({...q,date:day,lastTrade:{...q.lastTrade,time:u},total:{...q.total,time:u},lastUpdated:u},stock,n).fresh)}
+ console.log(count+' strict JS quote assertions passed (synthetic; not live authentication)');
+}

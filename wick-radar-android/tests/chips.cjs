@@ -104,7 +104,7 @@ for(const m of ['tse','otc']){
  }else console.log(m,'intersection NOT VERIFIED (required same-date feed could not be parsed)');
 }
 let now=Date.parse('2026-12-01T01:30:10Z'),t=(now-3000)*1000;
-let q={symbol:'2330',type:'EQUITY',market:'TSE',date:'2026-12-01',lastTrade:{price:600,time:t},total:{tradeVolume:100,time:t},lastUpdated:t};
+let q={symbol:'2330',type:'EQUITY',market:'TSE',date:'2026-12-01',lastTrade:{price:600,size:5,time:t},total:{tradeVolume:100,time:t},lastUpdated:t};
 let stock={code:'2330',m:'tse'};assert(fugleQuote(q,stock,now).fresh);assert(!fugleQuote({...q,isTrial:true},stock,now).fresh);assert(!fugleQuote(q,stock,now+90000).fresh);assert.throws(()=>fugleQuote({...q,total:{}},stock,now));console.log('Fugle schema fixtures passed (not live authentication)');
 assert.equal(failures.length,0,'Required independent chip checks failed: '+failures.join(' | '));
 
