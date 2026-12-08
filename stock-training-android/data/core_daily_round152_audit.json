@@ -1,0 +1,62 @@
+{
+  "round": 152,
+  "dateTaipei": "2026-12-09",
+  "priorAuditBlob": "f8313c57d4b268cd06942ecb441db6c051978323",
+  "newDaily": 0,
+  "newMinuteRows": 0,
+  "newQualifiedDays": 0,
+  "formal": {
+    "blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+    "rows": 2510,
+    "perSymbol": 251,
+    "through": "2026-12-08",
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "unsorted": 0,
+    "missingSourceURL": 0,
+    "strictMeanOutsideRange": 6
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "overlap": 2418,
+    "conflictsOHLCV": 0,
+    "union": 2530
+  },
+  "v03": {
+    "htmlMaterialized": true,
+    "bytes": 53551,
+    "seedRows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "originalCSV": "not located in library or project path",
+    "phoneNotInspected": true
+  },
+  "minute": {
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "snowyowlstrategy.github.io"
+    ],
+    "confirmedCompleteDays": 0,
+    "confirmedQuestions": 0
+  },
+  "newSourceCodeFinding": {
+    "path": "stock-training-android/app/src/main/assets/index.html",
+    "function": "fgGet",
+    "actualDailyFieldList": "open,high,low,close,volume,turnover,average",
+    "documentedDailyFieldList": "open,high,low,close,volume,turnover",
+    "documentation": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "risk": "average is documented as minute-only; may be ignored or rejected by live API, not tested. Login depends on successful D and 1 calls. Daily mean should derive from turnover / volume where compatible.",
+    "status": "static inspection, not patched; no live API or device test"
+  },
+  "sourceScopeFinding": "Fugle daily includes more trading sessions than minute data and may add block trades after 18:00; do not require equal minute and daily volumes. SnowyOwl minute timestamps are bar-end; Fugle regular minute timestamps are bar-start. Preserve source semantics.",
+  "probeFinding": "minute_source_probe.py fixed DATE=2026-12-04 OLD=2026-10-30; date-only check of returned daily row does not establish daily OHLCV consistency.",
+  "limitations": "No new market data. Structural validation not independent source verification. No APK, CSV or app code changes. No paid or unauthorized API access.",
+  "next": "Use authorized host to test latest common date and older window; remove minute-only field from D requests with regression tests before release; SnowyOwl authorized access fallback."
+}
