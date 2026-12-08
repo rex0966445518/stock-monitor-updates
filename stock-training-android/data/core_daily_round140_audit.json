@@ -1,0 +1,79 @@
+{
+  "round": 140,
+  "dateTaipei": "2026-12-08",
+  "prior": {
+    "round": 139,
+    "blob": "a3fbf8e9a766d2d3dc79a9086c2e0e74c1a6ed3c",
+    "read": true
+  },
+  "formal": {
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "readViaBlob": true,
+    "rows": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "duplicates": 0,
+    "invalidOHLCV": 0,
+    "unsorted": 0,
+    "missingSourceMetadata": 0,
+    "meanOutsideRange": 6,
+    "independentMarketRecheck": false,
+    "latestBranchFilePathNotVerified": true
+  },
+  "v03": {
+    "libraryRead": true,
+    "rows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "embeddedMinuteArchiveEmpty": true,
+    "originalCSV": "not found"
+  },
+  "minute": {
+    "newRows": 0,
+    "newQualifiedDays": 0,
+    "priorQualifiedDays": 0,
+    "currentFullArchiveNotRecounted": true,
+    "verifiedQuestionsThisRound": 0,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "cloud": "not retested"
+  },
+  "newMarketDailyRows": 0,
+  "repository": {
+    "branch": "stock-training-android-v06",
+    "defaultBranch": "main",
+    "visibility": "public",
+    "note": "prior audit available on project branch; main path returns 404; formal prior blob retrievable, original CSV path not found"
+  },
+  "sources": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing/",
+    "finmind": "https://finmind.github.io/tutor/TaiwanMarket/Technical/",
+    "snowyowl": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "note": "FinMind minute tier sponsor only; SnowyOwl has 30-minute delay and end timestamp, single-bar volume distinct from cumulative; access not tested. No new eligible source data."
+  },
+  "limitations": [
+    "No CSV merge or APK modification",
+    "No current phone database audit",
+    "No credential values read or output",
+    "No new market data"
+  ],
+  "next": "Authorized Fugle or Shioaji historical minute requests. Do not distribute licensed data on public repository."
+}
