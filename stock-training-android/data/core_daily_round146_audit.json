@@ -1,0 +1,66 @@
+{
+  "round": 146,
+  "dateTaipei": "2026-12-08",
+  "priorAudit": "735e641a32629b1c5cc1d5a1c890dd34ec16f027",
+  "newDaily": 0,
+  "newMinuteRows": 0,
+  "newQualifiedDays": 0,
+  "formal": {
+    "path": "stock-training-android/data/core_daily_import.csv",
+    "blob": "186096a4239228485f5bd6258989816a79518c05",
+    "rows": 2510,
+    "perSymbol": 251,
+    "through": "2026-12-08",
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "unsorted": 0,
+    "missingSourceMetadata": 0,
+    "meanOutsideRange": 6,
+    "verification": "structural, not independent source revalidation"
+  },
+  "v03": {
+    "htmlRead": true,
+    "uniqueDaily": 92,
+    "invalidOHLC": 0,
+    "initialArchiveEmpty": true,
+    "originalCSV": "not found in library search"
+  },
+  "backup": {
+    "previousReportedUnion": 2530,
+    "notRevalidated": true,
+    "reason": "backup read returned content once but repeat request rejected prior recorded SHA as not 40 hex characters; no confirmed union calculation"
+  },
+  "minute": {
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "confirmedCompleteDays": 0,
+    "confirmedQuestions": 0,
+    "phoneNotInspected": true,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ]
+  },
+  "sources": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing",
+    "finmind": "https://finmind.github.io/DataQuality/TaiwanStockKBar/",
+    "finmindCorrection": "https://finmind.github.io/WhatIsNew/",
+    "finmindAccess": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+    "finlab": "https://studio.finlab.finance/docs/details/intraday",
+    "twseDailyArchive": "2026-12-08 path 404",
+    "twseDirect": "web fetch failed"
+  },
+  "findings": [
+    "FinMind KBar requires Sponsor tier; 2026-12-02 correction of duplicate close prints on certain past dates; no paid service purchased.",
+    "FinLab free sample limited to 2330 2026-06-01, outside core ten.",
+    "Fugle whole-day volume includes block trades after about 18:00; minute sum should be compared with regular-session totals, not full-day volume. Account date entitlement untested."
+  ],
+  "limitations": [
+    "No new market data; no CSV or APK changes; no cloud authorization retest; no independent recheck of December 8 OHLCV."
+  ],
+  "next": "Use authorized Fugle 1/5/D, or Shioaji with authorized account; no paid services."
+}
