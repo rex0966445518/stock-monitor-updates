@@ -1,0 +1,61 @@
+{
+  "round": 153,
+  "dateTaipei": "2026-12-09",
+  "priorAuditBlob": "1e77f66fafce6ea1349b968cd32d6d40e2ea8064",
+  "newDaily": 0,
+  "newMinuteRows": 0,
+  "newQualifiedDays": 0,
+  "formal": {
+    "blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+    "rows": 2510,
+    "perSymbol": 251,
+    "through": "2026-12-08",
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "unsorted": 0,
+    "missingSourceURL": 0,
+    "strictMeanOutsideRange": 6
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "overlap": 2418,
+    "conflictsOHLCV": 0,
+    "union": 2530
+  },
+  "v03": {
+    "htmlMaterialized": true,
+    "bytes": 53551,
+    "seedRows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "originalCSV": "not located in searched library or project data path",
+    "phoneNotInspected": true
+  },
+  "minute": {
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "snowyowlstrategy.github.io"
+    ],
+    "confirmedCompleteDays": 0,
+    "confirmedQuestions": 0
+  },
+  "probePatch": {
+    "path": "stock-training-android/tools/minute_source_probe.py",
+    "commit": "b6cc58bb158da9222387ea2629ced3dd2ad256f8",
+    "blob": "7c73cae8f0091ed1e78568b5c6e50c3ced50c742",
+    "readbackIdentical": true,
+    "latestCommonArchiveDate": "2026-12-08",
+    "olderProbeDate": "2026-10-29",
+    "improvements": "Use latest common archive date after 18:00 cutoff, test 1/5/D both latest all ten and older 2454; validate daily OHLCV and independently report archive OHLC/volume/turnover match",
+    "tests": "7 synthetic fixture assertions for two new functions passed locally; complete patched script not executed, cloud and live API untested; no synthetic data counted"
+  },
+  "documentation": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+  "limitations": "No live authorized data, no changes to formal CSV, Android app, APK or phone. Strict grid rejects no-trade minutes and delayed sessions until independently verified; daily archive checks are structural. App fgGet daily average issue remains unpatched.",
+  "next": "Execute updated probe on authorized network/host or in app private download; SnowyOwl authorized fallback; retain data only within licensed scope."
+}
