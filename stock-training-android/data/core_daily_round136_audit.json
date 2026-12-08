@@ -1,0 +1,88 @@
+{
+  "round": 136,
+  "checkedAtTaipei": "2026-12-08T08:45:02+08:00",
+  "priorRound": {
+    "round": 135,
+    "blob": "4e322afbdea33aec6c64bb029bad620aed4b6d67",
+    "read": true
+  },
+  "v03": {
+    "htmlRead": true,
+    "rows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "embeddedMinuteArchiveEmpty": true,
+    "originalCsv": "not found via Library title search or expected GitHub paths"
+  },
+  "formal": {
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "unique": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "invalidOHLCV": 0,
+    "unsorted": 0,
+    "provenanceFieldsPresent": 2500,
+    "lastDate": "2026-12-07",
+    "meanOutsideRange": [
+      "2408 2026-03-05",
+      "2408 2026-07-31",
+      "2449 2026-07-31",
+      "2449 2026-11-24",
+      "6770 2026-07-31",
+      "6770 2026-11-24"
+    ],
+    "scope": "structure only, not independent market verification; backup union not reread"
+  },
+  "minute": {
+    "newQualifiedRows": 0,
+    "newQualifiedDays": 0,
+    "qualifiedQuestionsVerifiedThisRound": 0,
+    "priorQualifiedDays": 0,
+    "currentFullArchiveNotIndependentlyRecounted": true,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "www.snowyowl.tech"
+    ],
+    "cloud": "not retested"
+  },
+  "newMarketDailyRows": 0,
+  "fugle": {
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing",
+    "historyFrom": "2023-05-23",
+    "range": "less than one year",
+    "ratePerMinute": 60,
+    "faq": "https://developer.fugle.tw/",
+    "faqConflict": "homepage FAQ says last 30 days of minute bars; endpoint documentation states since 2023-05-23. Real free account historical access must be tested; no entitlement confirmed."
+  },
+  "additionalCandidate": {
+    "name": "Taishin Nova",
+    "url": "https://ml-fugle-api.tssco.com.tw/FugleSDK/docs/market-data/http-api/historical/candles/",
+    "supports": "1m/5m/D; documentation since 2023-05-23; account login required",
+    "verifiedAccess": false
+  },
+  "limitations": [
+    "No new qualifying market data; no CSV merge or APK change",
+    "No current cloud or device verification",
+    "No credentials read or output",
+    "Do not count prior unverified minute archive as newly checked"
+  ],
+  "next": "Authorized Fugle test recent and older dates; alternative Shioaji or Taishin Nova if existing legal entitlement; SnowyOwl if entitled."
+}
