@@ -1,0 +1,289 @@
+{
+  "round": 138,
+  "dateTaipei": "2026-12-08",
+  "priorRound": {
+    "round": 137,
+    "blob": "006bafcbf811f645e23f4f527762e6de45d29687",
+    "read": true
+  },
+  "formal": {
+    "blob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500,
+    "unique": 2500,
+    "perSymbol": {
+      "2327": 250,
+      "2408": 250,
+      "2449": 250,
+      "2454": 250,
+      "2880": 250,
+      "2886": 250,
+      "3661": 250,
+      "3711": 250,
+      "6770": 250,
+      "00631L": 250
+    },
+    "invalidOHLCV": 0,
+    "unsorted": 0,
+    "lastDate": "2026-12-07",
+    "meanOutsideRange": 6,
+    "scope": "Structural checks rerun; 30 records checked against their original archive, not independent market source."
+  },
+  "v03": {
+    "htmlRead": true,
+    "rows": 92,
+    "invalidOHLCV": 0,
+    "OHLCMatchesFormal": 92,
+    "volumeExactMatches": 42,
+    "embeddedMinuteArchiveEmpty": true,
+    "originalCsv": "not found in Library search or tested repository path"
+  },
+  "archiveRecheck": {
+    "rows": 30,
+    "matches": 30,
+    "findings": [
+      {
+        "date": "2026-03-05",
+        "blob": "0f8c6dd014afbb18cae042ab14f8c784063fef8e",
+        "url": "https://github.com/joy40217/TWSE-daily/blob/66a50c44dad8bc032576e49427be0469f6ff2776/data/stock_day_all/2026/2026-03-05.csv",
+        "match": [
+          {
+            "symbol": "00631L",
+            "matches": true,
+            "source": "1150305,00631L,元大台灣50正2,13403465,6488033733,487.75,495.45,470.25,478.80,24.3000,24841",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2327",
+            "matches": true,
+            "source": "1150305,2327,國巨*,25410832,6839891464,271.00,274.50,264.00,267.50,8.5000,23445",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2408",
+            "matches": true,
+            "source": "1150305,2408,南亞科,21495563,5535106842,257.50,257.50,257.50,257.50,23.0000,11659",
+            "meanOutside": true
+          },
+          {
+            "symbol": "2449",
+            "matches": true,
+            "source": "1150305,2449,京元電子,16564064,4905772760,295.00,304.50,290.50,295.00,17.0000,17268",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2454",
+            "matches": true,
+            "source": "1150305,2454,聯發科,8337045,14796388815,1760.00,1800.00,1750.00,1775.00,55.0000,25456",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2880",
+            "matches": true,
+            "source": "1150305,2880,華南金,15181114,537732137,35.10,35.80,35.10,35.40,0.4000,6233",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2886",
+            "matches": true,
+            "source": "1150305,2886,兆豐金,17718596,696557042,39.20,39.60,39.00,39.30,0.4000,8244",
+            "meanOutside": false
+          },
+          {
+            "symbol": "3661",
+            "matches": true,
+            "source": "1150305,3661,世芯-KY,1497445,4880208415,3265.00,3310.00,3215.00,3270.00,150.0000,7481",
+            "meanOutside": false
+          },
+          {
+            "symbol": "3711",
+            "matches": true,
+            "source": "1150305,3711,日月光投控,34618546,12146378693,343.50,357.00,342.50,353.50,26.0000,24641",
+            "meanOutside": false
+          },
+          {
+            "symbol": "6770",
+            "matches": true,
+            "source": "1150305,6770,力積電,211842643,13880330602,66.40,67.40,63.40,64.40,3.0000,99973",
+            "meanOutside": false
+          }
+        ]
+      },
+      {
+        "date": "2026-07-31",
+        "blob": "0739f7ea5e489a162f8e68cfc285b58455e3224b",
+        "url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-07-31.csv",
+        "match": [
+          {
+            "symbol": "00631L",
+            "matches": true,
+            "source": "1150731,00631L,元大台灣50正2,567457898,18596483158,31.96,33.74,31.92,33.70,5.3200,120000",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2327",
+            "matches": true,
+            "source": "1150731,2327,國巨*,6398641,3212117782,502.00,502.00,502.00,502.00,45.5000,9683",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2408",
+            "matches": true,
+            "source": "1150731,2408,南亞科,8135174,2932729742,360.50,360.50,360.50,360.50,32.5000,6817",
+            "meanOutside": true
+          },
+          {
+            "symbol": "2449",
+            "matches": true,
+            "source": "1150731,2449,京元電子,6714788,1500754882,223.50,223.50,223.50,223.50,20.0000,3640",
+            "meanOutside": true
+          },
+          {
+            "symbol": "2454",
+            "matches": true,
+            "source": "1150731,2454,聯發科,4033014,14337364770,3555.00,3555.00,3555.00,3555.00,320.0000,19342",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2880",
+            "matches": true,
+            "source": "1150731,2880,華南金,36698759,1605924826,42.20,45.15,42.20,43.70,1.0500,14750",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2886",
+            "matches": true,
+            "source": "1150731,2886,兆豐金,43556932,2306007537,51.50,53.70,51.00,53.10,1.6000,15193",
+            "meanOutside": false
+          },
+          {
+            "symbol": "3661",
+            "matches": true,
+            "source": "1150731,3661,世芯-KY,3250005,9855512685,3060.00,3060.00,2945.00,3060.00,275.0000,9480",
+            "meanOutside": false
+          },
+          {
+            "symbol": "3711",
+            "matches": true,
+            "source": "1150731,3711,日月光投控,8045972,4465514460,555.00,555.00,555.00,555.00,50.0000,6041",
+            "meanOutside": false
+          },
+          {
+            "symbol": "6770",
+            "matches": true,
+            "source": "1150731,6770,力積電,25422284,1385514126,54.50,54.50,54.50,54.50,4.9500,10774",
+            "meanOutside": true
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "blob": "1dfe5e6de6c5f757219f44e2cf8e2d830cfa40a9",
+        "url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-11-24.csv",
+        "match": [
+          {
+            "symbol": "00631L",
+            "matches": true,
+            "source": "1151124,00631L,元大台灣50正2,109645853,2960438031,27.00,27.00,27.00,27.00,4.5000,21978",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2327",
+            "matches": true,
+            "source": "1151124,2327,國巨*,2649078,903335598,341.00,341.00,341.00,341.00,31.0000,3867",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2408",
+            "matches": true,
+            "source": "1151124,2408,南亞科,3181655,983131395,309.00,309.00,309.00,309.00,28.0000,2591",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2449",
+            "matches": true,
+            "source": "1151124,2449,京元電子,15827620,2730264326,172.50,172.50,172.50,172.50,15.5000,2250",
+            "meanOutside": true
+          },
+          {
+            "symbol": "2454",
+            "matches": true,
+            "source": "1151124,2454,聯發科,1381792,5596257600,4050.00,4050.00,4050.00,4050.00,365.0000,11048",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2880",
+            "matches": true,
+            "source": "1151124,2880,華南金,29220990,1405245561,46.60,49.15,46.60,47.50,2.6000,14307",
+            "meanOutside": false
+          },
+          {
+            "symbol": "2886",
+            "matches": true,
+            "source": "1151124,2886,兆豐金,39637358,2154406804,53.00,55.00,52.00,55.00,5.0000,13131",
+            "meanOutside": false
+          },
+          {
+            "symbol": "3661",
+            "matches": true,
+            "source": "1151124,3661,世芯-KY,204060,798894900,3915.00,3915.00,3915.00,3915.00,355.0000,1764",
+            "meanOutside": false
+          },
+          {
+            "symbol": "3711",
+            "matches": true,
+            "source": "1151124,3711,日月光投控,6701669,3551884570,530.00,530.00,530.00,530.00,48.0000,2442",
+            "meanOutside": false
+          },
+          {
+            "symbol": "6770",
+            "matches": true,
+            "source": "1151124,6770,力積電,6980374,372053735,53.30,53.30,53.30,53.30,4.8000,3901",
+            "meanOutside": true
+          }
+        ]
+      }
+    ],
+    "conclusion": "Six derived average exceptions reproduce from original source volume and turnover. Keep flags; cause not proven; no correction or new rows."
+  },
+  "corporateAction": {
+    "symbol": "00631L",
+    "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260210&fund=00631L&seq=1&type=other",
+    "splitRatio": 22,
+    "lastTrade": "2026-03-24",
+    "suspended": "2026-03-25 through 2026-03-30",
+    "resumed": "2026-03-31",
+    "preClose": 443.15,
+    "postOpen": 19.67,
+    "rawGapPct": -95.5613223513483,
+    "splitAdjustedGapPct": -2.3490917296626224,
+    "legacyChart": "V0.3 chartBars copies prior unadjusted OHLC as context without split adjustment; risk confirmed for importing full CSV, not current APK.",
+    "policy": "Preserve raw OHLCV; for chart/indicator history use only corporate actions effective on or before simulated day; divide pre-split OHLC by 22 and multiply historical unit counts by 22 in derived context, leave simulated execution prices raw; suspension not missing data. Not implemented."
+  },
+  "minute": {
+    "newQualifiedRows": 0,
+    "newQualifiedDays": 0,
+    "priorQualifiedDays": 0,
+    "currentFullArchiveNotIndependentlyRecounted": true,
+    "qualifiedQuestionsVerifiedThisRound": 0,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "localDnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "query2.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "developer.fugle.tw"
+    ],
+    "cloud": "not retested"
+  },
+  "newMarketDailyRows": 0,
+  "limitations": [
+    "No new data or CSV merge",
+    "No current APK changes or test",
+    "No key read/output",
+    "No independent market verification of all 2500 rows"
+  ],
+  "next": "Authorized Fugle historical candles, or Shioaji/SnowyOwl with legal account entitlement; add point-in-time corporate-action handling before training across split."
+}
