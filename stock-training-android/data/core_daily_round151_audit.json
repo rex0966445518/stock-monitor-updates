@@ -1,0 +1,63 @@
+{
+  "round": 151,
+  "dateTaipei": "2026-12-08",
+  "priorAuditBlob": "b8ed94e1727cf611fee84b0aa2acfe2548d8c52b",
+  "branch": "stock-training-android-v06",
+  "newDaily": 0,
+  "newMinuteRows": 0,
+  "newQualifiedDays": 0,
+  "formal": {
+    "blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+    "rows": 2510,
+    "perSymbol": 251,
+    "through": "2026-12-08",
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "unsorted": 0,
+    "missingSourceURL": 0,
+    "strictMeanOutsideRange": 6
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "overlap": 2418,
+    "conflictsOHLCV": 0,
+    "union": 2530,
+    "invalidOHLCV": 0
+  },
+  "v03": {
+    "htmlRead": true,
+    "seedRows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "initialMinuteArchiveEmpty": true,
+    "originalCSV": "not found in conversation/library search",
+    "phoneArchiveNotInspected": true,
+    "chartBars": "static inspection: slices known bars prior to outcome, uses prior daily dates only and aggregates current known bars; runtime not tested"
+  },
+  "minute": {
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "confirmedCompleteDays": 0,
+    "confirmedQuestions": 0,
+    "cloudAndPhoneNotRetested": true
+  },
+  "docs": {
+    "historical": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/docs/pricing/",
+    "faq": "https://developer.fugle.tw/",
+    "terms": "https://developer.fugle.tw/docs/data/intro/",
+    "snowy": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "findings": "Historical docs from 2023-05-23; FAQ recent 30 days; 60 historical requests/min; actual entitlement not tested. Terms restrict onward transfer to third parties; do not publish API-derived market data in public GitHub or distributed APK without verified rights. Private authorized local import only pending rights check."
+  },
+  "branchFinding": "Default main returns 404 for formal CSV and last audit; project branch stock-training-android-v06 returns matching blobs. Do not write to main.",
+  "limitations": "No new market data. Structural checks are not independent source validation. No changes to formal CSV or APK. No paid or unauthorized requests.",
+  "next": "Test authorized Fugle recent and older intervals on configured host, then private local import; SnowyOwl/Shioaji/Nova only with verified entitlement and permitted usage."
+}
