@@ -1,0 +1,73 @@
+{
+  "round": 148,
+  "dateTaipei": "2026-12-08",
+  "priorAuditCommit": "977ec9c89a99e3dd151459aa08bdfafd58d7634d",
+  "newDaily": 0,
+  "newMinuteRows": 0,
+  "newQualifiedDays": 0,
+  "formal": {
+    "rows": 2510,
+    "perSymbol": 251,
+    "through": "2026-12-08",
+    "duplicates": 0,
+    "unsorted": 0,
+    "invalidOHLCV": 0,
+    "missingSourceMetadata": 0,
+    "meanOutsideRange": 6,
+    "oldBlob": "186096a4239228485f5bd6258989816a79518c05",
+    "newBlob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+    "repairCommit": "942d046f38a8b8a79a0cb146428c1f432d28aadb",
+    "sourceUrlRepairs": 10,
+    "priceVolumeTurnoverChanges": 0,
+    "originalUrl": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=%25s&response=html&type=ALLBUT0999",
+    "replacementUrl": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-12-08.csv",
+    "replacementArchiveBlob": "a7cdc8b181721127282235f97c78d0865befe711",
+    "matchedFields": 60,
+    "readback": "branch and commit both returned repaired blob after initial stale branch read",
+    "provenance": "same exchange archive; original direct official report not reachable this round; no independent market source"
+  },
+  "backup": {
+    "rows": 2438,
+    "overlap": 2418,
+    "overlapOHLCVConflicts": 0,
+    "only": 20,
+    "union": 2530,
+    "verification": "structural, not all rows independently verified"
+  },
+  "v03": {
+    "htmlRead": true,
+    "seedRows": 92,
+    "unique": 92,
+    "invalidOHLCV": 0,
+    "embeddedMinuteArchiveEmpty": true,
+    "originalCSV": "not found in conversation/library title search"
+  },
+  "minute": {
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "newRows": 0,
+    "confirmedCompleteDays": 0,
+    "confirmedQuestions": 0,
+    "cloudAndPhoneNotRetested": true
+  },
+  "newAcceptanceIssue": {
+    "source": "https://www.twse.com.tw/zh/products/system/trading.html",
+    "otherSource": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+    "finding": "Official delayed closing auction may occur at 13:33. V0.3 parser explicitly rejects minute >810 and requires final minute 810. Legitimate delayed closes would be rejected; never invent a 13:30 close or shift actual closing auction earlier.",
+    "proposed": "Only accept 13:33 on independently confirmed delayed-close symbol/date; keep actual available timestamp, separate 14:30 aftermarket; validate delayed open and no-trade gaps; inspect current APK before implementation.",
+    "implemented": false
+  },
+  "sources": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/docs/pricing/",
+    "snowyowl": "https://snowyowlstrategy.github.io/data-tw-intraday/"
+  },
+  "next": "Authorized Fugle 1/5/D test, Shioaji or SnowyOwl. Do not count metadata repairs as market rows. No paid services or raw licensed data published."
+}
