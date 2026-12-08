@@ -1,0 +1,99 @@
+{
+  "round": 147,
+  "dateTaipei": "2026-12-08",
+  "priorAudit": "f25aa8988a0f861afeb814afdb4acef8e41c1dbc",
+  "newDaily": 0,
+  "newMinuteRows": 0,
+  "newQualifiedDays": 0,
+  "formal": {
+    "path": "stock-training-android/data/core_daily_import.csv",
+    "blob": "186096a4239228485f5bd6258989816a79518c05",
+    "rows": 2510,
+    "perSymbol": 251,
+    "through": "2026-12-08",
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "unsorted": 0,
+    "missingSourceMetadata": 0,
+    "meanOutsideRange": 6
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "overlap": 2418,
+    "overlapOHLCVConflicts": 0,
+    "backupOnly": 20,
+    "backupOHLCVErrors": 0,
+    "duplicates": 0,
+    "union": 2530,
+    "unionPerSymbol": 253,
+    "verification": "structural, not comprehensive independent source revalidation"
+  },
+  "v03": {
+    "htmlRead": true,
+    "seedRows": 92,
+    "unique": 92,
+    "OHLCMatches": 92,
+    "volumeDifferences": 50,
+    "originalCSV": "not found in current conversation/library title search",
+    "phoneArchiveNotInspected": true
+  },
+  "crosscheck": {
+    "date": "2026-12-08",
+    "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-12-08.csv",
+    "blob": "a7cdc8b181721127282235f97c78d0865befe711",
+    "symbols": 10,
+    "fields": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume",
+      "turnover"
+    ],
+    "matched": 60,
+    "total": 60,
+    "note": "Different archive channel of same exchange data, not independent market origin."
+  },
+  "minute": {
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "confirmedCompleteDays": 0,
+    "confirmedQuestions": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "api.finmindtrade.com",
+      "query1.finance.yahoo.com"
+    ],
+    "cloudLastObserved": {
+      "run": "https://github.com/rex0966445518/stock-monitor-updates/actions/runs/47699801616",
+      "logCheckedAt": "2026-12-08T02:47:32.357691+08:00",
+      "runMetadataCreatedAt": "2026-12-06T20:47:23Z",
+      "metadataTimestampMismatch": true,
+      "keyConfigured": false,
+      "selfTest": true,
+      "certifiedCompleteDays": 0,
+      "noNewRunTriggered": true
+    },
+    "candidateArchive": {
+      "url": "https://github.com/voidful/tw_stocker",
+      "manifest": "https://github.com/voidful/tw_stocker/blob/main/data/manifest.json",
+      "coreSymbolsListed": 10,
+      "latest": "2026-04-01",
+      "sample": "2454 CSV starts at 09:00 and 09:05; last two bars 13:15 and 13:20 Taipei; 5m sample not 1m, missing closing auction, sample first bar volume 0; authorization not confirmed",
+      "accepted": false
+    }
+  },
+  "sources": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/docs/pricing/",
+    "snowyowl": "https://snowyowlstrategy.github.io/data-tw-intraday/"
+  },
+  "limitations": [
+    "No new market data; no CSV or APK changes; actual account entitlement and phone store unverified.",
+    "No paid services or raw licensed data published."
+  ],
+  "next": "Authorized Fugle 1/5/D on core symbols; Shioaji or SnowyOwl where authorized. No inference of 1m from 5m."
+}
