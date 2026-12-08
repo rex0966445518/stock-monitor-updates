@@ -1,0 +1,99 @@
+{
+  "round": 145,
+  "dateTaipei": "2026-12-08",
+  "runStartTaipei": "2026-12-08T17:38:20+08:00",
+  "prior": {
+    "round": 144,
+    "auditBlob": "c2ff25e454f543e6b6e28a4d6a42051dfbdf20b0",
+    "formalBlob": "bf3bcfb3306910ad0aa0e54851ab5ef142a5353c",
+    "rows": 2500
+  },
+  "newDaily": {
+    "accepted": 10,
+    "date": "2026-12-08",
+    "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=%25s&response=html&type=ALLBUT0999",
+    "reportTitle": "115年12月08日 每日收盤行情(全部(不含權證、牛熊證、可展延牛熊證))",
+    "reportLines": {
+      "2327": 880,
+      "2408": 936,
+      "2449": 964,
+      "2454": 968,
+      "2880": 1086,
+      "2886": 1098,
+      "3661": 1250,
+      "3711": 1264,
+      "6770": 1524,
+      "00631L": 362
+    },
+    "scope": "regular, odd-lot, after-hours fixed-price and block trades; excludes auction and tender",
+    "method": "direct official HTML report viewed via web retrieval; numeric transcription and structural validation; no independent recheck",
+    "invalid": 0,
+    "duplicates": 0,
+    "meanOutside": 0,
+    "priorCandidate00631L": "OHLCV agrees with round144 candidate; turnover 8995220224 now provided by full report",
+    "deltaCommit": "09f455ac2ec7872568d1326249e40827fa1996f4",
+    "readback": true
+  },
+  "formal": {
+    "path": "stock-training-android/data/core_daily_import.csv",
+    "branch": "stock-training-android-v06",
+    "commit": "9090b5744d502eb96e210b6df11b9fd520f81d49",
+    "blob": "186096a4239228485f5bd6258989816a79518c05",
+    "rows": 2510,
+    "perSymbol": 251,
+    "recentTargetPerSymbol": 250,
+    "through": "2026-12-08",
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "unsorted": 0,
+    "missingSourceMetadata": 0,
+    "meanOutsideRange": 6,
+    "readback": true,
+    "policy": "retain prior records rather than trim to 250; recent 250 subset remains available"
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "unionUnique": 2530,
+    "perSymbolUnion": 253,
+    "invalidOHLCVUnion": 0,
+    "unionCalculatedNotNewFile": true
+  },
+  "v03": {
+    "htmlRead": true,
+    "rawMatchingOccurrences": 184,
+    "uniqueSymbolDate": 92,
+    "invalidOHLCV": 0,
+    "archiveInitializedEmpty": true,
+    "originalCSV": "not found in Library title search or known project branch path"
+  },
+  "minute": {
+    "newRows": 0,
+    "newQualifiedDays": 0,
+    "priorQualifiedDays": 0,
+    "verifiedQuestions": 0,
+    "phoneArchiveNotRecounted": true,
+    "localKeyConfigured": false,
+    "authorizedRequests": 0,
+    "dnsFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "openapi.twse.com.tw"
+    ],
+    "cloudNotRetested": true
+  },
+  "otherSources": {
+    "twseDailyDatedArchive": "404",
+    "codexLatest": "still 2026-12-07",
+    "fugleDocs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/"
+  },
+  "limitations": [
+    "No new minute data, no APK modification or phone verification",
+    "Run start timestamp rather than exact web retrieval time",
+    "No full independent verification of previous records",
+    "Official report dynamic URL includes date placeholder; dated report title confirmed"
+  ],
+  "next": "Authorized Fugle historical 1/5/D first; Shioaji authorized fallback; keep licensed minute data private."
+}
