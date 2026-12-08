@@ -1,0 +1,201 @@
+{
+  "round": 159,
+  "as_of": "2026-12-09T07:44:19+08:00",
+  "prior_audit": "https://github.com/rex0966445518/stock-monitor-updates/blob/7f159380792a8e06e15e7fb213b0745b710f4513/stock-training-android/data/core_daily_round158_audit.json",
+  "formal_daily": {
+    "blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+    "rows": 2510,
+    "latest": "2026-12-08",
+    "structural_errors": 0,
+    "average_outside_range": [
+      "2408 2026-03-05",
+      "2408 2026-07-31",
+      "2449 2026-07-31",
+      "2449 2026-11-24",
+      "6770 2026-07-31",
+      "6770 2026-11-24"
+    ],
+    "per_symbol": {
+      "2327": {
+        "daily_rows": 251,
+        "goal": 250,
+        "new_qualified_minute_days": 0
+      },
+      "2408": {
+        "daily_rows": 251,
+        "goal": 250,
+        "new_qualified_minute_days": 0
+      },
+      "2449": {
+        "daily_rows": 251,
+        "goal": 250,
+        "new_qualified_minute_days": 0
+      },
+      "2454": {
+        "daily_rows": 251,
+        "goal": 250,
+        "new_qualified_minute_days": 0
+      },
+      "2880": {
+        "daily_rows": 251,
+        "goal": 250,
+        "new_qualified_minute_days": 0
+      },
+      "2886": {
+        "daily_rows": 251,
+        "goal": 250,
+        "new_qualified_minute_days": 0
+      },
+      "3661": {
+        "daily_rows": 251,
+        "goal": 250,
+        "new_qualified_minute_days": 0
+      },
+      "3711": {
+        "daily_rows": 251,
+        "goal": 250,
+        "new_qualified_minute_days": 0
+      },
+      "6770": {
+        "daily_rows": 251,
+        "goal": 250,
+        "new_qualified_minute_days": 0
+      },
+      "00631L": {
+        "daily_rows": 251,
+        "goal": 250,
+        "new_qualified_minute_days": 0
+      }
+    }
+  },
+  "v03": {
+    "html_sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "rows": 92,
+    "invalid": 0,
+    "duplicate": 0,
+    "original_csv": "not found in Library search",
+    "sample_comparison": [
+      {
+        "symbol": "00631L",
+        "date": "2026-10-07",
+        "seed_volume": 98280000,
+        "formal_volume": 98279840,
+        "ohlc_match": true,
+        "delta": 160
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-10",
+        "seed_volume": 60474000,
+        "formal_volume": 60474142,
+        "ohlc_match": true,
+        "delta": -142
+      },
+      {
+        "symbol": "2408",
+        "date": "2026-11-02",
+        "seed_volume": 34959203,
+        "formal_volume": 34959203,
+        "ohlc_match": true,
+        "delta": 0
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-06",
+        "seed_volume": 28180000,
+        "formal_volume": 28179612,
+        "ohlc_match": true,
+        "delta": 388
+      },
+      {
+        "symbol": "2454",
+        "date": "2026-11-02",
+        "seed_volume": 12465098,
+        "formal_volume": 12465098,
+        "ohlc_match": true,
+        "delta": 0
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-10",
+        "seed_volume": 18101000,
+        "formal_volume": 18101206,
+        "ohlc_match": true,
+        "delta": -206
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-06",
+        "seed_volume": 35723000,
+        "formal_volume": 35722703,
+        "ohlc_match": true,
+        "delta": 297
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-05",
+        "seed_volume": 2752000,
+        "formal_volume": 2751691,
+        "ohlc_match": true,
+        "delta": 309
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-05",
+        "seed_volume": 32030000,
+        "formal_volume": 32029747,
+        "ohlc_match": true,
+        "delta": 253
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-06",
+        "seed_volume": 149715000,
+        "formal_volume": 149714585,
+        "ohlc_match": true,
+        "delta": 415
+      }
+    ],
+    "note": "10 representative seed rows compared, one per core symbol: OHLC matches 10/10, volume matches 2/10, eight discrepancies consistent with rounding to nearest 1000 shares; not a full reconciliation. Retain formal exact share values; do not append seed duplicates."
+  },
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "prior_reported_complete_days": 0,
+  "qualified_questions_verified_this_run": 0,
+  "backup_reverified": false,
+  "local_fugle_key_configured": false,
+  "dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "api.github.com",
+    "snowyowlstrategy.github.io"
+  ],
+  "authorized_requests": 0,
+  "source_review": [
+    {
+      "source": "Fubon Neo",
+      "url": "https://www.fbs.com.tw/TradeAPI/docs/market-data/http-api/historical/candles/",
+      "status": "official docs support 1m from 2023-05-23, less than 1 year per query, regular equity intraday volume lots vs daily shares; requires authenticated broker session; actual entitlement and cost not tested"
+    },
+    {
+      "source": "E.SUN",
+      "url": "https://www.esunsec.com.tw/trading-platforms/api-trading/docs/market-data/http-api/historical/candles/",
+      "status": "docs specify latest five days only, cannot specify dates for minute bars"
+    },
+    {
+      "source": "SnowyOwl",
+      "url": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+      "status": "account entitlement unknown"
+    },
+    {
+      "source": "Fugle",
+      "url": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "status": "docs reviewed; key missing; no authorized HTTP request"
+    }
+  ],
+  "probe_code_review": "strict grid excludes unverified missing trade minutes; no production modifications or data export",
+  "note": "No market data newly accepted. No APK or daily CSV changes. Cloud authorization and device storage not rechecked; DNS error may be transient."
+}
