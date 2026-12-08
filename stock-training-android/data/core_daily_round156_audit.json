@@ -1,0 +1,183 @@
+{
+  "round": 156,
+  "dateTaipei": "2026-12-09",
+  "priorAudit": "core_daily_round155_audit.json",
+  "newDaily": 0,
+  "newMinuteRows": 0,
+  "newQualifiedDays": 0,
+  "formal": {
+    "blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+    "rows": 2510,
+    "perSymbol": 251,
+    "invalidOHLCV": 0,
+    "duplicates": 0,
+    "orderErrors": 0,
+    "missingSourceURL": 0,
+    "strictMeanOutsideRange": 6,
+    "through": "2026-12-08"
+  },
+  "backup": {
+    "blob": "8c7ba117c4126a3c319f66835531bd86cae3ceaf",
+    "rows": 2438,
+    "duplicates": 0,
+    "invalidOHLCV": 0,
+    "overlap": 2418,
+    "conflictsOHLCV": 0,
+    "union": 2530
+  },
+  "v03": {
+    "htmlRead": true,
+    "seedRows": 92,
+    "duplicateKeys": 0,
+    "invalidOHLCV": 0,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "originalCSV": "not found in library title search"
+  },
+  "calendar": {
+    "method": "weekdays minus public scheduled holidays, two independently reported unscheduled typhoon closures, and ETF suspension from prior audit; compare actual date sets, not independent OHLCV verification",
+    "holidays": [
+      "2025-12-25",
+      "2026-01-01",
+      "2026-02-12",
+      "2026-02-13",
+      "2026-02-16",
+      "2026-02-17",
+      "2026-02-18",
+      "2026-02-19",
+      "2026-02-20",
+      "2026-02-27",
+      "2026-04-03",
+      "2026-04-06",
+      "2026-05-01",
+      "2026-06-19",
+      "2026-09-25",
+      "2026-09-28",
+      "2026-10-09",
+      "2026-10-26",
+      "2026-07-10",
+      "2026-10-23"
+    ],
+    "etfSuspension": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "results": {
+      "2327": {
+        "actual": 251,
+        "expected": 251,
+        "start": "2025-11-25",
+        "end": "2026-12-08",
+        "missing": [],
+        "unexpected": [],
+        "latest250Start": "2025-11-26"
+      },
+      "2408": {
+        "actual": 251,
+        "expected": 251,
+        "start": "2025-11-25",
+        "end": "2026-12-08",
+        "missing": [],
+        "unexpected": [],
+        "latest250Start": "2025-11-26"
+      },
+      "2449": {
+        "actual": 251,
+        "expected": 251,
+        "start": "2025-11-25",
+        "end": "2026-12-08",
+        "missing": [],
+        "unexpected": [],
+        "latest250Start": "2025-11-26"
+      },
+      "2454": {
+        "actual": 251,
+        "expected": 251,
+        "start": "2025-11-25",
+        "end": "2026-12-08",
+        "missing": [],
+        "unexpected": [],
+        "latest250Start": "2025-11-26"
+      },
+      "2880": {
+        "actual": 251,
+        "expected": 251,
+        "start": "2025-11-25",
+        "end": "2026-12-08",
+        "missing": [],
+        "unexpected": [],
+        "latest250Start": "2025-11-26"
+      },
+      "2886": {
+        "actual": 251,
+        "expected": 251,
+        "start": "2025-11-25",
+        "end": "2026-12-08",
+        "missing": [],
+        "unexpected": [],
+        "latest250Start": "2025-11-26"
+      },
+      "3661": {
+        "actual": 251,
+        "expected": 251,
+        "start": "2025-11-25",
+        "end": "2026-12-08",
+        "missing": [],
+        "unexpected": [],
+        "latest250Start": "2025-11-26"
+      },
+      "3711": {
+        "actual": 251,
+        "expected": 251,
+        "start": "2025-11-25",
+        "end": "2026-12-08",
+        "missing": [],
+        "unexpected": [],
+        "latest250Start": "2025-11-26"
+      },
+      "6770": {
+        "actual": 251,
+        "expected": 251,
+        "start": "2025-11-25",
+        "end": "2026-12-08",
+        "missing": [],
+        "unexpected": [],
+        "latest250Start": "2025-11-26"
+      },
+      "00631L": {
+        "actual": 251,
+        "expected": 251,
+        "start": "2025-11-19",
+        "end": "2026-12-08",
+        "missing": [],
+        "unexpected": [],
+        "latest250Start": "2025-11-20"
+      }
+    },
+    "sources": [
+      "https://www.kgi.com.tw/zh-tw/product-market/calendar-overview/stock-market-calendar",
+      "https://www.dgpa.gov.tw/information?pid=12574&uid=41",
+      "https://www.cna.com.tw/news/afe/202607090360.aspx",
+      "https://www.cna.com.tw/news/afe/202610220388.aspx",
+      "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260210&fund=00631L&seq=1&type=other"
+    ],
+    "officialCalendarDirectRead": "year query returned 2027 or error; 2026 schedule crosschecked from KGI and cached TWSE search, 2025 Dec 25 government holiday notice"
+  },
+  "minute": {
+    "localKeyConfigured": false,
+    "localDNSFailed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "snowyowlstrategy.github.io",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com"
+    ],
+    "authorizedRequestsThisRound": 0,
+    "confirmedCompleteDays": 0,
+    "confirmedQuestions": 0,
+    "cloudProbe": "not rerun"
+  },
+  "limitations": "No new real minute rows; no raw data published, formal CSV or APK changes. Structural and calendar checks, not independent price authentication or mobile inspection.",
+  "next": "Fugle private authorized execution or authorized SnowyOwl; verify missing minutes using source coverage and regular-session volume, not full-day shares equality."
+}
