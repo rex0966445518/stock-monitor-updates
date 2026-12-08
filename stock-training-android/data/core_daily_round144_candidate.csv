@@ -1,0 +1,2 @@
+symbol,date,open,high,low,close,volume,turnover,average,source,source_url,retrieved_at,quality
+00631L,2026-12-08,24.07,25.04,24.01,24.68,366340283,,,TWSE_MI_INDEX20,https://www.twse.com.tw/exchangeReport/MI_INDEX20?date=&response=html,2026-12-08T16:41:09+08:00,official ranked report OHLCV only; excludes block trades auctions and tenders; turnover unavailable; snapshot volume differs; quarantine not for formal import
