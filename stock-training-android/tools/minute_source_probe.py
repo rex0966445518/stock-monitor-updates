@@ -4,8 +4,6 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 TZ=ZoneInfo("Asia/Taipei")
 SYMS="2454 3661 3711 2408 2449 2327 6770 00631L 2886 2880".split()
-DATE="2026-12-04"
-OLD="2026-10-30"
 ROOT=Path(__file__).resolve().parents[1]
 DAILY={(r["symbol"],r["date"]):r for r in csv.DictReader((ROOT/"data/core_daily_import.csv").open())}
 EXPECTED=set(range(540,805))|{810}
@@ -19,6 +17,29 @@ def get(url,headers):
     except urllib.error.HTTPError as e: return e.code,None
     except Exception as e: return type(e).__name__,None
 def number(x): return type(x) in (float,int) and math.isfinite(x)
+def choose_dates(daily, now):
+    cutoff=now.date() if now.hour>=18 else now.date()-dt.timedelta(days=1)
+    common=set.intersection(*[{dt.date.fromisoformat(d) for s,d in daily if s==sym} for sym in SYMS])
+    eligible=sorted(d for d in common if d<=cutoff)
+    if not eligible: raise ValueError('no completed common day in daily archive')
+    latest=eligible[-1]
+    older=[d for d in eligible if d<=latest-dt.timedelta(days=40)]
+    return latest.isoformat(),older[-1].isoformat() if older else None
+
+def daily_check(rows,date,reference):
+    result={'matching_daily_date':len(rows)==1 and rows[0].get('date')==date}
+    if not result['matching_daily_date']: return result
+    x=rows[0]; keys=('open','high','low','close','volume','turnover')
+    values=[x.get(k) for k in keys]
+    if not all(map(number,values)): return {**result,'daily_structure_ok':False}
+    o,h,l,c,v,t=values
+    result['daily_structure_ok']=0<l<=min(o,c)<=max(o,c)<=h and v>=0 and int(v)==v and t>=0
+    if result['daily_structure_ok'] and reference:
+        result['archive_ohlc_match']=all(abs(x[k]-float(reference[k]))<1e-6 for k in keys[:4])
+        result['archive_volume_match']=v==int(reference['volume'])
+        result['archive_turnover_match']=t==int(reference['turnover'])
+    return result
+
 def canonical_bars(rows,date,tf):
     """Fugle bar-start times; strict regular-session shape, no filling."""
     if tf not in ("1","5"): raise ValueError("timeframe")
@@ -75,7 +96,7 @@ def fugle(sym,date,tf,key,cache):
     if not isinstance(obj,dict) or obj.get("symbol")!=sym or str(obj.get("timeframe"))!=tf or not isinstance(obj.get("data"),list): return r
     a=obj["data"];r["rows"]=len(a)
     if tf=="D":
-        r["matching_daily_date"]=len(a)==1 and a[0].get("date")==date
+        r.update(daily_check(a,date,DAILY.get((sym,date))))
         return r
     try:
         normalized,missing=canonical_bars(a,date,tf)
@@ -106,8 +127,12 @@ def main():
     out={"checked_at":dt.datetime.now(TZ).isoformat(),"fugle_key_configured":bool(key),"requests":[],"raw_data_published":False,"note":"Candidate only; no market data published to public repository. No credential content or raw responses recorded."}
     out["validator_self_test_passed"]=self_test()
     cache={}
+    latest,older=choose_dates(DAILY,dt.datetime.now(TZ))
+    out["latest_common_archive_day"]=latest
+    out["older_probe_day"]=older
+    out["daily_comparison_note"]="Volume and turnover differences are reported separately; archive and Fugle session scopes may differ."
     if key:
-        for sym,date,tf in [(s,DATE,tf) for s in SYMS for tf in ("1","5","D")]+[("2454",OLD,"1")]:
+        for sym,date,tf in [(s,latest,tf) for s in SYMS for tf in ("1","5","D")]+([("2454",older,tf) for tf in ("1","5","D")] if older else []):
             r=fugle(sym,date,tf,key,cache);out["requests"].append(r);time.sleep(1.4)
             if r["status"] in (401,403,429): break
     out["yahoo_status"]="disabled: express prior permission not established; no automated Yahoo request"
