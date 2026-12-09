@@ -1,0 +1,17 @@
+package com.rex.sixstocks;
+import org.json.*;import java.time.*;import java.util.*;
+/** Native OHLC data; never substitute hourly points or fabricate missing bars. */
+final class FiveMinuteSeries {
+ final String symbol,currency; final LocalDate date; final long start,end,last;final double opening,latest,previousClose,quotePrice;final long quoteTime;
+ final ArrayList<Bar> bars=new ArrayList<>();
+ static class Bar{long time;double o,h,l,c;boolean complete;Bar(long t,double a,double b,double d,double e,boolean f){time=t;o=a;h=b;l=d;c=e;complete=f;}}
+ FiveMinuteSeries(String expected,JSONObject data,long now)throws Exception{
+  JSONObject m=data.getJSONObject("meta");symbol=m.getString("symbol");if(!symbol.equals(expected))throw new Exception("股號不符");currency=m.optString("currency");ZoneId zone=ZoneId.of(m.getString("exchangeTimezoneName"));JSONArray ts=data.getJSONArray("timestamp");JSONObject q=data.getJSONObject("indicators").getJSONArray("quote").getJSONObject(0);JSONArray os=q.getJSONArray("open"),hs=q.getJSONArray("high"),ls=q.getJSONArray("low"),cs=q.getJSONArray("close");
+  LocalDate chosen=null;for(int k=0;k<ts.length();k++)if(Double.isFinite(cs.optDouble(k,Double.NaN))&&ts.getLong(k)<=now)chosen=Instant.ofEpochSecond(ts.getLong(k)).atZone(zone).toLocalDate();if(chosen==null)throw new Exception("尚無分時資料");date=chosen;
+  JSONObject period=m.getJSONObject("currentTradingPeriod").getJSONObject("regular");LocalTime openTime=Instant.ofEpochSecond(period.getLong("start")).atZone(zone).toLocalTime(),closeTime=Instant.ofEpochSecond(period.getLong("end")).atZone(zone).toLocalTime();start=date.atTime(openTime).atZone(zone).toEpochSecond();end=date.atTime(closeTime).atZone(zone).toEpochSecond();
+  double first=Double.NaN;long lastTime=0;double value=Double.NaN;for(int k=0;k<ts.length();k++){long t=ts.getLong(k);if(t<start||t>end||t>now)continue;double o=os.optDouble(k,Double.NaN),h=hs.optDouble(k,Double.NaN),l=ls.optDouble(k,Double.NaN),c=cs.optDouble(k,Double.NaN);if(t==start&&o>0)first=o;if(!Double.isFinite(o)||!Double.isFinite(h)||!Double.isFinite(l)||!Double.isFinite(c)||l<=0||h<l)continue;bars.add(new Bar(t,o,h,l,c,t==end||t+300<=now));lastTime=Math.min(Math.min(t+300,end),now);value=c;}
+  if(bars.isEmpty())throw new Exception("缺少5分K");long quote=m.optLong("regularMarketTime");boolean same=Instant.ofEpochSecond(quote).atZone(zone).toLocalDate().equals(date);double mo=same?m.optDouble("regularMarketOpen",Double.NaN):Double.NaN;opening=Double.isFinite(mo)&&mo>0?mo:first;last=lastTime;latest=value;double previous=same?m.optDouble("previousClose",Double.NaN):Double.NaN;if(("^SOX".equals(symbol)||AfterHoursQuote.isUS(symbol))&&date.toString().equals(data.optString("sessionPriorDate")))previous=data.optDouble("sessionPrior",previous);previousClose=Double.isFinite(previous)&&previous>0?previous:Double.NaN;double current=m.optDouble("regularMarketPrice",Double.NaN);boolean validQuote=same&&quote>=start&&quote<=now&&Double.isFinite(current)&&current>0;quotePrice=validQuote?current:latest;quoteTime=validQuote?quote:last;
+ }
+ double pct(double price){return Double.isFinite(opening)&&opening>0?(price/opening-1)*100:Double.NaN;}
+ static double pairLimit(FiveMinuteSeries a,FiveMinuteSeries b){double limit=.5;for(FiveMinuteSeries s:new FiveMinuteSeries[]{a,b})if(s!=null)for(Bar p:s.bars){double hi=s.pct(p.h),lo=s.pct(p.l);if(Double.isFinite(hi))limit=Math.max(limit,Math.abs(hi));if(Double.isFinite(lo))limit=Math.max(limit,Math.abs(lo));}return Math.ceil(limit*1.12*10)/10;}
+}
