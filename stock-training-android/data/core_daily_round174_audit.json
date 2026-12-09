@@ -1,0 +1,47 @@
+{
+  "round": 174,
+  "as_of": "2026-12-09T22:40:05+08:00",
+  "prior_round": 173,
+  "prior_report_ref": "63647572ef58380aeb2e82e91be9a167fb7b7f9d",
+  "branch": "stock-training-android-v06",
+  "daily_blob": "36aaca69ccb0ddcbba1739497cf364ea72f1e919",
+  "daily_rows": 2520,
+  "unique": 2520,
+  "structural_errors": 0,
+  "ordering_errors": 0,
+  "average_outside_bounds": 6,
+  "per_symbol": 252,
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "prior_complete_days": 0,
+  "prior_usable_questions": 0,
+  "minute_inventory": "not reverified; prior counts only",
+  "v03": {
+    "html_rows": 92,
+    "unique": 92,
+    "structural_errors": 0,
+    "original_csv": "not found in file library title search; default branch query 404"
+  },
+  "local_fugle_key_configured": false,
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "api.finmindtrade.com",
+    "www.twse.com.tw",
+    "api.github.com"
+  ],
+  "new_tool": {
+    "version": 3,
+    "location": "local attachment only",
+    "change": "Allow same-day candidates from 20:00 Taipei if official reference present, still require strict source matching; 20:00 conservative chosen cutoff",
+    "tests": "synthetic cutoff boundaries and timezone conversion, existing synthetic suite passed; authorized mode stopped before request because no key"
+  },
+  "sources": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "fubon": "https://www.fbs.com.tw/TradeAPI/docs/market-data/http-api/historical/candles/",
+    "shioaji": "https://sinotrade.github.io/zh/tutor/market_data/historical/",
+    "snowyowl": "https://snowyowlstrategy.github.io/data-tw-intraday/"
+  },
+  "limitations": "No new actual data, no independent market verification of all daily rows, no actual broker authorization tested, no changes to formal data or APK; local V3 not committed. Cloud credentials not rechecked. No secrets read or printed."
+}
