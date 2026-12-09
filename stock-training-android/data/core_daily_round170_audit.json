@@ -1,0 +1,58 @@
+{
+  "round": 170,
+  "as_of": "2026-12-09T18:46:18+08:00",
+  "prior_round": 169,
+  "prior_audit_blob": "1468294838c5e68d350a057b285123a207717f23",
+  "daily_blob": "36aaca69ccb0ddcbba1739497cf364ea72f1e919",
+  "daily_rows": 2520,
+  "unique": 2520,
+  "per_symbol": 252,
+  "new_daily_rows": 0,
+  "corrected_daily_rows": 0,
+  "structural_errors": 0,
+  "order_errors": 0,
+  "existing_average_outliers": [
+    "2408/2026-03-05",
+    "2408/2026-07-31",
+    "2449/2026-07-31",
+    "2449/2026-11-24",
+    "6770/2026-07-31",
+    "6770/2026-11-24"
+  ],
+  "today_archive": {
+    "url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-12-09.csv",
+    "blob": "3d491257c567a82cc02e310518fc06bf68fcbf28",
+    "matched_symbols": 10,
+    "matched_fields_per_symbol": 6,
+    "mismatches": 0,
+    "comparison_type": "same exchange source archived by third party; not independent market origin"
+  },
+  "v03": {
+    "html_rows": 92,
+    "unique": 92,
+    "structural_errors": 0,
+    "original_csv": "not found in search or mounted files"
+  },
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "prior_complete_days": 0,
+  "prior_usable_questions": 0,
+  "minute_inventory_rechecked": false,
+  "local_fugle_key_configured": false,
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "api.finmindtrade.com",
+    "www.twse.com.tw",
+    "raw.githubusercontent.com"
+  ],
+  "fugle_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+  "snowyowl_docs": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+  "finlab": {
+    "docs": "https://studio.finlab.finance/docs/details/intraday",
+    "free_sample": "2330/2026-06-01 only",
+    "core_access": "Taiwan data members; no purchase attempted",
+    "decision": "not a verified free core source"
+  },
+  "limitations": "No fresh minute data, no local or cloud secret values accessed, cloud entitlement not rechecked, no APK or daily CSV changes. All daily rows checked for structure, not all independently sourced."
+}
