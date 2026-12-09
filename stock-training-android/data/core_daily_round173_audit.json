@@ -1,0 +1,61 @@
+{
+  "round": 173,
+  "as_of": "2026-12-09T21:40:32+08:00",
+  "prior_round": 172,
+  "prior_report": "https://github.com/rex0966445518/stock-monitor-updates/blob/215af6a7907c58116d08f381b86e441e911cb4fc/stock-training-android/data/core_daily_round172_audit.json",
+  "branch": "stock-training-android-v06",
+  "daily_blob": "36aaca69ccb0ddcbba1739497cf364ea72f1e919",
+  "daily_rows": 2520,
+  "unique": 2520,
+  "structural_errors": 0,
+  "ordering_errors": 0,
+  "per_symbol": 252,
+  "latest": "2026-12-09",
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "prior_complete_days": 0,
+  "prior_usable_questions": 0,
+  "minute_inventory": "prior counts only; phone and artifacts not fully inventoried",
+  "v03": {
+    "html_rows": 92,
+    "unique": 92,
+    "structural_errors": 0,
+    "original_csv": "not located in mounted files, library title search, or project branch tree",
+    "crosscheck_with_formal_csv": {
+      "matched_symbol_dates": 92,
+      "exact_OHLC": 92,
+      "exact_volume": 42,
+      "volume_differences": 50,
+      "all_differing_seed_volume_multiple_of_1000": true,
+      "max_absolute_volume_difference_shares": 457,
+      "max_relative_volume_difference": 0.0003407929115074406,
+      "all_differences_within_500_shares": true,
+      "disposition": "consistent with display rounding to nearest lot; prefer exact-share formal CSV; comparison is not independent market-source validation"
+    }
+  },
+  "local_fugle_key_configured": false,
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "api.finmindtrade.com",
+    "snowyowlstrategy.github.io",
+    "www.twse.com.tw"
+  ],
+  "cloud_probe": {
+    "run_id": 48120920081,
+    "job_id": 147670951309,
+    "run_created_at": "2026-12-08T17:39:33Z",
+    "fugle_key_configured": false,
+    "status": "skipped: authorized key not configured",
+    "latest_run_checked": true,
+    "current_secret_state": "unknown; historical job logs only"
+  },
+  "sources": {
+    "fugle_candles": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "fugle_pricing": "https://developer.fugle.tw/pricing/",
+    "snowyowl": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "fugle_faq": "https://developer.fugle.tw/"
+  },
+  "limitations": "No new market data. No independent full verification. No formal CSV, APK or Android source modifications. No credential read or disclosure. No paid services purchased. Fugle FAQ and detailed historical candles documentation differ in stated minute coverage; verify actual entitlement with an authorized call."
+}
