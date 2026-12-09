@@ -1,0 +1,61 @@
+{
+  "round": 175,
+  "as_of": "2026-12-09T23:36:55+08:00",
+  "prior_round": 174,
+  "prior_report_ref": "b8199aacf3c427e81b1d8de47f06bbc5ced57158",
+  "daily_blob": "36aaca69ccb0ddcbba1739497cf364ea72f1e919",
+  "daily_rows": 2520,
+  "unique": 2520,
+  "structural_errors": 0,
+  "ordering_errors": 0,
+  "average_outside_bounds": 6,
+  "per_symbol": 252,
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "prior_complete_days": 0,
+  "prior_usable_questions": 0,
+  "minute_inventory": "not reverified; prior counts only",
+  "calendar_check": {
+    "reference": "2454 most recent 250 dates in archived CSV, not independent exchange calendar",
+    "window": [
+      "2025-11-27",
+      "2026-12-09"
+    ],
+    "other_nine_coverage": 250,
+    "ETF_00631L": {
+      "coverage_same_window": 246,
+      "own_last250_start": "2025-11-21",
+      "confirmed_suspension": [
+        "2026-03-25",
+        "2026-03-26",
+        "2026-03-27",
+        "2026-03-30"
+      ],
+      "split_ratio": 22,
+      "resumption": "2026-03-31",
+      "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=other"
+    },
+    "policy": "No fabricated OHLCV on suspended days; target actual symbol trading dates."
+  },
+  "v03": {
+    "html_rows": 92,
+    "unique": 92,
+    "structural_errors": 0,
+    "original_csv": "not found in file library or queried repository path"
+  },
+  "local_fugle_key_configured": false,
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "api.finmindtrade.com",
+    "www.twse.com.tw",
+    "api.github.com"
+  ],
+  "sources": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "rate_limit": "https://developer.fugle.tw/docs/pricing/",
+    "snowyowl": "https://snowyowlstrategy.github.io/data-tw-intraday/"
+  },
+  "limitations": "No live authorized market call, no new actual OHLCV, no independent verification of all daily rows, no cloud credential or mobile inventory recheck. No formal data or APK changes. Default branch gave 404; read correct branch and prior commit."
+}
