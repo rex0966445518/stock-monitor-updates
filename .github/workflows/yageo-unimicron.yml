@@ -22,6 +22,13 @@ jobs:
           "$bt/aapt" package -f -M AndroidManifest.xml -S res -I "$lib" -F build/unsigned.apk
           (cd build && zip -q unsigned.apk classes.dex)
           "$bt/zipalign" -f 4 build/unsigned.apk build/YageoMoney-aligned.apk
+      - name: Verify release package
+        run: |
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          apk=eight-stocks/YageoMoney-v0.5.31.apk
+          "$bt/apksigner" verify --verbose --print-certs "$apk" | tee /tmp/signature.txt
+          grep -F "18a64757003cdcc6cfd7e1e03f54a41cd7e39e726131ddefd6ce9f04c4da25e4" /tmp/signature.txt
+          "$bt/aapt" dump badging "$apk" | grep -F "name='com.rex.sixstocks' versionCode='43' versionName='0.5.31'"
       - uses: actions/upload-artifact@v4
         with:
           name: YageoMoney-aligned
