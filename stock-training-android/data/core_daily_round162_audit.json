@@ -1,0 +1,77 @@
+{
+  "round": 162,
+  "as_of": "2026-12-09T10:38:12+08:00",
+  "prior_audit": "https://github.com/rex0966445518/stock-monitor-updates/blob/3a6b5ff918c238ec6fc5e65b9ccbc5b81291b439/stock-training-android/data/core_daily_round161_audit.json",
+  "branch_checked": "stock-training-android-v06",
+  "formal_daily_blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+  "daily_rows_structural": 2510,
+  "counts": {
+    "2327": 251,
+    "2408": 251,
+    "2449": 251,
+    "2454": 251,
+    "2880": 251,
+    "2886": 251,
+    "3661": 251,
+    "3711": 251,
+    "6770": 251,
+    "00631L": 251
+  },
+  "latest_date": "2026-12-08",
+  "source_counts": {
+    "TWSE_MI_INDEX_archive": 2438,
+    "TWSE_MI_INDEX_official_html": 10,
+    "TWSE": 62
+  },
+  "duplicate_or_structural_errors": 0,
+  "average_flags": 6,
+  "seed_html_rows": 92,
+  "seed_html_structural_errors": 0,
+  "seed_html_duplicates": 0,
+  "seed_original_csv": "not located in library search or current branch tree",
+  "app_source_blob": "e696e1a736beb7ab4b005cce96aba2c81af91134",
+  "app_embedded_daily_rows": 92,
+  "app_embedded_minute_archive_initially_empty": true,
+  "app_tests": {
+    "note": "Executed extracted parseCSV and dynEligible functions from current repository source using synthetic negative/positive fixtures only; not market data or APK runtime testing.",
+    "sparse_20_bars_eligible": false,
+    "five_min_54_bars_eligible": false,
+    "full_266_bars_eligible": true,
+    "full_266_with_zero_volume_eligible": false,
+    "static_pool": "trainingArchive filters through dynEligible; sparse or five-minute-only imports may be stored but are excluded from eligible static pool",
+    "provenance_gap": "parseCSV stores OHLCV and time only; CSV export also omits source and quality metadata; structurally valid synthetic fixture passes shape gate, so source authenticity is not proven by application eligibility.",
+    "daily_packaging_gap": "Source asset embeds 92 daily rows, not formal 2510-row CSV. Runtime device imports and published APK not checked."
+  },
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "verified_complete_days_in_examined_repo": 0,
+  "verified_questions_in_examined_repo": 0,
+  "local_key_present": false,
+  "dns_failures": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "snowyowlstrategy.github.io",
+    "api.github.com"
+  ],
+  "authorized_http_requests": 0,
+  "fugle_docs": {
+    "historical": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing",
+    "minute_start": "2023-05-23",
+    "free_historical_requests_per_minute": 60,
+    "account_permissions": "not tested"
+  },
+  "new_candidate": {
+    "name": "SinoPac Shioaji",
+    "docs": "https://sinotrade.github.io/zh/tutor/market_data/historical/",
+    "limits": "https://sinotrade.github.io/zh/tutor/limit/",
+    "documented_stock_history_start": "2020-03-02",
+    "documented_daily_traffic_no_api_trade": "500MB",
+    "access": "requires authorized brokerage API; not tested",
+    "note": "Use after market; cache results, verify timestamps and volume units, do not infer entitlement from documentation."
+  },
+  "limitations": "No new qualifying data; no changes to official market CSV, Android source or APK. Backup, cloud key, device storage and independent market-source validation not rechecked. App tests use synthetic inputs solely for validator testing."
+}
