@@ -1,0 +1,85 @@
+{
+  "round": 171,
+  "as_of": "2026-12-09T19:38:45+08:00",
+  "prior_round": 170,
+  "prior_report": "https://github.com/rex0966445518/stock-monitor-updates/blob/861ba1951741c16a164bd07dcd9af7c51f473c7e/stock-training-android/data/core_daily_round170_audit.json",
+  "daily_rows": 2520,
+  "unique": 2520,
+  "structural_errors": 0,
+  "per_symbol": 252,
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "prior_complete_days": 0,
+  "prior_usable_questions": 0,
+  "minute_inventory": "branch tree has only request plan and probe, no minute data file identified; handset not examined",
+  "v03": {
+    "html_rows": 92,
+    "unique": 92,
+    "structural_errors": 0,
+    "original_csv": "not found in library title search or mounted files"
+  },
+  "local_fugle_key_configured": false,
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "api.finmindtrade.com",
+    "www.twse.com.tw",
+    "raw.githubusercontent.com",
+    "snowyowlstrategy.github.io"
+  ],
+  "cloud_entitlement": "not rechecked; workflow-run collection fetch refused by connector",
+  "new_checks": {
+    "recent250_each": 250,
+    "common_days": 246,
+    "union_days": 254,
+    "etf_missing_dates": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "etf_split": {
+      "symbol": "00631L",
+      "effective": "2026-03-31",
+      "ratio": 22,
+      "prior_date": "2026-03-24",
+      "prior_close": 443.15,
+      "reference": 20.14,
+      "open": 19.67,
+      "raw_gap_percent": -95.5613223513483,
+      "reference_gap_percent": -2.3336643495531217,
+      "source": "https://goodinfo.tw/tw/StockAnnounceDetail.asp?CLAIM_TIME=2026%2F03%2F30+00%3A00%3A00&STOCK_ID=00631L",
+      "recommendation": "Keep raw prices and shares unchanged; use known-at-date split reference for display and indicators; do not count suspension dates as missing data; do not apply future split to historical decisions."
+    },
+    "verified_large_gaps": [
+      {
+        "date": "2026-11-06",
+        "prior_close": 29.21,
+        "open": 24.44
+      },
+      {
+        "date": "2026-11-24",
+        "prior_close": 22.5,
+        "open": 27,
+        "flat_ohlc": true
+      }
+    ],
+    "twse_source": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&response=html&stockNo=00631L",
+    "flat_ohlc_counts": {
+      "2327": 3,
+      "2408": 4,
+      "2449": 2,
+      "2454": 6,
+      "2880": 0,
+      "2886": 0,
+      "3661": 2,
+      "3711": 2,
+      "6770": 3,
+      "00631L": 1
+    },
+    "flat_ohlc_note": "24 candidates only; do not conclude all are limit locks from daily prices alone; no simulated fills without verified available liquidity."
+  },
+  "local_downloader_v2_synthetic_selftest": "passed",
+  "limitations": "No new market data; no independent recheck of every daily record; existing six average outliers retained; no daily CSV, Android or APK changes; no cloud authorization confirmed."
+}
