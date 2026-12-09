@@ -29,6 +29,7 @@ final class UnimicronTab {
     private final Runnable tick = this::refresh;
     boolean selected;
     private boolean active;
+    private long lastTrade;
 
     UnimicronTab(MainActivity activity, ScrollView dashboard) {
         app = activity;
@@ -126,7 +127,9 @@ final class UnimicronTab {
         long time=m.getLong("regularMarketTime");
         double last=m.getDouble("regularMarketPrice");
         if(time<=0 || time>Instant.now().getEpochSecond()+60 || !(last>0)) throw new IllegalArgumentException();
-        String source=m.optString("source","Yahoo Finance");
+        if(time<lastTrade) throw new IllegalArgumentException();
+        lastTrade=time;
+        String source=m.optString("source","Yahoo Finance · 可能延遲");
         return new String[]{app.num(last), app.time(time,"yyyy/MM/dd HH:mm:ss")+" 台北時間\n"+source+" · 最近成交", ""};
     }
     static String[] usClose(int i, Instant now) throws Exception {
