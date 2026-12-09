@@ -1,0 +1,71 @@
+{
+  "round": 166,
+  "as_of": "2026-12-09T14:42+08:00",
+  "prior_round": 165,
+  "prior_report_read": true,
+  "formal_daily_blob": "bddec54441856972aaf18cf83c505b1f8e843e25",
+  "daily_rows_structurally_rechecked": 2510,
+  "counts": {
+    "2327": 251,
+    "2408": 251,
+    "2449": 251,
+    "2454": 251,
+    "2880": 251,
+    "2886": 251,
+    "3661": 251,
+    "3711": 251,
+    "6770": 251,
+    "00631L": 251
+  },
+  "latest_date": "2026-12-08",
+  "duplicate_or_order_or_ohlcv_source_errors": 0,
+  "average_outlier_keys": [
+    "2408 2026-03-05",
+    "2408 2026-07-31",
+    "2449 2026-07-31",
+    "2449 2026-11-24",
+    "6770 2026-07-31",
+    "6770 2026-11-24"
+  ],
+  "v03_html": {
+    "read": true,
+    "seed_rows": 92,
+    "unique": 92,
+    "ohlcv_errors": 0,
+    "original_csv": "not found in library search, repo data path or mounted directory",
+    "node_test": {
+      "sparse_1m_20_rows": "accepted",
+      "sparse_5m_20_rows": "accepted",
+      "full_1m_266_rows": "accepted",
+      "fixtures": "synthetic; not market data",
+      "provenance": "parser ignores columns beyond symbol,date,time,OHLCV",
+      "scope": "legacy V0.3 HTML only, not current Android APK"
+    }
+  },
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "verified_complete_days_in_examined_repo": 0,
+  "usable_intraday_questions": 0,
+  "local_fugle_key_configured": false,
+  "dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "api.github.com"
+  ],
+  "local_downloader": "prior file self-test passed; authorized invocation stopped without key; no live requests",
+  "latest_cloud_probe": {
+    "run_id": 48120920081,
+    "created_at": "2026-12-09T01:39:33+08:00",
+    "status": "latest listed branch run; prior report says key missing; no new dispatch or credential check"
+  },
+  "sources": [
+    "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "https://studio.finlab.finance/docs/details/intraday"
+  ],
+  "yahoo_chart_web": "not accessible",
+  "limitations": "No new market data; 2510 structural checks not independent source verification; 6 previously flagged average outliers retained. No APK, downloader, or market CSV changes. No credential values read. Today not yet at Fugle documented 16:30 historical update deadline. Next: lawful Fugle credential and SnowyOwl authorized account; V0.3 parser must not certify incomplete days."
+}
