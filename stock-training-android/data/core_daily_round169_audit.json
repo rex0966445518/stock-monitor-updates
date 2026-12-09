@@ -1,0 +1,99 @@
+{
+  "round": 169,
+  "as_of": "2026-12-09T17:37:51+08:00",
+  "prior_round": 168,
+  "prior_round_conversation_read": true,
+  "prior_round_167_audit_read": true,
+  "daily_rows": 2520,
+  "unique": 2520,
+  "per_symbol": 252,
+  "latest": "2026-12-09",
+  "new_daily_rows": 0,
+  "corrected_daily_rows": 4,
+  "corrections": [
+    {
+      "symbol": "2327",
+      "volume": [
+        25071777,
+        25223777
+      ],
+      "turnover": [
+        9022325680,
+        9076731680
+      ]
+    },
+    {
+      "symbol": "2408",
+      "volume": [
+        41307229,
+        41312229
+      ],
+      "turnover": [
+        13048759839,
+        13050332339
+      ]
+    },
+    {
+      "symbol": "2454",
+      "volume": [
+        8125743,
+        8146743
+      ],
+      "turnover": [
+        29892134445,
+        29967839445
+      ]
+    },
+    {
+      "symbol": "3711",
+      "volume": [
+        10896566,
+        10948566
+      ],
+      "turnover": [
+        5762663508,
+        5790067508
+      ]
+    }
+  ],
+  "today_ohlc_match": 10,
+  "today_source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=html&type=ALLBUT0999",
+  "date_specific_url_unavailable": true,
+  "comparison_type": "same-source current report, reason for changes not confirmed",
+  "prior_blob": "d8ad9445cc618a4be516639bce3cf61c621879d9",
+  "corrected_blob": "36aaca69ccb0ddcbba1739497cf364ea72f1e919",
+  "correction_commit": "1cd85f7b36c2b8aed6bcea17de88d834c108db15",
+  "structural_errors": 0,
+  "order_errors": 0,
+  "existing_average_outliers": 6,
+  "v03": {
+    "html_rows": 92,
+    "price_matches": 92,
+    "volume_differences": 50,
+    "original_csv": "not found"
+  },
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "prior_complete_days": 0,
+  "prior_usable_questions": 0,
+  "minute_inventory_rechecked": false,
+  "local_fugle_key_configured": false,
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "api.finmindtrade.com",
+    "www.twse.com.tw",
+    "raw.githubusercontent.com"
+  ],
+  "backup_archive_today": "404",
+  "yahoo_web": "inaccessible",
+  "additional_candidate": {
+    "source": "https://github.com/voidful/tw_stocker",
+    "symbol": "2454",
+    "rows": 47321,
+    "interval": "5m in sampled rows",
+    "last": "2026-04-01 05:20:00+00:00",
+    "decision": "not imported: 5m not 1m; redistribution rights unclear"
+  },
+  "limitations": "No independent data-source verification of entire daily history. No new real minute data. No APK or source code changes. No secret value accessed. Next priority authorized Fugle/SnowyOwl; keep prior and current official snapshots."
+}
