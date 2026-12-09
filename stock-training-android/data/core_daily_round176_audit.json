@@ -1,0 +1,55 @@
+{
+  "round": 176,
+  "as_of": "2026-12-10T00:39:15+08:00",
+  "prior_commit": "7e6b2c06850e43601f19e414fdc86729f2d881e6",
+  "daily_blob": "36aaca69ccb0ddcbba1739497cf364ea72f1e919",
+  "daily_rows_structurally_checked": 2520,
+  "unique": 2520,
+  "structural_errors": 0,
+  "ordering_errors": 0,
+  "per_symbol": 252,
+  "last_daily": "2026-12-09",
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "latest_cloud_probe": {
+    "run_id": 48120920081,
+    "job_id": 147670951309,
+    "created_at": "2026-12-08T17:39:33Z",
+    "status": "skipped: authorized key not configured",
+    "certified_complete_days": 0
+  },
+  "repository_data_directory": "daily archives and reports; no minute data file at checked directory",
+  "mobile_inventory": "not accessible",
+  "v03": {
+    "html_rows": 92,
+    "unique": 92,
+    "structural_errors": 0,
+    "original_csv": "not found in library search or repository root"
+  },
+  "local_fugle_key_present": false,
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "api.github.com"
+  ],
+  "v3_synthetic_self_test": "passed; not market data",
+  "new_findings": {
+    "fugle_documentation_discrepancy": {
+      "faq": "near 30 days of minute data",
+      "historical_endpoint": "minute data since 2023-05-23; request window less than one year",
+      "actual_basic_account_access": "unverified",
+      "sources": [
+        "https://developer.fugle.tw/",
+        "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+        "https://developer.fugle.tw/docs/pricing/"
+      ],
+      "test_plan": "Once authorized, probe a recent session, a session older than 30 days and a session near oldest target; distinguish 401/403,404 and 429; validate 1/5/D per symbol."
+    },
+    "snowyowl_timestamp": "documentation says end timestamp but displayed sample starts 0900; verify actual convention before normalization",
+    "snowyowl_source": "https://snowyowlstrategy.github.io/data-tw-intraday/"
+  },
+  "limitations": "Daily structural verification only, not all independently source-verified. No real API call or new OHLCV. No formal CSV or APK update. Do not count prior reports as newly verified minute inventory."
+}
