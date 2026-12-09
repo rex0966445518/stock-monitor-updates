@@ -1,0 +1,56 @@
+{
+  "round": 172,
+  "as_of": "2026-12-09T20:37:44+08:00",
+  "prior_round": 171,
+  "prior_report": "https://github.com/rex0966445518/stock-monitor-updates/blob/2b77ed950bb2340a23b4a8348b7bd16693b0e75b/stock-training-android/data/core_daily_round171_audit.json",
+  "daily_blob": "36aaca69ccb0ddcbba1739497cf364ea72f1e919",
+  "daily_rows": 2520,
+  "unique": 2520,
+  "structural_errors": 0,
+  "per_symbol": 252,
+  "latest": "2026-12-09",
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "prior_complete_days": 0,
+  "prior_usable_questions": 0,
+  "minute_inventory": "prior count only; handset and cloud credentials not checked this run",
+  "v03": {
+    "html_rows": 92,
+    "unique": 92,
+    "structural_errors": 0,
+    "original_csv": "not found in library title search or mounted files"
+  },
+  "local_fugle_key_configured": false,
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "api.finmindtrade.com",
+    "www.twse.com.tw",
+    "raw.githubusercontent.com",
+    "snowyowlstrategy.github.io"
+  ],
+  "local_downloader_v2_synthetic_selftest": "passed",
+  "new_checks": {
+    "daily_average_formula_mismatch_gt_0_000001": 0,
+    "strict_average_outside_range": 6,
+    "average_outside_range_gt_0_01": 0,
+    "max_absolute_deviation": 0.00006,
+    "all_six_flat_ohlc": true,
+    "disposition": "retain raw values and flags; tiny difference is not evidence of substantial erroneous pricing; cause unverified",
+    "delayed_close": {
+      "official_source": "https://www.twse.com.tw/zh/products/system/trading.html?hl=zh-TW",
+      "finmind_source": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+      "existing_v2_grid": "09:00–13:24 plus 13:30 only",
+      "risk": "valid 13:33 closing auction rejected; do not fabricate 13:30 candle; require verified source and date-specific session evidence before enabling alternate grid",
+      "actual_fugle_1333_representation": "unverified"
+    },
+    "finmind_minute_tier": "Sponsor; no purchase",
+    "fugle_source": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "fugle_rate": "60/min per pricing page",
+    "snowyowl_source": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "snowyowl_timestamp": "end time, unlike Fugle start time",
+    "snowyowl_entitlement": "not verified"
+  },
+  "limitations": "No new quotes or CSV changes. Existing daily rows structure-checked, not independently verified in full. No Android/APK or downloader modification."
+}
