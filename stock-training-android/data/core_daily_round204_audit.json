@@ -1,0 +1,463 @@
+{
+  "round": 204,
+  "as_of": "2026-12-11T04:45:12+08:00",
+  "prior_round203_read": true,
+  "v03": {
+    "html_retrieved": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "unique_rows": 92,
+    "structure_errors": 0,
+    "original_csv_found": false,
+    "comparison_method": "Per-row FNV-1a 32-bit on OHLC integer cents in chronological date selection; exact integer volume comparisons; not an independent source verification",
+    "compared": 92,
+    "ohlc_fingerprint_matches": 92,
+    "volume_exact_matches": 42,
+    "max_abs_volume_delta": 457,
+    "per_symbol": [
+      {
+        "symbol": "2327",
+        "rows": 8,
+        "ohlc_fingerprint_matches": 8,
+        "volume_exact_matches": 0
+      },
+      {
+        "symbol": "2408",
+        "rows": 21,
+        "ohlc_fingerprint_matches": 21,
+        "volume_exact_matches": 21
+      },
+      {
+        "symbol": "2449",
+        "rows": 6,
+        "ohlc_fingerprint_matches": 6,
+        "volume_exact_matches": 0
+      },
+      {
+        "symbol": "2454",
+        "rows": 21,
+        "ohlc_fingerprint_matches": 21,
+        "volume_exact_matches": 21
+      },
+      {
+        "symbol": "2880",
+        "rows": 8,
+        "ohlc_fingerprint_matches": 8,
+        "volume_exact_matches": 0
+      },
+      {
+        "symbol": "2886",
+        "rows": 7,
+        "ohlc_fingerprint_matches": 7,
+        "volume_exact_matches": 0
+      },
+      {
+        "symbol": "3661",
+        "rows": 7,
+        "ohlc_fingerprint_matches": 7,
+        "volume_exact_matches": 0
+      },
+      {
+        "symbol": "3711",
+        "rows": 7,
+        "ohlc_fingerprint_matches": 7,
+        "volume_exact_matches": 0
+      },
+      {
+        "symbol": "6770",
+        "rows": 4,
+        "ohlc_fingerprint_matches": 4,
+        "volume_exact_matches": 0
+      },
+      {
+        "symbol": "00631L",
+        "rows": 3,
+        "ohlc_fingerprint_matches": 3,
+        "volume_exact_matches": 0
+      }
+    ],
+    "volume_differences": [
+      {
+        "symbol": "2327",
+        "date": "2026-11-10",
+        "v03": 60474000,
+        "current": 60474142,
+        "delta": 142
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-11",
+        "v03": 44805000,
+        "current": 44804634,
+        "delta": -366
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-12",
+        "v03": 37380000,
+        "current": 37380306,
+        "delta": 306
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-13",
+        "v03": 37300000,
+        "current": 37299919,
+        "delta": -81
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-16",
+        "v03": 42985000,
+        "current": 42985444,
+        "delta": 444
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-17",
+        "v03": 57307000,
+        "current": 57306586,
+        "delta": -414
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-18",
+        "v03": 57763000,
+        "current": 57763006,
+        "delta": 6
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-19",
+        "v03": 61486000,
+        "current": 61486056,
+        "delta": 56
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-06",
+        "v03": 28180000,
+        "current": 28179612,
+        "delta": -388
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-09",
+        "v03": 44115000,
+        "current": 44114908,
+        "delta": -92
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-10",
+        "v03": 46427000,
+        "current": 46426975,
+        "delta": -25
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-11",
+        "v03": 15931000,
+        "current": 15931345,
+        "delta": 345
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-12",
+        "v03": 19171000,
+        "current": 19171437,
+        "delta": 437
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-13",
+        "v03": 26719000,
+        "current": 26718758,
+        "delta": -242
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-10",
+        "v03": 18101000,
+        "current": 18101206,
+        "delta": 206
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-11",
+        "v03": 13134000,
+        "current": 13134455,
+        "delta": 455
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-12",
+        "v03": 9444000,
+        "current": 9443688,
+        "delta": -312
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-13",
+        "v03": 15066000,
+        "current": 15065981,
+        "delta": -19
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-16",
+        "v03": 18502000,
+        "current": 18501744,
+        "delta": -256
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-17",
+        "v03": 19499000,
+        "current": 19499026,
+        "delta": 26
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-18",
+        "v03": 17689000,
+        "current": 17689089,
+        "delta": 89
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-19",
+        "v03": 17297000,
+        "current": 17297423,
+        "delta": 423
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-06",
+        "v03": 35723000,
+        "current": 35722703,
+        "delta": -297
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-09",
+        "v03": 39303000,
+        "current": 39303309,
+        "delta": 309
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-10",
+        "v03": 31964000,
+        "current": 31964015,
+        "delta": 15
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-11",
+        "v03": 31919000,
+        "current": 31918991,
+        "delta": -9
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-12",
+        "v03": 20176000,
+        "current": 20175748,
+        "delta": -252
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-13",
+        "v03": 22949000,
+        "current": 22949457,
+        "delta": 457
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-17",
+        "v03": 33236000,
+        "current": 33235996,
+        "delta": -4
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-05",
+        "v03": 2752000,
+        "current": 2751691,
+        "delta": -309
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-06",
+        "v03": 3261000,
+        "current": 3260619,
+        "delta": -381
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-09",
+        "v03": 660000,
+        "current": 660225,
+        "delta": 225
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-10",
+        "v03": 4646000,
+        "current": 4645742,
+        "delta": -258
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-11",
+        "v03": 3964000,
+        "current": 3963733,
+        "delta": -267
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-12",
+        "v03": 5341000,
+        "current": 5341415,
+        "delta": 415
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-13",
+        "v03": 4209000,
+        "current": 4208801,
+        "delta": -199
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-05",
+        "v03": 32030000,
+        "current": 32029747,
+        "delta": -253
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-06",
+        "v03": 43145000,
+        "current": 43145321,
+        "delta": 321
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-09",
+        "v03": 30415000,
+        "current": 30415215,
+        "delta": 215
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-10",
+        "v03": 33676000,
+        "current": 33676365,
+        "delta": 365
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-11",
+        "v03": 19775000,
+        "current": 19774892,
+        "delta": -108
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-12",
+        "v03": 23611000,
+        "current": 23611233,
+        "delta": 233
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-13",
+        "v03": 20216000,
+        "current": 20215935,
+        "delta": -65
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-06",
+        "v03": 149715000,
+        "current": 149714585,
+        "delta": -415
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-09",
+        "v03": 49855000,
+        "current": 49855395,
+        "delta": 395
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-10",
+        "v03": 134620000,
+        "current": 134620134,
+        "delta": 134
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-11",
+        "v03": 116899000,
+        "current": 116898895,
+        "delta": -105
+      },
+      {
+        "symbol": "00631L",
+        "date": "2026-10-07",
+        "v03": 98280000,
+        "current": 98279840,
+        "delta": -160
+      },
+      {
+        "symbol": "00631L",
+        "date": "2026-10-08",
+        "v03": 148412000,
+        "current": 148411561,
+        "delta": -439
+      },
+      {
+        "symbol": "00631L",
+        "date": "2026-10-12",
+        "v03": 130463000,
+        "current": 130463306,
+        "delta": 306
+      }
+    ]
+  },
+  "daily": {
+    "sha": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "stored_per_symbol": 253,
+    "target_per_symbol": 250,
+    "new_rows": 0,
+    "structure_errors": 0,
+    "duplicates": 0,
+    "order_errors": 0,
+    "weekend_rows": 0,
+    "independent_full_verification": false
+  },
+  "minutes": {
+    "new_rows": 0,
+    "complete_days_verified_this_run": 0,
+    "prior_complete_days_reported": 0,
+    "questions_verified_this_run": 0,
+    "local_key_name_present": false,
+    "authorized_requests": 0,
+    "local_dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "cloud_key_status_rechecked": false,
+    "cloud_run_listing_error": "connector rejected workflow runs URL",
+    "next_source": "authorized Fugle or SnowyOwl"
+  },
+  "official_csv_updated": false,
+  "apk_updated": false
+}
