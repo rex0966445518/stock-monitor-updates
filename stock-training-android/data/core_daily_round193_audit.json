@@ -1,0 +1,65 @@
+{
+  "round": 193,
+  "as_of": "2026-12-10T17:39:41+08:00",
+  "prior_report_read": "core_daily_round192_audit.json",
+  "daily_blob": "4acc4be5a35c0d63e35c5867e064a44b28ab7d41",
+  "daily_rows": 2530,
+  "daily_unique_keys": 2530,
+  "daily_structure_errors": 0,
+  "daily_order_errors": 0,
+  "daily_per_symbol": 253,
+  "daily_latest": "2026-12-10",
+  "daily_independent_full_verification": false,
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "complete_1m_days_verified": 0,
+  "verified_questions": 0,
+  "v03": {
+    "html_materialized": true,
+    "occurrences": 184,
+    "unique_daily_rows": 92,
+    "duplicate_conflicts": 0,
+    "ohlcv_errors": 0,
+    "original_csv_found": false
+  },
+  "fugle_env_key_configured": false,
+  "authorized_requests": 0,
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "www.twse.com.tw",
+    "query1.finance.yahoo.com",
+    "api.finmindtrade.com",
+    "raw.githubusercontent.com",
+    "api.snowyowl.io"
+  ],
+  "new_finding": {
+    "v03_import_time_convention": "bar end, rejects minute <= 540",
+    "fugle_time_convention": "bar start; 13:30 auction independent",
+    "probe_canonical_bars": "keeps start timestamps, not an importer",
+    "proposed_conversion": "regular 1m bar availability=start+1 minute; 13:30 auction availability=13:30; retain source timestamp separately; never expose incomplete bar",
+    "synthetic_timestamp_mapping_test": {
+      "input_count": 266,
+      "unique_end_count": 266,
+      "first_end": "09:01",
+      "last_regular_end": "13:25",
+      "auction": "13:30",
+      "all_pass_v03_time_bounds": true,
+      "not_market_data": true
+    },
+    "v03_source_modified": false,
+    "apk_modified": false
+  },
+  "sources": {
+    "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing",
+    "finlab": "https://studio.finlab.finance/docs/details/intraday",
+    "finlab_free_scope": "only 2330 / 2026-06-01 sample according to docs; not core universe; no request",
+    "snowyowl": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "snowyowl_permission": "unverified"
+  },
+  "target_250th_by_archive_including_today": {
+    "ordinary_nine": "2025-11-28",
+    "ETF_00631L": "2025-11-24"
+  },
+  "note": "Current run did not independently verify all daily source values, mobile archive or cloud secret configuration. No official CSV change or APK release. No new data eligible."
+}
