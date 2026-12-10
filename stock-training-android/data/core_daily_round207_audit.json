@@ -1,0 +1,77 @@
+{
+  "round": 207,
+  "as_of": "2026-12-11T07:41:03+08:00",
+  "prior_round206_blob": "707e7f85db63cd40b4e02c94f99239523304284e",
+  "v03": {
+    "library_html_retrieved": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "embedded_occurrences": 184,
+    "unique_rows": 92,
+    "structure_errors": 0,
+    "conflicting_duplicates": 0,
+    "original_csv_found": false
+  },
+  "daily": {
+    "blob": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "per_symbol": {
+      "2327": 253,
+      "2408": 253,
+      "2449": 253,
+      "2454": 253,
+      "2880": 253,
+      "2886": 253,
+      "3661": 253,
+      "3711": 253,
+      "6770": 253,
+      "00631L": 253
+    },
+    "duplicate_keys": 0,
+    "ohlcv_structure_errors": 0,
+    "ordering_errors": 0,
+    "latest": "2026-12-10",
+    "new_rows": 0,
+    "independent_reverification_rows": 0
+  },
+  "minute": {
+    "local_fugle_key_configured": false,
+    "authorized_requests": 0,
+    "dns_failure_hosts": [
+      "api.fugle.tw",
+      "api.finmindtrade.com",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "snowyowlstrategy.github.io",
+      "raw.githubusercontent.com"
+    ],
+    "new_certified_days": 0,
+    "certified_days_in_accessible_data_directory": 0,
+    "available_questions": 0,
+    "latest_visible_cloud_probe": {
+      "id": 48466635938,
+      "created_at": "2026-12-10T03:44:20Z",
+      "conclusion": "success",
+      "current_key_status": "unverified"
+    },
+    "device_private_storage": "not accessible"
+  },
+  "new_source_finding": {
+    "source": "FinMind",
+    "docs": "https://finmind.github.io/tutor/TaiwanMarket/Technical/",
+    "dataset": "TaiwanStockKBar",
+    "requires": "Sponsor",
+    "known_gap": "2026-03-10 11:19:45–11:19:55 Asia/Taipei; provider states missing listed-stock ticks cannot be recovered from its source",
+    "core_daily_rows_on_date": 10,
+    "handling": "If this source becomes authorized, quarantine March 10 minute sessions pending independent completeness validation; do not infer all stocks actually missing trades. No purchase."
+  },
+  "fugle_docs": {
+    "historical": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/docs/pricing/",
+    "documented_history_start": "2023-05-23",
+    "documented_requests_per_minute": 60,
+    "actual_authorization": "not verified"
+  },
+  "market_data_changed": false,
+  "app_code_changed": false,
+  "apk_published": false
+}
