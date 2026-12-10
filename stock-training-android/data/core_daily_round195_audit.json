@@ -1,0 +1,82 @@
+{
+  "round": 195,
+  "as_of": "2026-12-10T19:41:02+08:00",
+  "prior_round194_read_from_conversation": true,
+  "prior_persisted_round193_read": true,
+  "v03": {
+    "html_retrieved": true,
+    "unique_daily_rows": 92,
+    "occurrences": 184,
+    "ohlcv_errors": 0,
+    "original_csv_found": false
+  },
+  "daily": {
+    "rows": 2530,
+    "unique": 2530,
+    "per_symbol": 253,
+    "latest": "2026-12-10",
+    "structure_errors": 0,
+    "new_rows": 0,
+    "corrected_rows": 2,
+    "evening_same_source_recheck": 10,
+    "ohlc_matches": 10,
+    "volume_and_turnover_matches": 8,
+    "independent_full_verification": false,
+    "corrections": [
+      {
+        "symbol": "2327",
+        "old_volume": 23707410,
+        "new_volume": 24187410,
+        "old_turnover": 8720495704,
+        "new_turnover": 8892047804
+      },
+      {
+        "symbol": "2454",
+        "old_volume": 6437523,
+        "new_volume": 6572523,
+        "old_turnover": 24367972915,
+        "new_turnover": 24856079765
+      }
+    ],
+    "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=html&type=ALLBUT0999",
+    "source_report_date": "2026-12-10",
+    "dated_url_unavailable": true,
+    "bulk_trade_attribution_not_independently_confirmed": true,
+    "average_outside_range": {
+      "count": 6,
+      "max_abs_price_difference": 0.00006,
+      "all_single_price_days": true,
+      "retained_pending_verification": true
+    },
+    "updated_files": [
+      {
+        "path": "core_daily_import.csv",
+        "sha": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+        "readback": true
+      },
+      {
+        "path": "core_daily_verified_20261210.csv",
+        "sha": "84e60d510bd8e6cb1c559a0fcae63c5756e109f3",
+        "readback": true
+      }
+    ]
+  },
+  "minutes": {
+    "new_rows": 0,
+    "complete_days_verified": 0,
+    "verified_questions": 0,
+    "cloud_secret_not_rechecked": true,
+    "local_fugle_key_configured": false,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com",
+      "api.snowyowl.io"
+    ]
+  },
+  "fugle_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+  "apk_updated": false
+}
