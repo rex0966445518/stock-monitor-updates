@@ -1,0 +1,155 @@
+{
+  "round": 200,
+  "as_of": "2026-12-11T00:42:24+08:00",
+  "prior_round199_read": true,
+  "v03": {
+    "html_materialized": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "rows": 92,
+    "unique": 92,
+    "ohlcv_errors": 0,
+    "original_csv_found": false
+  },
+  "daily": {
+    "source_csv_sha": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "unique": 2530,
+    "structure_errors": 0,
+    "order_errors": 0,
+    "new_rows": 0,
+    "corrected_rows": 0,
+    "latest": "2026-12-10",
+    "independent_full_verification": false,
+    "union_dates": 257,
+    "common_recent_250_window": {
+      "from": "2025-11-28",
+      "to": "2026-12-10",
+      "note": "Derived from archived date union, not independently verified market calendar."
+    },
+    "per_symbol": {
+      "2327": {
+        "stored": 253,
+        "latest_250_from": "2025-11-28",
+        "latest_250_to": "2026-12-10",
+        "common_250_count": 250,
+        "missing_common_dates": []
+      },
+      "2408": {
+        "stored": 253,
+        "latest_250_from": "2025-11-28",
+        "latest_250_to": "2026-12-10",
+        "common_250_count": 250,
+        "missing_common_dates": []
+      },
+      "2449": {
+        "stored": 253,
+        "latest_250_from": "2025-11-28",
+        "latest_250_to": "2026-12-10",
+        "common_250_count": 250,
+        "missing_common_dates": []
+      },
+      "2454": {
+        "stored": 253,
+        "latest_250_from": "2025-11-28",
+        "latest_250_to": "2026-12-10",
+        "common_250_count": 250,
+        "missing_common_dates": []
+      },
+      "2880": {
+        "stored": 253,
+        "latest_250_from": "2025-11-28",
+        "latest_250_to": "2026-12-10",
+        "common_250_count": 250,
+        "missing_common_dates": []
+      },
+      "2886": {
+        "stored": 253,
+        "latest_250_from": "2025-11-28",
+        "latest_250_to": "2026-12-10",
+        "common_250_count": 250,
+        "missing_common_dates": []
+      },
+      "3661": {
+        "stored": 253,
+        "latest_250_from": "2025-11-28",
+        "latest_250_to": "2026-12-10",
+        "common_250_count": 250,
+        "missing_common_dates": []
+      },
+      "3711": {
+        "stored": 253,
+        "latest_250_from": "2025-11-28",
+        "latest_250_to": "2026-12-10",
+        "common_250_count": 250,
+        "missing_common_dates": []
+      },
+      "6770": {
+        "stored": 253,
+        "latest_250_from": "2025-11-28",
+        "latest_250_to": "2026-12-10",
+        "common_250_count": 250,
+        "missing_common_dates": []
+      },
+      "00631L": {
+        "stored": 253,
+        "latest_250_from": "2025-11-24",
+        "latest_250_to": "2026-12-10",
+        "common_250_count": 246,
+        "missing_common_dates": [
+          "2026-03-25",
+          "2026-03-26",
+          "2026-03-27",
+          "2026-03-30"
+        ]
+      }
+    },
+    "source_recheck": {
+      "count": 20,
+      "matched": 20,
+      "fields": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "turnover"
+      ],
+      "sources": [
+        {
+          "date": "2025-11-28",
+          "blob": "b04491538effee0b696bbc871518137f19086bd1",
+          "url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2025/2025-11-28.csv"
+        },
+        {
+          "date": "2026-11-30",
+          "blob": "a70fadeda4cea4e8a45d860a3bda6f361884a6f7",
+          "url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-11-30.csv"
+        }
+      ],
+      "note": "Archive source recheck, not independent exchange verification."
+    }
+  },
+  "minutes": {
+    "new_rows": 0,
+    "complete_days_verified_this_run": 0,
+    "questions_verified_this_run": 0,
+    "local_key_configured": false,
+    "local_dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "cloud_key_status": "Not rechecked",
+    "prior_verified_complete_days": 0,
+    "docs": [
+      "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "https://developer.fugle.tw/docs/pricing/",
+      "https://snowyowlstrategy.github.io/data-tw-intraday/"
+    ],
+    "next_source": "Authorized Fugle historical candles; SnowyOwl if authorized; no paid services."
+  },
+  "official_csv_updated": false,
+  "apk_updated": false
+}
