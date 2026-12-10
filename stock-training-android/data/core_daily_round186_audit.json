@@ -1,0 +1,91 @@
+{
+  "round": 186,
+  "as_of": "2026-12-10T10:41:38+08:00",
+  "prior_round": 185,
+  "branch": "stock-training-android-v06",
+  "daily_blob": "36aaca69ccb0ddcbba1739497cf364ea72f1e919",
+  "structural_daily_rows": 2520,
+  "structural_errors": 0,
+  "duplicate_rows": 0,
+  "ordering_errors": 0,
+  "per_symbol_rows": 252,
+  "latest_daily": "2026-12-09",
+  "latest_250_per_symbol_start": {
+    "2327": "2025-11-27",
+    "2408": "2025-11-27",
+    "2449": "2025-11-27",
+    "2454": "2025-11-27",
+    "2880": "2025-11-27",
+    "2886": "2025-11-27",
+    "3661": "2025-11-27",
+    "3711": "2025-11-27",
+    "6770": "2025-11-27",
+    "00631L": "2025-11-21"
+  },
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "verified_complete_1m_days": 0,
+  "verified_5m_days": 0,
+  "verified_real_questions": 0,
+  "v03": {
+    "original_html_retrieved": true,
+    "seed_rows": 92,
+    "structural_errors": 0,
+    "overlap_comparison": {
+      "OHLC_exact": 92,
+      "volume_exact": 42,
+      "volume_difference_under_1000_shares": 50,
+      "price_mismatch": 0,
+      "unmatched": 0
+    },
+    "original_csv": "not found",
+    "note": "The seed is contained in the formal daily archive; do not add 92 again. Rounded volumes are consistent with lot-level presentation but not exact share counts."
+  },
+  "calendar": {
+    "common_dates_all_archive": 248,
+    "market_window_start": "2025-11-27",
+    "market_window_end": "2026-12-09",
+    "etf_trading_suspension": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "etf_split_ratio": 22,
+    "etf_split_effective": "2026-03-31",
+    "official_notice": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=other",
+    "official_reference_price": 20.14,
+    "raw_etf_rows_near_event": [
+      [
+        "00631L",
+        "2026-03-24",
+        "459.15",
+        "460.95",
+        "435.50",
+        "443.15",
+        "9701092"
+      ],
+      [
+        "00631L",
+        "2026-03-31",
+        "19.67",
+        "19.88",
+        "19.10",
+        "19.26",
+        "317428710"
+      ]
+    ],
+    "policy": "Count 250 actual sessions per symbol; no fake bars for suspensions; retain raw prices and handle split when comparing across days. For deep-history permission probes choose per-symbol 250th date, not 250 common days."
+  },
+  "fugle_key_configured": false,
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "api.github.com",
+    "raw.githubusercontent.com"
+  ],
+  "api_calls": 0,
+  "notes": "Read round185 audit, formal CSV and original HTML this run. Branch tree contains no certified minute data file; mobile inventory not accessible. No independent full-market truth verification. No CSV or APK changes. Current probe tests latest and roughly 40 calendar days earlier, not full target depth. Official docs 2023-05-23 onward, <1 year per request, 60/min, actual account entitlement not tested."
+}
