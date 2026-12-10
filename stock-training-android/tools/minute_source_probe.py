@@ -19,12 +19,17 @@ def get(url,headers):
 def number(x): return type(x) in (float,int) and math.isfinite(x)
 def choose_dates(daily, now):
     cutoff=now.date() if now.hour>=18 else now.date()-dt.timedelta(days=1)
-    common=set.intersection(*[{dt.date.fromisoformat(d) for s,d in daily if s==sym} for sym in SYMS])
-    eligible=sorted(d for d in common if d<=cutoff)
-    if not eligible: raise ValueError('no completed common day in daily archive')
-    latest=eligible[-1]
-    older=[d for d in eligible if d<=latest-dt.timedelta(days=40)]
-    return latest.isoformat(),older[-1].isoformat() if older else None
+    per_symbol={s:sorted({dt.date.fromisoformat(d) for sym,d in daily if sym==s and dt.date.fromisoformat(d)<=cutoff}) for s in SYMS}
+    common=set.intersection(*(set(days) for days in per_symbol.values()))
+    if not common: raise ValueError('no completed common day in daily archive')
+    latest=max(common).isoformat()
+    deep={s:days[-250].isoformat() if len(days)>=250 else None for s,days in per_symbol.items()}
+    return latest,deep
+
+def probe_plan(latest,deep):
+    # Probe the target depth first, then the latest complete session.
+    pairs=[(s,deep[s]) for s in SYMS if deep[s]]+[(s,latest) for s in SYMS]
+    return [(s,d,tf) for s,d in dict.fromkeys(pairs) for tf in ("1","5","D")]
 
 def daily_check(rows,date,reference):
     result={'matching_daily_date':len(rows)==1 and rows[0].get('date')==date}
@@ -127,14 +132,22 @@ def main():
     out={"checked_at":dt.datetime.now(TZ).isoformat(),"fugle_key_configured":bool(key),"requests":[],"raw_data_published":False,"note":"Candidate only; no market data published to public repository. No credential content or raw responses recorded."}
     out["validator_self_test_passed"]=self_test()
     cache={}
-    latest,older=choose_dates(DAILY,dt.datetime.now(TZ))
+    latest,deep=choose_dates(DAILY,dt.datetime.now(TZ))
     out["latest_common_archive_day"]=latest
-    out["older_probe_day"]=older
+    out["target_250th_session_by_symbol"]=deep
+    plan=probe_plan(latest,deep)
+    assert len(plan)==len(set(plan)) and len(plan)<=60
+    assert all((s,d,tf) in plan for s,d in deep.items() if d for tf in ("1","5","D"))
+    out["planned_request_count"]=len(plan)
     out["daily_comparison_note"]="Volume and turnover differences are reported separately; archive and Fugle session scopes may differ."
     if key:
-        for sym,date,tf in [(s,latest,tf) for s in SYMS for tf in ("1","5","D")]+([("2454",older,tf) for tf in ("1","5","D")] if older else []):
+        started=time.monotonic()
+        for sym,date,tf in plan:
+            if time.monotonic()-started>300:
+                out["stop_reason"]="probe time budget reached";break
             r=fugle(sym,date,tf,key,cache);out["requests"].append(r);time.sleep(1.4)
-            if r["status"] in (401,403,429): break
+            if r["status"] in (401,403,429) or isinstance(r["status"],str):
+                out["stop_reason"]="authorization, quota or transport error";break
     out["yahoo_status"]="disabled: express prior permission not established; no automated Yahoo request"
     if not key: out["fugle_status"]="skipped: authorized key not configured"
     out["crosschecked_candidates"]=[{"symbol":r["symbol"],"date":r["date"]} for r in out["requests"] if r.get("strict_candidate") and any(b.get("matches_aggregated_1m") is True and b.get("complete_time_grid") and (b["symbol"],b["date"])==(r["symbol"],r["date"]) for b in out["requests"])]
