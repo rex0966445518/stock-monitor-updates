@@ -1,0 +1,84 @@
+{
+  "round": 205,
+  "as_of": "2026-12-11T05:40:32+08:00",
+  "prior_round204_read": true,
+  "prior_audit_blob": "db2a87cd9125a5837db355d14bdb0811c91af884",
+  "v03": {
+    "html_retrieved": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "embedded_occurrences": 184,
+    "unique_rows": 92,
+    "conflicting_duplicate_keys": 0,
+    "structure_errors": 0,
+    "original_csv_found": false,
+    "note": "Two identical 92-row seed arrays; runtime Map merges by symbol/date."
+  },
+  "daily": {
+    "blob": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "per_symbol": {
+      "2327": 253,
+      "2408": 253,
+      "2449": 253,
+      "2454": 253,
+      "2880": 253,
+      "2886": 253,
+      "3661": 253,
+      "3711": 253,
+      "6770": 253,
+      "00631L": 253
+    },
+    "duplicate_keys": 0,
+    "ohlcv_structure_errors": 0,
+    "new_rows": 0,
+    "independent_reverification_rows": 0
+  },
+  "minute": {
+    "new_certified_days": 0,
+    "prior_reported_certified_days": 0,
+    "available_questions": 0,
+    "one_minute_target": 2500,
+    "project_probe_blob": "d96d2f6f8258c4ca4d8ab07b05f63e175e084b3c",
+    "local_fugle_key_configured": false,
+    "cloud_key_status": "not tested in this round",
+    "dns_failure_hosts": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "snowyowlstrategy.github.io",
+      "raw.githubusercontent.com"
+    ],
+    "authorized_requests": 0
+  },
+  "alternative": {
+    "repository": "https://github.com/voidful/tw_stocker",
+    "manifest": "https://github.com/voidful/tw_stocker/blob/main/data/manifest.json",
+    "core_symbols_present": 10,
+    "manifest_end": "2026-04-01",
+    "samples": [
+      {
+        "symbol": "2454",
+        "blob": "98d71cfefeda8bdb4bc5b9adcf0b3ac5c4c51dca",
+        "rows_examined": 13,
+        "interval_minutes": 5,
+        "first_bar_volume": 0
+      },
+      {
+        "symbol": "00631L",
+        "blob": "9d1a1e0fcb052b33ca7492f7da7f5c7598317b61",
+        "rows_examined": 13,
+        "interval_minutes": 5,
+        "first_bar_volume": 0
+      }
+    ],
+    "disposition": "Not 1m samples; no licensed provenance established; zero-volume bars with moving prices; exclude from training and do not reproduce."
+  },
+  "fugle_docs": [
+    "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "https://developer.fugle.tw/docs/pricing/"
+  ],
+  "next_source": "Authorized Fugle first; authorized Shioaji alternative. Do not split 5m into 1m.",
+  "market_data_changed": false,
+  "apk_published": false
+}
