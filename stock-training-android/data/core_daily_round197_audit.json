@@ -1,0 +1,96 @@
+{
+  "round": 197,
+  "as_of": "2026-12-10T21:38:54+08:00",
+  "prior_round196_read": true,
+  "v03": {
+    "html_materialized": true,
+    "unique_daily_rows": 92,
+    "ohlcv_errors": 0,
+    "original_csv_found": false
+  },
+  "daily": {
+    "rows": 2530,
+    "unique": 2530,
+    "per_symbol": 253,
+    "latest": "2026-12-10",
+    "source_csv_sha": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "structure_errors": 0,
+    "sort_errors": 0,
+    "new_rows": 0,
+    "corrected_rows": 0,
+    "average_outside_range": 6,
+    "independent_full_verification": false,
+    "archive_recheck": {
+      "rows": 21,
+      "matches": 21,
+      "dates": [
+        "2025-11-19",
+        "2025-11-25",
+        "2026-05-04"
+      ],
+      "commit": "c764ed0465d189ef8921f31ad8c24fe186fb8823",
+      "same_source_not_independent": true
+    },
+    "union_dates": 257,
+    "common_dates": 249
+  },
+  "corporate_action": {
+    "symbol": "00631L",
+    "type": "split",
+    "ratio": 22,
+    "effective_date": "2026-03-31",
+    "suspended_market_days": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "official_reference_price": 20.14,
+    "raw_boundary_rows": [
+      [
+        "00631L",
+        "2026-03-24",
+        "459.15",
+        "460.95",
+        "435.50",
+        "443.15",
+        "9701092",
+        "4347993907",
+        "448.196338"
+      ],
+      [
+        "00631L",
+        "2026-03-31",
+        "19.67",
+        "19.88",
+        "19.10",
+        "19.26",
+        "317428710",
+        "6177634875",
+        "19.461488"
+      ]
+    ],
+    "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=other",
+    "quality_note": "All four missing ETF market dates are confirmed suspension, not lost data. Preserve raw bars; for chart context as of or after effective date, adjust earlier prices /22 and volume x22 only in derived split-normalized series. Do not expose future corporate action adjustments on earlier questions. V03 chartBars uses raw historical context, so cross-split technical indicators may be distorted; app not changed."
+  },
+  "minutes": {
+    "new_rows": 0,
+    "complete_days_verified_this_run": 0,
+    "prior_complete_days_reported": 0,
+    "verified_questions": 0,
+    "local_fugle_key_configured": false,
+    "cloud_secret_not_rechecked": true,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.snowyowl.io"
+    ],
+    "yahoo_chart_web_request_failed": true,
+    "official_monthly_web_request_failed": true,
+    "next_source": "Fugle authorized historical candles, SnowyOwl authorized 5-day minute batches"
+  },
+  "official_csv_updated": false,
+  "apk_updated": false
+}
