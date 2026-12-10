@@ -1,0 +1,67 @@
+{
+  "round": 196,
+  "as_of": "2026-12-10T20:39:08+08:00",
+  "prior_round195_read": true,
+  "v03": {
+    "html_retrieved_from_library": true,
+    "unique_daily_rows": 92,
+    "ohlcv_errors": 0,
+    "original_csv_found": false
+  },
+  "daily": {
+    "rows": 2530,
+    "unique": 2530,
+    "per_symbol": 253,
+    "latest": "2026-12-10",
+    "source_csv_sha": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "structure_errors": 0,
+    "sort_errors": 0,
+    "new_rows": 0,
+    "corrected_rows": 0,
+    "independent_full_verification": false,
+    "average_outside_range": 6,
+    "monthly_official_queries_failed": 6,
+    "same_source_recheck_symbols": [
+      "2454",
+      "2327",
+      "00631L",
+      "2449"
+    ],
+    "same_source_recheck_matches": 4,
+    "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=html&type=ALLBUT0999"
+  },
+  "minutes": {
+    "new_rows": 0,
+    "complete_days_verified_this_run": 0,
+    "prior_complete_days_reported": 0,
+    "verified_questions": 0,
+    "local_fugle_key_configured": false,
+    "cloud_secret_not_rechecked": true,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com",
+      "api.snowyowl.io"
+    ],
+    "yahoo_chart_web_request_failed": true,
+    "finmind_kbar_sponsor_only": true
+  },
+  "new_quality_findings": {
+    "official_delayed_open": "09:02",
+    "official_delayed_close": "13:33",
+    "official_rule": "https://www.twse.com.tw/zh/products/system/trading.html",
+    "v03_parseCSV_synthetic_tests": {
+      "ordinary_266": "accepted",
+      "delayed_close_266": "rejected",
+      "sparse_20": "accepted"
+    },
+    "notes": "Synthetic parser tests only, not market data. V03 rejects delayed close and accepts sparse days without evidence of no trades. Require externally verified actual session bounds and missing-minute evidence, maintain original timestamps; no fabricated bars. Quarantine special sessions until software supports them. Existing strict 266 test may reject legitimate special sessions.",
+    "fugle_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "finmind_docs": "https://finmind.github.io/tutor/TaiwanMarket/Technical/"
+  },
+  "official_csv_updated": false,
+  "apk_updated": false
+}
