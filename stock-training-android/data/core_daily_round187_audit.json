@@ -1,0 +1,63 @@
+{
+  "round": 187,
+  "as_of": "2026-12-10T11:44:25+08:00",
+  "prior_round": 186,
+  "daily_blob": "36aaca69ccb0ddcbba1739497cf364ea72f1e919",
+  "structural_daily_rows": 2520,
+  "structural_errors": 0,
+  "duplicate_rows": 0,
+  "ordering_errors": 0,
+  "per_symbol_rows": 252,
+  "latest_daily": "2026-12-09",
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "verified_complete_1m_days": 0,
+  "verified_5m_days": 0,
+  "verified_real_questions": 0,
+  "v03": {
+    "original_html_retrieved": true,
+    "seed_rows": 92,
+    "structural_errors": 0,
+    "unique_keys": 92,
+    "original_csv": "not found in library search or queried repo path",
+    "note": "92 rows overlap per prior round; no duplicate count"
+  },
+  "probe": {
+    "commit": "4dddf5f10bd167db66d565a527fde895f812ba3d",
+    "run_id": 48466635938,
+    "job_id": 148880214392,
+    "job_conclusion": "success",
+    "validator_self_test_passed": true,
+    "deep_dates": {
+      "2327": "2025-11-27",
+      "2408": "2025-11-27",
+      "2449": "2025-11-27",
+      "2454": "2025-11-27",
+      "2880": "2025-11-27",
+      "2886": "2025-11-27",
+      "3661": "2025-11-27",
+      "3711": "2025-11-27",
+      "6770": "2025-11-27",
+      "00631L": "2025-11-21"
+    },
+    "planned_request_count": 60,
+    "actual_requests": 0,
+    "runner_key_configured": false,
+    "local_key_configured": false,
+    "raw_data_published": false,
+    "notes": "Deep date first per symbol; latest complete session second; 1.4s pause; stop on authorization/quota/transport or 300s budget. Successful workflow means self-test and plan executed, not market retrieval."
+  },
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "api.github.com",
+    "raw.githubusercontent.com"
+  ],
+  "source_docs": [
+    "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "https://developer.fugle.tw/docs/pricing/"
+  ],
+  "notes": "No certified minute data file in branch tree. Mobile inventory inaccessible. Daily source truth not independently verified in full; 2520 is structural count. No CSV or APK changes. December 10 session not completed."
+}
