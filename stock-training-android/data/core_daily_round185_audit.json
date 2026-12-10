@@ -1,0 +1,52 @@
+{
+  "round": 185,
+  "as_of": "2026-12-10T09:42:42+08:00",
+  "prior_conversation_round": 184,
+  "branch": "stock-training-android-v06",
+  "daily_blob": "36aaca69ccb0ddcbba1739497cf364ea72f1e919",
+  "daily_rows_structurally_checked": 2520,
+  "per_symbol_rows": 252,
+  "unique": 2520,
+  "ordering_errors": 0,
+  "structural_errors": 0,
+  "last_daily": "2026-12-09",
+  "new_daily_rows": 0,
+  "new_minute_rows": 0,
+  "new_complete_days": 0,
+  "confirmed_complete_days": 0,
+  "confirmed_real_questions": 0,
+  "minute_inventory_limit": "No newly authenticated source or mobile database access; last cloud probe skipped. Zero means confirmed available, not proof of empty mobile inventory.",
+  "v03": {
+    "html_materialized": true,
+    "html_rows": 92,
+    "structural_errors": 0,
+    "original_csv": "not found in library search or checked branch paths"
+  },
+  "local_fugle_key_configured": false,
+  "local_dns_failed": [
+    "api.fugle.tw",
+    "query1.finance.yahoo.com",
+    "www.twse.com.tw",
+    "api.finmindtrade.com",
+    "api.github.com",
+    "raw.githubusercontent.com"
+  ],
+  "cloud_probe": {
+    "run_id": 48120920081,
+    "job_id": 147670951309,
+    "log_status": "skipped: authorized key not configured",
+    "timestamp": "2026-12-08T17:39:38Z"
+  },
+  "new_findings": {
+    "repository_branch": "The training branch stock-training-android-v06 is accessible by explicit ref; default branch file gives 404; branch CSV blob matches prior pinned commit. Use branch for subsequent checks.",
+    "alternate_source": {
+      "name": "Shioaji",
+      "docs": "https://sinotrade.github.io/zh/tutor/market_data/historical/",
+      "limits": "https://sinotrade.github.io/zh/tutor/limit/",
+      "stock_history_since": "2020-03-02",
+      "max_kbars_query_days": 30,
+      "access": "Account authorization and actual data not tested. Respect after-market querying, cache and rate restrictions."
+    }
+  },
+  "limitations": "No new market data, no CSV or APK changes. Daily verification structural, not independent for all rows. No real minute API call. No keys read or output."
+}
