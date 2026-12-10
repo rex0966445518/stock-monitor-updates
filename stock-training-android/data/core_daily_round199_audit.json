@@ -1,0 +1,120 @@
+{
+  "round": 199,
+  "as_of": "2026-12-10T23:38:45+08:00",
+  "prior_round198_read": true,
+  "v03": {
+    "html_materialized": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "rows": 92,
+    "unique": 92,
+    "ohlcv_errors": 0,
+    "original_csv_found": false
+  },
+  "daily": {
+    "source_csv_sha": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "unique": 2530,
+    "per_symbol": 253,
+    "latest": "2026-12-10",
+    "structure_errors": 0,
+    "average_range_errors_at_0_0001_tolerance": 0,
+    "independent_full_verification": false,
+    "new_rows": 0,
+    "corrected_rows": 0,
+    "external_provider_comparison": {
+      "symbol": "2454",
+      "yahoo_url": "https://hk.finance.yahoo.com/quote/2454.TW/history/",
+      "investing_url": "https://hk.investing.com/equities/mediatek-historical-data",
+      "comparisons": [
+        {
+          "date": "2026-12-02",
+          "ohlc_match": true,
+          "archive_shares": 13351946,
+          "yahoo_shares": 12349840,
+          "difference": 1002106,
+          "investing_rounded_millions": null,
+          "investing_volume_rounding_match": null
+        },
+        {
+          "date": "2026-12-03",
+          "ohlc_match": true,
+          "archive_shares": 8919674,
+          "yahoo_shares": 8461608,
+          "difference": 458066,
+          "investing_rounded_millions": null,
+          "investing_volume_rounding_match": null
+        },
+        {
+          "date": "2026-12-04",
+          "ohlc_match": true,
+          "archive_shares": 11881535,
+          "yahoo_shares": 10713820,
+          "difference": 1167715,
+          "investing_rounded_millions": 11.88,
+          "investing_volume_rounding_match": true
+        },
+        {
+          "date": "2026-12-07",
+          "ohlc_match": true,
+          "archive_shares": 9914078,
+          "yahoo_shares": 9013879,
+          "difference": 900199,
+          "investing_rounded_millions": 9.91,
+          "investing_volume_rounding_match": true
+        },
+        {
+          "date": "2026-12-08",
+          "ohlc_match": true,
+          "archive_shares": 8641263,
+          "yahoo_shares": 7672051,
+          "difference": 969212,
+          "investing_rounded_millions": 8.64,
+          "investing_volume_rounding_match": true
+        },
+        {
+          "date": "2026-12-09",
+          "ohlc_match": true,
+          "archive_shares": 8146743,
+          "yahoo_shares": 7335791,
+          "difference": 810952,
+          "investing_rounded_millions": 8.15,
+          "investing_volume_rounding_match": true
+        },
+        {
+          "date": "2026-12-10",
+          "ohlc_match": true,
+          "archive_shares": 6572523,
+          "yahoo_shares": 6424226,
+          "difference": 148297,
+          "investing_rounded_millions": 6.57,
+          "investing_volume_rounding_match": true
+        }
+      ],
+      "notes": "External provider OHLC comparison only. Volume definitions differ; underlying exchange origin may be shared. Investing rounded volumes cannot certify exact shares. Do not overwrite official volumes. Direct TWSE report inaccessible this round."
+    }
+  },
+  "minutes": {
+    "new_rows": 0,
+    "complete_days_verified_this_run": 0,
+    "questions": 0,
+    "local_key_configured": false,
+    "local_dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "api.snowyowl.io",
+      "raw.githubusercontent.com"
+    ],
+    "cloud_key_status": "Not rechecked; prior round observed earlier probe without configured key",
+    "next_source": "Authorized Fugle, or authorized Shioaji Kbars in intervals <=30 days, or SnowyOwl; no live permission verified",
+    "docs": [
+      "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "https://developer.fugle.tw/docs/pricing/",
+      "https://sinotrade.github.io/zh/tutor/market_data/historical/",
+      "https://snowyowlstrategy.github.io/data-tw-intraday/"
+    ]
+  },
+  "official_csv_updated": false,
+  "apk_updated": false
+}
