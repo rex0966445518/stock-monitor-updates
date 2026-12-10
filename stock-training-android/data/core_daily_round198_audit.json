@@ -1,0 +1,68 @@
+{
+  "round": 198,
+  "as_of": "2026-12-10T22:39:56+08:00",
+  "prior_round197_read": true,
+  "v03": {
+    "html_retrieved": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "rows": 92,
+    "unique": 92,
+    "ohlcv_errors": 0,
+    "original_csv_found": false
+  },
+  "daily": {
+    "source_csv_sha": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "unique": 2530,
+    "per_symbol": 253,
+    "latest": "2026-12-10",
+    "structure_errors": 0,
+    "sort_errors": 0,
+    "independent_full_verification": false,
+    "new_rows": 0,
+    "corrected_rows": 0,
+    "source_counts": {
+      "TWSE_MI_INDEX_archive": 2438,
+      "TWSE_MI_INDEX_official_html": 30,
+      "TWSE": 62
+    },
+    "source_url_note": "20 daily MI_INDEX URLs omit date; 61 STOCK_DAY monthly URLs use first day of month rather than trade date, legitimate monthly query, not necessarily provenance defect.",
+    "target_250th_session": {
+      "ordinary_core_nine": "2025-11-28",
+      "00631L": "2025-11-24"
+    }
+  },
+  "minutes": {
+    "new_rows": 0,
+    "complete_days_verified_this_run": 0,
+    "questions": 0,
+    "local_key_configured": false,
+    "local_dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "query1.finance.yahoo.com",
+      "api.snowyowl.io"
+    ],
+    "cloud_latest_visible_probe": {
+      "run_id": 48466635938,
+      "job_id": 148880214392,
+      "checked_at": "2026-12-10T11:44:25+08:00",
+      "key_configured": false,
+      "planned_requests": 60,
+      "actual_authorized_requests": 0,
+      "certified_complete_days": 0,
+      "validator_self_test_passed": true,
+      "notes": "Re-read latest visible cloud job logs this round; not a new cloud execution or proof of current secret configuration."
+    },
+    "next_source": "Authorized Fugle historical candles, then SnowyOwl historical 1m (authorization and timestamp semantics need confirmation).",
+    "docs": [
+      "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "https://developer.fugle.tw/pricing",
+      "https://snowyowlstrategy.github.io/data-tw-intraday/"
+    ],
+    "repository_tree_check": "No certified minute data CSV in training data directory; minute request plan is not market data."
+  },
+  "official_csv_updated": false,
+  "apk_updated": false
+}
