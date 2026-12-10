@@ -1,0 +1,95 @@
+{
+  "round": 206,
+  "as_of": "2026-12-11T06:40:07+08:00",
+  "prior_round205_blob": "9d3ca3ae35fe27d108c96969e395311019a6c0d5",
+  "v03": {
+    "html_retrieved": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "embedded_occurrences": 184,
+    "unique_rows": 92,
+    "structure_errors": 0,
+    "conflicting_duplicates": 0,
+    "original_csv_found": false
+  },
+  "daily": {
+    "blob": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "per_symbol": {
+      "2327": 253,
+      "2408": 253,
+      "2449": 253,
+      "2454": 253,
+      "2880": 253,
+      "2886": 253,
+      "3661": 253,
+      "3711": 253,
+      "6770": 253,
+      "00631L": 253
+    },
+    "source_counts": {
+      "TWSE_MI_INDEX_archive": 2438,
+      "TWSE_MI_INDEX_official_html": 30,
+      "TWSE": 62
+    },
+    "duplicate_keys": 0,
+    "ohlcv_structure_errors": 0,
+    "ordering_errors": 0,
+    "latest": "2026-12-10",
+    "new_rows": 0,
+    "independent_reverification_rows": 0
+  },
+  "minute": {
+    "new_certified_days": 0,
+    "certified_days_in_accessible_project": 0,
+    "available_questions": 0,
+    "target": 2500,
+    "local_fugle_key_configured": false,
+    "authorized_requests": 0,
+    "dns_failure_hosts": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "snowyowlstrategy.github.io",
+      "query1.finance.yahoo.com"
+    ],
+    "latest_visible_cloud_probe": {
+      "id": 48466635938,
+      "created_at": "2026-12-10T03:44:20Z",
+      "conclusion": "success",
+      "key_status_current": "not verified; prior report states missing during run"
+    },
+    "device_private_storage": "not accessible"
+  },
+  "app_source_regression": {
+    "blob": "e696e1a736beb7ab4b005cce96aba2c81af91134",
+    "functions": [
+      "fgValues",
+      "fgConvert",
+      "dynEligible",
+      "aggregate"
+    ],
+    "synthetic_only": true,
+    "normal_266_accepted": true,
+    "normal_first_end_minute": 541,
+    "normal_last_end_minute": 810,
+    "missing_one_rejected": true,
+    "duplicate_rejected": true,
+    "reverse_order_accepted_and_sorted": true,
+    "invalid_timestamp_08_60_accepted": true,
+    "fractional_daily_volume_300000_4_accepted_and_rounded": true,
+    "fix_proposed": "Require valid hours/minutes, validate ascending source order, require integer share counts before rounding, preserve quarantine and provenance; do not count synthetic cases as real data."
+  },
+  "alternative": {
+    "source": "Fubon Neo API",
+    "docs": "https://www.fbs.com.tw/TradeAPI/docs/market-data/http-api/historical/candles/",
+    "status": "documented, no authorized account access verified"
+  },
+  "fugle_docs_conflict": {
+    "home_faq": "https://developer.fugle.tw/",
+    "historical_reference": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "finding": "FAQ says latest 30 days; endpoint docs say since 2023-05-23. Actual account date range unverified."
+  },
+  "market_data_changed": false,
+  "app_code_changed": false,
+  "apk_published": false
+}
