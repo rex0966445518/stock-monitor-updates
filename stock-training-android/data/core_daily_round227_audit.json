@@ -1,0 +1,88 @@
+{
+  "round": 227,
+  "as_of": "2026-12-12T03:39:31+08:00",
+  "previous_audit_blob": "b98f8b1b6e8cdc37aa7598900e2d188235144fbf",
+  "daily": {
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "structure_errors": 0,
+    "order_errors": 0,
+    "average_errors": 0,
+    "new_rows": 0,
+    "price_or_volume_corrections": 0,
+    "quality_metadata_updates": 10,
+    "official_recheck_date": "2026-12-08",
+    "official_recheck_matches": 10,
+    "fields": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume",
+      "turnover"
+    ],
+    "official_source": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261208&response=html&type=ALLBUT0999",
+    "same_market_origin": true,
+    "quality_pending_before": 26,
+    "quality_pending_after": 16,
+    "pending_by_symbol": {
+      "2327": 1,
+      "2408": 2,
+      "2449": 2,
+      "2454": 1,
+      "2880": 1,
+      "2886": 2,
+      "3661": 2,
+      "3711": 1,
+      "6770": 2,
+      "00631L": 2
+    },
+    "independent_full_verification": false,
+    "blob": "e131e1b905ad0ee8b87f9fbfa0b6f4b6b4ffde77",
+    "commit": "7a480f61d56a605970cfe5daa96c3672e69d84a1",
+    "write_verified": true,
+    "dec10_official_report": "inaccessible"
+  },
+  "v03": {
+    "html_read": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "embedded_occurrences": 184,
+    "unique_symbol_dates": 92,
+    "structure_errors": 0,
+    "original_csv_found": false
+  },
+  "minute": {
+    "local_key_configured": false,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "snowyowlstrategy.github.io",
+      "raw.githubusercontent.com"
+    ],
+    "last_cloud_run": 48839635931,
+    "current_cloud_key_status": "not re-tested",
+    "authorized_requests_this_round": 0,
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "backup": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "backup_login_required": "https://snowyowlstrategy.github.io/login/",
+    "backup_free_access": "unverified",
+    "next": "Use authorized Fugle secret or legitimately authorized SnowyOwl account; never invent bars."
+  },
+  "apk_published": false
+}
