@@ -1,0 +1,101 @@
+{
+  "round": 209,
+  "as_of": "2026-12-11 Asia/Taipei",
+  "prior_round208_blob": "618cfb33a5e105d116fc54bbdfb1e0c3d827ca9e",
+  "daily": {
+    "blob": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "unique": 2530,
+    "structure_order_weekend_errors": 0,
+    "per_symbol": {
+      "2327": 253,
+      "2408": 253,
+      "2449": 253,
+      "2454": 253,
+      "2880": 253,
+      "2886": 253,
+      "3661": 253,
+      "3711": 253,
+      "6770": 253,
+      "00631L": 253
+    },
+    "latest": "2026-12-10",
+    "new_rows": 0,
+    "independent_source_reverification_this_round": 0
+  },
+  "v03": {
+    "html_retrieved": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "occurrences": 184,
+    "unique_daily_rows": 92,
+    "structure_errors": 0,
+    "original_csv_found": false,
+    "parser_test": {
+      "synthetic_only": true,
+      "actual_original_parser_executed": true,
+      "actual_local_candidate_parser_executed": true,
+      "results": [
+        [
+          "complete_266",
+          true,
+          true
+        ],
+        [
+          "missing_246_minutes",
+          true,
+          false
+        ],
+        [
+          "missing_one_minute",
+          true,
+          false
+        ],
+        [
+          "fractional_shares",
+          true,
+          false
+        ],
+        [
+          "invalid_date",
+          true,
+          false
+        ],
+        [
+          "reverse_order",
+          true,
+          false
+        ],
+        [
+          "duplicate",
+          false,
+          false
+        ]
+      ],
+      "columns": [
+        "test",
+        "original_accepted",
+        "candidate_accepted"
+      ],
+      "candidate_policy": "266 strictly ordered end-labelled regular bars, 09:01-13:25 plus 13:30; no filling, no 5m-only import; conservative rejection of genuine no-trade gaps until independently verified; isolated IndexedDB; structural tests only, browser integration not tested; candidate HTML delivered locally, not deployed"
+    }
+  },
+  "minute": {
+    "local_key_configured": false,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com",
+      "snowyowlstrategy.github.io"
+    ],
+    "new_certified_days": 0,
+    "previous_certified_days": 0,
+    "available_questions_confirmed_this_round": 0,
+    "cloud_key_status": "not rechecked"
+  },
+  "fugle_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+  "market_data_changed": false,
+  "production_app_changed": false,
+  "apk_published": false
+}
