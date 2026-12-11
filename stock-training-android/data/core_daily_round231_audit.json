@@ -1,0 +1,111 @@
+{
+  "round": 231,
+  "as_of": "2026-12-12T07:43:58+08:00",
+  "previous_audit_blob": "95456fe24bc6e40efe8b1b11c12e1cf7e5319d63",
+  "daily": {
+    "blob": "9b2760a4fce53523f072c4728abc573f43da86be",
+    "rows": 2540,
+    "unique": 2540,
+    "structural_errors": 0,
+    "per_symbol": 254,
+    "pending_official": 8,
+    "new_rows": 0,
+    "quality_updates": 0,
+    "comparisons": [
+      {
+        "symbol": "2408",
+        "date": "2026-12-10",
+        "source": "https://hk.finance.yahoo.com/quote/2408.TW/history/",
+        "ohlc_match": true,
+        "yahoo_volume": 28829646,
+        "archive_volume": 29161084,
+        "volume_difference_shares": 331438,
+        "volume_difference_pct": 1.14,
+        "volume_scope_not_confirmed": true
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-12-10",
+        "source": "https://hk.finance.yahoo.com/quote/2449.TW/history/",
+        "ohlc_match": true,
+        "yahoo_volume": 17912280,
+        "archive_volume": 18096351,
+        "volume_difference_shares": 184071,
+        "volume_difference_pct": 1.02,
+        "volume_scope_not_confirmed": true
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-12-10",
+        "source": "https://hk.finance.yahoo.com/quote/3661.TW/history/",
+        "ohlc_match": true,
+        "yahoo_volume": 3049392,
+        "archive_volume": 3202534,
+        "volume_difference_shares": 153142,
+        "volume_difference_pct": 4.78,
+        "volume_scope_not_confirmed": true
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-12-10",
+        "source": "https://hk.finance.yahoo.com/quote/3711.TW/history/",
+        "ohlc_match": true,
+        "yahoo_volume": 12303625,
+        "archive_volume": 12500648,
+        "volume_difference_shares": 197023,
+        "volume_difference_pct": 1.58,
+        "volume_scope_not_confirmed": true
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-12-10",
+        "source": "https://hk.finance.yahoo.com/quote/6770.TW/history/",
+        "ohlc_match": true,
+        "yahoo_volume": 44766226,
+        "archive_volume": 44941421,
+        "volume_difference_shares": 175195,
+        "volume_difference_pct": 0.39,
+        "volume_scope_not_confirmed": true
+      },
+      {
+        "symbol": "2454",
+        "date": "2026-12-10",
+        "source": "https://hk.finance.yahoo.com/quote/2454.TW/history/",
+        "ohlc_match": true,
+        "yahoo_volume": 5910297,
+        "archive_volume": 6572523,
+        "volume_difference_shares": 662226,
+        "volume_difference_pct": 10.08,
+        "volume_scope_not_confirmed": true
+      }
+    ],
+    "scope": "Yahoo public historical page via web lookup only; OHLC match but volume differs; no substitution, no inference about specific session exclusion. 00631L/2880 pages stale, 2886 no accessible matching date.",
+    "direct_official_date_specific": "inaccessible"
+  },
+  "v03": {
+    "html_sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "unique_daily": 92,
+    "structural_errors": 0,
+    "initial_intraday_archive_empty": true,
+    "original_csv_found": false
+  },
+  "minutes": {
+    "local_key_configured": false,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "studio.finlab.finance"
+    ],
+    "cloud_key": "not retested",
+    "new_certified_days": 0,
+    "previous_certified_days": 0,
+    "certified_days_found_in_repo_data_dir": 0,
+    "usable_questions": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/"
+  },
+  "apk_published": false
+}
