@@ -1,0 +1,92 @@
+{
+  "round": 225,
+  "as_of": "2026-12-12T01:45:00+08:00",
+  "previous_audit_read": true,
+  "previous_audit_blob": "f8e9c6482388a1d40acd865cd68353078ebdfb3b",
+  "daily": {
+    "blob": "b44e5312a8ad24bd2c4aa6cd17445d6186cd6b58",
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "structure_errors": 0,
+    "duplicate_rows": 0,
+    "order_errors": 0,
+    "average_errors": 0,
+    "quality_pending_rows": 36,
+    "pending_by_symbol": {
+      "2327": 3,
+      "2408": 4,
+      "2449": 4,
+      "2454": 3,
+      "2880": 3,
+      "2886": 4,
+      "3661": 4,
+      "3711": 3,
+      "6770": 4,
+      "00631L": 4
+    },
+    "new_rows": 0,
+    "corrected_rows": 0,
+    "independent_full_verification": false
+  },
+  "v03": {
+    "html_read": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "embedded_occurrences": 184,
+    "unique_symbol_dates": 92,
+    "structure_errors": 0,
+    "original_csv_found": false
+  },
+  "minute": {
+    "key_configured_local": false,
+    "cloud_key_available_to_workflow": false,
+    "cloud_run_id": 48839635931,
+    "cloud_job_id": 150175774630,
+    "cloud_artifact_id": 16554340014,
+    "cloud_run_conclusion": "success",
+    "validator_self_test_passed": true,
+    "probe_commit": "79aad7c5a4e8e54691576633bc81aa1a9ca69e5f",
+    "planned_requests": 60,
+    "authorized_requests": 0,
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com",
+      "snowyowlstrategy.github.io"
+    ],
+    "latest": "2026-12-11",
+    "target_250th_session_by_symbol": {
+      "2327": "2025-12-01",
+      "2408": "2025-12-01",
+      "2449": "2025-12-01",
+      "2454": "2025-12-01",
+      "2880": "2025-12-01",
+      "2886": "2025-12-01",
+      "3661": "2025-12-01",
+      "3711": "2025-12-01",
+      "6770": "2025-12-01",
+      "00631L": "2025-11-25"
+    },
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "backup": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "next": "Configure authorized Fugle secret in repository settings; do not publish raw licensed data. SnowyOwl access not confirmed."
+  },
+  "market_data_changed": false,
+  "apk_published": false
+}
