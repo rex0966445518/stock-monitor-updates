@@ -21,6 +21,36 @@ if(original.d<target){
  fs.writeFileSync(dir+'tse_quote.json',JSON.stringify(raw));
  console.log('TWSE dated report verified',value.d,value.rows.length,'ordinary shares; preserved OpenAPI date',original.d);
 }
+// Discovery only: prove the official dated all-trades TPEx report has the
+// same ordinary-share OHLCV semantics as the primary feed on its own date.
+// Do not substitute it or alter the latest-session gate until verified.
+if(otc.d<target){
+ try{
+  const {date}=require('../app/src/main/assets/radar.js');
+  const master=get('otc_master');
+  const keys=['代號','名稱','開盤','最高','最低','收盤','成交股數'];
+  const fields=['SecuritiesCompanyCode','CompanyName','Open','High','Low','Close','TradingShares'];
+  const parse=(j,d)=>{
+   assert(j&&j.stat==='ok'&&date(j.date)===d&&Array.isArray(j.tables),'TPEx dated parent status/date');
+   const tables=j.tables.filter(t=>t&&t.title==='上櫃股票行情');
+   assert.equal(tables.length,1,'TPEx dated mainboard table ambiguity');
+   const t=tables[0];
+   assert(date(t.date)===d&&(!Object.hasOwn(t,'stat')||t.stat==='ok'),'TPEx dated table status/date');
+   assert(Array.isArray(t.fields)&&keys.every(k=>t.fields.filter(f=>f===k).length===1)&&Array.isArray(t.data),'TPEx dated exact field names');
+   const ix=keys.map(k=>t.fields.indexOf(k));
+   const raw=t.data.filter(r=>Array.isArray(r)&&r.length>ix[0]).map(r=>r.length===t.fields.length?Object.assign({Date:d},Object.fromEntries(fields.map((k,i)=>[k,r[ix[i]]]))):{Date:d,SecuritiesCompanyCode:r[ix[0]]});
+   const v=normalize(raw,master,'otc');assert.equal(v.d,d);return v;
+  };
+  const base=parse(get('otc_dated_baseline'),otc.d),next=parse(get('otc_dated_candidate'),target);
+  const a=new Map(otc.rows.map(x=>[x.code,x])),b=new Map(base.rows.map(x=>[x.code,x]));
+  const overlap=[...a.keys()].filter(k=>b.has(k)),cols=['o','h','l','c','v'];
+  const mismatches=overlap.filter(k=>cols.some(c=>a.get(k)[c]!==b.get(k)[c]));
+  const primaryOnly=[...a.keys()].filter(k=>!b.has(k)),datedOnly=[...b.keys()].filter(k=>!a.has(k));
+  console.log('TPEx dated OHLCV same-session equivalence diagnostics',JSON.stringify({baseline:otc.d,target,master:next.masterCount,primary:a.size,dated:b.size,overlap:overlap.length,tupleMismatches:mismatches.length,primaryOnly:primaryOnly.length,datedOnly:datedOnly.length,latest:next.rows.length,latestWicks:next.rows.filter(x=>qualify(x,cfg)==='yes').length,mismatchSample:mismatches.slice(0,5).map(k=>({code:k,primary:cols.map(c=>a.get(k)[c]),dated:cols.map(c=>b.get(k)[c])}))}));
+  assert(!mismatches.length&&!primaryOnly.length&&!datedOnly.length,'TPEx same-session OHLCV equivalence not established');
+  console.log('TPEx dated candidate equivalence and coverage passed; diagnostic only, production fallback not enabled');
+ }catch(e){console.log('TPEx dated OHLCV candidate rejected:',e.message);}
+}
 let ds=[];
 for(const m of ['tse','otc']){
  const a=normalize(get(m+'_quote'),get(m+'_master'),m);ds.push(a.d);
