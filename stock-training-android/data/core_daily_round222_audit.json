@@ -1,0 +1,106 @@
+{
+  "round": 222,
+  "as_of": "2026-12-11T22:37:02+08:00",
+  "previous_audit": {
+    "path": "stock-training-android/data/core_daily_round221_audit.json",
+    "blob": "ed0dafb2ce673eca46ce73a8638f30048ac894a0",
+    "read": true
+  },
+  "daily": {
+    "blob": "b44e5312a8ad24bd2c4aa6cd17445d6186cd6b58",
+    "rows": 2540,
+    "new_rows": 0,
+    "corrected_rows": 0,
+    "structure_errors": 0,
+    "independent_full_verification": false,
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "union_dates": 258,
+    "common_dates": 250,
+    "latest": "2026-12-11",
+    "target_250th_session": {
+      "other_nine": "2025-12-01",
+      "00631L": "2025-11-25"
+    },
+    "calendar_note": "Equal counts are not equal date sets. 250th dates are from existing archive; not independently certified full trading calendars.",
+    "split_boundary_archive_recheck": [
+      {
+        "date": "2026-03-24",
+        "symbol": "00631L",
+        "ohlcv_turnover_match": true,
+        "blob": "4843fe18622fdb3d8439394bb45929d7d11578fa",
+        "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-03-24.csv"
+      },
+      {
+        "date": "2026-03-31",
+        "symbol": "00631L",
+        "ohlcv_turnover_match": true,
+        "blob": "d23f4de7f034e848070e9ba7c6f39bc0201df785",
+        "source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-03-31.csv"
+      }
+    ]
+  },
+  "corporate_action": {
+    "symbol": "00631L",
+    "type": "split",
+    "new_units_per_old_unit": 22,
+    "last_pre_split_trade": "2026-03-24",
+    "resume": "2026-03-31",
+    "suspension_trading_dates": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260326&fund=00631L&seq=2&type=all",
+    "raw_close_before": 443.15,
+    "raw_close_after": 19.26,
+    "decision": "Do not fill suspended days. Preserve original unadjusted OHLCV. For cross-split chart comparisons use point-in-time split normalization or visibly separate regimes; never interpret raw price discontinuity as ordinary market return. Not implemented in app this round."
+  },
+  "v03": {
+    "html_read": true,
+    "rows": 92,
+    "unique": 92,
+    "structure_errors": 0,
+    "ohlc_matches": 92,
+    "volume_differences": 50,
+    "original_csv_found": false,
+    "minute_import_contract": "bar end time"
+  },
+  "minute": {
+    "configured_key": false,
+    "authorized_requests": 0,
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "cloud_key_state": "unknown",
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "source_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "backup_docs": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "time_alignment_risk": {
+      "provider": "Fugle bar start (09:00 includes transactions to 09:00:59)",
+      "target": "V0.3 bar end",
+      "probe_path": "stock-training-android/tools/minute_source_probe.py",
+      "probe_blob": "d96d2f6f8258c4ca4d8ab07b05f63e175e084b3c",
+      "decision": "Keep start and end semantics explicit; regular bar not visible before completion; special closing auction handled separately. Do not export raw start timestamps as end timestamps. Integration not tested or changed."
+    }
+  },
+  "market_data_changed": false,
+  "apk_published": false
+}
