@@ -27,8 +27,10 @@ def choose_dates(daily, now):
     return latest,deep
 
 def probe_plan(latest,deep):
-    # Probe the target depth first, then the latest complete session.
-    pairs=[(s,deep[s]) for s in SYMS if deep[s]]+[(s,latest) for s in SYMS]
+    # Test recent access and target-depth access together for each symbol.
+    # This prevents a time-budget or quota cutoff in deep-only probes from
+    # hiding whether any recent minute data can be retrieved.
+    pairs=[pair for s in SYMS for pair in ([(s,latest),(s,deep[s])] if deep[s] else [(s,latest)])]
     return [(s,d,tf) for s,d in dict.fromkeys(pairs) for tf in ("1","5","D")]
 
 def daily_check(rows,date,reference):
@@ -139,6 +141,9 @@ def main():
     assert len(plan)==len(set(plan)) and len(plan)<=60
     assert all((s,d,tf) in plan for s,d in deep.items() if d for tf in ("1","5","D"))
     out["planned_request_count"]=len(plan)
+    out["probe_order"]="recent_then_target_depth_per_symbol"
+    assert plan[0]==(SYMS[0],latest,"1")
+    out["strict_grid_note"]="Missing bars may reflect no trades or exceptional sessions; only normal full grids are candidates, never fabricate bars."
     out["daily_comparison_note"]="Volume and turnover differences are reported separately; archive and Fugle session scopes may differ."
     if key:
         started=time.monotonic()
