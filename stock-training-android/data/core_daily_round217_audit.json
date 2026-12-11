@@ -1,0 +1,350 @@
+{
+  "round": 217,
+  "as_of": "2026-12-11T17:43:01+08:00",
+  "prior_round216_read": true,
+  "daily": {
+    "rows": 2540,
+    "blob": "dc0659be62bbeac65d263f3d5cde5a6b958810da",
+    "per_symbol_rows": 254,
+    "new_rows": 0,
+    "structure_errors": 0,
+    "latest": "2026-12-11",
+    "independent_full_verification": false
+  },
+  "v03": {
+    "html_sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "rows": 92,
+    "original_csv_found": false,
+    "comparison": {
+      "exact": 42,
+      "missing": [],
+      "price_differences": [],
+      "volume_differences": [
+        {
+          "k": "00631L|2026-10-07",
+          "seed": 98280000,
+          "formal": 98279840,
+          "delta": -160
+        },
+        {
+          "k": "00631L|2026-10-08",
+          "seed": 148412000,
+          "formal": 148411561,
+          "delta": -439
+        },
+        {
+          "k": "00631L|2026-10-12",
+          "seed": 130463000,
+          "formal": 130463306,
+          "delta": 306
+        },
+        {
+          "k": "2327|2026-11-10",
+          "seed": 60474000,
+          "formal": 60474142,
+          "delta": 142
+        },
+        {
+          "k": "2327|2026-11-11",
+          "seed": 44805000,
+          "formal": 44804634,
+          "delta": -366
+        },
+        {
+          "k": "2327|2026-11-12",
+          "seed": 37380000,
+          "formal": 37380306,
+          "delta": 306
+        },
+        {
+          "k": "2327|2026-11-13",
+          "seed": 37300000,
+          "formal": 37299919,
+          "delta": -81
+        },
+        {
+          "k": "2327|2026-11-16",
+          "seed": 42985000,
+          "formal": 42985444,
+          "delta": 444
+        },
+        {
+          "k": "2327|2026-11-17",
+          "seed": 57307000,
+          "formal": 57306586,
+          "delta": -414
+        },
+        {
+          "k": "2327|2026-11-18",
+          "seed": 57763000,
+          "formal": 57763006,
+          "delta": 6
+        },
+        {
+          "k": "2327|2026-11-19",
+          "seed": 61486000,
+          "formal": 61486056,
+          "delta": 56
+        },
+        {
+          "k": "2449|2026-11-06",
+          "seed": 28180000,
+          "formal": 28179612,
+          "delta": -388
+        },
+        {
+          "k": "2449|2026-11-09",
+          "seed": 44115000,
+          "formal": 44114908,
+          "delta": -92
+        },
+        {
+          "k": "2449|2026-11-10",
+          "seed": 46427000,
+          "formal": 46426975,
+          "delta": -25
+        },
+        {
+          "k": "2449|2026-11-11",
+          "seed": 15931000,
+          "formal": 15931345,
+          "delta": 345
+        },
+        {
+          "k": "2449|2026-11-12",
+          "seed": 19171000,
+          "formal": 19171437,
+          "delta": 437
+        },
+        {
+          "k": "2449|2026-11-13",
+          "seed": 26719000,
+          "formal": 26718758,
+          "delta": -242
+        },
+        {
+          "k": "2880|2026-11-10",
+          "seed": 18101000,
+          "formal": 18101206,
+          "delta": 206
+        },
+        {
+          "k": "2880|2026-11-11",
+          "seed": 13134000,
+          "formal": 13134455,
+          "delta": 455
+        },
+        {
+          "k": "2880|2026-11-12",
+          "seed": 9444000,
+          "formal": 9443688,
+          "delta": -312
+        },
+        {
+          "k": "2880|2026-11-13",
+          "seed": 15066000,
+          "formal": 15065981,
+          "delta": -19
+        },
+        {
+          "k": "2880|2026-11-16",
+          "seed": 18502000,
+          "formal": 18501744,
+          "delta": -256
+        },
+        {
+          "k": "2880|2026-11-17",
+          "seed": 19499000,
+          "formal": 19499026,
+          "delta": 26
+        },
+        {
+          "k": "2880|2026-11-18",
+          "seed": 17689000,
+          "formal": 17689089,
+          "delta": 89
+        },
+        {
+          "k": "2880|2026-11-19",
+          "seed": 17297000,
+          "formal": 17297423,
+          "delta": 423
+        },
+        {
+          "k": "2886|2026-11-06",
+          "seed": 35723000,
+          "formal": 35722703,
+          "delta": -297
+        },
+        {
+          "k": "2886|2026-11-09",
+          "seed": 39303000,
+          "formal": 39303309,
+          "delta": 309
+        },
+        {
+          "k": "2886|2026-11-10",
+          "seed": 31964000,
+          "formal": 31964015,
+          "delta": 15
+        },
+        {
+          "k": "2886|2026-11-11",
+          "seed": 31919000,
+          "formal": 31918991,
+          "delta": -9
+        },
+        {
+          "k": "2886|2026-11-12",
+          "seed": 20176000,
+          "formal": 20175748,
+          "delta": -252
+        },
+        {
+          "k": "2886|2026-11-13",
+          "seed": 22949000,
+          "formal": 22949457,
+          "delta": 457
+        },
+        {
+          "k": "2886|2026-11-17",
+          "seed": 33236000,
+          "formal": 33235996,
+          "delta": -4
+        },
+        {
+          "k": "3661|2026-11-05",
+          "seed": 2752000,
+          "formal": 2751691,
+          "delta": -309
+        },
+        {
+          "k": "3661|2026-11-06",
+          "seed": 3261000,
+          "formal": 3260619,
+          "delta": -381
+        },
+        {
+          "k": "3661|2026-11-09",
+          "seed": 660000,
+          "formal": 660225,
+          "delta": 225
+        },
+        {
+          "k": "3661|2026-11-10",
+          "seed": 4646000,
+          "formal": 4645742,
+          "delta": -258
+        },
+        {
+          "k": "3661|2026-11-11",
+          "seed": 3964000,
+          "formal": 3963733,
+          "delta": -267
+        },
+        {
+          "k": "3661|2026-11-12",
+          "seed": 5341000,
+          "formal": 5341415,
+          "delta": 415
+        },
+        {
+          "k": "3661|2026-11-13",
+          "seed": 4209000,
+          "formal": 4208801,
+          "delta": -199
+        },
+        {
+          "k": "3711|2026-11-05",
+          "seed": 32030000,
+          "formal": 32029747,
+          "delta": -253
+        },
+        {
+          "k": "3711|2026-11-06",
+          "seed": 43145000,
+          "formal": 43145321,
+          "delta": 321
+        },
+        {
+          "k": "3711|2026-11-09",
+          "seed": 30415000,
+          "formal": 30415215,
+          "delta": 215
+        },
+        {
+          "k": "3711|2026-11-10",
+          "seed": 33676000,
+          "formal": 33676365,
+          "delta": 365
+        },
+        {
+          "k": "3711|2026-11-11",
+          "seed": 19775000,
+          "formal": 19774892,
+          "delta": -108
+        },
+        {
+          "k": "3711|2026-11-12",
+          "seed": 23611000,
+          "formal": 23611233,
+          "delta": 233
+        },
+        {
+          "k": "3711|2026-11-13",
+          "seed": 20216000,
+          "formal": 20215935,
+          "delta": -65
+        },
+        {
+          "k": "6770|2026-11-06",
+          "seed": 149715000,
+          "formal": 149714585,
+          "delta": -415
+        },
+        {
+          "k": "6770|2026-11-09",
+          "seed": 49855000,
+          "formal": 49855395,
+          "delta": 395
+        },
+        {
+          "k": "6770|2026-11-10",
+          "seed": 134620000,
+          "formal": 134620134,
+          "delta": 134
+        },
+        {
+          "k": "6770|2026-11-11",
+          "seed": 116899000,
+          "formal": 116898895,
+          "delta": -105
+        }
+      ],
+      "decision": "keep official formal archive, avoid duplicate seed import; differences not independently resolved"
+    }
+  },
+  "minute": {
+    "configured_key": false,
+    "authorized_requests": 0,
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com",
+      "snowyowlstrategy.github.io"
+    ],
+    "cloud_key_state": "unknown",
+    "private_device_state": "unknown",
+    "synthetic_collector_self_test": "pass; no real data",
+    "alternative": "Shioaji historical kbars and ticks require authorized account and traffic quota; https://sinotrade.github.io/zh/tutor/market_data/historical/",
+    "fugle_free_plan": "historical equities 60/min with authorized key; https://developer.fugle.tw/pricing",
+    "point_in_time_warning": "Fugle adjusted=true recalculates historical data after subsequent corporate actions; keep raw data and only apply actions known at decision time"
+  },
+  "market_data_changed": false,
+  "apk_published": false
+}
