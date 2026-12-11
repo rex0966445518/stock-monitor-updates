@@ -1,0 +1,101 @@
+{
+  "round": 228,
+  "as_of": "2026-12-12T04:44:59+08:00",
+  "previous_audit_blob": "99c3030b0f407d4cce7994e3c3a49bbf37a07714",
+  "daily": {
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "structure_errors": 0,
+    "order_errors": 0,
+    "average_errors": 0,
+    "duplicate_errors": 0,
+    "new_rows": 0,
+    "price_or_volume_corrections": 0,
+    "official_recheck_date": "2026-12-11",
+    "official_recheck_matches": 10,
+    "quality_metadata_updates": 8,
+    "quality_pending_before": 16,
+    "quality_pending_after": 8,
+    "pending_by_symbol": {
+      "2408": 1,
+      "2449": 1,
+      "2880": 1,
+      "2886": 1,
+      "3661": 1,
+      "3711": 1,
+      "6770": 1,
+      "00631L": 1
+    },
+    "pending_predicate": "pending OHLC or later revisions pending; independent verification tracked separately",
+    "official_source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=html&type=ALLBUT0999",
+    "report_date_verified": "115年12月11日",
+    "official_line_numbers": [
+      366,
+      885,
+      941,
+      969,
+      973,
+      1091,
+      1103,
+      1255,
+      1269,
+      1527
+    ],
+    "fields": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume",
+      "turnover"
+    ],
+    "same_market_origin": true,
+    "independent_full_verification": false,
+    "dec10_official_report": "three date-scoped variants inaccessible; alternative page title Dec 10 but row dates Dec 11, rejected",
+    "blob": "9b2760a4fce53523f072c4728abc573f43da86be",
+    "commit": "891897d338847907b1a464939fa2e30f35823e06",
+    "write_verified": true
+  },
+  "v03": {
+    "html_read": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "embedded_occurrences": 184,
+    "unique_symbol_dates": 92,
+    "structure_errors": 0,
+    "conflicting_duplicates": 0,
+    "original_csv_found": false
+  },
+  "minute": {
+    "local_key_configured": false,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "snowyowlstrategy.github.io",
+      "raw.githubusercontent.com"
+    ],
+    "last_cloud_run": 48839635931,
+    "current_cloud_key_status": "not retested; prior authorized requests zero",
+    "authorized_requests_this_round": 0,
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "backup": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "backup_free_access": "unverified",
+    "next": "authorized Fugle key or legitimate backup; Dec 10 daily report alternative"
+  },
+  "apk_published": false
+}
