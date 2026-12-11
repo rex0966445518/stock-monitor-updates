@@ -1,0 +1,123 @@
+{
+  "round": 223,
+  "as_of": "2026-12-11T23:42:46+08:00",
+  "previous_audit_read": true,
+  "daily": {
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "new_rows": 0,
+    "corrected_rows": 0,
+    "structure_errors": 0,
+    "quality_pending_rows": 36,
+    "latest": "2026-12-11",
+    "target_boundary_archive_rechecks": [
+      {
+        "symbol": "2327",
+        "date": "2025-12-01",
+        "match": true,
+        "source": "https://raw.githubusercontent.com/joy40217/TWSE-daily/main/data/stock_day_all/2025/2025-12-01.csv"
+      },
+      {
+        "symbol": "2408",
+        "date": "2025-12-01",
+        "match": true,
+        "source": "https://raw.githubusercontent.com/joy40217/TWSE-daily/main/data/stock_day_all/2025/2025-12-01.csv"
+      },
+      {
+        "symbol": "2449",
+        "date": "2025-12-01",
+        "match": true,
+        "source": "https://raw.githubusercontent.com/joy40217/TWSE-daily/main/data/stock_day_all/2025/2025-12-01.csv"
+      },
+      {
+        "symbol": "2454",
+        "date": "2025-12-01",
+        "match": true,
+        "source": "https://raw.githubusercontent.com/joy40217/TWSE-daily/main/data/stock_day_all/2025/2025-12-01.csv"
+      },
+      {
+        "symbol": "2880",
+        "date": "2025-12-01",
+        "match": true,
+        "source": "https://raw.githubusercontent.com/joy40217/TWSE-daily/main/data/stock_day_all/2025/2025-12-01.csv"
+      },
+      {
+        "symbol": "2886",
+        "date": "2025-12-01",
+        "match": true,
+        "source": "https://raw.githubusercontent.com/joy40217/TWSE-daily/main/data/stock_day_all/2025/2025-12-01.csv"
+      },
+      {
+        "symbol": "3661",
+        "date": "2025-12-01",
+        "match": true,
+        "source": "https://raw.githubusercontent.com/joy40217/TWSE-daily/main/data/stock_day_all/2025/2025-12-01.csv"
+      },
+      {
+        "symbol": "3711",
+        "date": "2025-12-01",
+        "match": true,
+        "source": "https://raw.githubusercontent.com/joy40217/TWSE-daily/main/data/stock_day_all/2025/2025-12-01.csv"
+      },
+      {
+        "symbol": "6770",
+        "date": "2025-12-01",
+        "match": true,
+        "source": "https://raw.githubusercontent.com/joy40217/TWSE-daily/main/data/stock_day_all/2025/2025-12-01.csv"
+      },
+      {
+        "symbol": "00631L",
+        "date": "2025-11-25",
+        "match": true,
+        "source": "https://raw.githubusercontent.com/joy40217/TWSE-daily/main/data/stock_day_all/2025/2025-11-25.csv"
+      }
+    ],
+    "independent_full_verification": false,
+    "notes": "Same archive family; not independent source. Direct official monthly endpoint inaccessible."
+  },
+  "v03": {
+    "html_read": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "embedded_occurrences": 184,
+    "unique_symbol_dates": 92,
+    "structure_errors": 0,
+    "original_csv_found": false
+  },
+  "minute": {
+    "key_configured_local": false,
+    "cloud_key_state": "unknown",
+    "authorized_requests": 0,
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "new_findings": [
+      "Fugle minute average is cumulative since open, not per-bar VWAP; never average these fields to compute five-minute VWAP.",
+      "Fugle adjusted historical daily values use latest corporate action and are recalculated; no point-in-time version. Preserve adjusted=false and use only events known at decision time.",
+      "Daily all-session volume not equal to regular-lot minute volume. Existing probe explicitly requests unadjusted daily and does not export raw licensed data."
+    ],
+    "backup": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+    "backup_note": "End-time timestamps and 5-trading-day historical one-minute queries; access and volume unit unverified."
+  },
+  "market_data_changed": false,
+  "apk_published": false
+}
