@@ -615,3 +615,30 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.equal(table({date:d,stat:'ok',tables:[{...f,stat:'ERROR'},f]},'foreign','otc',d)['1000'],-1000);
  console.log('18 TPEx explicit status isolation assertions passed (synthetic)');
 }
+
+{
+ // Strict chip table shapes; malformed identifiable duplicates quarantine a code.
+ const {table}=require('../app/src/main/assets/radar.js');
+ const d='20261211',codes=Array.from({length:110},(_,i)=>String(1000+i));
+ let checks=0;
+ for(const [market,kind,fields,tail,expected] of [
+  ['otc','foreign',['證券代號','外資及陸資買賣超股數'],['-1000'],-1000],
+  ['tse','foreign',['證券代號','外資及陸資買賣超股數'],['-1000'],-1000],
+  ['tse','margin',['股票代號','前日餘額','今日餘額','前日餘額','今日餘額'],['100','98','10','13'],{margin:-2,short:3}]
+ ]){
+  const f={date:d,fields,data:codes.map(c=>[c,...tail])};
+  const read=j=>table(j,kind,market,d);
+  for(const bad of [{...f,fields:'invalid'},{...f,data:{}},{...f,fields:[...fields,'股票代號']}]) {
+   assert.deepEqual(read({date:d,tables:[bad,f]})['1000'],expected);checks++;
+   assert.throws(()=>read(bad),/欄位未驗證/);checks++;
+  }
+  for(const bad of [Object.fromEntries(f.data[0].map((v,i)=>[i,v])),[...f.data[0],'extra'],f.data[0].slice(0,-1)]){
+   for(const data of [[bad,...f.data],[...f.data,bad]]){
+    const got=read({...f,data});assert.equal(got['1000'],undefined);assert.deepEqual(got['1001'],expected);checks+=2;
+   }
+  }
+  assert.deepEqual(read({...f,data:[null,...f.data]})['1000'],expected);checks++;
+  assert.throws(()=>read({...f,tables:{}}),/欄位未驗證/);checks++;
+ }
+ console.log(checks+' strict chip table/row shape assertions passed (synthetic)');
+}

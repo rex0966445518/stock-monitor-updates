@@ -151,10 +151,16 @@ function chipStatusOK(report,m){
 function table(j,kind,m,d){
  // A nested table cannot override a contradictory official report date/status.
  if(!j||typeof j!=='object'||!chipStatusOK(j,m)||(d&&Object.prototype.hasOwnProperty.call(j,'date')&&date(j.date)!==d))throw Error(kind+' 報表日期或狀態未驗證');
- for(let t of j.tables||[j]){
+ const tables=Object.prototype.hasOwnProperty.call(j,'tables')?j.tables:[j];
+ if(!Array.isArray(tables))throw Error(kind+' 欄位未驗證');
+ for(let t of tables){
   if(!t||typeof t!=='object'||Array.isArray(t)||!chipStatusOK(t,m))continue;
   if(d&&date(Object.prototype.hasOwnProperty.call(t,'date')?t.date:j.date)!==d)continue;
-  let f=t.fields||[],r=t.data||[],ci=f.findIndex(x=>/代號|代碼/.test(x));if(ci<0||!r.length)continue;
+  const f=t.fields,r=t.data;
+  if(!Array.isArray(f)||!f.every(x=>typeof x==='string')||!Array.isArray(r)||!r.length)continue;
+  const codes=f.map((x,i)=>/代號|代碼/.test(x)?i:-1).filter(i=>i>=0);if(codes.length!==1)continue;
+  const ci=codes[0],rowValid=x=>Array.isArray(x)&&x.length===f.length;
+  const rowCode=x=>String(x?.[ci]??'').trim();
   let out={},bad=new Set();
   if(kind==='foreign'){
    // Prefer the explicit foreign-excluding-dealers column regardless of order.
@@ -165,14 +171,14 @@ function table(j,kind,m,d){
    if(exclusive.length>1||(!exclusive.length&&generic.length>1))continue;
    let i=exclusive[0]?.i??generic[0]?.i??-1;
    if(i<0&&m==='otc'&&[24,25].includes(f.length)&&/買賣超/.test(f[4])){
-    let valid=r.filter(x=>[4,7,10,13,16,19,22,23].every(k=>Number.isSafeInteger(n(x[k]))));
+    let valid=r.filter(x=>rowValid(x)&&[4,7,10,13,16,19,22,23].every(k=>Number.isSafeInteger(n(x[k]))));
     if(valid.length>100&&valid.every(x=>n(x[4])+n(x[7])===n(x[10])&&n(x[16])+n(x[19])===n(x[22])&&n(x[4])+n(x[13])+n(x[22])===n(x[23])))i=4;
    }
    if(i<0)continue;
-   for(let x of r){let v=n(x[i]);putChip(out,bad,String(x[ci]??'').trim(),Number.isSafeInteger(v)?v:null)}
+   for(let x of r){let v=rowValid(x)?n(x[i]):null;putChip(out,bad,rowCode(x),Number.isSafeInteger(v)?v:null)}
   }else{
    let p=f.map((x,i)=>/前日餘額|前餘額|昨餘額/.test(x)?i:-1).filter(i=>i>=0),a=f.map((x,i)=>/今日餘額|今餘額/.test(x)?i:-1).filter(i=>i>=0);if(p.length!==2||a.length!==2)continue;
-   for(let x of r){let z=[p[0],a[0],p[1],a[1]].map(i=>n(x[i]));putChip(out,bad,String(x[ci]??'').trim(),z.every(v=>Number.isSafeInteger(v)&&v>=0)?{margin:z[1]-z[0],short:z[3]-z[2]}:null)}
+   for(let x of r){let z=rowValid(x)?[p[0],a[0],p[1],a[1]].map(i=>n(x[i])):null;putChip(out,bad,rowCode(x),z&&z.every(v=>Number.isSafeInteger(v)&&v>=0)?{margin:z[1]-z[0],short:z[3]-z[2]}:null)}
   }
   if(Object.keys(out).length>100)return out;
  }
