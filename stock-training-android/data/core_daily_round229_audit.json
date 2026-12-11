@@ -1,0 +1,121 @@
+{
+  "round": 229,
+  "as_of": "2026-12-12T05:45:18+08:00",
+  "previous_audit_blob": "9805a26febae6e748ee670781cb9a62a657d88aa",
+  "daily": {
+    "rows": 2540,
+    "structure_checks": {
+      "errors": 0,
+      "order_errors": 0,
+      "duplicate_errors": 0,
+      "average_errors": 0
+    },
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "new_rows": 0,
+    "quality_metadata_updates": 0,
+    "quality_pending": 8,
+    "blob": "9b2760a4fce53523f072c4728abc573f43da86be",
+    "comparison_date": "2026-12-10",
+    "archive_url": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-12-10.csv",
+    "archive_blob": "3d0da4c21ee70aa13f1f4ba117c0312092bc066e",
+    "archive_date_field": "1151210",
+    "comparison_fields": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume",
+      "turnover"
+    ],
+    "comparison": [
+      {
+        "symbol": "00631L",
+        "matches": true,
+        "pending": true
+      },
+      {
+        "symbol": "2327",
+        "matches": true,
+        "pending": false
+      },
+      {
+        "symbol": "2408",
+        "matches": true,
+        "pending": true
+      },
+      {
+        "symbol": "2449",
+        "matches": true,
+        "pending": true
+      },
+      {
+        "symbol": "2454",
+        "matches": true,
+        "pending": false
+      },
+      {
+        "symbol": "2880",
+        "matches": true,
+        "pending": true
+      },
+      {
+        "symbol": "2886",
+        "matches": true,
+        "pending": true
+      },
+      {
+        "symbol": "3661",
+        "matches": true,
+        "pending": true
+      },
+      {
+        "symbol": "3711",
+        "matches": true,
+        "pending": true
+      },
+      {
+        "symbol": "6770",
+        "matches": true,
+        "pending": true
+      }
+    ],
+    "archive_matches": 10,
+    "source_scope": "third-party archive of TWSE; not a fresh direct official report or independent market origin; retain pending labels",
+    "direct_twse_attempts": "MI_INDEX date-specific and 8 STOCK_DAY monthly requests inaccessible"
+  },
+  "v03": {
+    "html_read": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "unique_symbol_dates": 92,
+    "structure_errors": 0,
+    "original_csv_found": false
+  },
+  "minute": {
+    "local_key_configured": false,
+    "dns_failed": [
+      "api.fugle.tw",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "snowyowlstrategy.github.io",
+      "raw.githubusercontent.com"
+    ],
+    "authorized_requests": 0,
+    "cloud_key": "not retested",
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "next": "authorized Fugle or SnowyOwl login; direct TWSE date-specific recheck"
+  },
+  "apk_published": false
+}
