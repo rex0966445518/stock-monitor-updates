@@ -1,0 +1,107 @@
+{
+  "round": 214,
+  "as_of": "2026-12-11T14:41:23+08:00",
+  "prior_round213_read": true,
+  "daily": {
+    "blob": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "unique": 2530,
+    "structure_errors": 0,
+    "per_symbol_rows": 253,
+    "latest": "2026-12-10",
+    "new_rows": 0,
+    "external_price_recheck": {
+      "symbol": "2454",
+      "from": "2026-12-01",
+      "to": "2026-12-10",
+      "source": "https://stock.wearn.com/cdata.asp?kind=2454",
+      "ohlc_matches": 8,
+      "rows": 8,
+      "volume_comparison": [
+        [
+          "2026-12-10",
+          6572523,
+          6437
+        ],
+        [
+          "2026-12-09",
+          8146743,
+          8125
+        ],
+        [
+          "2026-12-08",
+          8641263,
+          8094
+        ],
+        [
+          "2026-12-07",
+          9914078,
+          9779
+        ],
+        [
+          "2026-12-04",
+          11881535,
+          11664
+        ],
+        [
+          "2026-12-03",
+          8919674,
+          8888
+        ],
+        [
+          "2026-12-02",
+          13351946,
+          13351
+        ],
+        [
+          "2026-12-01",
+          12753473,
+          12753
+        ]
+      ],
+      "volume_columns": [
+        "date",
+        "stored_shares",
+        "external_display_lots"
+      ],
+      "status": "price only corroborated; volume coverage and rounding unresolved; retain exact archived shares; independent upstream origin not proven"
+    },
+    "rejected_source": {
+      "url": "https://istock88.com/stock/2454/quote",
+      "reason": "display date 2026-12-11 repeats 2026-12-09 OHLCV; also shows Saturday 2026-12-05 with 2026-12-03 OHLCV; date alignment inconsistent; no import"
+    }
+  },
+  "v03": {
+    "html_sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "raw_rows": 184,
+    "unique_rows": 92,
+    "structure_errors": 0,
+    "original_csv_found": false
+  },
+  "today": {
+    "date": "2026-12-11",
+    "official_endpoint": "inaccessible",
+    "archive": "404",
+    "new_rows": 0
+  },
+  "minute": {
+    "configured_key": false,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "api.finmindtrade.com"
+    ],
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "current_cloud_key_state": "unknown",
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "no_trade_minutes": "omitted per docs; closing auction separate 13:30; 266 is strict maximum ordinary session grid, not universal",
+    "date_range": "less than one year per request; minute history from 2023-05-23"
+  },
+  "market_data_changed": false,
+  "apk_published": false
+}
