@@ -170,12 +170,16 @@ function table(j,kind,m,d){
    const generic=columns.filter(x=>!/自營商/.test(x.label));
    if(exclusive.length>1||(!exclusive.length&&generic.length>1))continue;
    let i=exclusive[0]?.i??generic[0]?.i??-1;
+   let positionalRows=null;
    if(i<0&&m==='otc'&&[24,25].includes(f.length)&&/買賣超/.test(f[4])){
     let valid=r.filter(x=>rowValid(x)&&[4,7,10,13,16,19,22,23].every(k=>Number.isSafeInteger(n(x[k]))));
-    if(valid.length>100&&valid.every(x=>n(x[4])+n(x[7])===n(x[10])&&n(x[16])+n(x[19])===n(x[22])&&n(x[4])+n(x[13])+n(x[22])===n(x[23])))i=4;
+    if(valid.length>100&&valid.every(x=>n(x[4])+n(x[7])===n(x[10])&&n(x[16])+n(x[19])===n(x[22])&&n(x[4])+n(x[13])+n(x[22])===n(x[23]))){
+     i=4;positionalRows=new Set(valid);
+    }
    }
    if(i<0)continue;
-   for(let x of r){let v=rowValid(x)?n(x[i]):null;putChip(out,bad,rowCode(x),Number.isSafeInteger(v)?v:null)}
+   // Positional inference is not evidence for rows excluded from its checks.
+   for(let x of r){let v=rowValid(x)&&(!positionalRows||positionalRows.has(x))?n(x[i]):null;putChip(out,bad,rowCode(x),Number.isSafeInteger(v)?v:null)}
   }else{
    let p=f.map((x,i)=>/前日餘額|前餘額|昨餘額/.test(x)?i:-1).filter(i=>i>=0),a=f.map((x,i)=>/今日餘額|今餘額/.test(x)?i:-1).filter(i=>i>=0);if(p.length!==2||a.length!==2)continue;
    for(let x of r){let z=rowValid(x)?[p[0],a[0],p[1],a[1]].map(i=>n(x[i])):null;putChip(out,bad,rowCode(x),z&&z.every(v=>Number.isSafeInteger(v)&&v>=0)?{margin:z[1]-z[0],short:z[3]-z[2]}:null)}

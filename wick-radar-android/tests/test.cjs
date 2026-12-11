@@ -642,3 +642,25 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  }
  console.log(checks+' strict chip table/row shape assertions passed (synthetic)');
 }
+
+{
+ // Rows excluded from the positional TPEx arithmetic inference must not
+ // inherit the inferred foreign column or overwrite a verified duplicate.
+ const {table}=require('../app/src/main/assets/radar.js');
+ const d='20261211';let checks=0;
+ for(const width of [24,25]){
+  const fields=Array.from({length:width},(_,i)=>i===0?'證券代號':i===4?'買賣超股數':'欄位'+i);
+  const data=Array.from({length:110},(_,i)=>{const z=Array(width).fill('0');z[0]=String(1000+i);z[4]='-100';z[10]='-100';z[23]='-100';return z});
+  const parse=rows=>table({date:d,stat:'ok',fields,data:rows},'foreign','otc',d);
+  assert.equal(parse(data)['1000'],-100);checks++;
+  for(const col of [7,10,13,16,19,22,23]){
+   const invalid=data[0].slice();invalid[col]='--';
+   for(const rows of [[invalid,...data.slice(1)],[invalid,...data],[...data,invalid]]){
+    const map=parse(rows);assert.equal(map['1000'],undefined);assert.equal(map['1001'],-100);assert.equal(Object.keys(map).length,109);checks+=3;
+   }
+  }
+  const contradictory=data[0].slice();contradictory[10]='-99';
+  assert.throws(()=>parse([contradictory,...data.slice(1)]),/欄位未驗證/);checks++;
+ }
+ console.log(checks+' TPEx positional foreign-row evidence assertions passed (synthetic)');
+}
