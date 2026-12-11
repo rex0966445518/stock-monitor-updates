@@ -1,0 +1,61 @@
+{
+  "round": 221,
+  "as_of": "2026-12-11T21:44:07+08:00",
+  "previous_audit_read": true,
+  "daily": {
+    "rows": 2540,
+    "new_rows": 0,
+    "corrected_rows": 0,
+    "structure_errors": 0,
+    "weekend_rows": 0,
+    "blob": "b44e5312a8ad24bd2c4aa6cd17445d6186cd6b58",
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "dec11_archive_match": 10,
+    "archive_blob": "dd17339d35142b363ced317813eafca48ac99e2e",
+    "archive_source": "https://github.com/joy40217/TWSE-daily/blob/main/data/stock_day_all/2026/2026-12-11.csv",
+    "independent_full_verification": false
+  },
+  "v03": {
+    "html_retrieved": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "rows": 92,
+    "unique": 92,
+    "structure_errors": 0,
+    "original_csv_found": false
+  },
+  "minute": {
+    "configured_key": false,
+    "authorized_requests": 0,
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "cloud_key_state": "unknown",
+    "last_probe_run": "https://github.com/rex0966445518/stock-monitor-updates/actions/runs/48466635938",
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "new_validator_finding": {
+      "source": "https://www.twse.com.tw/zh/products/system/trading.html",
+      "code_path": "stock-training-android/tools/minute_source_probe.py",
+      "issue": "Strict grid rejects delayed 13:33 close and excludes valid delayed 09:02 open or documented no-trade gaps from strict candidates. Do not fabricate bars; verify exceptional session with authoritative source and provider timestamp conventions before certification.",
+      "status": "identified; not modified or tested on real minute records"
+    }
+  },
+  "market_data_changed": false,
+  "apk_published": false
+}
