@@ -597,3 +597,21 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  for(const [day,at] of [['2026-12-01','05:30:00'],['2026-12-05','01:30:00']]){const n=Date.parse(day+'T'+at+'Z'),u=(n-1000)*1000;check(!fugleQuote({...q,date:day,lastTrade:{...q.lastTrade,time:u},total:{...q.total,time:u},lastUpdated:u},stock,n).fresh)}
  console.log(count+' strict JS quote assertions passed (synthetic; not live authentication)');
 }
+
+
+{
+ // TPEx status isolation: missing status is compatible, explicit errors are not.
+ const {table}=require('../app/src/main/assets/radar.js');
+ const d='20261211',codes=Array.from({length:101},(_,i)=>String(1000+i));
+ const f={date:d,fields:['證券代號','外資及陸資買賣超股數'],data:codes.map(c=>[c,'-1000'])};
+ for(const stat of [null,false,0,'',undefined,'ERROR','查無資料']){
+  assert.throws(()=>table({date:d,stat,tables:[f]},'foreign','otc',d),/報表日期或狀態未驗證/);
+  assert.throws(()=>table({date:d,stat:'ok',tables:[{...f,stat}]},'foreign','otc',d),/欄位未驗證/);
+ }
+ for(const stat of ['ok','OK']){
+  assert.equal(table({date:d,stat,tables:[{...f,stat}]},'foreign','otc',d)['1000'],-1000);
+ }
+ assert.equal(table({date:d,tables:[f]},'foreign','otc',d)['1000'],-1000);
+ assert.equal(table({date:d,stat:'ok',tables:[{...f,stat:'ERROR'},f]},'foreign','otc',d)['1000'],-1000);
+ console.log('18 TPEx explicit status isolation assertions passed (synthetic)');
+}

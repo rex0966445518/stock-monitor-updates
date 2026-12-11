@@ -143,11 +143,16 @@ function putChip(out,bad,code,value){
  if(value===null||(Object.prototype.hasOwnProperty.call(out,code)&&JSON.stringify(out[code])!==JSON.stringify(value))){delete out[code];bad.add(code);return}
  out[code]=value;
 }
+function chipStatusOK(report,m){
+ // TPEx uses lower-case ok in dated reports; explicit error statuses must
+ // never be overridden by apparently valid nested rows.
+ return !Object.prototype.hasOwnProperty.call(report,'stat')||(m==='tse'?report.stat==='OK':report.stat==='ok'||report.stat==='OK');
+}
 function table(j,kind,m,d){
  // A nested table cannot override a contradictory official report date/status.
- if(!j||typeof j!=='object'||(m==='tse'&&Object.prototype.hasOwnProperty.call(j,'stat')&&j.stat!=='OK')||(d&&Object.prototype.hasOwnProperty.call(j,'date')&&date(j.date)!==d))throw Error(kind+' 報表日期或狀態未驗證');
+ if(!j||typeof j!=='object'||!chipStatusOK(j,m)||(d&&Object.prototype.hasOwnProperty.call(j,'date')&&date(j.date)!==d))throw Error(kind+' 報表日期或狀態未驗證');
  for(let t of j.tables||[j]){
-  if(!t||typeof t!=='object'||Array.isArray(t)||(m==='tse'&&Object.prototype.hasOwnProperty.call(t,'stat')&&t.stat!=='OK'))continue;
+  if(!t||typeof t!=='object'||Array.isArray(t)||!chipStatusOK(t,m))continue;
   if(d&&date(Object.prototype.hasOwnProperty.call(t,'date')?t.date:j.date)!==d)continue;
   let f=t.fields||[],r=t.data||[],ci=f.findIndex(x=>/代號|代碼/.test(x));if(ci<0||!r.length)continue;
   let out={},bad=new Set();
