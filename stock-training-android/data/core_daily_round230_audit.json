@@ -1,0 +1,89 @@
+{
+  "round": 230,
+  "as_of": "2026-12-12T06:38:21+08:00",
+  "previous_audit_blob": "2028dec577da6b1d2395058145b7c7c96c8f788f",
+  "daily": {
+    "blob": "9b2760a4fce53523f072c4728abc573f43da86be",
+    "rows": 2540,
+    "unique_rows": 2540,
+    "structural_order_duplicate_average_errors": 0,
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "new_rows": 0,
+    "quality_pending": 8,
+    "quality_metadata_updates": 0,
+    "comparison_date": "2026-12-10",
+    "additional_archive": {
+      "url": "https://github.com/88jiayu/tw-chip-open-data/blob/main/data/official/price_twse/2026-12-10.json",
+      "blob": "216621f6d7ce86d4de4eac736878c1e10ce659ca",
+      "declared_checksum": "09c7861c719863ee1dac614092da09b66bc8bbd3fe9f2f62af9d6676e7d09171",
+      "declared_fetched_at": "2026-12-11T06:57:08.083339+00:00",
+      "fields": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume_shares"
+      ],
+      "matches": 10,
+      "symbols": [
+        "2454",
+        "3661",
+        "3711",
+        "2408",
+        "2449",
+        "2327",
+        "6770",
+        "00631L",
+        "2886",
+        "2880"
+      ],
+      "turnover_not_available": true,
+      "scope": "second archive pipeline of exchange data, not independent market origin; pending labels retained"
+    },
+    "direct_twse_date_specific": "inaccessible"
+  },
+  "v03": {
+    "html_read": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "unique_symbol_dates": 92,
+    "structure_errors": 0,
+    "original_csv_found": false
+  },
+  "minute": {
+    "local_key_configured": false,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "cloud_key": "not retested; workflow runs filtered endpoint rejected",
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "docs": {
+      "fugle": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "fugle_pricing": "https://developer.fugle.tw/pricing/",
+      "fugle_faq": "https://developer.fugle.tw/",
+      "note": "FAQ says 30 days of minute history while endpoint docs state since 2023-05-23; account depth untested",
+      "finmind": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+      "finmind_limit": "Sponsor for individual minute candles",
+      "finlab": "https://studio.finlab.finance/docs/details/intraday",
+      "finlab_limit": "free fixed 2330 sample 2026-06-01, not core ten"
+    }
+  },
+  "apk_published": false
+}
