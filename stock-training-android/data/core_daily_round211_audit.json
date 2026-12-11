@@ -1,0 +1,159 @@
+{
+  "round": 211,
+  "as_of": "2026-12-11 Asia/Taipei",
+  "prior_round210_read": true,
+  "daily": {
+    "blob": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "unique": 2530,
+    "structure_errors": 0,
+    "duplicates": 0,
+    "order_errors": 0,
+    "per_symbol": 253,
+    "latest": "2026-12-10",
+    "new_rows": 0,
+    "independent_OHLCV_reverification": 0
+  },
+  "v03": {
+    "html_sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "raw_seed_count": 184,
+    "unique_seed": 92,
+    "structure_errors": 0,
+    "original_csv_found": false
+  },
+  "calendar": {
+    "scope": "2026-01-01 through 2026-12-10; not full 2025 verification",
+    "per_symbol": {
+      "2327": {
+        "actual": 227,
+        "expected": 227,
+        "missing": [],
+        "unexpected": [],
+        "target250_start": "2025-11-28"
+      },
+      "2408": {
+        "actual": 227,
+        "expected": 227,
+        "missing": [],
+        "unexpected": [],
+        "target250_start": "2025-11-28"
+      },
+      "2449": {
+        "actual": 227,
+        "expected": 227,
+        "missing": [],
+        "unexpected": [],
+        "target250_start": "2025-11-28"
+      },
+      "2454": {
+        "actual": 227,
+        "expected": 227,
+        "missing": [],
+        "unexpected": [],
+        "target250_start": "2025-11-28"
+      },
+      "2880": {
+        "actual": 227,
+        "expected": 227,
+        "missing": [],
+        "unexpected": [],
+        "target250_start": "2025-11-28"
+      },
+      "2886": {
+        "actual": 227,
+        "expected": 227,
+        "missing": [],
+        "unexpected": [],
+        "target250_start": "2025-11-28"
+      },
+      "3661": {
+        "actual": 227,
+        "expected": 227,
+        "missing": [],
+        "unexpected": [],
+        "target250_start": "2025-11-28"
+      },
+      "3711": {
+        "actual": 227,
+        "expected": 227,
+        "missing": [],
+        "unexpected": [],
+        "target250_start": "2025-11-28"
+      },
+      "6770": {
+        "actual": 227,
+        "expected": 227,
+        "missing": [],
+        "unexpected": [],
+        "target250_start": "2025-11-28"
+      },
+      "00631L": {
+        "actual": 223,
+        "expected": 223,
+        "missing": [],
+        "unexpected": [],
+        "target250_start": "2025-11-24"
+      }
+    },
+    "scheduled_holiday_source": "https://www.twse.com.tw/holidaySchedule/holidaySchedule?queryYear=91&response=html",
+    "typhoon_closures": {
+      "2026-07-10": "https://www.cna.com.tw/news/afe/202607090360.aspx",
+      "2026-10-23": "https://www.cna.com.tw/news/afe/202610220388.aspx"
+    },
+    "etf_halt": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "split_factor": 22,
+    "split_reference": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=all",
+    "split_archive_rows": [
+      {
+        "d": "2026-03-24",
+        "r": [
+          "459.15",
+          "460.95",
+          "435.50",
+          "443.15",
+          "9701092"
+        ]
+      },
+      {
+        "d": "2026-03-31",
+        "r": [
+          "19.67",
+          "19.88",
+          "19.10",
+          "19.26",
+          "317428710"
+        ]
+      }
+    ],
+    "note": "No gaps in 2026 calendar after closures and halt; preserve raw OHLCV; adjust historical context only with point-in-time corporate action, not implemented."
+  },
+  "minute": {
+    "configured_key": false,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com",
+      "snowyowlstrategy.github.io"
+    ],
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "cloud_key_status": "not rechecked",
+    "private_device_data": "not accessible",
+    "collector_self_test": "PASS synthetic only"
+  },
+  "backup": {
+    "source": "https://www.esunsec.com.tw/trading-platforms/api-trading/docs/market-data/http-api/historical/candles/",
+    "note": "E.SUN historical minute requests fixed latest 5 days, authorized account needed; untested"
+  },
+  "market_data_changed": false,
+  "apk_published": false
+}
