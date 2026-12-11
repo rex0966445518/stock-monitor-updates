@@ -1,0 +1,140 @@
+{
+  "round": 212,
+  "as_of": "2026-12-11T12:42:09+08:00",
+  "prior_round211_read": true,
+  "daily": {
+    "blob": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "unique": 2530,
+    "structure_errors": 0,
+    "duplicates": 0,
+    "order_errors": 0,
+    "latest": "2026-12-10",
+    "new_rows": 0,
+    "same_source_recheck": 21,
+    "matched": 21,
+    "independent_recheck": 0,
+    "source_dates": [
+      "2025-11-19",
+      "2025-11-25",
+      "2025-12-26"
+    ],
+    "source_commit": "c764ed0465d189ef8921f31ad8c24fe186fb8823"
+  },
+  "calendar_2025": {
+    "basis": "weekdays excluding 2025-12-25; government revised calendar, TWSE historical calendar endpoint unavailable; not independent verification of market closures",
+    "source": "https://www.dgpa.gov.tw/information?pid=12574&uid=83",
+    "per_symbol": {
+      "2327": {
+        "rows": 26,
+        "first": "2025-11-25",
+        "last": "2025-12-31",
+        "missing": [],
+        "extra": [],
+        "target250_start": "2025-11-28"
+      },
+      "2408": {
+        "rows": 26,
+        "first": "2025-11-25",
+        "last": "2025-12-31",
+        "missing": [],
+        "extra": [],
+        "target250_start": "2025-11-28"
+      },
+      "2449": {
+        "rows": 26,
+        "first": "2025-11-25",
+        "last": "2025-12-31",
+        "missing": [],
+        "extra": [],
+        "target250_start": "2025-11-28"
+      },
+      "2454": {
+        "rows": 26,
+        "first": "2025-11-25",
+        "last": "2025-12-31",
+        "missing": [],
+        "extra": [],
+        "target250_start": "2025-11-28"
+      },
+      "2880": {
+        "rows": 26,
+        "first": "2025-11-25",
+        "last": "2025-12-31",
+        "missing": [],
+        "extra": [],
+        "target250_start": "2025-11-28"
+      },
+      "2886": {
+        "rows": 26,
+        "first": "2025-11-25",
+        "last": "2025-12-31",
+        "missing": [],
+        "extra": [],
+        "target250_start": "2025-11-28"
+      },
+      "3661": {
+        "rows": 26,
+        "first": "2025-11-25",
+        "last": "2025-12-31",
+        "missing": [],
+        "extra": [],
+        "target250_start": "2025-11-28"
+      },
+      "3711": {
+        "rows": 26,
+        "first": "2025-11-25",
+        "last": "2025-12-31",
+        "missing": [],
+        "extra": [],
+        "target250_start": "2025-11-28"
+      },
+      "6770": {
+        "rows": 26,
+        "first": "2025-11-25",
+        "last": "2025-12-31",
+        "missing": [],
+        "extra": [],
+        "target250_start": "2025-11-28"
+      },
+      "00631L": {
+        "rows": 30,
+        "first": "2025-11-19",
+        "last": "2025-12-31",
+        "missing": [],
+        "extra": [],
+        "target250_start": "2025-11-24"
+      }
+    }
+  },
+  "v03": {
+    "html_sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "raw_rows": 184,
+    "unique_rows": 92,
+    "structure_errors": 0,
+    "original_csv_found": false
+  },
+  "minute": {
+    "configured_key": false,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "snowyowlstrategy.github.io",
+      "raw.githubusercontent.com"
+    ],
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "latest_cloud_run": "https://github.com/rex0966445518/stock-monitor-updates/actions/runs/48466635938",
+    "cloud_run_created": "2026-12-10T03:44:20Z",
+    "cloud_key_status": "not rechecked; no newer probe run seen",
+    "collector_self_test": "PASS synthetic only",
+    "source_doc": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "notes": "Fugle normal continuous bars 09:00-13:24 plus 13:30 close, excludes auction gap; no-trade minute absent, quarantine ambiguous missing bars."
+  },
+  "market_data_changed": false,
+  "apk_published": false
+}
