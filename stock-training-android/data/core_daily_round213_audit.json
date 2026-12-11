@@ -1,0 +1,76 @@
+{
+  "round": 213,
+  "as_of": "2026-12-11T13:44:25+08:00",
+  "prior_round212_read": true,
+  "daily": {
+    "blob": "c1cf0546a81d3fb000e0531329127cc641c518b7",
+    "rows": 2530,
+    "unique": 2530,
+    "structure_errors": 0,
+    "per_symbol_rows": 253,
+    "latest": "2026-12-10",
+    "new_rows": 0,
+    "official_endpoint_recheck": {
+      "symbol": "2454",
+      "month": "2026-11",
+      "source_url": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&stockNo=2454&response=json",
+      "rows": 21,
+      "ohlcv_matches": 21,
+      "including_turnover_matches": 20,
+      "discrepancies": [
+        {
+          "date": "2026-11-12",
+          "field": "turnover",
+          "stored": 51800417165,
+          "official_response": 51800439165,
+          "difference": 22000,
+          "archive_matches_stored": true,
+          "archive_source": "https://github.com/joy40217/TWSE-daily/blob/c764ed0465d189ef8921f31ad8c24fe186fb8823/data/stock_day_all/2026/2026-11-12.csv",
+          "status": "pending reconciliation; retain original and avoid relying on disputed turnover/average; OHLCV agrees"
+        }
+      ],
+      "alternate_official_endpoints": "unavailable",
+      "independence": "direct exchange vs archived exchange data; same origin, different retrieval"
+    }
+  },
+  "today": {
+    "date": "2026-12-11",
+    "archive": "404",
+    "official_endpoint": "unavailable",
+    "new_rows": 0
+  },
+  "v03": {
+    "html_sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "raw_rows": 184,
+    "unique_rows": 92,
+    "errors": 0,
+    "conflicts": 0,
+    "original_csv_found": false
+  },
+  "minute": {
+    "configured_key": false,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "snowyowlstrategy.github.io",
+      "raw.githubusercontent.com"
+    ],
+    "new_certified_days": 0,
+    "confirmed_certified_days": 0,
+    "confirmed_questions": 0,
+    "cloud_probe_run": 48466635938,
+    "cloud_probe_job": 148880214392,
+    "cloud_probe_log_rechecked": true,
+    "cloud_probe_missing_key": true,
+    "current_cloud_key_state": "unknown",
+    "collector_self_test": "PASS synthetic only",
+    "official_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "historical_update": "16:30; block trades may be added after 18:00",
+    "rate_limit_per_min": 60
+  },
+  "market_data_changed": false,
+  "apk_published": false
+}
