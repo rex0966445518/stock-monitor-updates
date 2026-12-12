@@ -99,6 +99,17 @@ def private_market_probe():
             if status in (401,403,429,503):break
     except Exception as e:
         print('PRIVATE_MARKET_PROBE failed: '+type(e).__name__,flush=True)
+def private_download_range_probe():
+    # Owner diagnostics only; do not log prices, credentials, or retain market data.
+    if not os.environ.get('FUGLE_API_KEY'):return
+    for tf,a,z in [('D','2026-06-05','2026-12-12'),('1','2026-09-13','2026-10-03')]:
+        try:
+            url=s.market_request('/api/market/candles/3037',urllib.parse.urlencode({'from':a,'to':z,'timeframe':tf,'sort':'asc'}))
+            code,data=s.market_fetch(url)
+            groups,_=s.validate_market_rows(data,'3037',tf,s.market_days(s.dt.date.fromisoformat(a),s.dt.date.fromisoformat(z))) if code==200 else ({},{})
+            print('PRIVATE_RANGE_PROBE '+json.dumps({'tf':tf,'from':a,'to':z,'status':code,'rows':sum(len(x) for x in groups.values()),'nonempty_days':sum(bool(x) for x in groups.values()),'valid':bool(groups)}),flush=True)
+        except Exception as e:print('PRIVATE_RANGE_PROBE failed '+type(e).__name__,flush=True)
+if os.environ.get('TRAINING_RUN_RANGE_PROBE')=='1':threading.Thread(target=private_download_range_probe,daemon=True).start()
 threading.Thread(target=smoke,daemon=True).start()
 if os.environ.get('TRAINING_RUN_MARKET_PROBE')=='1':threading.Thread(target=private_market_probe,daemon=True).start()
 httpd.serve_forever()

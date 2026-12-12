@@ -69,7 +69,7 @@ def personal_market(url,uid):
     with connect() as c:
         u=c.execute('SELECT * FROM users WHERE id=?',(uid,)).fetchone()
         if market_mode(c,u)!='personal':return 403,{'error':'personal_access_denied'}
-        if not market_quota(c,uid):return 429,{'error':'rate_limit'}
+        if not market_quota(c,uid,personal=True):return 429,{'error':'rate_limit'}
     code,data=market_fetch(url)
     if code==200 and '/historical/candles/' in urlsplit(url).path:
         p=urlsplit(url);q=parse_qs(p.query);sym=p.path.rsplit('/',1)[-1];tf=q['timeframe'][0]
@@ -91,18 +91,19 @@ def market_request(path,query):
     q=parse_qs(query,max_num_fields=8,strict_parsing=True)
     if set(q)-{'from','to','timeframe','sort','fields','adjusted'} or any(len(v)!=1 for v in q.values()):raise ValueError('query')
     a,b=[dt.date.fromisoformat(q[k][0]) for k in ('from','to')]
-    if not dt.timedelta(0)<=b-a<=dt.timedelta(days=6) or b>=dt.datetime.now(TZ).date():raise ValueError('range')
     tf=q['timeframe'][0]
     if tf not in ('D','1','5') or q.get('sort',['asc'])[0]!='asc':raise ValueError('timeframe')
+    max_days=199 if tf=='D' else 20
+    if not dt.timedelta(0)<=b-a<=dt.timedelta(days=max_days) or b>=dt.datetime.now(TZ).date():raise ValueError('range')
     fields='open,high,low,close,volume'+(',turnover,average' if tf=='D' else '')
     args={'from':a.isoformat(),'to':b.isoformat(),'timeframe':tf,'sort':'asc','fields':fields}
     if tf=='D':args['adjusted']='false'
     return 'https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/'+symbol+'?'+urlencode(args)
-def market_quota(c,uid):
+def market_quota(c,uid,personal=False):
     # Sliding window per scope via fixed one-minute cooldown from first request;
     # conservative cap per member and account, not the provider's actual full entitlement.
     c.execute('BEGIN IMMEDIATE');stamp=now()
-    for scope,cap in [('global',24),('member:'+str(uid),8)]:
+    for scope,cap in [('global',24),('member:'+str(uid),12 if personal else 8)]:
         r=c.execute('SELECT * FROM market_limits WHERE scope=?',(scope,)).fetchone()
         if r and r['until']>stamp and r['n']>=cap:c.rollback();return False
         c.execute('INSERT INTO market_limits VALUES(?,?,?) ON CONFLICT(scope) DO UPDATE SET n=excluded.n,until=excluded.until',(scope,r['n']+1 if r and r['until']>stamp else 1,r['until'] if r and r['until']>stamp else stamp+60))

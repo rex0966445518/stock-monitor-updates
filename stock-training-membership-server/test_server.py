@@ -57,6 +57,16 @@ class Tests(unittest.TestCase):
    for _ in range(8):self.assertEqual(self.market_api(p,m)[0],200)
    self.assertEqual(self.market_api(p,m)[0],429);self.assertEqual(fetch.call_count,8)
    self.assertTrue(fetch.call_args.args[0].startswith('https://api.fugle.tw/marketdata/'))
+ def test_market_extended_ranges_and_personal_quota(self):
+  d='2026-12-12'
+  start=(dt.date.fromisoformat(d)-dt.timedelta(days=199)).isoformat()
+  self.assertIn('timeframe=D',s.market_request('/api/market/candles/3037','from='+start+'&to='+d+'&timeframe=D'))
+  day21=(dt.date.fromisoformat(d)-dt.timedelta(days=20)).isoformat()
+  self.assertIn('timeframe=1',s.market_request('/api/market/candles/3037','from='+day21+'&to='+d+'&timeframe=1'))
+  self.assertRaises(ValueError,s.market_request,'/api/market/candles/3037','from='+start+'&to='+d+'&timeframe=1')
+  with s.connect() as c:
+   for _ in range(12):self.assertTrue(s.market_quota(c,self.member,personal=True))
+   self.assertFalse(s.market_quota(c,self.member,personal=True))
  def test_personal_owner_private_access_and_revocation(self):
   from unittest.mock import patch
   with s.connect() as c:
