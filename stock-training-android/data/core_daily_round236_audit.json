@@ -1,0 +1,76 @@
+{
+  "round": 236,
+  "as_of": "2026-12-12T12:39:16+08:00",
+  "previous_audit_blob": "02b0f729c89be6d6675dd58aa2a1e333f908e43e",
+  "v03": {
+    "html_retrieved_from_library": true,
+    "sha256": "56ce3f01a8cb850bfdb64dda9d988c84b1f40315ac04ed992048835877e875cf",
+    "unique_daily": 92,
+    "original_csv_found": false
+  },
+  "daily": {
+    "blob": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "rows": 2540,
+    "structural_errors": 0,
+    "unique": 2540,
+    "new_rows": 0,
+    "per_symbol": 254,
+    "latest": "2026-12-11",
+    "oldest_of_latest_250_by_symbol": {
+      "2327": "2025-12-01",
+      "2408": "2025-12-01",
+      "2449": "2025-12-01",
+      "2454": "2025-12-01",
+      "2880": "2025-12-01",
+      "2886": "2025-12-01",
+      "3661": "2025-12-01",
+      "3711": "2025-12-01",
+      "6770": "2025-12-01",
+      "00631L": "2025-11-25"
+    },
+    "scope": "All current rows structurally verified for key uniqueness, per-symbol ordering, OHLC bounds, integer positive volume, turnover and average; not independently verified against external market records in this run."
+  },
+  "minutes": {
+    "local_key_name_present": false,
+    "dns_failed": [
+      "api.fugle.tw",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "last_cloud_run": 48839635931,
+    "cloud_job": 150175774630,
+    "cloud_log_rechecked": true,
+    "cloud_log_timestamp": "2026-12-11T17:44:44Z",
+    "cloud_key_configured_at_that_time": false,
+    "cloud_requests": 0,
+    "cloud_validator_self_test_passed": true,
+    "cloud_retested": false,
+    "authorized_requests_this_round": 0,
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "available_verified_questions": 0,
+    "repo_tree_truncated": false,
+    "minute_archive_found": false,
+    "backup": {
+      "name": "Taishin Nova API",
+      "docs": "https://ml-fugle-api.tssco.com.tw/FugleSDK/docs/market-data/http-api/historical/candles/",
+      "terms": "https://ml-fugle-api.tssco.com.tw/FugleSDK/docs/market-data/intro/",
+      "history_start": "2023-05-23",
+      "actual_access": "untested",
+      "free_entitlement": "unconfirmed",
+      "note": "Fugle-developed; not independent market provenance; licensing and access require confirmation."
+    },
+    "snowyowl_timestamp": "End-labeled unlike Fugle start-labeled; must normalize before any import, no actual data retrieved.",
+    "fugle_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "fugle_pricing": "https://developer.fugle.tw/pricing"
+  },
+  "app": {
+    "asset_blob": "e696e1a736beb7ab4b005cce96aba2c81af91134",
+    "embedded_daily_count": 92,
+    "source_changed": false,
+    "apk_published": false,
+    "note": "Existing build workflow triggers on app path changes and preserves an existing v0.20 release. No app changes or release triggered in this data-only run."
+  },
+  "raw_csv_modified": false
+}
