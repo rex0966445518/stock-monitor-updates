@@ -1,0 +1,131 @@
+{
+  "round": 244,
+  "previous_round": 243,
+  "as_of": "2026-12-12T20:45:50+08:00",
+  "previous_report_read": true,
+  "v03": {
+    "html_retrieved": true,
+    "seed_rows": 92,
+    "unique_symbol_date": 92,
+    "ohlcv_errors": 0,
+    "conflicting_duplicates": 0,
+    "original_csv_accessible": false,
+    "note": "Parsed const seed JSON directly; prior 184 embedded-row tally not reproduced."
+  },
+  "daily": {
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "range": {
+      "2327": [
+        "2025-11-25",
+        "2026-12-11"
+      ],
+      "2408": [
+        "2025-11-25",
+        "2026-12-11"
+      ],
+      "2449": [
+        "2025-11-25",
+        "2026-12-11"
+      ],
+      "2454": [
+        "2025-11-25",
+        "2026-12-11"
+      ],
+      "2880": [
+        "2025-11-25",
+        "2026-12-11"
+      ],
+      "2886": [
+        "2025-11-25",
+        "2026-12-11"
+      ],
+      "3661": [
+        "2025-11-25",
+        "2026-12-11"
+      ],
+      "3711": [
+        "2025-11-25",
+        "2026-12-11"
+      ],
+      "6770": [
+        "2025-11-25",
+        "2026-12-11"
+      ],
+      "00631L": [
+        "2025-11-19",
+        "2026-12-11"
+      ]
+    },
+    "source": {
+      "TWSE_MI_INDEX_archive": 2438,
+      "TWSE_MI_INDEX_official_html": 40,
+      "TWSE": 62
+    },
+    "duplicates": 0,
+    "ordering": 0,
+    "ohlcv": 0,
+    "average": 0,
+    "metadata": 0,
+    "badWidth": 0,
+    "quality_mentions_recheck": 36,
+    "sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "new_rows": 0,
+    "scope": "structural only, prior quality descriptions not counted as fresh independent checks"
+  },
+  "minute": {
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "questions": 0,
+    "local_key_configured": false,
+    "local_dns_unavailable": [
+      "api.fugle.tw",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "api.finlab.finance"
+    ],
+    "latest_cloud_probe": {
+      "run_id": 48937450857,
+      "run_at": "2026-12-12T05:40:20Z",
+      "key_configured": false,
+      "planned_requests": 60,
+      "actual_authorized_requests": 0,
+      "validator_self_test": true,
+      "certified_days": 0
+    },
+    "private_collector_self_test": "PASS; synthetic only; 6 rejection fixtures and atomic export",
+    "alternatives": [
+      {
+        "provider": "FinMind",
+        "url": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+        "finding": "TaiwanStockKBar Sponsor tier; no purchase or request attempted."
+      },
+      {
+        "provider": "FinLab",
+        "url": "https://studio.finlab.finance/docs/details/intraday",
+        "finding": "Free access limited to 2330/2026-06-01 sample, outside core ten; no authorized account tested."
+      },
+      {
+        "provider": "Fubon",
+        "url": "https://www.fbs.com.tw/TradeAPI/docs/market-data/http-api/historical/candles/",
+        "finding": "Historical 1/5/D supported since 2023-05-23 for minutes; actual account entitlements not tested."
+      }
+    ],
+    "next": "Authorized Fugle key in private environment; if unavailable use authorized Fubon or Shioaji account. Do not buy paid access or republish personal quotes."
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
