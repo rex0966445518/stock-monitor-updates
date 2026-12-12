@@ -243,4 +243,25 @@ class Tests(unittest.TestCase):
    self.assertEqual(s.ranked_counts(c)[:2],(2,2))
    r=c.execute('SELECT minutes,upper_minutes,lower_minutes FROM question_limit_checks ORDER BY question_id LIMIT 1').fetchone()
    self.assertEqual(tuple(r),(265,238,0))
+ def test_ranked_batch_gate_and_conversion(self):
+  from unittest.mock import patch
+  import ranked_ingest as ri
+  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'0','TRAINING_RANKED_INGEST_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'market_fetch') as fetch:
+   self.assertEqual(ri.run_batch()['status'],'authorization_required');fetch.assert_not_called()
+  day='2026-01-05'
+  ref=dict(symbol='2454',date=day,open='100',high='100',low='100',close='100',volume_shares='266001',daily_source='https://example.invalid/daily',limit_status='limited',limit_up='110',limit_down='90',limit_source='https://example.invalid/limit')
+  one=[dict(date=f'{day}T{n//60:02}:{n%60:02}:00+08:00',open=100,high=100,low=100,close=100,volume=1) for n in sorted(s.GRID1)]
+  five=s.derived5(one);daily=[dict(date=day,open=100,high=100,low=100,close=100,volume=266001)]
+  rows=ri.convert_day(ref,one,five,daily)
+  self.assertEqual((len(rows),rows[0]['time'],rows[-1]['time'],rows[0]['volume_shares']),(266,'09:01','13:30',1000))
+  self.assertRaises(ValueError,ri.convert_day,ref,one[:-1],five,daily)
+  self.assertRaises(ValueError,ri.convert_day,ref,one,five[:-1],daily)
+  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'1','TRAINING_RANKED_INGEST_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}):
+   self.assertEqual(ri.run_batch(os.path.join(self.tmp.name,'missing.csv'))['status'],'official_reference_manifest_missing')
+   manifest=os.path.join(self.tmp.name,'reference.csv')
+   with open(manifest,'w',newline='') as f:
+    w=csv.DictWriter(f,fieldnames=ri.REFERENCE);w.writeheader();w.writerow(ref)
+   with patch.object(ri,'fetch_day',side_effect=[one,five,daily]):
+    self.assertEqual(ri.run_batch(manifest)['added'],1)
+   self.assertEqual(ri.run_batch(manifest)['added'],0)
 if __name__=='__main__':unittest.main(verbosity=2)
