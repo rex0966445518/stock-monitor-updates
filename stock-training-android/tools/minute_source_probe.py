@@ -157,8 +157,8 @@ def main():
     assert len(plan)==len(set(plan)) and len(plan)<=60
     assert all((s,d,tf) in plan for s,d in deep.items() if d for tf in ("1","5","D"))
     out["planned_request_count"]=len(plan)
-    # First credential-confirmation batch: three timeframes at recent and 250th sessions for MediaTek.
-    limit=int(os.getenv("FUGLE_PROBE_LIMIT","6"))
+    # Default full ten-symbol entitlement probe; allow bounded batches through environment.
+    limit=int(os.getenv("FUGLE_PROBE_LIMIT","60"))
     if not 1<=limit<=60: raise ValueError("invalid probe limit")
     out["batch_request_limit"]=limit
     out["probe_order"]="recent_then_target_depth_per_symbol"
