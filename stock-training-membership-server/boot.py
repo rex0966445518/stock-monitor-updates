@@ -19,6 +19,9 @@ with s.connect() as c:
     elif not s.active(u):raise SystemExit('Admin account expired or disabled; operator recovery required')
     can_smoke_admin=created or bool(password and u and u['account']=='admin' and s.verify(password,u['pw']))
 print('Persistent database ready; administrator exists; no test data imported.',flush=True)
+with s.connect() as c:
+    total,screened,_=s.ranked_counts(c)
+print('RANKED_BANK_STATUS '+json.dumps({'total':total,'screened':screened,'target':s.RANKED_TARGET}),flush=True)
 seed=os.environ.pop('TRAINING_PHONE_PROVISION','')
 if seed:
     try:

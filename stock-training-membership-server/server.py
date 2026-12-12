@@ -9,7 +9,7 @@ import urllib.request, urllib.error
 import math, threading, zlib, shutil
 from urllib.parse import urlencode
 DB=os.environ.get('TRAINING_DB','training.sqlite3')
-TZ=ZoneInfo('Asia/Taipei'); MONTHS=(1,3,6,12); MIN_TRADES=20
+TZ=ZoneInfo('Asia/Taipei'); MONTHS=(1,3,6,12); MIN_TRADES=20; RANKED_TARGET=500
 CORE={'2454','3661','3711','2408','2449','2327','6770','00631L','2886','2880'}
 def now():return int(time.time())
 def expiry(base,months):
@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, account TEXT UNIQUE NOT
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),csrf TEXT NOT NULL,expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,actor INTEGER,action TEXT,target INTEGER,at INTEGER);
 CREATE TABLE IF NOT EXISTS questions(id INTEGER PRIMARY KEY,symbol TEXT,day TEXT,bars TEXT,source TEXT,UNIQUE(symbol,day));
+CREATE TABLE IF NOT EXISTS question_limit_checks(question_id INTEGER PRIMARY KEY REFERENCES questions(id),limit_status TEXT NOT NULL,upper_price TEXT,lower_price TEXT,limit_source TEXT NOT NULL,minutes INTEGER NOT NULL,upper_minutes INTEGER NOT NULL,lower_minutes INTEGER NOT NULL,checked INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY,user_id INTEGER REFERENCES users(id),question_id INTEGER REFERENCES questions(id),idx INTEGER NOT NULL,side TEXT,entry INTEGER,exit INTEGER,net INTEGER,done INTEGER NOT NULL DEFAULT 0,created INTEGER,finished INTEGER,UNIQUE(user_id,question_id));
 CREATE TABLE IF NOT EXISTS login_limits(ip TEXT PRIMARY KEY,n INTEGER,until INTEGER);
 CREATE TABLE IF NOT EXISTS market_limits(scope TEXT PRIMARY KEY,n INTEGER,until INTEGER);
@@ -302,25 +303,72 @@ def net_pnl(side,entry,exit):
     buy=Decimal(str(buy))*5000;sell=Decimal(str(sell))*5000
     fee=lambda x:(x*Decimal('0.001425')).quantize(Decimal('1'),rounding=ROUND_HALF_UP)
     return int((sell-buy-fee(buy)-fee(sell)).quantize(Decimal('1'),rounding=ROUND_HALF_UP))
+def safe_source(value):
+    u=urlsplit(value)
+    return u.scheme=='https' and bool(u.hostname) and not (u.username or u.password or u.query or u.fragment)
+def price_limit_metadata(r):
+    status=r.get('limit_status','')
+    source=r.get('limit_source','')
+    if not safe_source(source):raise ValueError('缺少官方漲跌停價來源')
+    if status=='unrestricted':
+        if r.get('limit_up') or r.get('limit_down'):raise ValueError('無價格限制日不可填入漲跌停價')
+        return status,None,None,source
+    if status!='limited':raise ValueError('缺少當日漲跌幅限制狀態')
+    try:upper,lower=Decimal(r['limit_up']),Decimal(r['limit_down'])
+    except (ArithmeticError,KeyError,TypeError):raise ValueError('漲跌停價格式錯誤')
+    if not upper.is_finite() or not lower.is_finite() or not upper>lower>0:raise ValueError('漲跌停價不合理')
+    return status,upper,lower,source
+def check_limit_minutes(rows,meta):
+    status,upper,lower,_=meta
+    # Existing canonical close-stamped 1m grid: 09:01..13:25.
+    # The separate 13:30 closing auction is not five continuous minutes.
+    regular=rows[:-1]
+    up=down=0
+    if status=='limited':
+        for row in rows:
+            o,h,l,cl=map(Decimal,row[1:5])
+            if l<lower or h>upper:raise ValueError('行情超過當日官方價格限制')
+        up=sum(all(Decimal(v)==upper for v in row[1:5]) for row in regular)
+        down=sum(all(Decimal(v)==lower for v in row[1:5]) for row in regular)
+    return len(regular),up,down
 def import_questions(path):
-    groups={}
+    groups={};limits={}
     with open(path,encoding='utf-8-sig',newline='') as f:
         for r in csv.DictReader(f):
-            source=urlsplit(r['source'])
-            if r['quality']!='verified' or r['symbol'] not in CORE or source.scheme!='https' or not source.hostname or source.username or source.password or source.query or source.fragment:raise ValueError('來源／品質／股票不合格')
+            if r['quality']!='verified' or r['symbol'] not in CORE or not safe_source(r['source']):raise ValueError('來源／品質／股票不合格')
             day=dt.date.fromisoformat(r['date'])
             if day.weekday()>=5:raise ValueError('非平日')
             t=dt.time.fromisoformat(r['time'])
             if t.second or t.microsecond or t.tzinfo is not None:raise ValueError('時間格式錯誤')
             vals=[Decimal(r[x]) for x in ('open','high','low','close')];o,h,l,cl=vals;v=int(r['volume_shares'])
             if not all(x.is_finite() and x>0 for x in vals) or not l<=min(o,cl)<=max(o,cl)<=h or v<=0:raise ValueError('OHLCV 不合格')
-            groups.setdefault((r['symbol'],r['date']),[]).append((t.hour*60+t.minute,*map(str,vals),v,r['source']))
+            key=(r['symbol'],r['date']);meta=price_limit_metadata(r)
+            if key in limits and limits[key]!=meta:raise ValueError('同日漲跌停資訊不一致')
+            limits[key]=meta
+            groups.setdefault(key,[]).append((t.hour*60+t.minute,*map(str,vals),v,r['source']))
     expected=list(range(541,806))+[810]
+    accepted=0;excluded=[];duplicates=0
     with connect() as c:
         for (sym,day),rows in groups.items():
             if [r[0] for r in rows]!=expected or len({r[-1] for r in rows})!=1:raise ValueError('時間不完整、重複、排序異常或來源不一致')
-            c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',(sym,day,json.dumps([r[:-1] for r in rows]),rows[0][-1]))
-    return len(groups)
+            meta=limits[(sym,day)];n,up,down=check_limit_minutes(rows,meta)
+            if (up+down)*10>=n*9:
+                excluded.append({'symbol':sym,'date':day,'minutes':n,'upper_minutes':up,'lower_minutes':down,'reason':'limit_90_percent'})
+                continue
+            existing=c.execute('SELECT id FROM questions WHERE symbol=? AND day=?',(sym,day)).fetchone()
+            if existing:
+                duplicates+=1;continue
+            qid=c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',(sym,day,json.dumps([r[:-1] for r in rows]),rows[0][-1])).lastrowid
+            status,upper,lower,source=meta
+            c.execute('INSERT INTO question_limit_checks VALUES(?,?,?,?,?,?,?,?,?)',(qid,status,str(upper) if upper is not None else None,str(lower) if lower is not None else None,source,n,up,down,now()))
+            accepted+=1
+    print('RANKED_IMPORT '+json.dumps({'accepted':accepted,'duplicate_days':duplicates,'excluded':excluded},ensure_ascii=False),flush=True)
+    return accepted
+def ranked_counts(c,uid=None):
+    total=c.execute('SELECT COUNT(*) FROM questions').fetchone()[0]
+    screened=c.execute('SELECT COUNT(*) FROM question_limit_checks').fetchone()[0]
+    available=None if uid is None else c.execute('SELECT COUNT(*) FROM questions WHERE id NOT IN (SELECT question_id FROM attempts WHERE user_id=?)',(uid,)).fetchone()[0]
+    return total,screened,available
 def attempt(c,uid):return c.execute('SELECT a.*,q.bars,q.symbol,q.day FROM attempts a JOIN questions q ON q.id=a.question_id WHERE a.user_id=? AND a.done=0',(uid,)).fetchone()
 def action(c,uid,op):
     c.execute('BEGIN IMMEDIATE');a=attempt(c,uid)
@@ -367,7 +415,8 @@ def member_page(c,u,csrf):
     if u['must_change']:
         return '<section><h2>首次登入｜請先修改密碼</h2><p>為保護帳號，請將初始密碼改為至少10字、含英文與數字的新密碼，再重新登入。</p>'+password_form(csrf)+form(csrf,'logout','<button>登出</button>')+'</section>'
     a=attempt(c,u['id']);out=f'<section>會員：{esc(u["nickname"])}｜有效至 {fmt(u["expires"])}'+form(csrf,'logout','<button>登出</button>')+password_form(csrf)+'</section>'
-    out+='<section><h2>正式排行操練</h2>'
+    total,screened,remaining=ranked_counts(c,u['id'])
+    out+=f'<section><h2>正式排行操練</h2><p>中央正式題庫：{total} / {RANKED_TARGET} 題｜尚可操練：{remaining} 題</p>'
     if a:
         bars=json.loads(a['bars']);shown=bars[:a['idx']+1];b=shown[-1];out+=f'<p>已揭露 {len(shown)} 根｜{b[0]//60:02}:{b[0]%60:02}｜目前價格 {esc(b[4])} 元</p>'
         out+=candle_chart(shown)
@@ -377,12 +426,14 @@ def member_page(c,u,csrf):
         r=c.execute('SELECT a.net,q.symbol,q.day FROM attempts a JOIN questions q ON q.id=a.question_id WHERE user_id=? AND done=1 ORDER BY a.id DESC LIMIT 1',(u['id'],)).fetchone()
         if r:out+=f'<p>上題 {esc(r["symbol"])} {esc(r["day"])}｜模擬淨損益 {r["net"]:,} 元</p>'
         available=c.execute('SELECT 1 FROM questions WHERE id NOT IN (SELECT question_id FROM attempts WHERE user_id=?) LIMIT 1',(u['id'],)).fetchone()
-        out+=form(csrf,'start','<button>開始新題</button>') if available else '<p>目前沒有已驗證且授權的真實題目。私人操練可從 Android App 進入，成績不計入正式排行榜。</p>'
+        out+=form(csrf,'start','<button>開始新題</button>') if available else '<p>目前沒有尚未操練的正式題目。中央題庫須完成真實分鐘行情驗證、授權及漲跌停過濾後才能開放；私人操練成績不計入正式排行榜。</p>'
     return out+'</section>'+board(c)
 def admin_page(c,u,csrf):
     out='<section><h2>管理後台</h2>'+form(csrf,'logout','<button>登出</button>')+form(csrf,'change_password','<input type="password" name="old_password" required placeholder="原管理員密碼"><input type="password" name="password" required placeholder="新密碼（至少10字）"><button>修改管理員密碼</button>')+form(csrf,'create','<input name="account" inputmode="numeric" pattern="09[0-9]{8}" maxlength="10" placeholder="會員手機號碼" required><input name="nickname" placeholder="暱稱（可留空）"><input type="password" name="password" placeholder="初始密碼（至少8字）" required><select name="months">'+options()+'</select><button>新增會員</button>')+'</section><section><h2>會員管理</h2>'
     for r in c.execute("SELECT * FROM users WHERE role='member' ORDER BY id DESC"):
         hidden=f'<input type="hidden" name="id" value="{r["id"]}">';out+=f'<p>{esc(r["account"])}｜{esc(r["nickname"])}｜{fmt(r["expires"])}｜'+('有效' if active(r) else '停用／到期')+'</p>'+form(csrf,'renew',hidden+'<select name="months">'+options()+'</select><button>續期</button>')+form(csrf,'toggle',hidden+'<button>'+('停用' if r['active'] else '啟用')+'</button>')+form(csrf,'reset',hidden+'<input type="password" name="password" placeholder="新密碼" required><button>重設密碼</button>')
+    total,screened,_=ranked_counts(c)
+    out+=f'</section><section><h2>正式題庫進度</h2><p>已匯入：{total} / {RANKED_TARGET} 題｜已通過90%漲跌停檢查：{screened} 題</p><p>90%及以上排除；尚未驗證或授權的行情不可匯入。</p>'
     stats=cache_stats(c);out+='</section><section><h2>中央行情題庫</h2><p>共享行情：'+('已開啟' if market_ready() else '尚未取得授權')+'｜快取壓縮容量 '+str(round(stats['compressed_bytes']/1048576,2))+' MB / 200 MB</p><div class="scroll"><table><tr><th>週期</th><th>品質</th><th>股票日期數</th></tr>'+''.join('<tr><td>'+esc(r['tf'])+'</td><td>'+esc(r['quality'])+'</td><td>'+str(r['n'])+'</td></tr>' for r in stats['groups'])+'</table></div><p>結構完整不等於正式題庫認證；空資料及缺根會安排重查。</p></section>'
     chosen=c.execute('SELECT u.account FROM market_personal_owner p JOIN users u ON u.id=p.user_id WHERE p.singleton=1').fetchone()
     opts='<option value="">關閉本人專用行情</option>'

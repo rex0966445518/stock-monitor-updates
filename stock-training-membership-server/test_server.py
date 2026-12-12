@@ -221,12 +221,26 @@ class Tests(unittest.TestCase):
    with s.connect() as c:exp=c.execute('SELECT expires FROM users WHERE account=?',('09000001'+str(m).zfill(2),)).fetchone()[0]
    self.assertTrue(s.expiry(start,m)<=exp<=s.expiry(s.now(),m))
  def test_import_validation(self):
-  path=os.path.join(self.tmp.name,'test.csv');fields=['symbol','date','time','open','high','low','close','volume_shares','quality','source']
-  def write(times):
+  path=os.path.join(self.tmp.name,'test.csv');fields=['symbol','date','time','open','high','low','close','volume_shares','quality','source','limit_status','limit_up','limit_down','limit_source']
+  times=list(range(541,806))+[810]
+  def write(day='2026-01-05',grid=times,up=0,down=0,status='limited',source='https://example.invalid/limits',auction=100):
    with open(path,'w',newline='') as f:
     w=csv.writer(f);w.writerow(fields)
-    for n in times:w.writerow(['2454','2026-01-05',f'{n//60:02}:{n%60:02}','100','100','100','100',1000,'verified','https://example.invalid/test'])
-  write(list(range(541,806)));self.assertRaises(ValueError,s.import_questions,path)
-  write(list(range(541,806))+[810]);self.assertEqual(s.import_questions(path),1)
-  with s.connect() as c:self.assertEqual(c.execute('SELECT COUNT(*) FROM questions').fetchone()[0],1)
+    for i,n in enumerate(grid):
+     price=auction if n==810 else 110 if i<up else 90 if i<up+down else 100
+     w.writerow(['2454',day,f'{n//60:02}:{n%60:02}',price,price,price,price,1000,'verified','https://example.invalid/test',status,110 if status=='limited' else '',90 if status=='limited' else '',source])
+  write(grid=times[:-1]);self.assertRaises(ValueError,s.import_questions,path)
+  write(source='');self.assertRaises(ValueError,s.import_questions,path)
+  write(status='unknown');self.assertRaises(ValueError,s.import_questions,path)
+  write(up=238,auction=110);self.assertEqual(s.import_questions(path),1)
+  self.assertEqual(s.import_questions(path),0)
+  write(day='2026-01-06',up=239);self.assertEqual(s.import_questions(path),0)
+  write(day='2026-01-07',down=265);self.assertEqual(s.import_questions(path),0)
+  write(day='2026-01-08',up=120,down=119);self.assertEqual(s.import_questions(path),0)
+  write(day='2026-01-09',status='unrestricted');self.assertEqual(s.import_questions(path),1)
+  write(day='2026-01-12',auction=111);self.assertRaises(ValueError,s.import_questions,path)
+  with s.connect() as c:
+   self.assertEqual(s.ranked_counts(c)[:2],(2,2))
+   r=c.execute('SELECT minutes,upper_minutes,lower_minutes FROM question_limit_checks ORDER BY question_id LIMIT 1').fetchone()
+   self.assertEqual(tuple(r),(265,238,0))
 if __name__=='__main__':unittest.main(verbosity=2)
