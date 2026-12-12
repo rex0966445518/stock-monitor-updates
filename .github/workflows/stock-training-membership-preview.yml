@@ -1,4 +1,4 @@
-name: Stock Training Membership V0.23 Keyless Preview
+name: Stock Training Membership V0.24 Central Cache Preview
 on:
   push:
     branches: [stock-training-membership-preview]
@@ -31,22 +31,22 @@ jobs:
       - name: Verify APK
         run: |
           mkdir -p dist
-          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk dist/stock-training-membership-v0.23-preview.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/stock-training-membership-v0.23-preview.apk
+          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk dist/stock-training-membership-v0.24-preview.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/stock-training-membership-v0.24-preview.apk
           cd dist
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: stock-training-membership-v0.23-preview
+          name: stock-training-membership-v0.24-preview
           path: dist/
           if-no-files-found: error
       - name: Publish separate preview
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=stock-training-membership-v0.23-preview
+          tag=stock-training-membership-v0.24-preview
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Existing release retained"
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "股市實戰操練神器 V0.23 會員免金鑰測試版" --notes "Keyless member client with fixed HTTPS origin. Shared market data disabled until provider permission and private backend configuration. Debug signed preview; no API keys embedded." dist/*
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "股市實戰操練神器 V0.24 中央題庫測試版" --notes "Central cache-first market requests, seven-day background batches, source counts and rate-limit retry. Existing membership server. Shared market access remains disabled until provider authorization. Debug-signed preview." dist/*
           fi

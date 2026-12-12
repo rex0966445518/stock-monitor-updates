@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
   super.onCreate(state);
   getWindow().setStatusBarColor(0xff090f1b);
   LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff101927);
-  TextView title=new TextView(this);title.setText("AI 股市實戰操練神器｜會員整合測試版");title.setTextColor(0xffe9c36d);title.setTextSize(18);title.setPadding(16,18,16,10);root.addView(title);
+  TextView title=new TextView(this);title.setText("AI 股市實戰操練神器 V0.24｜中央題庫");title.setTextColor(0xffe9c36d);title.setTextSize(18);title.setPadding(16,18,16,10);root.addView(title);
   LinearLayout bar=new LinearLayout(this);Button settings=button("伺服器設定"),home=button("重新驗證"),logout=button("清除登入");bar.addView(home,new LinearLayout.LayoutParams(0,-2,1));bar.addView(logout,new LinearLayout.LayoutParams(0,-2,1));root.addView(bar);
   config=new LinearLayout(this);config.setOrientation(LinearLayout.VERTICAL);config.setPadding(16,8,16,8);
   TextView hint=new TextView(this);hint.setText("請輸入自己管理的正式 HTTPS 會員伺服器網址。需要 V0.22 HTTPS 後端。私人操練與正式排行榜分開計分，不覆蓋 V0.20。");hint.setTextColor(Color.WHITE);config.addView(hint);
@@ -50,26 +50,26 @@ public class MainActivity extends Activity {
    @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return !same(r.getUrl());}
    @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){return same(r.getUrl())?null:blocked();}
    @Override public void onReceivedSslError(WebView w,SslErrorHandler h,android.net.http.SslError e){h.cancel();status.setText("TLS 憑證錯誤，已阻止連線");config.setVisibility(View.GONE);}
-   @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame()){status.setText("連線失敗，請確認後端已部署且網址正確");config.setVisibility(View.VISIBLE);}}
+   @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame()){status.setText("連線失敗，請確認網路連線，點擊重新驗證");config.setVisibility(View.GONE);}}
    @Override public void onPageFinished(WebView w,String url){if(ready&&same(Uri.parse(url)))CookieManager.getInstance().flush();}
   });
   
   home.setOnClickListener(v->openHome());
   logout.setOnClickListener(v->{web.stopLoading();web.setVisibility(View.INVISIBLE);CookieManager.getInstance().removeAllCookies(ok->{CookieManager.getInstance().flush();web.clearHistory();openHome();});});
-  connect.setOnClickListener(v->{try {String next=canonical(endpoint.getText().toString());ready=false;web.stopLoading();web.setVisibility(View.INVISIBLE);CookieManager.getInstance().removeAllCookies(ok->{CookieManager.getInstance().flush();origin=next;getPreferences(MODE_PRIVATE).edit().putString("origin",origin).apply();ready=true;config.setVisibility(View.GONE);openHome();});}catch(Exception e){status.setText("只接受 HTTPS 網域根網址，不接受帳密、參數或路徑");}});
+  connect.setOnClickListener(v->{try {String next=SERVER;ready=false;web.stopLoading();web.setVisibility(View.INVISIBLE);CookieManager.getInstance().removeAllCookies(ok->{CookieManager.getInstance().flush();origin=next;getPreferences(MODE_PRIVATE).edit().putString("origin",origin).apply();ready=true;config.setVisibility(View.GONE);openHome();});}catch(Exception e){status.setText("只接受 HTTPS 網域根網址，不接受帳密、參數或路徑");}});
   practice.setOnClickListener(v->{
-   if(!ready){config.setVisibility(View.VISIBLE);return;}
+   if(!ready){config.setVisibility(View.GONE);return;}
    final String requested=origin;practice.setEnabled(false);status.setText("正在驗證會員");
    new Thread(()->{MemberAuth.Lease l=MemberAuth.check(requested);runOnUiThread(()->{
     if(isFinishing()||isDestroyed())return;practice.setEnabled(true);
-    if(l==null||!ready||!requested.equals(origin)){status.setText("會員未登入、已到期或伺服器不相容。請先登入有效會員。");return;}
+    if(l==null||!ready||!requested.equals(origin)){status.setText("請先登入有效會員，首次登入須完成密碼修改。");return;}
     android.content.Intent i=new android.content.Intent(this,PracticeActivity.class);i.putExtra("origin",requested);i.putExtra("member",l.id);startActivity(i);
    });}).start();
   });
   String saved=SERVER;
   if(!saved.isEmpty())try{origin=canonical(saved);ready=true;endpoint.setText(origin);config.setVisibility(View.GONE);openHome();}catch(Exception e){ready=false;}
  }
- private void openHome(){if(!ready){config.setVisibility(View.VISIBLE);return;}web.setVisibility(View.VISIBLE);status.setText("會員中心｜"+origin+"｜權限由伺服器驗證");web.loadUrl(origin+"/");}
+ private void openHome(){if(!ready){config.setVisibility(View.GONE);return;}web.setVisibility(View.VISIBLE);status.setText("會員中心｜"+origin+"｜權限由伺服器驗證");web.loadUrl(origin+"/");}
  @Override protected void onResume(){super.onResume();if(web!=null&&ready)openHome();}
  @Override public void onBackPressed(){new AlertDialog.Builder(this).setMessage("離開會員中心？").setNegativeButton("取消",null).setPositiveButton("離開",(d,w)->finish()).show();}
  @Override protected void onDestroy(){if(web!=null){web.stopLoading();web.destroy();}super.onDestroy();}

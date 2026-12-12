@@ -172,3 +172,5 @@ assert.ok(html.indexOf('id="dynMacdPanel"')<html.indexOf('id="dynPnlCard"')&&htm
 assert.ok(html.indexOf('id="dynRedo"')>html.indexOf('id="dynQuickNext"')&&dock.includes('id="dynRedo"'));
 assert.ok(js.includes("$('dynRedo').onclick=dynRedo"));
 console.log('Compact dashboard, fee-inclusive floating/realized P&L, same-question restart state and bottom redo button PASS');
+
+const cacheVM=vm.createContext({});vm.runInContext(js.slice(js.indexOf('function fgCacheText('),js.indexOf('let fgLastCache')),cacheVM);cacheVM.c={hit_days:2,derived_days:1,upstream_requests:0,quality_by_day:{'2025-12-01':'partial_unconfirmed'}};assert.match(vm.runInContext('fgCacheText(c)',cacheVM),/命中 2 日.*合成 1 日.*補抓 0 次.*缺根待查 1 日/);assert.ok(js.includes("for(const [from,to] of fgBatches(a,b))"));assert.ok(js.includes("fgGet(sym,'D',backgroundStart,b,key)"));console.log('Central-cache source stats, seven-day daily background requests and keyless client PASS');
