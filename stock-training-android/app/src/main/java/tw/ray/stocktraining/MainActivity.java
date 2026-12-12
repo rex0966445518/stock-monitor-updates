@@ -1,86 +1,66 @@
 package tw.ray.stocktraining;
-import android.app.*;
-import android.os.*;
-import android.content.*;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.os.Bundle;
 import android.net.Uri;
+import android.graphics.Color;
+import android.view.View;
 import android.webkit.*;
-import android.view.*;
-import android.widget.Toast;
-import java.io.*;
-import java.net.*;
-import java.util.*;
-import javax.net.ssl.HttpsURLConnection;
+import android.widget.*;
+import java.io.ByteArrayInputStream;
+import java.net.URI;
+import java.util.Collections;
 
 public class MainActivity extends Activity {
- private WebView web; private ValueCallback<Uri[]> picker; private byte[] pending;
- private static final String HOST="appassets.androidplatform.net";
- private static final String HOME="https://"+HOST+"/index.html";
+ private WebView web;
+ private EditText endpoint;
+ private TextView status;
+ private LinearLayout config;
+ private String origin="";
+ private boolean ready=false;
+ private static String canonical(String input) throws Exception {
+  URI u=new URI(input.trim());
+  if(!"https".equalsIgnoreCase(u.getScheme())||u.getHost()==null||u.getUserInfo()!=null||u.getQuery()!=null||u.getFragment()!=null||!(u.getPath().isEmpty()||u.getPath().equals("/")))throw new IllegalArgumentException();
+  int p=u.getPort();
+  if(p==0||p>65535)throw new IllegalArgumentException();
+  return "https://"+u.getHost().toLowerCase(java.util.Locale.ROOT)+(p==-1||p==443?"":":"+p);
+ }
+ private boolean same(Uri u){
+  try {return ready && origin.equals(canonical(u.getScheme()+"://"+u.getEncodedAuthority()));}catch(Exception e){return false;}
+ }
+ private WebResourceResponse blocked(){return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",Collections.singletonMap("Cache-Control","no-store"),new ByteArrayInputStream(new byte[0]));}
+ private Button button(String t){Button b=new Button(this);b.setText(t);b.setAllCaps(false);return b;}
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   getWindow().setStatusBarColor(0xff090f1b);
-  getWindow().setNavigationBarColor(0xff090f1b);
-  web=new WebView(this); setContentView(web);
-  WebSettings s=web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
-  s.setAllowFileAccess(false); s.setAllowContentAccess(true); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-  WebView.setWebContentsDebuggingEnabled(false);
-  web.addJavascriptInterface(new Exporter(),"AndroidExport");
+  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff101927);
+  TextView title=new TextView(this);title.setText("AI 股市實戰操練神器｜會員連線測試版");title.setTextColor(0xffe9c36d);title.setTextSize(18);title.setPadding(16,18,16,10);root.addView(title);
+  LinearLayout bar=new LinearLayout(this);Button settings=button("伺服器設定"),home=button("重新驗證"),logout=button("清除登入");bar.addView(settings,new LinearLayout.LayoutParams(0,-2,1));bar.addView(home,new LinearLayout.LayoutParams(0,-2,1));bar.addView(logout,new LinearLayout.LayoutParams(0,-2,1));root.addView(bar);
+  config=new LinearLayout(this);config.setOrientation(LinearLayout.VERTICAL);config.setPadding(16,8,16,8);
+  TextView hint=new TextView(this);hint.setText("請輸入自己管理的正式 HTTPS 會員伺服器網址。此版需要後端部署；不包含 V0.20 離線操練及其紀錄，不會取代原 App。");hint.setTextColor(Color.WHITE);config.addView(hint);
+  endpoint=new EditText(this);endpoint.setSingleLine(true);endpoint.setHint("https://你的會員伺服器");endpoint.setInputType(17);endpoint.setTextColor(Color.WHITE);endpoint.setHintTextColor(0xffa0aec0);config.addView(endpoint);
+  Button connect=button("連線會員中心");config.addView(connect);root.addView(config);
+  status=new TextView(this);status.setTextColor(0xffc7d5e6);status.setPadding(16,4,16,4);status.setText("尚未設定伺服器");root.addView(status);
+  web=new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
+  WebSettings s=web.getSettings();s.setJavaScriptEnabled(false);s.setDomStorageEnabled(false);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setCacheMode(WebSettings.LOAD_NO_CACHE);s.setSaveFormData(false);WebView.setWebContentsDebuggingEnabled(false);
+  CookieManager.getInstance().setAcceptCookie(true);CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
   web.setWebViewClient(new WebViewClient(){
-   @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
-   @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
-    Uri u=r.getUrl();
-    if(!"https".equals(u.getScheme())||!HOST.equals(u.getHost())||!"GET".equals(r.getMethod()))return response(403,"Forbidden","{}");
-    if("/index.html".equals(u.getPath()))try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(IOException e){return response(500,"Asset error","{}");}
-    if(u.getPath()!=null&&u.getPath().matches("/fugle/(candles|ticker)/[0-9A-Z]{4,8}"))return fugle(r);
-    return response(404,"Not found","{}");
-   }
+   @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return !same(r.getUrl());}
+   @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){return same(r.getUrl())?null:blocked();}
+   @Override public void onReceivedSslError(WebView w,SslErrorHandler h,android.net.http.SslError e){h.cancel();status.setText("TLS 憑證錯誤，已阻止連線");config.setVisibility(View.VISIBLE);}
+   @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame()){status.setText("連線失敗，請確認後端已部署且網址正確");config.setVisibility(View.VISIBLE);}}
+   @Override public void onPageFinished(WebView w,String url){if(ready&&same(Uri.parse(url)))CookieManager.getInstance().flush();}
   });
-  web.setWebChromeClient(new WebChromeClient(){
-   @Override public boolean onShowFileChooser(WebView w,ValueCallback<Uri[]> cb,FileChooserParams p){
-    if(picker!=null)picker.onReceiveValue(null);picker=cb;
-    Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);
-    try{startActivityForResult(i,101);return true;}catch(Exception e){picker.onReceiveValue(null);picker=null;return false;}
-   }
-  });
-  web.loadUrl(HOME);
+  settings.setOnClickListener(v->config.setVisibility(config.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));
+  home.setOnClickListener(v->openHome());
+  logout.setOnClickListener(v->{web.stopLoading();web.setVisibility(View.INVISIBLE);CookieManager.getInstance().removeAllCookies(ok->{CookieManager.getInstance().flush();web.clearHistory();openHome();});});
+  connect.setOnClickListener(v->{try {String next=canonical(endpoint.getText().toString());ready=false;web.stopLoading();web.setVisibility(View.INVISIBLE);CookieManager.getInstance().removeAllCookies(ok->{CookieManager.getInstance().flush();origin=next;getPreferences(MODE_PRIVATE).edit().putString("origin",origin).apply();ready=true;config.setVisibility(View.GONE);openHome();});}catch(Exception e){status.setText("只接受 HTTPS 網域根網址，不接受帳密、參數或路徑");}});
+  String saved=getPreferences(MODE_PRIVATE).getString("origin","");
+  if(!saved.isEmpty())try{origin=canonical(saved);ready=true;endpoint.setText(origin);config.setVisibility(View.GONE);openHome();}catch(Exception e){ready=false;}
  }
- private static WebResourceResponse response(int code,String reason,String body){
-  return new WebResourceResponse("application/json","UTF-8",code,reason,Collections.singletonMap("Cache-Control","no-store"),new ByteArrayInputStream(body.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
- }
- private WebResourceResponse fugle(WebResourceRequest r){
-  HttpsURLConnection c=null;
-  try{
-   Uri u=r.getUrl();String key=null;
-   for(Map.Entry<String,String> h:r.getRequestHeaders().entrySet())if("X-API-KEY".equalsIgnoreCase(h.getKey()))key=h.getValue();
-   if(key==null||key.trim().isEmpty()||key.length()>4096)return response(401,"Missing key","{}");
-   String symbol=u.getLastPathSegment(),q=u.getEncodedQuery();
-   boolean ticker=u.getPath().startsWith("/fugle/ticker/");
-   if(!ticker&&(q==null||q.length()>1500))return response(400,"Invalid query","{}");
-   URL url=new URL("https://api.fugle.tw/marketdata/v1.0/stock/"+(ticker?"intraday/ticker/"+symbol:"historical/candles/"+symbol+"?"+q));
-   c=(HttpsURLConnection)url.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setUseCaches(false);c.setRequestProperty("X-API-KEY",key);c.setRequestProperty("Accept","application/json");
-   int status=c.getResponseCode();if(status>=300&&status<400)return response(502,"Unexpected redirect","{}");
-   if(status<200||status>=600)return response(502,"Invalid status","{}");
-   InputStream raw=status>=400?c.getErrorStream():c.getInputStream();
-   if(raw==null)return response(status,"Upstream response","{}");
-   ByteArrayOutputStream b=new ByteArrayOutputStream();
-   try(InputStream in=raw){byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){b.write(buf,0,n);if(b.size()>20*1024*1024)return response(502,"Response too large","{}");}}
-   return new WebResourceResponse("application/json","UTF-8",status,"Upstream response",Collections.singletonMap("Cache-Control","no-store"),new ByteArrayInputStream(b.toByteArray()));
-  }catch(Exception e){return response(503,"Network unavailable","{}");}finally{if(c!=null)c.disconnect();}
- }
- class Exporter {
-  @JavascriptInterface public void saveCsv(String name,String body){
-   if(body==null||body.length()>60*1024*1024)return;
-   runOnUiThread(()->{if(pending!=null){Toast.makeText(MainActivity.this,"請先完成目前匯出",Toast.LENGTH_SHORT).show();return;}
-    pending=("\ufeff"+body).getBytes(java.nio.charset.StandardCharsets.UTF_8);
-    Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("text/csv");i.putExtra(Intent.EXTRA_TITLE,name==null?"training.csv":name.replaceAll("[/\\\\]","_"));
-    try{startActivityForResult(i,102);}catch(Exception e){pending=null;Toast.makeText(MainActivity.this,"無法開啟儲存視窗",Toast.LENGTH_SHORT).show();}
-   });
-  }
- }
- @Override protected void onActivityResult(int req,int result,Intent data){
-  super.onActivityResult(req,result,data);
-  if(req==101&&picker!=null){picker.onReceiveValue(result==RESULT_OK&&data!=null?WebChromeClient.FileChooserParams.parseResult(result,data):null);picker=null;}
-  if(req==102){byte[] bytes=pending;pending=null;if(result==RESULT_OK&&data!=null&&bytes!=null)try(OutputStream out=getContentResolver().openOutputStream(data.getData())){if(out==null)throw new IOException();out.write(bytes);Toast.makeText(this,"CSV 已儲存",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"CSV 儲存失敗",Toast.LENGTH_SHORT).show();}}
- }
- @Override public void onBackPressed(){new AlertDialog.Builder(this).setMessage("離開操練軟件？").setNegativeButton("繼續練習",null).setPositiveButton("離開",(d,w)->finish()).show();}
- @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("AndroidExport");web.destroy();}super.onDestroy();}
+ private void openHome(){if(!ready){config.setVisibility(View.VISIBLE);return;}web.setVisibility(View.VISIBLE);status.setText("會員中心｜"+origin+"｜權限由伺服器驗證");web.loadUrl(origin+"/");}
+ @Override protected void onResume(){super.onResume();if(web!=null&&ready)openHome();}
+ @Override public void onBackPressed(){new AlertDialog.Builder(this).setMessage("離開會員中心？").setNegativeButton("取消",null).setPositiveButton("離開",(d,w)->finish()).show();}
+ @Override protected void onDestroy(){if(web!=null){web.stopLoading();web.destroy();}super.onDestroy();}
 }
