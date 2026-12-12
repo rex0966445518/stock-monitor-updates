@@ -2,6 +2,6 @@ plugins { id 'com.android.application' }
 android {
  namespace 'tw.ray.stocktraining'
  compileSdk 35
- defaultConfig { applicationId 'tw.ray.stocktraining.membership'; minSdk 26; targetSdk 34; versionCode 21; versionName '0.21-preview' }
+ defaultConfig { applicationId 'tw.ray.stocktraining.membership'; minSdk 26; targetSdk 34; versionCode 22; versionName '0.22-preview' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

@@ -1,4 +1,4 @@
-name: Stock Training Membership V0.21 Preview
+name: Stock Training Membership V0.22 Integration Preview
 on:
   push:
     branches: [stock-training-membership-preview]
@@ -25,26 +25,27 @@ jobs:
         run: |
           test -d "$ANDROID_HOME/platforms/android-35" || sdkmanager "platforms;android-35"
           test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" || sdkmanager "build-tools;35.0.0"
+      - run: node stock-training-android/test-practice.cjs
       - run: gradle --no-daemon -p stock-training-android assembleDebug
       - name: Verify APK
         run: |
           mkdir -p dist
-          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk dist/stock-training-membership-v0.21-preview.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/stock-training-membership-v0.21-preview.apk
+          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk dist/stock-training-membership-v0.22-preview.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/stock-training-membership-v0.22-preview.apk
           cd dist
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: stock-training-membership-v0.21-preview
+          name: stock-training-membership-v0.22-preview
           path: dist/
           if-no-files-found: error
       - name: Publish separate preview
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=stock-training-membership-v0.21-preview
+          tag=stock-training-membership-v0.22-preview
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Existing release retained"
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "股市實戰操練神器 V0.21 會員連線測試版" --notes "Separate package; requires a deployed HTTPS membership server. No live server or ranked data bundled. Not an upgrade of V0.20; offline practice remains in V0.20. Debug-signed preview." dist/*
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "股市實戰操練神器 V0.22 會員整合測試版" --notes "Separate preview package. Requires deployed V0.22 HTTPS backend with /api/session. Includes original private practice under member gate, separate server-ranked mode. No live server or ranked data bundled. Debug signed." dist/*
           fi

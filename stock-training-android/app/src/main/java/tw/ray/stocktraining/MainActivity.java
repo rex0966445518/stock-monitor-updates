@@ -35,12 +35,12 @@ public class MainActivity extends Activity {
   super.onCreate(state);
   getWindow().setStatusBarColor(0xff090f1b);
   LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff101927);
-  TextView title=new TextView(this);title.setText("AI 股市實戰操練神器｜會員連線測試版");title.setTextColor(0xffe9c36d);title.setTextSize(18);title.setPadding(16,18,16,10);root.addView(title);
+  TextView title=new TextView(this);title.setText("AI 股市實戰操練神器｜會員整合測試版");title.setTextColor(0xffe9c36d);title.setTextSize(18);title.setPadding(16,18,16,10);root.addView(title);
   LinearLayout bar=new LinearLayout(this);Button settings=button("伺服器設定"),home=button("重新驗證"),logout=button("清除登入");bar.addView(settings,new LinearLayout.LayoutParams(0,-2,1));bar.addView(home,new LinearLayout.LayoutParams(0,-2,1));bar.addView(logout,new LinearLayout.LayoutParams(0,-2,1));root.addView(bar);
   config=new LinearLayout(this);config.setOrientation(LinearLayout.VERTICAL);config.setPadding(16,8,16,8);
-  TextView hint=new TextView(this);hint.setText("請輸入自己管理的正式 HTTPS 會員伺服器網址。此版需要後端部署；不包含 V0.20 離線操練及其紀錄，不會取代原 App。");hint.setTextColor(Color.WHITE);config.addView(hint);
+  TextView hint=new TextView(this);hint.setText("請輸入自己管理的正式 HTTPS 會員伺服器網址。需要 V0.22 HTTPS 後端。私人操練與正式排行榜分開計分，不覆蓋 V0.20。");hint.setTextColor(Color.WHITE);config.addView(hint);
   endpoint=new EditText(this);endpoint.setSingleLine(true);endpoint.setHint("https://你的會員伺服器");endpoint.setInputType(17);endpoint.setTextColor(Color.WHITE);endpoint.setHintTextColor(0xffa0aec0);config.addView(endpoint);
-  Button connect=button("連線會員中心");config.addView(connect);root.addView(config);
+  Button connect=button("連線會員中心");config.addView(connect);root.addView(config); Button practice=button("私人操練｜會員驗證");root.addView(practice);
   status=new TextView(this);status.setTextColor(0xffc7d5e6);status.setPadding(16,4,16,4);status.setText("尚未設定伺服器");root.addView(status);
   web=new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(false);s.setDomStorageEnabled(false);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setCacheMode(WebSettings.LOAD_NO_CACHE);s.setSaveFormData(false);WebView.setWebContentsDebuggingEnabled(false);
@@ -56,6 +56,15 @@ public class MainActivity extends Activity {
   home.setOnClickListener(v->openHome());
   logout.setOnClickListener(v->{web.stopLoading();web.setVisibility(View.INVISIBLE);CookieManager.getInstance().removeAllCookies(ok->{CookieManager.getInstance().flush();web.clearHistory();openHome();});});
   connect.setOnClickListener(v->{try {String next=canonical(endpoint.getText().toString());ready=false;web.stopLoading();web.setVisibility(View.INVISIBLE);CookieManager.getInstance().removeAllCookies(ok->{CookieManager.getInstance().flush();origin=next;getPreferences(MODE_PRIVATE).edit().putString("origin",origin).apply();ready=true;config.setVisibility(View.GONE);openHome();});}catch(Exception e){status.setText("只接受 HTTPS 網域根網址，不接受帳密、參數或路徑");}});
+  practice.setOnClickListener(v->{
+   if(!ready){config.setVisibility(View.VISIBLE);return;}
+   final String requested=origin;practice.setEnabled(false);status.setText("正在驗證會員");
+   new Thread(()->{MemberAuth.Lease l=MemberAuth.check(requested);runOnUiThread(()->{
+    if(isFinishing()||isDestroyed())return;practice.setEnabled(true);
+    if(l==null||!ready||!requested.equals(origin)){status.setText("會員未登入、已到期或伺服器不相容。請先登入有效會員。");return;}
+    android.content.Intent i=new android.content.Intent(this,PracticeActivity.class);i.putExtra("origin",requested);i.putExtra("member",l.id);startActivity(i);
+   });}).start();
+  });
   String saved=getPreferences(MODE_PRIVATE).getString("origin","");
   if(!saved.isEmpty())try{origin=canonical(saved);ready=true;endpoint.setText(origin);config.setVisibility(View.GONE);openHome();}catch(Exception e){ready=false;}
  }
