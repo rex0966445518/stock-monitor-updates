@@ -1,0 +1,86 @@
+{
+  "round": 241,
+  "as_of": "2026-12-12",
+  "previous_round": 240,
+  "previous_report_read": true,
+  "v03": {
+    "html_read": true,
+    "unique_daily": 92,
+    "ohlcv_errors": 0,
+    "original_csv_found": false
+  },
+  "daily": {
+    "rows": 2540,
+    "per_symbol": 254,
+    "new_rows": 0,
+    "duplicates": 0,
+    "ordering_errors": 0,
+    "ohlcv_errors": 0,
+    "average_errors": 0,
+    "source_metadata_missing": 0,
+    "latest": "2026-12-11",
+    "scope": "structural validation only for full archive; not independent certification",
+    "archive_recheck": {
+      "date": "2026-12-11",
+      "source": "https://api.github.com/repos/joy40217/TWSE-daily/contents/data/stock_day_all/2026/2026-12-11.csv",
+      "symbols": [
+        "00631L",
+        "2327",
+        "2408",
+        "2449",
+        "2454",
+        "2880",
+        "2886",
+        "3661",
+        "3711",
+        "6770"
+      ],
+      "ohlc_matches": 10,
+      "volume_matches": 10,
+      "turnover_matches": 10,
+      "scope": "second copy of exchange-derived daily report, not independent measurement; direct date-specific TWSE page unavailable"
+    }
+  },
+  "minute": {
+    "local_key_configured": false,
+    "dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "query1.finance.yahoo.com",
+      "raw.githubusercontent.com"
+    ],
+    "latest_cloud_run_seen": 48937450857,
+    "cloud_job": 150514101973,
+    "cloud_log_read": true,
+    "cloud_key_at_last_run": false,
+    "cloud_retest": false,
+    "authorized_requests_this_round": 0,
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "available_verified_questions": 0,
+    "local_time_converter_self_test": "PASS, synthetic only",
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "alternative_sources": [
+      {
+        "source": "FinLab",
+        "url": "https://studio.finlab.finance/docs/details/intraday",
+        "free_sample": "2330 on 2026-06-01 only, non-core; authorized login required",
+        "core_free_access": false,
+        "download_test": false
+      },
+      {
+        "source": "FinMind",
+        "url": "https://github.com/FinMind/FinMind-MCP/blob/master/knowledge/datasets.md",
+        "minute": "Sponsor tier",
+        "tick": "Backer tier",
+        "known_gap": "2026-03-10 11:19:45 to 11:19:55; scope listed stocks, exact affected symbols not established",
+        "download_test": false
+      }
+    ],
+    "next": "Use authorized Fugle key, otherwise an already authorized broker such as Shioaji. Do not purchase, synthesize, or publish licensed raw data."
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
