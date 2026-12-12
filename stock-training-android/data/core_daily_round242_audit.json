@@ -1,0 +1,69 @@
+{
+  "round": 242,
+  "previous_round": 241,
+  "previous_report_read": true,
+  "as_of": "2026-12-12T18:40:58+08:00",
+  "v03": {
+    "original_csv_recovered": true,
+    "html_recovered": true,
+    "csv_rows": 92,
+    "html_rows": 92,
+    "unique_keys": 92,
+    "ohlcv_errors": 0,
+    "csv_html_mismatches": 0,
+    "scope": "same underlying V0.3 data, not independent market source"
+  },
+  "daily": {
+    "rows": 2540,
+    "per_symbol": 254,
+    "new_rows": 0,
+    "duplicates": 0,
+    "ordering_errors": 0,
+    "ohlcv_errors": 0,
+    "average_errors": 0,
+    "source_metadata_missing": 0,
+    "blob_sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "scope": "structural verification only; not all independently cross-verified"
+  },
+  "minute": {
+    "local_key_configured": false,
+    "dns_failed": [
+      "api.fugle.tw",
+      "api.finmindtrade.com",
+      "query1.finance.yahoo.com",
+      "query2.finance.yahoo.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com",
+      "www.snowyowl.org"
+    ],
+    "authorized_requests_this_round": 0,
+    "cloud_retest": false,
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "verified_questions": 0,
+    "alternative_test": {
+      "source": "https://github.com/voidful/tw_stocker/blob/main/data/2454.csv",
+      "rows": 47321,
+      "first": "2024-02-15T09:00:00+08:00",
+      "last": "2026-04-01T13:20:00+08:00",
+      "observed_frequency": "5min in inspected sample",
+      "overlap_dates": 82,
+      "aggregate_ohlc_matches": 27,
+      "close_matches": 27,
+      "volume_matches": 0,
+      "days_with_first_0900_last_1330": 0,
+      "duplicate_timestamp_days": 0,
+      "example": {
+        "date": "2025-11-25",
+        "last_label": "13:20",
+        "aggregate_close": 1195,
+        "daily_close": 1185
+      },
+      "license": "repository metadata license null; README asks user to verify authorization and correctness",
+      "decision": "not admitted; no 1min coverage established, session scope and adjustment/volume definitions unresolved, not redistributed"
+    }
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
