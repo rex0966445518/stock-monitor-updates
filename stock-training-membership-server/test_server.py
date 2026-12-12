@@ -57,6 +57,27 @@ class Tests(unittest.TestCase):
    for _ in range(8):self.assertEqual(self.market_api(p,m)[0],200)
    self.assertEqual(self.market_api(p,m)[0],429);self.assertEqual(fetch.call_count,8)
    self.assertTrue(fetch.call_args.args[0].startswith('https://api.fugle.tw/marketdata/'))
+ def test_personal_owner_private_access_and_revocation(self):
+  from unittest.mock import patch
+  with s.connect() as c:
+   owner=s.add_user(c,'0900000991','Owner','longpassword123',1)
+   other=s.add_user(c,'0900000992','Other','longpassword123',1)
+  date='2025-12-01';path='/api/market/candles/3037?from='+date+'&to='+date+'&timeframe=D'
+  payload={'symbol':'3037','timeframe':'D','data':[{'date':date,'open':100,'high':101,'low':99,'close':100,'volume':100}]}
+  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'0','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'market_fetch',return_value=(200,payload)) as fetch:
+   a,t=self.login('admin');m,mt=self.login('0900000991');b,_=self.login('0900000992')
+   self.assertEqual(self.market_api('/api/market/status',m),(200,{'ready':False}))
+   self.assertEqual(self.req('set_personal_owner',m,csrf=mt,owner_account='0900000991',owner_confirm='yes',admin_password='longpassword123')[0],403)
+   self.assertEqual(self.req('set_personal_owner',a,csrf=t,owner_account='0900000991',owner_confirm='yes',admin_password='bad')[0],400)
+   self.assertEqual(self.req('set_personal_owner',a,csrf=t,owner_account='0900000991',admin_password='longpassword123')[0],400)
+   self.assertEqual(self.req('set_personal_owner',a,csrf=t,owner_account='0900000991',owner_confirm='yes',admin_password='longpassword123')[0],200)
+   self.assertEqual(self.market_api('/api/market/status',m),(200,{'ready':True,'mode':'personal'}))
+   self.assertEqual(self.market_api('/api/market/status',b),(200,{'ready':False}))
+   self.assertEqual(self.market_api(path,b)[0],403)
+   status,data=self.market_api(path,m);self.assertEqual(status,200);self.assertEqual(data['data'],payload['data']);self.assertEqual(fetch.call_count,1)
+   with s.connect() as c:self.assertEqual(c.execute('SELECT COUNT(*) FROM market_day_cache').fetchone()[0],0)
+   self.assertEqual(self.req('set_personal_owner',a,csrf=t,owner_account='',admin_password='longpassword123')[0],200)
+   self.assertEqual(self.market_api(path,m)[0],403);self.assertEqual(fetch.call_count,1)
  def test_central_cache_overlap_and_two_members(self):
   from unittest.mock import patch
   with s.connect() as c:s.add_user(c,'member2','M2','longpassword123',1)

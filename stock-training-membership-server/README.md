@@ -5,3 +5,6 @@ V0.23 keyless preview: /api/market/status and restricted historical candles/tick
 
 
 Central historical market cache: persistent SQLite per symbol/date/period, compressed rows, metadata/source/retrieval time, structure-only quality, cache-first missing-range fetch, one-replica striped locks, 5m synthesis only from complete 1m grid, native 5m fallback, empty retry 1h / partial 6h / structurally complete refresh 30d; no fake bars. 200 MiB compressed cap and 100 MiB free-space guard. Admin stats show counts. Disabled until explicit provider retention/redistribution/export authorization. Test fixtures use temporary databases only. Not a ranked-question import or independently verified historical dataset.
+
+
+Personal-only fallback: admin selects the API holder's own already-activated phone account with password reauthentication and explicit ownership confirmation. Only one member can use this mode; no server-side raw price retention or shared-cache reads, no ranked import. Shared licensing gate remains independent and closed by default. Revocation is immediate for subsequent requests. Existing APK supports the status endpoint.

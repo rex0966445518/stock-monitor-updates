@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS questions(id INTEGER PRIMARY KEY,symbol TEXT,day TEXT
 CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY,user_id INTEGER REFERENCES users(id),question_id INTEGER REFERENCES questions(id),idx INTEGER NOT NULL,side TEXT,entry INTEGER,exit INTEGER,net INTEGER,done INTEGER NOT NULL DEFAULT 0,created INTEGER,finished INTEGER,UNIQUE(user_id,question_id));
 CREATE TABLE IF NOT EXISTS login_limits(ip TEXT PRIMARY KEY,n INTEGER,until INTEGER);
 CREATE TABLE IF NOT EXISTS market_limits(scope TEXT PRIMARY KEY,n INTEGER,until INTEGER);
+CREATE TABLE IF NOT EXISTS market_personal_owner(singleton INTEGER PRIMARY KEY CHECK(singleton=1),user_id INTEGER NOT NULL REFERENCES users(id),updated INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS market_day_cache(symbol TEXT NOT NULL,day TEXT NOT NULL,tf TEXT NOT NULL,body BLOB NOT NULL,meta TEXT NOT NULL,quality TEXT NOT NULL,source TEXT NOT NULL,fetched INTEGER NOT NULL,retry_at INTEGER NOT NULL,PRIMARY KEY(symbol,day,tf));
 ''')
         if 'must_change' not in {r['name'] for r in c.execute('PRAGMA table_info(users)')}:
@@ -46,6 +47,37 @@ CREATE TABLE IF NOT EXISTS market_day_cache(symbol TEXT NOT NULL,day TEXT NOT NU
 def market_ready():
     # Explicit operator confirmation of provider permission for member delivery AND local storage/export.
     return os.environ.get('FUGLE_MEMBER_DATA_AUTHORIZED')=='1' and bool(os.environ.get('FUGLE_API_KEY'))
+def market_mode(c,u):
+    if not usable(u) or u['role']!='member':return 'none'
+    if market_ready():return 'shared'
+    if not os.environ.get('FUGLE_API_KEY'):return 'none'
+    r=c.execute('SELECT user_id FROM market_personal_owner WHERE singleton=1').fetchone()
+    return 'personal' if r and r['user_id']==u['id'] else 'none'
+def select_personal_owner(c,admin,p):
+    if admin['role']!='admin' or len(p.get('admin_password',''))>128 or not verify(p.get('admin_password',''),admin['pw']):raise ValueError('管理員密碼錯誤')
+    account=p.get('owner_account','').strip()
+    if not account:
+        c.execute('DELETE FROM market_personal_owner WHERE singleton=1')
+        return
+    if p.get('owner_confirm')!='yes' or not phone_account(account):raise ValueError('請確認是本人富果帳號')
+    u=c.execute("SELECT * FROM users WHERE account=? AND role='member'",(account,)).fetchone()
+    if not usable(u):raise ValueError('本人會員須有效且已修改初始密碼')
+    c.execute('INSERT INTO market_personal_owner VALUES(1,?,?) ON CONFLICT(singleton) DO UPDATE SET user_id=excluded.user_id,updated=excluded.updated',(u['id'],now()))
+    c.execute('INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',(admin['id'],'select_personal_market_owner',u['id'],now()))
+def personal_market(url,uid):
+    # Personal-use access only. No shared cache access, no raw server storage.
+    with connect() as c:
+        u=c.execute('SELECT * FROM users WHERE id=?',(uid,)).fetchone()
+        if market_mode(c,u)!='personal':return 403,{'error':'personal_access_denied'}
+        if not market_quota(c,uid):return 429,{'error':'rate_limit'}
+    code,data=market_fetch(url)
+    if code==200 and '/historical/candles/' in urlsplit(url).path:
+        p=urlsplit(url);q=parse_qs(p.query);sym=p.path.rsplit('/',1)[-1];tf=q['timeframe'][0]
+        days=market_days(dt.date.fromisoformat(q['from'][0]),dt.date.fromisoformat(q['to'][0]))
+        try:groups,meta=validate_market_rows(data,sym,tf,days)
+        except (ValueError,KeyError,TypeError,OverflowError):return 502,{'error':'invalid_market_rows'}
+        data={**meta,'symbol':sym,'timeframe':tf,'sort':'asc','data':[r for day in days for r in groups[day]],'cache':{'hit_days':0,'derived_days':0,'upstream_requests':1,'quality_by_day':{day:market_quality(groups[day],tf) for day in days}}}
+    return code,data
 class MarketNoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
 MARKET_OPENER=urllib.request.build_opener(MarketNoRedirect())
@@ -351,6 +383,12 @@ def admin_page(c,u,csrf):
     for r in c.execute("SELECT * FROM users WHERE role='member' ORDER BY id DESC"):
         hidden=f'<input type="hidden" name="id" value="{r["id"]}">';out+=f'<p>{esc(r["account"])}｜{esc(r["nickname"])}｜{fmt(r["expires"])}｜'+('有效' if active(r) else '停用／到期')+'</p>'+form(csrf,'renew',hidden+'<select name="months">'+options()+'</select><button>續期</button>')+form(csrf,'toggle',hidden+'<button>'+('停用' if r['active'] else '啟用')+'</button>')+form(csrf,'reset',hidden+'<input type="password" name="password" placeholder="新密碼" required><button>重設密碼</button>')
     stats=cache_stats(c);out+='</section><section><h2>中央行情題庫</h2><p>共享行情：'+('已開啟' if market_ready() else '尚未取得授權')+'｜快取壓縮容量 '+str(round(stats['compressed_bytes']/1048576,2))+' MB / 200 MB</p><div class="scroll"><table><tr><th>週期</th><th>品質</th><th>股票日期數</th></tr>'+''.join('<tr><td>'+esc(r['tf'])+'</td><td>'+esc(r['quality'])+'</td><td>'+str(r['n'])+'</td></tr>' for r in stats['groups'])+'</table></div><p>結構完整不等於正式題庫認證；空資料及缺根會安排重查。</p></section>'
+    chosen=c.execute('SELECT u.account FROM market_personal_owner p JOIN users u ON u.id=p.user_id WHERE p.singleton=1').fetchone()
+    opts='<option value="">關閉本人專用行情</option>'
+    for r in c.execute("SELECT * FROM users WHERE role='member' ORDER BY id"):
+        if usable(r) and phone_account(r['account']):
+            opts+='<option value="'+esc(r['account'])+'"'+(' selected' if chosen and chosen['account']==r['account'] else '')+'>'+esc(r['account'])+'</option>'
+    out+='<section><h2>API 持有人專用下載</h2><p>僅供富果金鑰持有人本人帳號使用，其他會員不可使用這組金鑰。此模式不寫入中央共享行情快取，亦不加入正式排行榜。請勿選擇他人帳號。</p><p>目前設定：'+(esc(chosen['account']) if chosen else '未設定')+'</p>'+form(csrf,'set_personal_owner','<select name="owner_account">'+opts+'</select><p><label><input type="checkbox" name="owner_confirm" value="yes">我確認選定帳號為富果金鑰持有人本人，僅個人使用</label></p><input type="password" name="admin_password" required autocomplete="current-password" placeholder="管理員密碼"><button>儲存本人專用權限</button>')+'</section>'
     return out+board(c)
 class Handler(BaseHTTPRequestHandler):
     def setup(self):
@@ -384,14 +422,19 @@ class Handler(BaseHTTPRequestHandler):
             with connect() as c:
                 u=self.session(c)
                 if not usable(u) or u['role']!='member':return self.send_json({'ready':False,'error':'membership_required'},401)
-                if path=='/api/market/status':return self.send_json({'ready':market_ready()})
-                if not market_ready():return self.send_json({'error':'market_not_authorized'},403)
+                mode=market_mode(c,u)
+                if path=='/api/market/status':
+                    # Keep compatibility with existing APK; mode is not a credential.
+                    return self.send_json({'ready':mode!='none',**({'mode':mode} if mode=='personal' else {})})
+                if mode=='none':return self.send_json({'error':'market_not_authorized'},403)
                 try:url=market_request(path,urlsplit(self.path).query)
                 except (ValueError,KeyError):return self.send_json({'error':'invalid_query'},400)
                 uid=u['id']
-            code,data=cached_market(url,uid)
+            code,data=(cached_market(url,uid) if mode=='shared' else personal_market(url,uid))
             with connect() as c:
-                if not usable(self.session(c)):return self.send_json({'error':'membership_required'},401)
+                fresh=self.session(c)
+                if not usable(fresh) or fresh['id']!=uid:return self.send_json({'error':'membership_required'},401)
+                if market_mode(c,fresh)!=mode:return self.send_json({'error':'market_not_authorized'},403)
             return self.send_json(data,code)
         if path=='/healthz':
             with connect() as c:
@@ -442,6 +485,8 @@ class Handler(BaseHTTPRequestHandler):
                     change_password(c,u,p);c.commit();return self.send(self.loginpage('密碼已變更，請重新登入'),cookie=self.cookie('',0))
                 if u['must_change']:return self.send(self.render(c,u),403)
                 if u['role']=='admin':
+                    if op=='set_personal_owner':
+                        select_personal_owner(c,u,p);c.commit();return self.send(self.render(c,u))
                     if op=='create':target=add_phone_member(c,p['account'],p.get('nickname',''),p['password'],int(p['months']))
                     else:
                         target=int(p['id']);m=c.execute("SELECT * FROM users WHERE id=? AND role='member'",(target,)).fetchone()
