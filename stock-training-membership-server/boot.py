@@ -19,6 +19,15 @@ with s.connect() as c:
     elif not s.active(u):raise SystemExit('Admin account expired or disabled; operator recovery required')
     can_smoke_admin=created or bool(password and u and u['account']=='admin' and s.verify(password,u['pw']))
 print('Persistent database ready; administrator exists; no test data imported.',flush=True)
+seed=os.environ.pop('TRAINING_PHONE_PROVISION','')
+if seed:
+    try:
+        provision=s.provision_phone_members(seed)
+        print('PHONE_PROVISION_RESULT '+json.dumps(provision),flush=True)
+    except Exception as e:
+        print('PHONE_PROVISION_FAIL '+type(e).__name__,flush=True)
+    finally:
+        del seed
 httpd=s.ThreadingHTTPServer(('0.0.0.0',int(os.environ.get('PORT','8080'))),s.Handler)
 def smoke():
     def req(method,path,body=None,cookie=''):
@@ -29,7 +38,7 @@ def smoke():
             conn.request(method,path,body,headers);res=conn.getresponse();return res.status,res.read(),res.getheader('Set-Cookie','').split(';')[0]
         finally:conn.close()
     def post(data,cookie=''):return req('POST','/',urllib.parse.urlencode(data),cookie)
-    cookie='';test_account='smoke-'+secrets.token_hex(10);test_id=None
+    cookie='';test_id=None;member_cookie='';test_account='0900'+str(secrets.randbelow(1000000)).zfill(6)
     try:
         assert req('GET','/healthz')[0]==200
         assert req('GET','/api/session')[0]==401
@@ -39,24 +48,33 @@ def smoke():
             assert code==200 and cookie.startswith('sid=') and '管理後台'.encode() in body
             csrf=re.search(rb'name="csrf" value="([^"]+)',body)[1].decode()
             code,body,_=req('GET','/api/session',cookie=cookie);assert code==200 and json.loads(body)['role']=='admin'
+            with s.connect() as c:
+                if c.execute('SELECT 1 FROM users WHERE account=?',(test_account,)).fetchone():raise RuntimeError('test account collision')
             pw=secrets.token_urlsafe(24);started=s.now()
             code,_,_=post({'op':'create','csrf':csrf,'account':test_account,'nickname':'暫時部署測試','password':pw,'months':1},cookie);assert code==200
             with s.connect() as c:
                 row=c.execute('SELECT * FROM users WHERE account=?',(test_account,)).fetchone();test_id=row['id'];assert s.expiry(started,1)<=row['expires']<=s.expiry(s.now(),1)
             code,body,member_cookie=post({'op':'login','account':test_account,'password':pw});assert code==200
+            assert '首次登入'.encode() in body
+            assert req('GET','/api/session',cookie=member_cookie)[0]==401
+            assert req('GET','/api/market/status',cookie=member_cookie)[0]==401
+            mcsrf=re.search(rb'name="csrf" value="([^"]+)',body)[1].decode()
+            newpw='TestA9'+secrets.token_urlsafe(20)
+            assert post({'op':'change_password','csrf':mcsrf,'old_password':pw,'password':newpw,'confirm_password':newpw},member_cookie)[0]==200
+            assert req('GET','/api/session',cookie=member_cookie)[0]==401
+            code,body,member_cookie=post({'op':'login','account':test_account,'password':newpw});assert code==200
             for name in ('勝率榜','收益榜','反指標榜'):assert name.encode() in body
             code,body,_=req('GET','/api/session',cookie=member_cookie);assert code==200 and json.loads(body)['role']=='member'
             assert post({'op':'renew','csrf':csrf,'id':test_id,'months':3},cookie)[0]==200
             assert post({'op':'toggle','csrf':csrf,'id':test_id},cookie)[0]==200
             assert req('GET','/api/session',cookie=member_cookie)[0]==401
-        print('LIVE_LOOPBACK_SMOKE_PASS health, login page, unauthorized session'+(', admin login, create member, member session, 3 boards, renew, suspend' if can_smoke_admin else ''),flush=True)
+        print('LIVE_LOOPBACK_SMOKE_PASS health, login page, unauthorized session'+(', admin login, create phone member, mandatory password change, relogin, member session, 3 boards, renew, suspend' if can_smoke_admin else ''),flush=True)
     except Exception as e:
         print('LIVE_LOOPBACK_SMOKE_FAIL '+type(e).__name__,flush=True)
     finally:
         with s.connect() as c:
-            row=c.execute('SELECT id FROM users WHERE account=?',(test_account,)).fetchone()
-            if row:
-                uid=row['id'];c.execute('DELETE FROM sessions WHERE user_id=?',(uid,));c.execute('DELETE FROM audit WHERE target=?',(uid,));c.execute('DELETE FROM users WHERE id=?',(uid,))
+            if test_id is not None:
+                uid=test_id;c.execute('DELETE FROM sessions WHERE user_id=?',(uid,));c.execute('DELETE FROM audit WHERE target=?',(uid,));c.execute('DELETE FROM users WHERE id=?',(uid,))
             if cookie:c.execute('DELETE FROM sessions WHERE token=?',(s.tokenhash(cookie.split('=',1)[1]),))
         print('Temporary smoke account/session cleanup completed.',flush=True)
 def private_market_probe():
@@ -76,5 +94,5 @@ def private_market_probe():
     except Exception as e:
         print('PRIVATE_MARKET_PROBE failed: '+type(e).__name__,flush=True)
 threading.Thread(target=smoke,daemon=True).start()
-threading.Thread(target=private_market_probe,daemon=True).start()
+if os.environ.get('TRAINING_RUN_MARKET_PROBE')=='1':threading.Thread(target=private_market_probe,daemon=True).start()
 httpd.serve_forever()

@@ -28,7 +28,8 @@ class ClosingConnection(sqlite3.Connection):
 def connect():
     c=sqlite3.connect(DB,timeout=10,factory=ClosingConnection);c.row_factory=sqlite3.Row;c.execute('PRAGMA foreign_keys=ON');return c
 def init():
-    with connect() as c:c.executescript('''PRAGMA journal_mode=WAL;
+    with connect() as c:
+        c.executescript('''PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, account TEXT UNIQUE NOT NULL, nickname TEXT NOT NULL, pw TEXT NOT NULL, role TEXT NOT NULL, expires INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),csrf TEXT NOT NULL,expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,actor INTEGER,action TEXT,target INTEGER,at INTEGER);
@@ -37,6 +38,8 @@ CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY,user_id INTEGER REFER
 CREATE TABLE IF NOT EXISTS login_limits(ip TEXT PRIMARY KEY,n INTEGER,until INTEGER);
 CREATE TABLE IF NOT EXISTS market_limits(scope TEXT PRIMARY KEY,n INTEGER,until INTEGER);
 ''')
+        if 'must_change' not in {r['name'] for r in c.execute('PRAGMA table_info(users)')}:
+            c.execute('ALTER TABLE users ADD COLUMN must_change INTEGER NOT NULL DEFAULT 0')
 
 def market_ready():
     # Explicit operator confirmation of provider permission for member delivery AND local storage/export.
@@ -88,7 +91,43 @@ def add_user(c,account,nick,pw,months,role='member'):
     account=account.strip().lower();nick=nick.strip()
     if not re.fullmatch(r'[a-z0-9_.-]{3,40}',account) or not 1<=len(nick)<=30 or not 10<=len(pw)<=128 or months not in MONTHS:raise ValueError('帳號3–40英數字元、暱稱1–30字、密碼10–128字，期限必須為指定方案')
     return c.execute('INSERT INTO users(account,nickname,pw,role,expires) VALUES(?,?,?,?,?)',(account,nick,hashpw(pw),role,expiry(now(),months))).lastrowid
+def phone_account(account):
+    return bool(re.fullmatch(r'09[0-9]{8}',account))
+def add_phone_member(c,account,nick,pw,months):
+    account=account.strip()
+    if not phone_account(account) or not 8<=len(pw)<=128 or months not in MONTHS:raise ValueError('手機號碼或初始密碼不符')
+    nick=nick.strip() or ('會員 '+account[-4:])
+    if len(nick)>30:raise ValueError('暱稱過長')
+    return c.execute("INSERT INTO users(account,nickname,pw,role,expires,must_change) VALUES(?,?,?,?,?,1)",(account,nick,hashpw(pw),'member',expiry(now(),months))).lastrowid
 def active(u):return bool(u and u['active'] and u['expires']>now())
+def usable(u):return active(u) and not u['must_change']
+def change_password(c,u,p):
+    old=p.get('old_password','');new=p.get('password','')
+    if not 10<=len(new)<=128 or len(old)>128 or not verify(old,u['pw']):raise ValueError('密碼不符')
+    if u['role']=='member' and (new==old or new==u['account'] or not re.search(r'[A-Za-z]',new) or not re.search(r'[0-9]',new) or new!=p.get('confirm_password')):raise ValueError('新密碼不符')
+    c.execute('UPDATE users SET pw=?,must_change=0 WHERE id=?',(hashpw(new),u['id']))
+    c.execute('DELETE FROM sessions WHERE user_id=?',(u['id'],))
+    c.execute('INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',(u['id'],'change_password',u['id'],now()))
+def provision_phone_members(payload):
+    if not payload:return {'created':0,'existing':0,'verified':0}
+    spec=json.loads(payload)
+    if not isinstance(spec,list) or len(spec)>20:raise ValueError('invalid provisioning batch')
+    result={'created':0,'existing':0,'verified':0}
+    with connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        for entry in spec:
+            account=entry['phone'];pw=entry['temporary_password'];months=entry['months']
+            if not phone_account(account):raise ValueError('invalid phone')
+            u=c.execute('SELECT * FROM users WHERE account=?',(account,)).fetchone()
+            if u:
+                if u['role']!='member':raise ValueError('account conflict')
+                result['existing']+=1
+            else:
+                uid=add_phone_member(c,account,'',pw,months)
+                u=c.execute('SELECT * FROM users WHERE id=?',(uid,)).fetchone()
+                result['created']+=1
+            if active(u) and u['must_change'] and verify(pw,u['pw']):result['verified']+=1
+    return result
 def rank(c,kind):
     order={'win':'wins*1.0/trades DESC,net DESC,u.id','profit':'net DESC,wins*1.0/trades DESC,u.id','reverse':'wins*1.0/trades ASC,net ASC,u.id'}[kind]
     return c.execute('''SELECT u.id,u.nickname,COUNT(*) trades,SUM(CASE WHEN a.net>0 THEN 1 ELSE 0 END) wins,SUM(a.net) net FROM attempts a JOIN users u ON u.id=a.user_id WHERE a.done=1 AND a.side IN ('long','short') AND a.net IS NOT NULL AND u.role='member' GROUP BY u.id HAVING COUNT(*)>=? ORDER BY '''+order+' LIMIT 100',(MIN_TRADES,)).fetchall()
@@ -137,8 +176,10 @@ def action(c,uid,op):
     c.execute('UPDATE attempts SET side=?,exit=?,net=?,done=1,finished=? WHERE id=?',(side or 'skip',i,net,now(),a['id']))
 def esc(s):return html.escape(str(s),quote=True)
 STYLE='''<style>*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#0b1220;color:#e8edf5;margin:0}main{max-width:950px;margin:auto;padding:20px}section{background:#142033;border:1px solid #293b54;border-radius:14px;padding:16px;margin:15px 0}h1,h2{color:#f3c775}input,select,button{font:inherit;padding:10px;border-radius:8px;margin:4px;background:#1d3047;color:white;border:1px solid #45617e;max-width:100%}button{background:#1d655b;cursor:pointer}a{color:#82b9ff}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #344258;text-align:left}small,p{color:#b6c5d9}form{margin:4px 0}.scroll{overflow:auto}.bad{color:#ff9f9f}.good{color:#72dec6}</style>'''
-def page(title,body):return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+STYLE+'<main><h1>AI 股市實戰操練神器</h1><small>V0.22 會員測試版｜正式排名與私人操練分開</small>'+body+'</main></html>'
+def page(title,body):return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+STYLE+'<main><h1>AI 股市實戰操練神器</h1><small>V0.23 會員手機登入版｜正式排名與私人操練分開</small>'+body+'</main></html>'
 def form(csrf,op,inner):return '<form method="post"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><input type="hidden" name="op" value="'+op+'">'+inner+'</form>'
+def password_form(csrf):
+    return form(csrf,'change_password','<input type="password" name="old_password" autocomplete="current-password" required placeholder="目前密碼"><input type="password" name="password" autocomplete="new-password" minlength="10" required placeholder="新密碼（至少10字，含英文字母及數字）"><input type="password" name="confirm_password" autocomplete="new-password" minlength="10" required placeholder="再次輸入新密碼"><button>修改密碼</button>')
 def options():return ''.join(f'<option value="{m}">{label}</option>' for m,label in [(1,'一個月'),(3,'三個月'),(6,'半年'),(12,'一年')])
 def board(c):
     out=''
@@ -157,7 +198,9 @@ def candle_chart(bars):
         parts.append(f'<line x1="{x:.2f}" x2="{x:.2f}" y1="{y(h):.2f}" y2="{y(l):.2f}" stroke="{color}"/><rect x="{x-step*.31:.2f}" y="{min(y(o),y(cl)):.2f}" width="{max(1,step*.62):.2f}" height="{max(1,abs(y(o)-y(cl))):.2f}" fill="{color}"/>')
     return ''.join(parts)+'</svg>'
 def member_page(c,u,csrf):
-    a=attempt(c,u['id']);out=f'<section>會員：{esc(u["nickname"])}｜有效至 {fmt(u["expires"])}'+form(csrf,'logout','<button>登出</button>')+'</section>'
+    if u['must_change']:
+        return '<section><h2>首次登入｜請先修改密碼</h2><p>為保護帳號，請將初始密碼改為至少10字、含英文與數字的新密碼，再重新登入。</p>'+password_form(csrf)+form(csrf,'logout','<button>登出</button>')+'</section>'
+    a=attempt(c,u['id']);out=f'<section>會員：{esc(u["nickname"])}｜有效至 {fmt(u["expires"])}'+form(csrf,'logout','<button>登出</button>')+password_form(csrf)+'</section>'
     out+='<section><h2>正式排行操練</h2>'
     if a:
         bars=json.loads(a['bars']);shown=bars[:a['idx']+1];b=shown[-1];out+=f'<p>已揭露 {len(shown)} 根｜{b[0]//60:02}:{b[0]%60:02}｜目前價格 {esc(b[4])} 元</p>'
@@ -171,7 +214,7 @@ def member_page(c,u,csrf):
         out+=form(csrf,'start','<button>開始新題</button>') if available else '<p>目前沒有已驗證且授權的真實題目。私人操練可從 Android App 進入，成績不計入正式排行榜。</p>'
     return out+'</section>'+board(c)
 def admin_page(c,u,csrf):
-    out='<section><h2>管理後台</h2>'+form(csrf,'logout','<button>登出</button>')+form(csrf,'change_password','<input type="password" name="old_password" required placeholder="原管理員密碼"><input type="password" name="password" required placeholder="新密碼（至少10字）"><button>修改管理員密碼</button>')+form(csrf,'create','<input name="account" placeholder="會員帳號" required><input name="nickname" placeholder="暱稱" required><input type="password" name="password" placeholder="初始密碼（至少10字）" required><select name="months">'+options()+'</select><button>新增會員</button>')+'</section><section><h2>會員管理</h2>'
+    out='<section><h2>管理後台</h2>'+form(csrf,'logout','<button>登出</button>')+form(csrf,'change_password','<input type="password" name="old_password" required placeholder="原管理員密碼"><input type="password" name="password" required placeholder="新密碼（至少10字）"><button>修改管理員密碼</button>')+form(csrf,'create','<input name="account" inputmode="numeric" pattern="09[0-9]{8}" maxlength="10" placeholder="會員手機號碼" required><input name="nickname" placeholder="暱稱（可留空）"><input type="password" name="password" placeholder="初始密碼（至少8字）" required><select name="months">'+options()+'</select><button>新增會員</button>')+'</section><section><h2>會員管理</h2>'
     for r in c.execute("SELECT * FROM users WHERE role='member' ORDER BY id DESC"):
         hidden=f'<input type="hidden" name="id" value="{r["id"]}">';out+=f'<p>{esc(r["account"])}｜{esc(r["nickname"])}｜{fmt(r["expires"])}｜'+('有效' if active(r) else '停用／到期')+'</p>'+form(csrf,'renew',hidden+'<select name="months">'+options()+'</select><button>續期</button>')+form(csrf,'toggle',hidden+'<button>'+('停用' if r['active'] else '啟用')+'</button>')+form(csrf,'reset',hidden+'<input type="password" name="password" placeholder="新密碼" required><button>重設密碼</button>')
     return out+'</section>'+board(c)
@@ -187,7 +230,7 @@ class Handler(BaseHTTPRequestHandler):
         t=next((v.strip().split('=',1)[1] for v in self.headers.get('Cookie','').split(';') if v.strip().startswith('sid=')),'')
         return c.execute('SELECT u.*,s.csrf,s.token,s.expires AS session_expires FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>?',(tokenhash(t),now())).fetchone() if t else None
     def cookie(self,t,maxage=28800):return f'sid={t}; Path=/; HttpOnly; SameSite=Strict; Max-Age={maxage}'+('' if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else '; Secure')
-    def loginpage(self,msg=''):return page('登入','<section><h2>會員／管理員登入</h2><p class="bad">'+esc(msg)+'</p><form method="post"><input type="hidden" name="op" value="login"><input name="account" autocomplete="username" required placeholder="帳號"><input name="password" type="password" autocomplete="current-password" required placeholder="密碼"><button>登入</button></form></section>')
+    def loginpage(self,msg=''):return page('登入','<section><h2>會員／管理員登入</h2><p class="bad">'+esc(msg)+'</p><form method="post"><input type="hidden" name="op" value="login"><input name="account" autocomplete="username" required placeholder="手機號碼（管理員輸入 admin）"><input name="password" type="password" autocomplete="current-password" required placeholder="密碼"><button>登入</button></form></section>')
     def render(self,c,u):return page('會員中心',admin_page(c,u,u['csrf']) if u['role']=='admin' else member_page(c,u,u['csrf']))
     def send_json(self,data,status=200):
         raw=json.dumps(data,ensure_ascii=False).encode('utf-8');self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
@@ -196,7 +239,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith('/api/market/'):
             with connect() as c:
                 u=self.session(c)
-                if not active(u) or u['role']!='member':return self.send_json({'ready':False,'error':'membership_required'},401)
+                if not usable(u) or u['role']!='member':return self.send_json({'ready':False,'error':'membership_required'},401)
                 if path=='/api/market/status':return self.send_json({'ready':market_ready()})
                 if not market_ready():return self.send_json({'error':'market_not_authorized'},403)
                 try:url=market_request(path,urlsplit(self.path).query)
@@ -204,7 +247,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not market_quota(c,u['id']):return self.send_json({'error':'rate_limit'},429)
             code,data=market_fetch(url)
             with connect() as c:
-                if not active(self.session(c)):return self.send_json({'error':'membership_required'},401)
+                if not usable(self.session(c)):return self.send_json({'error':'membership_required'},401)
             return self.send_json(data,code)
         if path=='/healthz':
             with connect() as c:
@@ -213,7 +256,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/api/session':
             with connect() as c:
                 u=self.session(c)
-                if not active(u):return self.send_json({'active':False},401)
+                if not usable(u):return self.send_json({'active':False},401)
                 remaining=min(u['expires'],u['session_expires'])-now()
                 if remaining<=0:return self.send_json({'active':False},401)
                 return self.send_json({'active':True,'user_id':u['id'],'role':u['role'],'expires_in':remaining})
@@ -240,11 +283,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not active(u):return self.send(self.loginpage('會員已到期或登入失效'),401)
                 if not hmac.compare_digest(p.get('csrf',''),u['csrf']):return self.send('Forbidden',403)
                 if op=='logout':c.execute('DELETE FROM sessions WHERE token=?',(u['token'],));return self.send(self.loginpage(),cookie=self.cookie('',0))
+                if op=='change_password':
+                    change_password(c,u,p);c.commit();return self.send(self.loginpage('密碼已變更，請重新登入'),cookie=self.cookie('',0))
+                if u['must_change']:return self.send(self.render(c,u),403)
                 if u['role']=='admin':
-                    if op=='change_password':
-                        if not 10<=len(p.get('password',''))<=128 or len(p.get('old_password',''))>128 or not verify(p.get('old_password',''),u['pw']):raise ValueError('密碼不符')
-                        c.execute('UPDATE users SET pw=? WHERE id=?',(hashpw(p['password']),u['id']));c.execute('DELETE FROM sessions WHERE user_id=?',(u['id'],));c.execute('INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',(u['id'],op,u['id'],now()));c.commit();return self.send(self.loginpage('密碼已變更，請重新登入'),cookie=self.cookie('',0))
-                    if op=='create':target=add_user(c,p['account'],p['nickname'],p['password'],int(p['months']))
+                    if op=='create':target=add_phone_member(c,p['account'],p.get('nickname',''),p['password'],int(p['months']))
                     else:
                         target=int(p['id']);m=c.execute("SELECT * FROM users WHERE id=? AND role='member'",(target,)).fetchone()
                         if not m:raise ValueError('會員不存在')
@@ -254,8 +297,8 @@ class Handler(BaseHTTPRequestHandler):
                             c.execute('UPDATE users SET expires=? WHERE id=?',(expiry(max(now(),m['expires']),months),target))
                         elif op=='toggle':c.execute('UPDATE users SET active=1-active WHERE id=?',(target,));c.execute('DELETE FROM sessions WHERE user_id=?',(target,))
                         elif op=='reset':
-                            if not 10<=len(p['password'])<=128:raise ValueError('密碼長度不符')
-                            c.execute('UPDATE users SET pw=? WHERE id=?',(hashpw(p['password']),target));c.execute('DELETE FROM sessions WHERE user_id=?',(target,))
+                            if not 8<=len(p['password'])<=128:raise ValueError('密碼長度不符')
+                            c.execute('UPDATE users SET pw=?,must_change=1 WHERE id=?',(hashpw(p['password']),target));c.execute('DELETE FROM sessions WHERE user_id=?',(target,))
                         else:raise ValueError('未知操作')
                     c.execute('INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',(u['id'],op,target,now()))
                 elif op in ('start','long','short','next','close','skip'):action(c,u['id'],op)

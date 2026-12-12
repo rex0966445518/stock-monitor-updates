@@ -35,6 +35,30 @@ class Tests(unittest.TestCase):
    for _ in range(8):self.assertEqual(self.market_api(p,m)[0],200)
    self.assertEqual(self.market_api(p,m)[0],429);self.assertEqual(fetch.call_count,8)
    self.assertTrue(fetch.call_args.args[0].startswith('https://api.fugle.tw/marketdata/'))
+ def test_phone_first_login_and_change(self):
+  a,csrf=self.login('admin')
+  self.assertEqual(self.req('create',a,csrf=csrf,account='notphone',nickname='Test',password='temp8888',months=1)[0],400)
+  self.assertEqual(self.req('create',a,csrf=csrf,account='0900000201',password='temp8888',months=1)[0],200)
+  code,body,ck=self.req('login',account='0900000201',password='temp8888');self.assertEqual(code,200);self.assertIn('首次登入',body)
+  token=re.search('name="csrf" value="([^"]+)',body)[1]
+  self.assertEqual(self.session_api(ck)[0],401);self.assertEqual(self.market_api('/api/market/status',ck)[0],401)
+  self.assertEqual(self.req('start',ck,csrf=token)[0],403)
+  self.assertEqual(self.req('change_password',ck,csrf=token,old_password='bad',password='replacement123',confirm_password='replacement123')[0],400)
+  self.assertEqual(self.req('change_password',ck,csrf=token,old_password='temp8888',password='replacement123',confirm_password='wrong')[0],400)
+  self.assertEqual(self.req('change_password',ck,csrf=token,old_password='temp8888',password='replacement123',confirm_password='replacement123')[0],200)
+  self.assertEqual(self.session_api(ck)[0],401);self.assertEqual(self.req('login',account='0900000201',password='temp8888')[0],401)
+  code,body,ck=self.req('login',account='0900000201',password='replacement123');self.assertEqual(code,200);self.assertIn('修改密碼',body);self.assertEqual(self.session_api(ck)[0],200)
+  token=re.search('name="csrf" value="([^"]+)',body)[1]
+  self.assertEqual(self.req('change_password',ck,csrf=token,old_password='replacement123',password='changed123456',confirm_password='changed123456')[0],200)
+  self.assertEqual(self.session_api(ck)[0],401)
+ def test_phone_provision_idempotent(self):
+  data=json.dumps([{'phone':'0900000202','temporary_password':'temp8888','months':1}])
+  self.assertEqual(s.provision_phone_members(data),{'created':1,'existing':0,'verified':1})
+  self.assertEqual(s.provision_phone_members(data),{'created':0,'existing':1,'verified':1})
+  with s.connect() as c:
+   u=c.execute("SELECT * FROM users WHERE account='0900000202'").fetchone();self.assertNotEqual(u['pw'],'temp8888');self.assertTrue(u['must_change'])
+   c.execute('UPDATE users SET pw=?,must_change=0 WHERE id=?',(s.hashpw('changed123456'),u['id']))
+  self.assertEqual(s.provision_phone_members(data),{'created':0,'existing':1,'verified':0})
  def test_session_api(self):
   self.assertEqual(self.session_api()[0],401);m,_=self.login('member');status,p=self.session_api(m);self.assertEqual(status,200);self.assertEqual(p['user_id'],self.member);self.assertEqual(p['role'],'member');self.assertTrue(0<p['expires_in']<=28800)
   with s.connect() as c:c.execute('UPDATE users SET expires=? WHERE id=?',(s.now()-1,self.member))
@@ -44,7 +68,7 @@ class Tests(unittest.TestCase):
  def test_expiry_calendar(self):
   base=int(dt.datetime(2026,1,31,12,tzinfo=s.TZ).timestamp());self.assertEqual(s.fmt(s.expiry(base,1)),'2026/02/28 12:00');self.assertEqual(s.fmt(s.expiry(base,3)),'2026/04/30 12:00');self.assertEqual(s.fmt(s.expiry(base,6)),'2026/07/31 12:00');self.assertEqual(s.fmt(s.expiry(base,12)),'2027/01/31 12:00')
  def test_admin_create_and_member_denied(self):
-  a,csrf=self.login('admin');self.assertEqual(self.req('create',a,csrf=csrf,account='newuser',nickname='新會員',password='strongpassword',months=3)[0],200)
+  a,csrf=self.login('admin');self.assertEqual(self.req('create',a,csrf=csrf,account='0900000101',nickname='新會員',password='strongpassword',months=3)[0],200)
   m,t=self.login('member');self.assertEqual(self.req('create',m,csrf=t,account='x',nickname='x',password='x',months=1)[0],403)
   self.assertEqual(self.req('logout',m,csrf='wrong')[0],403)
  def test_expired_session_rejected(self):
@@ -83,8 +107,8 @@ class Tests(unittest.TestCase):
  def test_all_plans(self):
   a,t=self.login('admin')
   for m in (1,3,6,12):
-   start=s.now();self.assertEqual(self.req('create',a,csrf=t,account='plan'+str(m),nickname='Plan',password='strongpassword',months=m)[0],200)
-   with s.connect() as c:exp=c.execute('SELECT expires FROM users WHERE account=?',('plan'+str(m),)).fetchone()[0]
+   start=s.now();self.assertEqual(self.req('create',a,csrf=t,account='09000001'+str(m).zfill(2),nickname='Plan',password='strongpassword',months=m)[0],200)
+   with s.connect() as c:exp=c.execute('SELECT expires FROM users WHERE account=?',('09000001'+str(m).zfill(2),)).fetchone()[0]
    self.assertTrue(s.expiry(start,m)<=exp<=s.expiry(s.now(),m))
  def test_import_validation(self):
   path=os.path.join(self.tmp.name,'test.csv');fields=['symbol','date','time','open','high','low','close','volume_shares','quality','source']
