@@ -1,0 +1,59 @@
+{
+  "round": 243,
+  "previous_round": 242,
+  "as_of": "2026-12-12T19:42:08+08:00",
+  "previous_report_read": true,
+  "v03": {
+    "html_retrieved": true,
+    "embedded_rows": 184,
+    "unique_symbol_date": 92,
+    "ohlcv_errors": 0,
+    "original_csv_accessible_this_round": false,
+    "previous_round_csv_match_not_reverified": true
+  },
+  "daily": {
+    "rows": 2540,
+    "per_symbol": 254,
+    "duplicates": 0,
+    "ordering_errors": 0,
+    "ohlcv_errors": 0,
+    "average_errors": 0,
+    "metadata_missing": 0,
+    "blob_sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "scope": "structural verification only; no new independent verification",
+    "new_rows": 0
+  },
+  "minute": {
+    "local_key_configured": false,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "api.finmindtrade.com",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "cloud_retest": false,
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "questions": 0,
+    "official_docs": {
+      "endpoint": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "pricing": "https://developer.fugle.tw/pricing/",
+      "available_from": "2023-05-23",
+      "rate_per_minute": 60,
+      "request_span": "less than one year",
+      "volume": "equity minute bars in lots; daily in shares. Minute covers regular round-lot trades only, daily covers additional sessions and odd lots; exact volume equality not required; compare same-scope regular-session reference."
+    },
+    "alternate": "https://sinotrade.github.io/zh/tutor/market_data/historical/",
+    "alternate_status": "Shioaji ticks/kbars documented; credentials and historical entitlement not tested",
+    "redistribution": {
+      "source": "https://developer.fugle.tw/docs/data/intro/",
+      "decision": "Do not redistribute personal API minute data to shared membership server/APK without confirmed permission; private collection and member redistribution separate."
+    },
+    "prior_alternative_rejection": "Round242 aggregate volume inequality by itself not proof of missing bars because trade scope can differ; remains rejected due to 5min-only, unresolved timestamps, price discrepancies and authorization."
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
