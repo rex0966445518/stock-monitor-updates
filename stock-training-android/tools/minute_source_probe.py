@@ -157,22 +157,29 @@ def main():
     assert len(plan)==len(set(plan)) and len(plan)<=60
     assert all((s,d,tf) in plan for s,d in deep.items() if d for tf in ("1","5","D"))
     out["planned_request_count"]=len(plan)
+    # First credential-confirmation batch: three timeframes at recent and 250th sessions for MediaTek.
+    limit=int(os.getenv("FUGLE_PROBE_LIMIT","6"))
+    if not 1<=limit<=60: raise ValueError("invalid probe limit")
+    out["batch_request_limit"]=limit
     out["probe_order"]="recent_then_target_depth_per_symbol"
     assert plan[0]==(SYMS[0],latest,"1")
     out["strict_grid_note"]="Missing bars may reflect no trades or exceptional sessions; only normal full grids are candidates, never fabricate bars."
     out["daily_comparison_note"]="Volume and turnover differences are reported separately; archive and Fugle session scopes may differ."
     if key:
+        print("Authorized key present; starting metadata-only probe",flush=True)
         started=time.monotonic()
-        for sym,date,tf in plan:
+        for sym,date,tf in plan[:limit]:
             if time.monotonic()-started>300:
                 out["stop_reason"]="probe time budget reached";break
-            r=fugle(sym,date,tf,key,cache);out["requests"].append(r);time.sleep(1.4)
+            r=fugle(sym,date,tf,key,cache);out["requests"].append(r);print(json.dumps(r,ensure_ascii=False),flush=True);time.sleep(1.4)
             if r["status"] in (401,403,429) or isinstance(r["status"],str):
                 out["stop_reason"]="authorization, quota or transport error";break
     out["yahoo_status"]="disabled: express prior permission not established; no automated Yahoo request"
     if not key: out["fugle_status"]="skipped: authorized key not configured"
     out["crosschecked_candidates"]=[{"symbol":r["symbol"],"date":r["date"]} for r in out["requests"] if r.get("strict_candidate") and any(b.get("matches_aggregated_1m") is True and b.get("complete_time_grid") and (b["symbol"],b["date"])==(r["symbol"],r["date"]) for b in out["requests"])]
     out["certified_complete_days"]=0
+    out["completed_request_count"]=len(out["requests"])
+    out["remaining_plan_count"]=len(plan)-len(out["requests"])
     print(json.dumps(out,ensure_ascii=False,indent=2))
     Path("minute-source-probe.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
 if __name__=="__main__": main()
