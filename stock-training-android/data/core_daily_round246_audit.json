@@ -1,0 +1,81 @@
+{
+  "round": 246,
+  "previous_round": 245,
+  "as_of": "2026-12-12T22:43:16+08:00",
+  "previous_report_read": true,
+  "v03": {
+    "html_retrieved": true,
+    "seed_rows": 92,
+    "unique_symbol_date": 92,
+    "ohlcv_errors": 0,
+    "original_csv_accessible": false
+  },
+  "daily": {
+    "sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "last_date": {
+      "2327": "2026-12-11",
+      "2408": "2026-12-11",
+      "2449": "2026-12-11",
+      "2454": "2026-12-11",
+      "2880": "2026-12-11",
+      "2886": "2026-12-11",
+      "3661": "2026-12-11",
+      "3711": "2026-12-11",
+      "6770": "2026-12-11",
+      "00631L": "2026-12-11"
+    },
+    "errors": {
+      "ohlcv": 0,
+      "duplicate": 0,
+      "order": 0,
+      "width": 0,
+      "metadata": 0,
+      "average": 0
+    },
+    "new_rows": 0,
+    "scope": "structural validation only; no new independent market-source reconciliation"
+  },
+  "minute": {
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "questions": 0,
+    "local_key_configured": false,
+    "local_dns_unavailable": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com"
+    ],
+    "railway": {
+      "status": "SUCCESS",
+      "key_configured": false,
+      "volume_mb": 500
+    },
+    "backup": {
+      "provider": "SnowyOwl",
+      "url": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+      "method": "取得歷史1分K(指定日期前5天)",
+      "access": "documentation confirmed; entitlement, price and actual response not verified"
+    },
+    "official_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "session_rule": "https://academy.twse.com.tw/page/library/trade/2.html",
+    "notes": "No authorized minute download. 13:25–13:30 auction not a missing continuous-trade interval. No synthetic bars."
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
