@@ -1,0 +1,89 @@
+{
+  "round": 244,
+  "previous_round": 243,
+  "as_of": "2026-12-13T01:43:53+08:00",
+  "v03": {
+    "csv_recovered": true,
+    "html_recovered": true,
+    "rows": 92,
+    "unique": 92,
+    "csv_html_mismatches": 0
+  },
+  "daily": {
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": 254,
+    "latest": "2026-12-11",
+    "new": 0,
+    "errors": {
+      "fields": 0,
+      "duplicate": 0,
+      "ohlcv": 0,
+      "average": 0,
+      "meta": 0,
+      "order": 0
+    },
+    "blob_sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "scope": "structural revalidation, not independent price-source verification"
+  },
+  "minute": {
+    "local_key_configured": false,
+    "local_dns_failure": [
+      "api.fugle.tw",
+      "api.finmindtrade.com",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw"
+    ],
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "verified_questions": 0,
+    "cloud_deployment": "016c2ef5-f618-40e0-84d4-c571584466e4",
+    "cloud_deployment_status": "SUCCESS",
+    "cloud_probe_rechecked": {
+      "symbol": "3037",
+      "not_core": true,
+      "daily": {
+        "from": "2026-06-05",
+        "to": "2026-12-12",
+        "status": 200,
+        "rows": 129
+      },
+      "minute": {
+        "from": "2026-09-13",
+        "to": "2026-10-03",
+        "status": 200,
+        "rows": 3414,
+        "nonempty_days": 13,
+        "maximum_normal_dense_rows": 3458,
+        "difference": 44,
+        "interpretation": "not necessarily missing; no-trade minutes omitted; no per-day raw rows available in logs"
+      },
+      "scope": "existing diagnostic logs only, not new authenticated queries or full-day certification"
+    },
+    "shared_retention_authorization_confirmed": false,
+    "official_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "alternatives": [
+      {
+        "source": "FinMind",
+        "url": "https://finmind.github.io/tutor/TaiwanMarket/Technical/",
+        "status": "Sponsor required for individual minute data"
+      },
+      {
+        "source": "FinLab",
+        "url": "https://studio.finlab.finance/docs/details/intraday",
+        "status": "Free fixed sample is 2330 2026-06-01, not a core stock; other dates require stock data membership"
+      },
+      {
+        "source": "SnowyOwl",
+        "url": "https://snowyowlstrategy.github.io/data-tw-intraday/",
+        "status": "Historical 1m windows documented; actual authorization and connectivity not verified"
+      }
+    ],
+    "quality_note": "266 is a dense regular-session maximum, not universal; distinguish no-trade gaps, delayed open/close, and missing data. TWSE delayed close may be 13:33; current strict APK excludes these instead of fabricating bars.",
+    "quality_note_source": "https://www.twse.com.tw/zh/products/system/trading.html",
+    "next": "Use authorized owner's existing V0.25 local download for core stock 2454; independently verify complete per-day 1m rows against 5m and daily OHLC, without uploading unlicensed data. Investigate SnowyOwl authorized access; no paid purchase."
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
