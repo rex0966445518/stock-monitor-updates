@@ -1,0 +1,174 @@
+{
+  "round": 245,
+  "previous_round": 244,
+  "as_of": "2026-12-13T02:44:24+08:00",
+  "v03": {
+    "html_recovered": true,
+    "html_seed_rows": 92,
+    "html_seed_unique": 92,
+    "html_seed_invalid_ohlcv": 0,
+    "csv_recovered_this_round": false,
+    "csv_html_comparison_this_round": "not possible; previous report only"
+  },
+  "daily": {
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": 254,
+    "latest": "2026-12-11",
+    "new": 0,
+    "errors": {
+      "fields": 0,
+      "duplicate": 0,
+      "ohlcv": 0,
+      "average": 0,
+      "meta": 0,
+      "order": 0
+    },
+    "blob_sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "scope": "actual structural revalidation, not independent price-source verification"
+  },
+  "minute": {
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "verified_questions": 0,
+    "local_key_configured": false,
+    "local_dns_failure": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "snowyowlstrategy.github.io",
+      "api.finmindtrade.com"
+    ],
+    "cloud_key_configured_by_name_only": true,
+    "cloud_deployment": "016c2ef5-f618-40e0-84d4-c571584466e4",
+    "cloud_deployment_status": "SUCCESS",
+    "cloud_market_calls_since_previous_audit": 0,
+    "cloud_raw_rows_available": false,
+    "shared_retention_authorization_confirmed": false,
+    "provider_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "provider_limits": "historical 60 requests/min per published pricing; actual account limits not tested in this run",
+    "pricing_url": "https://developer.fugle.tw/pricing",
+    "alternative": {
+      "source": "voidful/tw_stocker",
+      "url": "https://github.com/voidful/tw_stocker",
+      "manifest": "https://github.com/voidful/tw_stocker/blob/main/data/manifest.json",
+      "manifest_end": "2026-04-01",
+      "core": [
+        {
+          "symbol": "00631L",
+          "path": "data/00631L.csv",
+          "start": "2024-02-16 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "records": 46375,
+          "sha256": "879e9bdedda5f403fb4d8df7926b7548f5c4a3232236e409a7cfcbefc65b0da4",
+          "observed_initial_spacing_minutes": 5,
+          "observed_first_volume": 0,
+          "scope": "manifest and first 3 rows only; not full file validation"
+        },
+        {
+          "symbol": "2327",
+          "path": "data/2327.csv",
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "records": 46780,
+          "sha256": "33f936aba89f9be7bd8ec334bce5072d9b38bbd8ebe29b4af70933b83b4a219f",
+          "observed_initial_spacing_minutes": 5,
+          "observed_first_volume": 0,
+          "scope": "manifest and first 3 rows only; not full file validation"
+        },
+        {
+          "symbol": "2408",
+          "path": "data/2408.csv",
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "records": 46950,
+          "sha256": "02e3c251930cbd968cbd2979e4d562dcff0b0b49d9a5eae55b41e85bafe5e33d",
+          "observed_initial_spacing_minutes": 5,
+          "observed_first_volume": 0,
+          "scope": "manifest and first 3 rows only; not full file validation"
+        },
+        {
+          "symbol": "2449",
+          "path": "data/2449.csv",
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "records": 47204,
+          "sha256": "6d8226b2820d3793bd92839c664f8cf69ab617f437e3350b2c39726fe283ec03",
+          "observed_initial_spacing_minutes": 5,
+          "observed_first_volume": 0,
+          "scope": "manifest and first 3 rows only; not full file validation"
+        },
+        {
+          "symbol": "2454",
+          "path": "data/2454.csv",
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "records": 47321,
+          "sha256": "dadd3f430dd4505eb4b5de4ff90c5cfd8645a28f17202ac7f00412ebfc6a3cc0",
+          "observed_initial_spacing_minutes": 5,
+          "observed_first_volume": 0,
+          "scope": "manifest and first 3 rows only; not full file validation"
+        },
+        {
+          "symbol": "2880",
+          "path": "data/2880.csv",
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "records": 47303,
+          "sha256": "dd527fd5649a7a64c5d72fe68bcd94363129b5a4a8b4882ef54a962c36973014",
+          "observed_initial_spacing_minutes": 5,
+          "observed_first_volume": 0,
+          "scope": "manifest and first 3 rows only; not full file validation"
+        },
+        {
+          "symbol": "2886",
+          "path": "data/2886.csv",
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "records": 47351,
+          "sha256": "00b5c9f4065b2f8d8356ca4d0c5ff7f21c3a576912c8ea43b03f0ffb1e4ff26d",
+          "observed_initial_spacing_minutes": 5,
+          "observed_first_volume": 0,
+          "scope": "manifest and first 3 rows only; not full file validation"
+        },
+        {
+          "symbol": "3661",
+          "path": "data/3661.csv",
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "records": 46499,
+          "sha256": "7221283bbef04516ea0abc5f06d26284a2eae3783bf70791ecfdbd9d243ac862",
+          "observed_initial_spacing_minutes": 5,
+          "observed_first_volume": 0,
+          "scope": "manifest and first 3 rows only; not full file validation"
+        },
+        {
+          "symbol": "3711",
+          "path": "data/3711.csv",
+          "start": "2024-02-15 09:00:00+08:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "records": 47333,
+          "sha256": "4da7e719c4c015710f11b85910542e46db9aac42b846f61bd46bbba34f44b140",
+          "observed_initial_spacing_minutes": 5,
+          "observed_first_volume": 0,
+          "scope": "manifest and first 3 rows only; not full file validation"
+        },
+        {
+          "symbol": "6770",
+          "path": "data/6770.csv",
+          "start": "2024-03-18 01:00:00+00:00",
+          "end": "2026-04-01 05:20:00+00:00",
+          "records": 45637,
+          "sha256": "40933fa69d35ad15bc8e89058715711fca606f84ffcd4b2ecaa813d18ee0b824",
+          "observed_initial_spacing_minutes": 5,
+          "observed_first_volume": 0,
+          "scope": "manifest and first 3 rows only; not full file validation"
+        }
+      ],
+      "decision": "Do not import: observed 5-minute spacing and zero volume opening bars, coverage stale; provenance and full-day validity not established. Possible cross-check only, cannot fabricate 1-minute bars."
+    },
+    "next": "Use authorized owner-local Fugle V0.25 download for 2454 with raw 1-minute, direct 5-minute, and daily comparison; no central retention without permission. Check SnowyOwl authenticated lawful availability."
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
