@@ -1,0 +1,419 @@
+{
+  "round": 235,
+  "as_of": "2026-12-12T11:39:29+08:00",
+  "previous_audit_blob": "2a80b0a6f77bac22885d19bc6358233d0db002a1",
+  "daily": {
+    "blob": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "rows": 2540,
+    "structural_errors": 0,
+    "per_symbol": 254,
+    "new_rows": 0,
+    "latest": "2026-12-11",
+    "scope": "Structure and comparison against legacy data; not independent verification of all market observations."
+  },
+  "v03": {
+    "unique_daily": 92,
+    "original_csv_found": false,
+    "all_covered": true,
+    "exact_ohlcv": 42,
+    "ohlc_mismatches": 0,
+    "volume_mismatches": 50,
+    "max_absolute_difference": {
+      "symbol": "2886",
+      "date": "2026-11-13",
+      "legacy_volume": 22949000,
+      "current_volume": 22949457,
+      "difference_shares": -457
+    },
+    "matches_nearest_1000": 50,
+    "volume_differences": [
+      {
+        "symbol": "00631L",
+        "date": "2026-10-07",
+        "legacy_volume": 98280000,
+        "current_volume": 98279840,
+        "difference_shares": 160
+      },
+      {
+        "symbol": "00631L",
+        "date": "2026-10-08",
+        "legacy_volume": 148412000,
+        "current_volume": 148411561,
+        "difference_shares": 439
+      },
+      {
+        "symbol": "00631L",
+        "date": "2026-10-12",
+        "legacy_volume": 130463000,
+        "current_volume": 130463306,
+        "difference_shares": -306
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-10",
+        "legacy_volume": 60474000,
+        "current_volume": 60474142,
+        "difference_shares": -142
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-11",
+        "legacy_volume": 44805000,
+        "current_volume": 44804634,
+        "difference_shares": 366
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-12",
+        "legacy_volume": 37380000,
+        "current_volume": 37380306,
+        "difference_shares": -306
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-13",
+        "legacy_volume": 37300000,
+        "current_volume": 37299919,
+        "difference_shares": 81
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-16",
+        "legacy_volume": 42985000,
+        "current_volume": 42985444,
+        "difference_shares": -444
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-17",
+        "legacy_volume": 57307000,
+        "current_volume": 57306586,
+        "difference_shares": 414
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-18",
+        "legacy_volume": 57763000,
+        "current_volume": 57763006,
+        "difference_shares": -6
+      },
+      {
+        "symbol": "2327",
+        "date": "2026-11-19",
+        "legacy_volume": 61486000,
+        "current_volume": 61486056,
+        "difference_shares": -56
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-06",
+        "legacy_volume": 28180000,
+        "current_volume": 28179612,
+        "difference_shares": 388
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-09",
+        "legacy_volume": 44115000,
+        "current_volume": 44114908,
+        "difference_shares": 92
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-10",
+        "legacy_volume": 46427000,
+        "current_volume": 46426975,
+        "difference_shares": 25
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-11",
+        "legacy_volume": 15931000,
+        "current_volume": 15931345,
+        "difference_shares": -345
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-12",
+        "legacy_volume": 19171000,
+        "current_volume": 19171437,
+        "difference_shares": -437
+      },
+      {
+        "symbol": "2449",
+        "date": "2026-11-13",
+        "legacy_volume": 26719000,
+        "current_volume": 26718758,
+        "difference_shares": 242
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-10",
+        "legacy_volume": 18101000,
+        "current_volume": 18101206,
+        "difference_shares": -206
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-11",
+        "legacy_volume": 13134000,
+        "current_volume": 13134455,
+        "difference_shares": -455
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-12",
+        "legacy_volume": 9444000,
+        "current_volume": 9443688,
+        "difference_shares": 312
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-13",
+        "legacy_volume": 15066000,
+        "current_volume": 15065981,
+        "difference_shares": 19
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-16",
+        "legacy_volume": 18502000,
+        "current_volume": 18501744,
+        "difference_shares": 256
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-17",
+        "legacy_volume": 19499000,
+        "current_volume": 19499026,
+        "difference_shares": -26
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-18",
+        "legacy_volume": 17689000,
+        "current_volume": 17689089,
+        "difference_shares": -89
+      },
+      {
+        "symbol": "2880",
+        "date": "2026-11-19",
+        "legacy_volume": 17297000,
+        "current_volume": 17297423,
+        "difference_shares": -423
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-06",
+        "legacy_volume": 35723000,
+        "current_volume": 35722703,
+        "difference_shares": 297
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-09",
+        "legacy_volume": 39303000,
+        "current_volume": 39303309,
+        "difference_shares": -309
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-10",
+        "legacy_volume": 31964000,
+        "current_volume": 31964015,
+        "difference_shares": -15
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-11",
+        "legacy_volume": 31919000,
+        "current_volume": 31918991,
+        "difference_shares": 9
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-12",
+        "legacy_volume": 20176000,
+        "current_volume": 20175748,
+        "difference_shares": 252
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-13",
+        "legacy_volume": 22949000,
+        "current_volume": 22949457,
+        "difference_shares": -457
+      },
+      {
+        "symbol": "2886",
+        "date": "2026-11-17",
+        "legacy_volume": 33236000,
+        "current_volume": 33235996,
+        "difference_shares": 4
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-05",
+        "legacy_volume": 2752000,
+        "current_volume": 2751691,
+        "difference_shares": 309
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-06",
+        "legacy_volume": 3261000,
+        "current_volume": 3260619,
+        "difference_shares": 381
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-09",
+        "legacy_volume": 660000,
+        "current_volume": 660225,
+        "difference_shares": -225
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-10",
+        "legacy_volume": 4646000,
+        "current_volume": 4645742,
+        "difference_shares": 258
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-11",
+        "legacy_volume": 3964000,
+        "current_volume": 3963733,
+        "difference_shares": 267
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-12",
+        "legacy_volume": 5341000,
+        "current_volume": 5341415,
+        "difference_shares": -415
+      },
+      {
+        "symbol": "3661",
+        "date": "2026-11-13",
+        "legacy_volume": 4209000,
+        "current_volume": 4208801,
+        "difference_shares": 199
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-05",
+        "legacy_volume": 32030000,
+        "current_volume": 32029747,
+        "difference_shares": 253
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-06",
+        "legacy_volume": 43145000,
+        "current_volume": 43145321,
+        "difference_shares": -321
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-09",
+        "legacy_volume": 30415000,
+        "current_volume": 30415215,
+        "difference_shares": -215
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-10",
+        "legacy_volume": 33676000,
+        "current_volume": 33676365,
+        "difference_shares": -365
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-11",
+        "legacy_volume": 19775000,
+        "current_volume": 19774892,
+        "difference_shares": 108
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-12",
+        "legacy_volume": 23611000,
+        "current_volume": 23611233,
+        "difference_shares": -233
+      },
+      {
+        "symbol": "3711",
+        "date": "2026-11-13",
+        "legacy_volume": 20216000,
+        "current_volume": 20215935,
+        "difference_shares": 65
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-06",
+        "legacy_volume": 149715000,
+        "current_volume": 149714585,
+        "difference_shares": 415
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-09",
+        "legacy_volume": 49855000,
+        "current_volume": 49855395,
+        "difference_shares": -395
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-10",
+        "legacy_volume": 134620000,
+        "current_volume": 134620134,
+        "difference_shares": -134
+      },
+      {
+        "symbol": "6770",
+        "date": "2026-11-11",
+        "legacy_volume": 116899000,
+        "current_volume": 116898895,
+        "difference_shares": 105
+      }
+    ]
+  },
+  "app": {
+    "asset_blob": "e696e1a736beb7ab4b005cce96aba2c81af91134",
+    "embedded_daily_count": 92,
+    "initial_minute_archive_empty": true,
+    "local_import_supported": true,
+    "source_changed": false,
+    "apk_published": false,
+    "note": "The published repository CSV is not automatically bundled in the current app asset; user-local imports may contain more. No automatic APK release triggered."
+  },
+  "minutes": {
+    "local_key_name_present": false,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "authorized_requests": 0,
+    "latest_cloud_run": 48839635931,
+    "cloud_retested": false,
+    "repo_tree_truncated": false,
+    "minute_data_files_found": 0,
+    "new_certified_days": 0,
+    "available_verified_questions": 0,
+    "new_backup": {
+      "name": "Fubon Neo",
+      "doc": "https://www.fbs.com.tw/TradeAPI/docs/market-data/http-api/historical/candles/",
+      "rate_doc": "https://www.fbs.com.tw/TradeAPI/docs/market-data/rate-limit/",
+      "history_start": "2023-05-23",
+      "requests_per_minute": 60,
+      "requires_authorized_login": true,
+      "actual_access": "untested",
+      "free_entitlement": "unconfirmed"
+    }
+  },
+  "raw_csv_modified": false
+}
