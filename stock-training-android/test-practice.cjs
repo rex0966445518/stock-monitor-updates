@@ -114,6 +114,7 @@ assert.ok(dock.includes('id="dynSkip"')&&dock.includes('id="dynQuickNext"'));ass
 
 (async()=>{
  const authElements=new Map(),authEl=id=>{if(!authElements.has(id))authElements.set(id,{value:'',disabled:false,readOnly:false,textContent:'',addEventListener(){},focus(){this.focused=true;}});return authElements.get(id);};
+ const requests=[];let rejectAuth=false;
  authEl('fgScope').value='custom';authEl('fgEnd').value='2026-12-01';
  const ac=vm.createContext({$:authEl,fgStocks:()=>[{symbol:'2327'}],fgToday:'2026-12-02',fgDate:()=> '2026-11-25',fgValues(){},fetch:async()=>({ok:true,json:async()=>({ready:!rejectAuth})}),AbortSignal,fgGet:async(sym,tf,a,b,key)=>{requests.push({sym,tf,key});return [{date:'2026-11-30'}];}});
  vm.runInContext("let fgBusy=false,fgStop=false,fgLast=0,fgAuthenticated=false;const fgLabels={D:'日K',1:'1分K',5:'5分K'};"+js.slice(js.indexOf('function fgSyncControls('),js.indexOf('function fgValues(')),ac);
