@@ -5,6 +5,8 @@ from decimal import Decimal,ROUND_HALF_UP
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import parse_qs,urlsplit
 from zoneinfo import ZoneInfo
+import urllib.request, urllib.error
+from urllib.parse import urlencode
 DB=os.environ.get('TRAINING_DB','training.sqlite3')
 TZ=ZoneInfo('Asia/Taipei'); MONTHS=(1,3,6,12); MIN_TRADES=20
 CORE={'2454','3661','3711','2408','2449','2327','6770','00631L','2886','2880'}
@@ -33,7 +35,55 @@ CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,actor INTEGER,action TEX
 CREATE TABLE IF NOT EXISTS questions(id INTEGER PRIMARY KEY,symbol TEXT,day TEXT,bars TEXT,source TEXT,UNIQUE(symbol,day));
 CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY,user_id INTEGER REFERENCES users(id),question_id INTEGER REFERENCES questions(id),idx INTEGER NOT NULL,side TEXT,entry INTEGER,exit INTEGER,net INTEGER,done INTEGER NOT NULL DEFAULT 0,created INTEGER,finished INTEGER,UNIQUE(user_id,question_id));
 CREATE TABLE IF NOT EXISTS login_limits(ip TEXT PRIMARY KEY,n INTEGER,until INTEGER);
+CREATE TABLE IF NOT EXISTS market_limits(scope TEXT PRIMARY KEY,n INTEGER,until INTEGER);
 ''')
+
+def market_ready():
+    # Explicit operator confirmation of provider permission for member delivery AND local storage/export.
+    return os.environ.get('FUGLE_MEMBER_DATA_AUTHORIZED')=='1' and bool(os.environ.get('FUGLE_API_KEY'))
+class MarketNoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):return None
+MARKET_OPENER=urllib.request.build_opener(MarketNoRedirect())
+def market_request(path,query):
+    m=re.fullmatch(r'/api/market/(candles|ticker)/([0-9A-Z]{4,8})',path)
+    if not m:raise ValueError('route')
+    kind,symbol=m.groups()
+    if kind=='ticker':
+        if query:raise ValueError('query')
+        return 'https://api.fugle.tw/marketdata/v1.0/stock/intraday/ticker/'+symbol
+    q=parse_qs(query,max_num_fields=8,strict_parsing=True)
+    if set(q)-{'from','to','timeframe','sort','fields','adjusted'} or any(len(v)!=1 for v in q.values()):raise ValueError('query')
+    a,b=[dt.date.fromisoformat(q[k][0]) for k in ('from','to')]
+    if not dt.timedelta(0)<=b-a<=dt.timedelta(days=6) or b>=dt.datetime.now(TZ).date():raise ValueError('range')
+    tf=q['timeframe'][0]
+    if tf not in ('D','1','5') or q.get('sort',['asc'])[0]!='asc':raise ValueError('timeframe')
+    fields='open,high,low,close,volume'+(',turnover,average' if tf=='D' else '')
+    args={'from':a.isoformat(),'to':b.isoformat(),'timeframe':tf,'sort':'asc','fields':fields}
+    if tf=='D':args['adjusted']='false'
+    return 'https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/'+symbol+'?'+urlencode(args)
+def market_quota(c,uid):
+    # Sliding window per scope via fixed one-minute cooldown from first request;
+    # conservative cap per member and account, not the provider's actual full entitlement.
+    c.execute('BEGIN IMMEDIATE');stamp=now()
+    for scope,cap in [('global',24),('member:'+str(uid),8)]:
+        r=c.execute('SELECT * FROM market_limits WHERE scope=?',(scope,)).fetchone()
+        if r and r['until']>stamp and r['n']>=cap:c.rollback();return False
+        c.execute('INSERT INTO market_limits VALUES(?,?,?) ON CONFLICT(scope) DO UPDATE SET n=excluded.n,until=excluded.until',(scope,r['n']+1 if r and r['until']>stamp else 1,r['until'] if r and r['until']>stamp else stamp+60))
+    c.commit();return True
+def market_fetch(url):
+    try:
+        req=urllib.request.Request(url,headers={'X-API-KEY':os.environ['FUGLE_API_KEY'],'Accept':'application/json'})
+        with MARKET_OPENER.open(req,timeout=20) as r:
+            body=r.read(8*1024*1024+1)
+            if len(body)>8*1024*1024:return 502,{'error':'response_too_large'}
+            data=json.loads(body)
+            if not isinstance(data,dict):return 502,{'error':'invalid_upstream'}
+            # allowlist returned metadata; do not return upstream headers or error bodies
+            return 200,{k:data[k] for k in ('symbol','name','type','exchange','market','timeframe','sort','data') if k in data}
+    except urllib.error.HTTPError as e:
+        return (429 if e.code==429 else 404 if e.code==404 else 403 if e.code in (401,403) else 502),{'error':'market_upstream'}
+    except Exception:return 503,{'error':'market_unavailable'}
+
 def add_user(c,account,nick,pw,months,role='member'):
     account=account.strip().lower();nick=nick.strip()
     if not re.fullmatch(r'[a-z0-9_.-]{3,40}',account) or not 1<=len(nick)<=30 or not 10<=len(pw)<=128 or months not in MONTHS:raise ValueError('帳號3–40英數字元、暱稱1–30字、密碼10–128字，期限必須為指定方案')
@@ -143,6 +193,19 @@ class Handler(BaseHTTPRequestHandler):
         raw=json.dumps(data,ensure_ascii=False).encode('utf-8');self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
     def do_GET(self):
         path=urlsplit(self.path).path
+        if path.startswith('/api/market/'):
+            with connect() as c:
+                u=self.session(c)
+                if not active(u) or u['role']!='member':return self.send_json({'ready':False,'error':'membership_required'},401)
+                if path=='/api/market/status':return self.send_json({'ready':market_ready()})
+                if not market_ready():return self.send_json({'error':'market_not_authorized'},403)
+                try:url=market_request(path,urlsplit(self.path).query)
+                except (ValueError,KeyError):return self.send_json({'error':'invalid_query'},400)
+                if not market_quota(c,u['id']):return self.send_json({'error':'rate_limit'},429)
+            code,data=market_fetch(url)
+            with connect() as c:
+                if not active(self.session(c)):return self.send_json({'error':'membership_required'},401)
+            return self.send_json(data,code)
         if path=='/healthz':
             with connect() as c:
                 ready=bool(c.execute("SELECT 1 FROM users WHERE role='admin' AND active=1 AND expires>?",(now(),)).fetchone())

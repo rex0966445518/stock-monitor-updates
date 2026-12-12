@@ -15,6 +15,26 @@ class Tests(unittest.TestCase):
   code,body,cookie=self.req('login',account=account,password='longpassword123');self.assertEqual(code,200);return cookie,re.search('name="csrf" value="([^"]+)',body)[1]
  def session_api(self,cookie=''):
   conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5);conn.request('GET','/api/session',headers={'Cookie':cookie});r=conn.getresponse();out=(r.status,json.loads(r.read()));conn.close();return out
+ def market_api(self,path,cookie=''):
+  conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5);conn.request('GET',path,headers={'Cookie':cookie});r=conn.getresponse();out=(r.status,json.loads(r.read()));conn.close();return out
+ def test_market_fail_closed(self):
+  from unittest.mock import patch
+  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'0','FUGLE_API_KEY':'fixture-only'}):
+   self.assertEqual(self.market_api('/api/market/status')[0],401)
+   m,_=self.login('member');a,_=self.login('admin')
+   self.assertEqual(self.market_api('/api/market/status',m),(200,{'ready':False}))
+   self.assertEqual(self.market_api('/api/market/status',a)[0],401)
+   self.assertEqual(self.market_api('/api/market/candles/2454',m)[0],403)
+ def test_market_proxy_mock(self):
+  from unittest.mock import patch
+  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'market_fetch',return_value=(200,{'symbol':'2454','data':[]})) as fetch:
+   m,_=self.login('member')
+   self.assertEqual(self.market_api('/api/market/status',m),(200,{'ready':True}))
+   p='/api/market/candles/2454?from=2025-12-01&to=2025-12-07&timeframe=1&sort=asc'
+   self.assertEqual(self.market_api(p+'&extra=evil',m)[0],400)
+   for _ in range(8):self.assertEqual(self.market_api(p,m)[0],200)
+   self.assertEqual(self.market_api(p,m)[0],429);self.assertEqual(fetch.call_count,8)
+   self.assertTrue(fetch.call_args.args[0].startswith('https://api.fugle.tw/marketdata/'))
  def test_session_api(self):
   self.assertEqual(self.session_api()[0],401);m,_=self.login('member');status,p=self.session_api(m);self.assertEqual(status,200);self.assertEqual(p['user_id'],self.member);self.assertEqual(p['role'],'member');self.assertTrue(0<p['expires_in']<=28800)
   with s.connect() as c:c.execute('UPDATE users SET expires=? WHERE id=?',(s.now()-1,self.member))
