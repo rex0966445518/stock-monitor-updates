@@ -1,0 +1,71 @@
+{
+  "round": 232,
+  "as_of": "2026-12-12T08:37:00+08:00",
+  "previous_audit_blob": "29e15a6d24fc70cd6ec5369c5bae414539cd27ed",
+  "daily": {
+    "blob": "9b2760a4fce53523f072c4728abc573f43da86be",
+    "rows": 2540,
+    "unique": 2540,
+    "structural_errors": 0,
+    "per_symbol": 254,
+    "pending_official": 8,
+    "new_rows": 0,
+    "quality_updates": 0,
+    "scope": "Re-read complete CSV, checked duplicate keys, positive OHLC, bounds, integral positive volume and turnover, average tolerance 0.000001, source URL presence. No new independent verification.",
+    "direct_official_date_specific": "Web retrieval unavailable; local DNS failed"
+  },
+  "v03": {
+    "library_file": "stock_training_v03.html",
+    "unique_daily": 92,
+    "structural_errors": 0,
+    "initial_intraday_archive_empty": true,
+    "original_csv_found": false
+  },
+  "minutes": {
+    "local_key_configured": false,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "raw.githubusercontent.com"
+    ],
+    "latest_visible_cloud_probe": {
+      "run_id": 48839635931,
+      "conclusion": "success",
+      "key_status": "prior run reported unavailable; not retested this round"
+    },
+    "new_certified_days": 0,
+    "certified_days_found_in_repo_tree": 0,
+    "usable_questions": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/"
+  },
+  "new_candidate": {
+    "repo": "https://github.com/voidful/tw_stocker",
+    "symbols": [
+      "2454",
+      "3661",
+      "3711",
+      "2408",
+      "2449",
+      "2327",
+      "6770",
+      "00631L",
+      "2886",
+      "2880"
+    ],
+    "sample_rows_per_symbol": 3,
+    "observed_interval_minutes": 5,
+    "first_sample_bar_volume_zero_for_all": true,
+    "first_sample_bar_price_range_nonzero_for_all": true,
+    "mixed_timezones": "6770 UTC, other sampled symbols +08:00",
+    "sample_start_dates": [
+      "2024-02-15",
+      "2024-02-16",
+      "2024-03-18"
+    ],
+    "decision": "Reject for certified 1-minute or derived 5-minute bank. Only first three rows sampled; full coverage, source rights, volume, adjustment and timestamp semantics unverified. No synthetic interpolation.",
+    "source_notice": "Repository README requires users to verify authorization and accuracy."
+  },
+  "apk_published": false
+}
