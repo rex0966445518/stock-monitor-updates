@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""V0.22 membership preview; private SQLite, server-ranked practice."""
+import argparse,calendar,csv,datetime as dt,hashlib,hmac,html,json,os,re,secrets,sqlite3,time
+from decimal import Decimal,ROUND_HALF_UP
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from urllib.parse import parse_qs,urlsplit
+from zoneinfo import ZoneInfo
+DB=os.environ.get('TRAINING_DB','training.sqlite3')
+TZ=ZoneInfo('Asia/Taipei'); MONTHS=(1,3,6,12); MIN_TRADES=20
+CORE={'2454','3661','3711','2408','2449','2327','6770','00631L','2886','2880'}
+def now():return int(time.time())
+def expiry(base,months):
+    d=dt.datetime.fromtimestamp(base,TZ);m=d.month-1+months;y=d.year+m//12;m=m%12+1
+    return int(d.replace(year=y,month=m,day=min(d.day,calendar.monthrange(y,m)[1])).timestamp())
+def fmt(t):return dt.datetime.fromtimestamp(t,TZ).strftime('%Y/%m/%d %H:%M') if t else '—'
+def hashpw(p,s=None):
+    s=s or secrets.token_hex(16);return s+':'+hashlib.scrypt(p.encode(),salt=bytes.fromhex(s),n=16384,r=8,p=1).hex()
+def verify(p,x):
+    try:return hmac.compare_digest(hashpw(p,x.split(':')[0]),x)
+    except (ValueError,TypeError):return False
+def tokenhash(t):return hashlib.sha256(t.encode()).hexdigest()
+class ClosingConnection(sqlite3.Connection):
+    def __exit__(self,*args):
+        try:return super().__exit__(*args)
+        finally:self.close()
+def connect():
+    c=sqlite3.connect(DB,timeout=10,factory=ClosingConnection);c.row_factory=sqlite3.Row;c.execute('PRAGMA foreign_keys=ON');return c
+def init():
+    with connect() as c:c.executescript('''PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, account TEXT UNIQUE NOT NULL, nickname TEXT NOT NULL, pw TEXT NOT NULL, role TEXT NOT NULL, expires INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),csrf TEXT NOT NULL,expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,actor INTEGER,action TEXT,target INTEGER,at INTEGER);
+CREATE TABLE IF NOT EXISTS questions(id INTEGER PRIMARY KEY,symbol TEXT,day TEXT,bars TEXT,source TEXT,UNIQUE(symbol,day));
+CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY,user_id INTEGER REFERENCES users(id),question_id INTEGER REFERENCES questions(id),idx INTEGER NOT NULL,side TEXT,entry INTEGER,exit INTEGER,net INTEGER,done INTEGER NOT NULL DEFAULT 0,created INTEGER,finished INTEGER,UNIQUE(user_id,question_id));
+CREATE TABLE IF NOT EXISTS login_limits(ip TEXT PRIMARY KEY,n INTEGER,until INTEGER);
+''')
+def add_user(c,account,nick,pw,months,role='member'):
+    account=account.strip().lower();nick=nick.strip()
+    if not re.fullmatch(r'[a-z0-9_.-]{3,40}',account) or not 1<=len(nick)<=30 or not 10<=len(pw)<=128 or months not in MONTHS:raise ValueError('帳號3–40英數字元、暱稱1–30字、密碼10–128字，期限必須為指定方案')
+    return c.execute('INSERT INTO users(account,nickname,pw,role,expires) VALUES(?,?,?,?,?)',(account,nick,hashpw(pw),role,expiry(now(),months))).lastrowid
+def active(u):return bool(u and u['active'] and u['expires']>now())
+def rank(c,kind):
+    order={'win':'wins*1.0/trades DESC,net DESC,u.id','profit':'net DESC,wins*1.0/trades DESC,u.id','reverse':'wins*1.0/trades ASC,net ASC,u.id'}[kind]
+    return c.execute('''SELECT u.id,u.nickname,COUNT(*) trades,SUM(CASE WHEN a.net>0 THEN 1 ELSE 0 END) wins,SUM(a.net) net FROM attempts a JOIN users u ON u.id=a.user_id WHERE a.done=1 AND a.side IN ('long','short') AND a.net IS NOT NULL AND u.role='member' GROUP BY u.id HAVING COUNT(*)>=? ORDER BY '''+order+' LIMIT 100',(MIN_TRADES,)).fetchall()
+def net_pnl(side,entry,exit):
+    buy,sell=(entry,exit) if side=='long' else (exit,entry)
+    buy=Decimal(str(buy))*5000;sell=Decimal(str(sell))*5000
+    fee=lambda x:(x*Decimal('0.001425')).quantize(Decimal('1'),rounding=ROUND_HALF_UP)
+    return int((sell-buy-fee(buy)-fee(sell)).quantize(Decimal('1'),rounding=ROUND_HALF_UP))
+def import_questions(path):
+    groups={}
+    with open(path,encoding='utf-8-sig',newline='') as f:
+        for r in csv.DictReader(f):
+            source=urlsplit(r['source'])
+            if r['quality']!='verified' or r['symbol'] not in CORE or source.scheme!='https' or not source.hostname or source.username or source.password or source.query or source.fragment:raise ValueError('來源／品質／股票不合格')
+            day=dt.date.fromisoformat(r['date'])
+            if day.weekday()>=5:raise ValueError('非平日')
+            t=dt.time.fromisoformat(r['time'])
+            if t.second or t.microsecond or t.tzinfo is not None:raise ValueError('時間格式錯誤')
+            vals=[Decimal(r[x]) for x in ('open','high','low','close')];o,h,l,cl=vals;v=int(r['volume_shares'])
+            if not all(x.is_finite() and x>0 for x in vals) or not l<=min(o,cl)<=max(o,cl)<=h or v<=0:raise ValueError('OHLCV 不合格')
+            groups.setdefault((r['symbol'],r['date']),[]).append((t.hour*60+t.minute,*map(str,vals),v,r['source']))
+    expected=list(range(541,806))+[810]
+    with connect() as c:
+        for (sym,day),rows in groups.items():
+            if [r[0] for r in rows]!=expected or len({r[-1] for r in rows})!=1:raise ValueError('時間不完整、重複、排序異常或來源不一致')
+            c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',(sym,day,json.dumps([r[:-1] for r in rows]),rows[0][-1]))
+    return len(groups)
+def attempt(c,uid):return c.execute('SELECT a.*,q.bars,q.symbol,q.day FROM attempts a JOIN questions q ON q.id=a.question_id WHERE a.user_id=? AND a.done=0',(uid,)).fetchone()
+def action(c,uid,op):
+    c.execute('BEGIN IMMEDIATE');a=attempt(c,uid)
+    if op=='start':
+        if a:return
+        q=c.execute('SELECT id FROM questions WHERE id NOT IN (SELECT question_id FROM attempts WHERE user_id=?) ORDER BY RANDOM() LIMIT 1',(uid,)).fetchone()
+        if not q:raise ValueError('目前無尚未練習的合格真實題目')
+        c.execute('INSERT INTO attempts(user_id,question_id,idx,created) VALUES(?,?,?,?)',(uid,q['id'],29,now()));return
+    if not a:raise ValueError('沒有進行中的題目')
+    bars=json.loads(a['bars']);i=a['idx'];side=a['side']
+    if op in ('long','short') and not side and i<len(bars)-1:c.execute('UPDATE attempts SET side=?,entry=? WHERE id=?',(op,i,a['id']));return
+    if op=='next' and i<len(bars)-1:
+        i+=1;c.execute('UPDATE attempts SET idx=? WHERE id=?',(i,a['id']))
+        if i<len(bars)-1:return
+    elif op=='close' and side:pass
+    elif op=='skip' and not side:pass
+    else:raise ValueError('操作不允許')
+    net=net_pnl(side,bars[a['entry']][4],bars[i][4]) if side else 0
+    c.execute('UPDATE attempts SET side=?,exit=?,net=?,done=1,finished=? WHERE id=?',(side or 'skip',i,net,now(),a['id']))
+def esc(s):return html.escape(str(s),quote=True)
+STYLE='''<style>*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#0b1220;color:#e8edf5;margin:0}main{max-width:950px;margin:auto;padding:20px}section{background:#142033;border:1px solid #293b54;border-radius:14px;padding:16px;margin:15px 0}h1,h2{color:#f3c775}input,select,button{font:inherit;padding:10px;border-radius:8px;margin:4px;background:#1d3047;color:white;border:1px solid #45617e;max-width:100%}button{background:#1d655b;cursor:pointer}a{color:#82b9ff}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #344258;text-align:left}small,p{color:#b6c5d9}form{margin:4px 0}.scroll{overflow:auto}.bad{color:#ff9f9f}.good{color:#72dec6}</style>'''
+def page(title,body):return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+STYLE+'<main><h1>AI 股市實戰操練神器</h1><small>V0.22 會員測試版｜正式排名與私人操練分開</small>'+body+'</main></html>'
+def form(csrf,op,inner):return '<form method="post"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><input type="hidden" name="op" value="'+op+'">'+inner+'</form>'
+def options():return ''.join(f'<option value="{m}">{label}</option>' for m,label in [(1,'一個月'),(3,'三個月'),(6,'半年'),(12,'一年')])
+def board(c):
+    out=''
+    for kind,title in [('win','勝率榜'),('profit','收益榜'),('reverse','反指標榜（勝率由低至高）')]:
+        rows=rank(c,kind);out+=f'<section><h2>{title}</h2><p>至少 {MIN_TRADES} 筆有效交易；僅正式題庫，模擬淨損益。</p><div class="scroll"><table><tr><th>名次</th><th>暱稱</th><th>交易數</th><th>勝率</th><th>淨收益</th></tr>'
+        for i,r in enumerate(rows,1):out+=f'<tr><td>{i}</td><td>{esc(r["nickname"])}</td><td>{r["trades"]}</td><td>{r["wins"]/r["trades"]:.1%}</td><td>{r["net"]:,}</td></tr>'
+        if not rows:out+='<tr><td colspan="5">暫無達標會員</td></tr>'
+        out+='</table></div></section>'
+    return out
+def candle_chart(bars):
+    bars=bars[-90:];low=min(float(r[3]) for r in bars);high=max(float(r[2]) for r in bars);span=max(high-low,0.01);step=690/len(bars)
+    y=lambda v:12+220*(high-float(v))/span
+    parts=['<svg viewBox="0 0 720 250" role="img" aria-label="已揭露的一分鐘K線" style="width:100%;background:#0b1220">']
+    for i,r in enumerate(bars):
+        x=15+(i+.5)*step;o,h,l,cl=map(float,r[1:5]);color='#f87171' if cl>=o else '#34d399'
+        parts.append(f'<line x1="{x:.2f}" x2="{x:.2f}" y1="{y(h):.2f}" y2="{y(l):.2f}" stroke="{color}"/><rect x="{x-step*.31:.2f}" y="{min(y(o),y(cl)):.2f}" width="{max(1,step*.62):.2f}" height="{max(1,abs(y(o)-y(cl))):.2f}" fill="{color}"/>')
+    return ''.join(parts)+'</svg>'
+def member_page(c,u,csrf):
+    a=attempt(c,u['id']);out=f'<section>會員：{esc(u["nickname"])}｜有效至 {fmt(u["expires"])}'+form(csrf,'logout','<button>登出</button>')+'</section>'
+    out+='<section><h2>正式排行操練</h2>'
+    if a:
+        bars=json.loads(a['bars']);shown=bars[:a['idx']+1];b=shown[-1];out+=f'<p>已揭露 {len(shown)} 根｜{b[0]//60:02}:{b[0]%60:02}｜目前價格 {esc(b[4])} 元</p>'
+        out+=candle_chart(shown)
+        out+='<div class="scroll"><table><tr><th>時間</th><th>開</th><th>高</th><th>低</th><th>收</th><th>股數</th></tr>'+''.join('<tr><td>%02d:%02d</td>'%(r[0]//60,r[0]%60)+''.join('<td>'+esc(x)+'</td>' for x in r[1:])+'</tr>' for r in shown[-20:])+'</table></div>'
+        for op,label in [('next','下一分鐘'),*([('close','平倉')] if a['side'] else [('long','買入5張'),('short','現賣沖5張'),('skip','跳過')])]:out+=form(csrf,op,'<button>'+label+'</button>')
+    else:
+        r=c.execute('SELECT a.net,q.symbol,q.day FROM attempts a JOIN questions q ON q.id=a.question_id WHERE user_id=? AND done=1 ORDER BY a.id DESC LIMIT 1',(u['id'],)).fetchone()
+        if r:out+=f'<p>上題 {esc(r["symbol"])} {esc(r["day"])}｜模擬淨損益 {r["net"]:,} 元</p>'
+        available=c.execute('SELECT 1 FROM questions WHERE id NOT IN (SELECT question_id FROM attempts WHERE user_id=?) LIMIT 1',(u['id'],)).fetchone()
+        out+=form(csrf,'start','<button>開始新題</button>') if available else '<p>目前沒有已驗證且授權的真實題目。私人操練可從 Android App 進入，成績不計入正式排行榜。</p>'
+    return out+'</section>'+board(c)
+def admin_page(c,u,csrf):
+    out='<section><h2>管理後台</h2>'+form(csrf,'logout','<button>登出</button>')+form(csrf,'change_password','<input type="password" name="old_password" required placeholder="原管理員密碼"><input type="password" name="password" required placeholder="新密碼（至少10字）"><button>修改管理員密碼</button>')+form(csrf,'create','<input name="account" placeholder="會員帳號" required><input name="nickname" placeholder="暱稱" required><input type="password" name="password" placeholder="初始密碼（至少10字）" required><select name="months">'+options()+'</select><button>新增會員</button>')+'</section><section><h2>會員管理</h2>'
+    for r in c.execute("SELECT * FROM users WHERE role='member' ORDER BY id DESC"):
+        hidden=f'<input type="hidden" name="id" value="{r["id"]}">';out+=f'<p>{esc(r["account"])}｜{esc(r["nickname"])}｜{fmt(r["expires"])}｜'+('有效' if active(r) else '停用／到期')+'</p>'+form(csrf,'renew',hidden+'<select name="months">'+options()+'</select><button>續期</button>')+form(csrf,'toggle',hidden+'<button>'+('停用' if r['active'] else '啟用')+'</button>')+form(csrf,'reset',hidden+'<input type="password" name="password" placeholder="新密碼" required><button>重設密碼</button>')
+    return out+'</section>'+board(c)
+class Handler(BaseHTTPRequestHandler):
+    def setup(self):
+        super().setup();self.connection.settimeout(15)
+    def log_message(self,*a):pass
+    def send(self,body,status=200,cookie=None):
+        raw=body.encode();self.send_response(status);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','no-referrer');self.send_header('X-Frame-Options','DENY');self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+        if cookie:self.send_header('Set-Cookie',cookie)
+        self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
+    def session(self,c):
+        t=next((v.strip().split('=',1)[1] for v in self.headers.get('Cookie','').split(';') if v.strip().startswith('sid=')),'')
+        return c.execute('SELECT u.*,s.csrf,s.token,s.expires AS session_expires FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>?',(tokenhash(t),now())).fetchone() if t else None
+    def cookie(self,t,maxage=28800):return f'sid={t}; Path=/; HttpOnly; SameSite=Strict; Max-Age={maxage}'+('' if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else '; Secure')
+    def loginpage(self,msg=''):return page('登入','<section><h2>會員／管理員登入</h2><p class="bad">'+esc(msg)+'</p><form method="post"><input type="hidden" name="op" value="login"><input name="account" autocomplete="username" required placeholder="帳號"><input name="password" type="password" autocomplete="current-password" required placeholder="密碼"><button>登入</button></form></section>')
+    def render(self,c,u):return page('會員中心',admin_page(c,u,u['csrf']) if u['role']=='admin' else member_page(c,u,u['csrf']))
+    def send_json(self,data,status=200):
+        raw=json.dumps(data,ensure_ascii=False).encode('utf-8');self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
+    def do_GET(self):
+        path=urlsplit(self.path).path
+        if path=='/healthz':
+            with connect() as c:
+                ready=bool(c.execute("SELECT 1 FROM users WHERE role='admin' AND active=1 AND expires>?",(now(),)).fetchone())
+            return self.send_json({'status':'ok' if ready else 'initialization_required'},200 if ready else 503)
+        if path=='/api/session':
+            with connect() as c:
+                u=self.session(c)
+                if not active(u):return self.send_json({'active':False},401)
+                remaining=min(u['expires'],u['session_expires'])-now()
+                if remaining<=0:return self.send_json({'active':False},401)
+                return self.send_json({'active':True,'user_id':u['id'],'role':u['role'],'expires_in':remaining})
+        if path!='/':return self.send('Not found',404)
+        with connect() as c:
+            u=self.session(c);return self.send(self.render(c,u) if active(u) else self.loginpage('會員到期或未登入' if u else ''))
+    def do_POST(self):
+        if self.path!='/':return self.send('Not found',404)
+        origin=self.headers.get('Origin');allowed=os.environ.get('TRAINING_ORIGIN') or ('http://'+self.headers.get('Host','') if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else None)
+        if origin and origin!=allowed:return self.send('Forbidden',403)
+        try:
+            n=int(self.headers.get('Content-Length','0'))
+            if not 0<n<=8192:return self.send('Invalid request',400)
+            p={k:v[0] for k,v in parse_qs(self.rfile.read(n).decode(),max_num_fields=20).items()};op=p.get('op')
+            with connect() as c:
+                if op=='login':
+                    c.execute('BEGIN IMMEDIATE');ip=self.client_address[0];r=c.execute('SELECT * FROM login_limits WHERE ip=?',(ip,)).fetchone()
+                    if r and r['until']>now() and r['n']>=10:return self.send(self.loginpage('嘗試次數過多，稍後再試'),429)
+                    c.execute('INSERT INTO login_limits VALUES(?,?,?) ON CONFLICT(ip) DO UPDATE SET n=excluded.n,until=excluded.until',(ip,r['n']+1 if r and r['until']>now() else 1,r['until'] if r and r['until']>now() else now()+600))
+                    u=c.execute('SELECT * FROM users WHERE account=?',(p.get('account','').strip().lower(),)).fetchone();pw=p.get('password','')
+                    if not u or len(pw)>128 or not verify(pw,u['pw']) or not active(u):return self.send(self.loginpage('帳密錯誤或會員已到期／停用'),401)
+                    t=secrets.token_urlsafe(32);c.execute('DELETE FROM sessions WHERE expires<=?',(now(),));c.execute('INSERT INTO sessions VALUES(?,?,?,?)',(tokenhash(t),u['id'],secrets.token_urlsafe(24),now()+28800));c.execute('DELETE FROM login_limits WHERE ip=?',(ip,));c.commit();u=self.session_from_token(c,t);return self.send(self.render(c,u),cookie=self.cookie(t))
+                u=self.session(c)
+                if not active(u):return self.send(self.loginpage('會員已到期或登入失效'),401)
+                if not hmac.compare_digest(p.get('csrf',''),u['csrf']):return self.send('Forbidden',403)
+                if op=='logout':c.execute('DELETE FROM sessions WHERE token=?',(u['token'],));return self.send(self.loginpage(),cookie=self.cookie('',0))
+                if u['role']=='admin':
+                    if op=='change_password':
+                        if not 10<=len(p.get('password',''))<=128 or len(p.get('old_password',''))>128 or not verify(p.get('old_password',''),u['pw']):raise ValueError('密碼不符')
+                        c.execute('UPDATE users SET pw=? WHERE id=?',(hashpw(p['password']),u['id']));c.execute('DELETE FROM sessions WHERE user_id=?',(u['id'],));c.execute('INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',(u['id'],op,u['id'],now()));c.commit();return self.send(self.loginpage('密碼已變更，請重新登入'),cookie=self.cookie('',0))
+                    if op=='create':target=add_user(c,p['account'],p['nickname'],p['password'],int(p['months']))
+                    else:
+                        target=int(p['id']);m=c.execute("SELECT * FROM users WHERE id=? AND role='member'",(target,)).fetchone()
+                        if not m:raise ValueError('會員不存在')
+                        if op=='renew':
+                            months=int(p['months'])
+                            if months not in MONTHS:raise ValueError('期限錯誤')
+                            c.execute('UPDATE users SET expires=? WHERE id=?',(expiry(max(now(),m['expires']),months),target))
+                        elif op=='toggle':c.execute('UPDATE users SET active=1-active WHERE id=?',(target,));c.execute('DELETE FROM sessions WHERE user_id=?',(target,))
+                        elif op=='reset':
+                            if not 10<=len(p['password'])<=128:raise ValueError('密碼長度不符')
+                            c.execute('UPDATE users SET pw=? WHERE id=?',(hashpw(p['password']),target));c.execute('DELETE FROM sessions WHERE user_id=?',(target,))
+                        else:raise ValueError('未知操作')
+                    c.execute('INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',(u['id'],op,target,now()))
+                elif op in ('start','long','short','next','close','skip'):action(c,u['id'],op)
+                else:return self.send('Forbidden',403)
+                c.commit();return self.send(self.render(c,u))
+        except (ValueError,KeyError,AssertionError,sqlite3.IntegrityError):return self.send(page('操作未完成','<section>操作未完成，請確認欄位或題庫是否充足。<p><a href="/">返回</a></p></section>'),400)
+    def session_from_token(self,c,t):return c.execute('SELECT u.*,s.csrf,s.token FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?',(tokenhash(t),)).fetchone()
+if __name__=='__main__':
+    import getpass
+    p=argparse.ArgumentParser();p.add_argument('cmd',choices=['init-admin','serve','import']);p.add_argument('--account',default='admin');p.add_argument('--file');p.add_argument('--port',type=int,default=int(os.environ.get('PORT','8080')));p.add_argument('--bind',default=os.environ.get('TRAINING_BIND','127.0.0.1'));p.add_argument('--verified-and-authorized',action='store_true');a=p.parse_args();init()
+    if a.cmd=='init-admin':
+        with connect() as c:add_user(c,a.account,'管理員',getpass.getpass('管理員密碼（至少10字）: '),12,'admin')
+    elif a.cmd=='import':
+        if not a.verified_and_authorized or not a.file:p.error('必須確認行情已獨立驗證及獲授權，並指定檔案')
+        print('匯入完整題目：',import_questions(a.file))
+    else:
+        if a.bind!='127.0.0.1' and (os.environ.get('TRAINING_LOCAL_HTTP')=='1' or not re.fullmatch(r'https://[A-Za-z0-9.-]+(?::[0-9]+)?',os.environ.get('TRAINING_ORIGIN',''))):p.error('非 loopback 部署必須設定正式 HTTPS TRAINING_ORIGIN 且禁止 LOCAL_HTTP')
+        ThreadingHTTPServer((a.bind,a.port),Handler).serve_forever()
