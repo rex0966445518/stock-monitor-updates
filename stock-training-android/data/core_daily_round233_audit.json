@@ -1,0 +1,101 @@
+{
+  "round": 233,
+  "as_of": "2026-12-12T09:43:13+08:00",
+  "previous_audit_blob": "e89cb29c0e06fbaefa14ec08d692178e25133427",
+  "daily": {
+    "previous_blob": "9b2760a4fce53523f072c4728abc573f43da86be",
+    "blob": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "rows": 2540,
+    "unique": 2540,
+    "structural_errors": 0,
+    "per_symbol": 254,
+    "new_rows": 0,
+    "official_date": "2026-12-10",
+    "official_url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261210&response=html&type=ALLBUT0999",
+    "fields": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume_shares",
+      "turnover_twd"
+    ],
+    "matches": [
+      {
+        "symbol": "00631L",
+        "match": true
+      },
+      {
+        "symbol": "2327",
+        "match": true
+      },
+      {
+        "symbol": "2408",
+        "match": true
+      },
+      {
+        "symbol": "2449",
+        "match": true
+      },
+      {
+        "symbol": "2454",
+        "match": true
+      },
+      {
+        "symbol": "2880",
+        "match": true
+      },
+      {
+        "symbol": "2886",
+        "match": true
+      },
+      {
+        "symbol": "3661",
+        "match": true
+      },
+      {
+        "symbol": "3711",
+        "match": true
+      },
+      {
+        "symbol": "6770",
+        "match": true
+      }
+    ],
+    "quality_updated": [
+      "00631L",
+      "2408",
+      "2449",
+      "2880",
+      "2886",
+      "3661",
+      "3711",
+      "6770"
+    ],
+    "pending_official": 0,
+    "scope": "Direct same-market-origin recheck of 10 rows only; not independent verification of all 2540. Original retrieval times retained. Numeric data unchanged.",
+    "readback_equal": true
+  },
+  "v03": {
+    "unique_daily": 92,
+    "structural_errors": 0,
+    "empty_initial_minute_archive": true,
+    "original_csv_found": false
+  },
+  "minutes": {
+    "local_key_configured": false,
+    "authorized_requests": 0,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "www.twse.com.tw",
+      "api.finmindtrade.com"
+    ],
+    "cloud_key_not_retested": true,
+    "minute_files_found_in_data_tree": 0,
+    "new_certified_days": 0,
+    "usable_questions": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/"
+  },
+  "apk_published": false
+}
