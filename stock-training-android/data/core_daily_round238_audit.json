@@ -1,0 +1,61 @@
+{
+  "round": 238,
+  "as_of": "2026-12-12",
+  "previous_round": 237,
+  "previous_report_read": true,
+  "v03": {
+    "html_read": true,
+    "embedded_row_occurrences": 184,
+    "unique_daily": 92,
+    "original_csv_found": false,
+    "all_unique_daily_ohlc_match_archive": true
+  },
+  "daily": {
+    "blob": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": 254,
+    "new_rows": 0,
+    "ohlcv_errors": 0,
+    "average_errors": 0,
+    "ordering_errors": 0,
+    "source_url_missing": 0,
+    "scope": "structural verification only; not all independent market verification",
+    "latest": "2026-12-11",
+    "direct_official_attempt": {
+      "date": "2025-12-01",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20251201&response=html&type=ALLBUT0999",
+      "status": "not accessible via web retrieval"
+    }
+  },
+  "minute": {
+    "local_key_configured": false,
+    "dns_failed": [
+      "api.fugle.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com",
+      "www.twse.com.tw"
+    ],
+    "authorized_requests_this_round": 0,
+    "cloud_retest": false,
+    "last_known_cloud_run": 48937450857,
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "available_verified_questions": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "new_documentation_findings": [
+      "Current full Fugle docs explicitly list sort parameter, default desc; omission in the probe remains compatible.",
+      "V0.3 CSV contract specifies bar-end time; Fugle uses bar-start time. Conversion must shift ordinary 1m bars +1 minute, ordinary 5m bars +5 minutes, keep closing auction 13:30 separate. No import/export implementation tested this round."
+    ],
+    "backup": {
+      "name": "E.Sun Securities API",
+      "docs": "https://www.esunsec.com.tw/trading-platforms/api-trading/docs/market-data/http-api/historical/candles/",
+      "minute_history": "latest five days only per documentation; no custom dates",
+      "authorization_tested": false,
+      "free_permission_confirmed": false
+    }
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
