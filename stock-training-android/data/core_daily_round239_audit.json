@@ -1,0 +1,64 @@
+{
+  "round": 239,
+  "as_of": "2026-12-12",
+  "previous_round": 238,
+  "previous_report_read": true,
+  "v03": {
+    "html_read": true,
+    "unique_daily": 92,
+    "original_csv_found": false,
+    "ohlc_mismatch_against_archive": 0,
+    "volume_differences": 50
+  },
+  "daily": {
+    "blob": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": 254,
+    "new_rows": 0,
+    "ohlcv_errors": 0,
+    "average_errors": 0,
+    "ordering_errors": 0,
+    "duplicate_rows": 0,
+    "source_url_missing": 0,
+    "source_labels": {
+      "TWSE_MI_INDEX_archive": 2438,
+      "TWSE_MI_INDEX_official_html": 40,
+      "TWSE": 62
+    },
+    "scope": "structural checks; not independent source certification",
+    "latest": "2026-12-11"
+  },
+  "minute": {
+    "local_key_configured": false,
+    "dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com"
+    ],
+    "authorized_requests_this_round": 0,
+    "cloud_retest": false,
+    "last_reported_cloud_run": 48937450857,
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "available_verified_questions": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing",
+    "helper": {
+      "path": "stock-training-android/tools/minute_bar_end.py",
+      "commit": "9bad6d4794c818e90901c58cc35519edb0bac75f",
+      "readback_match": true,
+      "local_synthetic_tests_passed": true,
+      "invalid_session_cases": 14,
+      "expected_1m_rows": 266,
+      "expected_5m_rows": 54,
+      "regular_last_end": "13:25",
+      "auction_end": "13:30",
+      "wired_to_app_or_probe": false
+    },
+    "v03_parser_risk": "legacy parser accepts some incomplete sessions (minimum 20 bars); no actual market-data completeness implied by successful import"
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
