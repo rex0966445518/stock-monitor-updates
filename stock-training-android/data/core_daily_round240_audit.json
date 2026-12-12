@@ -1,0 +1,81 @@
+{
+  "round": 240,
+  "as_of": "2026-12-12",
+  "previous_round": 239,
+  "previous_report_read": true,
+  "v03": {
+    "html_read": true,
+    "unique_daily": 92,
+    "original_csv_found": false
+  },
+  "daily": {
+    "blob": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "rows": 2540,
+    "per_symbol": 254,
+    "new_rows": 0,
+    "duplicates": 0,
+    "ordering_errors": 0,
+    "ohlcv_errors": 0,
+    "average_errors": 0,
+    "source_metadata_missing": 0,
+    "latest": "2026-12-11",
+    "scope": "structure and calendar coverage; not independent price certification",
+    "source_labels": {
+      "TWSE_MI_INDEX_archive": 2438,
+      "TWSE_MI_INDEX_official_html": 40,
+      "TWSE": 62
+    }
+  },
+  "calendar": {
+    "method": "enumerated weekdays per symbol from first archived date through 2026-12-11, excluded regular holiday list and investigated missing dates",
+    "scheduled_holiday_reference": "https://www.wantgoo.com/global/holiday/tw",
+    "holiday_2025_12_25_note": "regular public holiday; direct 2025 TWSE schedule not retrievable in current run",
+    "unscheduled_closures": [
+      {
+        "date": "2026-07-10",
+        "source": "https://www.cna.com.tw/news/afe/202607090360.aspx"
+      },
+      {
+        "date": "2026-10-23",
+        "source": "https://www.cna.com.tw/news/afe/202610220388.aspx"
+      }
+    ],
+    "symbol_exception": {
+      "symbol": "00631L",
+      "dates": [
+        "2026-03-25",
+        "2026-03-26",
+        "2026-03-27",
+        "2026-03-30"
+      ],
+      "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260326&fund=00631L&seq=2&type=all"
+    },
+    "unexplained_weekday_gaps_after_exceptions": 0,
+    "weekend_rows": 0,
+    "scheduled_holiday_rows": 0
+  },
+  "minute": {
+    "local_key_configured": false,
+    "dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "api.finmindtrade.com",
+      "query1.finance.yahoo.com",
+      "raw.githubusercontent.com"
+    ],
+    "latest_cloud_run_seen": 48937450857,
+    "cloud_retest": false,
+    "authorized_requests_this_round": 0,
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "available_verified_questions": 0,
+    "docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "pricing": "https://developer.fugle.tw/pricing/",
+    "exception_note": "TWSE rules allow delayed individual closing auction at 13:33; strict 13:30 normal-grid validator may reject legitimate exceptional sessions. Keep quarantined, do not synthesize; verify event and source before support.",
+    "exception_source": "https://www.twse.com.tw/zh/products/system/trading.html?hl=zh-TW",
+    "adjusted_price_note": "Current back-adjusted series may include corporate actions after decision date; raw archive preserved, future point-in-time adjustment required."
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
