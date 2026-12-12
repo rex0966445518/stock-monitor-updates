@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
   super.onCreate(state);
   getWindow().setStatusBarColor(0xff090f1b);
   LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff101927);
-  TextView title=new TextView(this);title.setText("AI 股市實戰操練神器 V0.24｜中央題庫");title.setTextColor(0xffe9c36d);title.setTextSize(18);title.setPadding(16,18,16,10);root.addView(title);
+  TextView title=new TextView(this);title.setText("AI 股市實戰操練神器 V0.25｜續抓優化");title.setTextColor(0xffe9c36d);title.setTextSize(18);title.setPadding(16,18,16,10);root.addView(title);
   LinearLayout bar=new LinearLayout(this);Button settings=button("伺服器設定"),home=button("重新驗證"),logout=button("清除登入");bar.addView(home,new LinearLayout.LayoutParams(0,-2,1));bar.addView(logout,new LinearLayout.LayoutParams(0,-2,1));root.addView(bar);
   config=new LinearLayout(this);config.setOrientation(LinearLayout.VERTICAL);config.setPadding(16,8,16,8);
   TextView hint=new TextView(this);hint.setText("請輸入自己管理的正式 HTTPS 會員伺服器網址。需要 V0.22 HTTPS 後端。私人操練與正式排行榜分開計分，不覆蓋 V0.20。");hint.setTextColor(Color.WHITE);config.addView(hint);
