@@ -1,0 +1,81 @@
+{
+  "round": 249,
+  "as_of": "2026-12-13T06:45:09+08:00",
+  "prior_report": "2026-12-13 05:41",
+  "prior_persisted_round_read": 247,
+  "round248_audit": "not found (404)",
+  "v03": {
+    "html_materialized_and_parsed": true,
+    "unique_daily_rows": 92,
+    "invalid_ohlcv": 0,
+    "original_csv_recovered": false
+  },
+  "daily": {
+    "new_rows": 0,
+    "structural_rows": 2540,
+    "per_symbol": 254,
+    "latest": "2026-12-11",
+    "blob_sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "errors": {
+      "fields": 0,
+      "duplicates": 0,
+      "ohlcv": 0,
+      "order": 0,
+      "meta": 0,
+      "average": 0
+    },
+    "new_external_display_checks": {
+      "ohlc_matches": 8,
+      "scope": "2454 Dec 3,4,7,8,9,10,11; 00631L Dec 11; matching displayed OHLC only; not proof of independent primary origin",
+      "sources": [
+        "https://stock.wearn.com/cdata.asp?kind=2454",
+        "https://tw.stock.yahoo.com/quote/00631L"
+      ],
+      "exact_volume_turnover_display_match": {
+        "symbol": "2454",
+        "date": "2026-12-11",
+        "volume_shares": 10185419,
+        "turnover_twd": 36263834920,
+        "source": "https://stockgo.tw/stock/2454/",
+        "note": "Page labels volume as lots but numerical value matches exchange shares, corroborated by explicit share field at https://www.tenmz.com/stocks/2454 ; do not use display label for conversion."
+      },
+      "volume_caution": "Yahoo quote total lots not equivalent to exchange all-session share volume; Wearn rounded/other-scope lots differ; preserve current exact shares."
+    }
+  },
+  "minute": {
+    "new_complete_days": 0,
+    "cumulative_verified_complete_days": 0,
+    "local_key_configured": false,
+    "local_dns_failed": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "snowyowlstrategy.github.io",
+      "api.finmindtrade.com",
+      "raw.githubusercontent.com"
+    ],
+    "cloud_key_configured_name_only": true,
+    "shared_authorization_variable_present": false,
+    "cloud_status": "SUCCESS",
+    "deployment": "12f369b5-4dbf-4167-8e47-776b3abbfecf",
+    "ranked_startup_log": {
+      "total": 0,
+      "screened": 0,
+      "target": 500,
+      "logged_at": "2026-12-12T19:30:57.292470746Z"
+    },
+    "actual_account_frequency_tested": false,
+    "official_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/"
+  },
+  "limit_metadata": {
+    "attempted_urls": [
+      "https://www.twse.com.tw/rwd/zh/stock/TWT84U?date=20261211&response=json",
+      "https://www.twse.com.tw/exchangeReport/TWT84U?response=html&date=20261211"
+    ],
+    "actual_rows": 0
+  },
+  "next": "Verify shared rights or alternate licensed 1m source; obtain date-specific official price limits. Continue scheduled collection as network access can change.",
+  "raw_csv_modified": false,
+  "production_db_modified": false,
+  "apk_published": false
+}
