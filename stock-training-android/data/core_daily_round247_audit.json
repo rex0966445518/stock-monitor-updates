@@ -1,0 +1,76 @@
+{
+  "round": 247,
+  "prior_persisted_round": 245,
+  "as_of": "2026-12-13T04:39:00+08:00",
+  "v03": {
+    "html_read": true,
+    "seed_rows": 92,
+    "unique": 92,
+    "invalid_ohlcv": 0,
+    "original_csv_recovered": false,
+    "comparison_with_current_daily": {
+      "matched_dates": 92,
+      "exact_ohlcv": 42,
+      "ohlc_match": 92,
+      "volume_only_differences": 50,
+      "price_differences": 0,
+      "decision": "Retain current sourced exact-share CSV; do not append or replace with rounded legacy seeds. Not independent source verification."
+    }
+  },
+  "daily": {
+    "new": 0,
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": 254,
+    "latest": "2026-12-11",
+    "blob_sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "errors": {
+      "fields": 0,
+      "duplicate": 0,
+      "ohlcv": 0,
+      "order": 0,
+      "meta": 0,
+      "average": 0
+    },
+    "scope": "structural verification, not all independently price-verified"
+  },
+  "minute": {
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "ranked_questions": 0,
+    "ranked_target": 500,
+    "local_key_configured": false,
+    "local_dns_failures": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "snowyowlstrategy.github.io"
+    ],
+    "cloud_key_configured_by_name_only": true,
+    "shared_authorization_variable_present": false,
+    "cloud_deployment": "12f369b5-4dbf-4167-8e47-776b3abbfecf",
+    "cloud_status": "SUCCESS",
+    "cloud_bank_startup_log": {
+      "total": 0,
+      "screened": 0,
+      "target": 500
+    },
+    "cloud_raw_rows_acquired_this_run": 0,
+    "official_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "timestamp_rule": "source start-stamped 09:00–13:24, convert ordinary bars to close-stamped 09:01–13:25, preserve separate 13:30 auction; no-trade minute absent; 1m lots x1000; daily volume contains other sessions and cannot equal intraday lots by assumption",
+    "actual_account_rate_limit_tested": false
+  },
+  "limit_metadata": {
+    "official_history_page": "https://www.twse.com.tw/zh/trading/delivery/twt84u.html",
+    "dataset": "https://data.gov.tw/dataset/11873",
+    "trading_rules": "https://www.twse.com.tw/zh/products/system/trading.html",
+    "history_page_claims_since": "2005-12-19",
+    "historical_query_accessible": false,
+    "leveraged_domestic_etf": "20% for domestic 2x ETF; do not use ordinary 10% threshold or unadjusted previous close",
+    "actual_rows_acquired": 0
+  },
+  "next": "Obtain date-specific TWT84U official limits and owner-authorized Fugle raw 1m/5m/daily; confirm shared rights before central storage. Keep existing scheduled collection active.",
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
