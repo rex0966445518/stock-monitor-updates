@@ -1,0 +1,94 @@
+{
+  "round": 243,
+  "previous_round": 242,
+  "previous_report_read": true,
+  "as_of": "2026-12-13T00:42:31+08:00",
+  "v03": {
+    "csv_recovered": true,
+    "html_recovered": true,
+    "csv_rows": 92,
+    "html_rows": 92,
+    "unique_keys": 92,
+    "ohlcv_errors": 0,
+    "csv_html_mismatches": 0,
+    "minute_archive_empty": true,
+    "scope": "same underlying data; not independent source"
+  },
+  "daily": {
+    "blob_sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "rows": 2540,
+    "per_symbol": 254,
+    "new_rows": 0,
+    "unique": 2540,
+    "duplicates": 0,
+    "ordering_errors": 0,
+    "ohlcv_errors": 0,
+    "average_errors": 0,
+    "source_metadata_missing": 0,
+    "field_count_errors": 0,
+    "latest": "2026-12-11",
+    "source_counts": {
+      "TWSE_MI_INDEX_archive": 2438,
+      "TWSE_MI_INDEX_official_html": 40,
+      "TWSE": 62
+    },
+    "scope": "structural recheck, not independent cross-verification of all rows",
+    "union_dates": 258,
+    "common_dates": 250,
+    "latest_250_union_dates_from": "2025-12-01",
+    "missing_by_symbol": {
+      "00631L": [
+        "2026-03-25",
+        "2026-03-26",
+        "2026-03-27",
+        "2026-03-30"
+      ]
+    },
+    "gap_explanation": {
+      "status": "confirmed suspension, not missing trading sessions",
+      "ratio": "22:1",
+      "resumed": "2026-03-31",
+      "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=other"
+    }
+  },
+  "minute": {
+    "local_key_configured": false,
+    "local_dns_failed": [
+      "api.fugle.tw",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "www.snowyowl.org"
+    ],
+    "authorized_new_requests": 0,
+    "previous_cloud_probe_logs_rechecked": {
+      "symbol": "2454",
+      "date": "2025-12-01",
+      "status": 200,
+      "rows": {
+        "1": 266,
+        "5": 54,
+        "D": 1
+      },
+      "schema_only": true,
+      "shared_access_enabled": false
+    },
+    "current_deployment": "c7e0d158-d8c4-473c-b932-472dd79bcf04",
+    "current_deployment_status": "SUCCESS",
+    "cache_feature_tested_with_fixtures_only": true,
+    "retention_redistribution_authorization_confirmed": false,
+    "official_docs": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+    "rate_limit_docs": "https://developer.fugle.tw/pricing",
+    "documented_history_requests_per_minute": 60,
+    "documented_minute_start": "2023-05-23",
+    "minute_unit": "lots for listed regular stocks; multiply by 1000 to shares",
+    "daily_unit": "shares including other session scopes; do not require volume equality with minute bars",
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "verified_questions": 0,
+    "next": "Authorized private cloud-side full minute validation, aggregate 5m crosscheck, compare daily OHLC and regular-session volume scope; retain/export only with verified permission. Do not redeploy live member service merely to repeat previous diagnostic."
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
