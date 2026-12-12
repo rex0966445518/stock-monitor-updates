@@ -4,6 +4,7 @@ on:
     branches: [stock-training-membership-preview]
     paths:
       - "stock-training-android/app/**"
+      - "stock-training-android/test-practice.cjs"
       - ".github/workflows/stock-training-membership-preview.yml"
   workflow_dispatch:
 permissions:
