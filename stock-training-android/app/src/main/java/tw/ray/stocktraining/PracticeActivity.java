@@ -74,7 +74,7 @@ public class PracticeActivity extends Activity {
    Uri u=r.getUrl(); String q=u.getEncodedQuery();
    if(q!=null&&q.length()>1500)return response(400,"Invalid query","{}");
    if(!"https://membership-api-production-7cb6fd27.up.railway.app".equals(origin))return response(403,"Unexpected server","{}");
-   String cookie=CookieManager.getInstance().getCookie(origin+"/api/market/status");
+   String cookie=android.webkit.CookieManager.getInstance().getCookie(origin+"/api/market/status");
    if(cookie==null||cookie.isEmpty())return response(401,"Membership required","{}");
    URL url=new URL(origin+"/api/market"+u.getPath().substring("/fugle".length())+(q==null?"":"?"+q));
    c=(HttpsURLConnection)url.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setUseCaches(false);c.setRequestProperty("Cookie",cookie);c.setRequestProperty("Accept","application/json");
