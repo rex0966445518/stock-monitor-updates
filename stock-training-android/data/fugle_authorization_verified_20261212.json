@@ -1,0 +1,108 @@
+{
+  "checked_at": "2026-12-12T23:11:24+08:00",
+  "source": "GitHub Actions verified metadata; raw licensed data not retained",
+  "run_id": 48989843158,
+  "job_id": 150681616930,
+  "artifact_id": 16622859608,
+  "key_configured": true,
+  "requests": [
+    {
+      "source": "Fugle",
+      "symbol": "2454",
+      "date": "2026-12-11",
+      "timeframe": "1",
+      "url": "https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/2454?from=2026-12-11&to=2026-12-11&timeframe=1&fields=open%2Chigh%2Clow%2Cclose%2Cvolume%2Caverage",
+      "status": 200,
+      "rows": 264,
+      "source_sort": "desc",
+      "missing_regular_minutes": 2,
+      "complete_time_grid": false,
+      "unexpected_minutes": 0,
+      "ordered_unique": true,
+      "day_ohlcv_compatible": true,
+      "strict_candidate": false
+    },
+    {
+      "source": "Fugle",
+      "symbol": "2454",
+      "date": "2026-12-11",
+      "timeframe": "5",
+      "url": "https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/2454?from=2026-12-11&to=2026-12-11&timeframe=5&fields=open%2Chigh%2Clow%2Cclose%2Cvolume%2Caverage",
+      "status": 200,
+      "rows": 54,
+      "source_sort": "desc",
+      "missing_5m_buckets": 0,
+      "complete_time_grid": true,
+      "matches_aggregated_1m": true
+    },
+    {
+      "source": "Fugle",
+      "symbol": "2454",
+      "date": "2026-12-11",
+      "timeframe": "D",
+      "url": "https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/2454?from=2026-12-11&to=2026-12-11&timeframe=D&fields=open%2Chigh%2Clow%2Cclose%2Cvolume%2Cturnover&adjusted=false",
+      "status": 200,
+      "rows": 1,
+      "matching_daily_date": true,
+      "daily_structure_ok": true,
+      "archive_ohlc_match": true,
+      "archive_volume_match": true,
+      "archive_turnover_match": true
+    },
+    {
+      "source": "Fugle",
+      "symbol": "2454",
+      "date": "2025-12-01",
+      "timeframe": "1",
+      "url": "https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/2454?from=2025-12-01&to=2025-12-01&timeframe=1&fields=open%2Chigh%2Clow%2Cclose%2Cvolume%2Caverage",
+      "status": 200,
+      "rows": 266,
+      "source_sort": "desc",
+      "missing_regular_minutes": 0,
+      "complete_time_grid": true,
+      "unexpected_minutes": 0,
+      "ordered_unique": true,
+      "day_ohlcv_compatible": true,
+      "strict_candidate": true
+    },
+    {
+      "source": "Fugle",
+      "symbol": "2454",
+      "date": "2025-12-01",
+      "timeframe": "5",
+      "url": "https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/2454?from=2025-12-01&to=2025-12-01&timeframe=5&fields=open%2Chigh%2Clow%2Cclose%2Cvolume%2Caverage",
+      "status": 200,
+      "rows": 54,
+      "source_sort": "desc",
+      "missing_5m_buckets": 0,
+      "complete_time_grid": true,
+      "matches_aggregated_1m": true
+    },
+    {
+      "source": "Fugle",
+      "symbol": "2454",
+      "date": "2025-12-01",
+      "timeframe": "D",
+      "url": "https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/2454?from=2025-12-01&to=2025-12-01&timeframe=D&fields=open%2Chigh%2Clow%2Cclose%2Cvolume%2Cturnover&adjusted=false",
+      "status": 200,
+      "rows": 1,
+      "matching_daily_date": true,
+      "daily_structure_ok": true,
+      "archive_ohlc_match": true,
+      "archive_volume_match": true,
+      "archive_turnover_match": true
+    }
+  ],
+  "crosschecked_candidates": [
+    {
+      "symbol": "2454",
+      "date": "2025-12-01"
+    }
+  ],
+  "certified_and_persisted_days": 0,
+  "formal_questions": 0,
+  "raw_data_published": false,
+  "remaining_plan_count": 54,
+  "prior_audit": "core_daily_round246_audit.json",
+  "notes": "Next run expand across all ten tickers. Verify permitted private retention and redistribution independently; no raw market data uploaded to public repo. Missing minutes require evidence of no trades, not invented bars."
+}
