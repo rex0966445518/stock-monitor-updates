@@ -47,6 +47,14 @@ def daily_check(rows,date,reference):
         result['archive_turnover_match']=t==int(reference['turnover'])
     return result
 
+def chronological_response(rows, direction):
+    """Validate documented wire order before reversing a descending response."""
+    if direction not in ("asc","desc"): raise ValueError("unknown response sort")
+    times=[dt.datetime.fromisoformat(x["date"]) for x in rows]
+    if len(times)!=len(set(times)) or times!=sorted(times,reverse=(direction=="desc")):
+        raise ValueError("duplicate or inconsistent response order")
+    return list(reversed(rows)) if direction=="desc" else rows
+
 def canonical_bars(rows,date,tf):
     """Fugle bar-start times; strict regular-session shape, no filling."""
     if tf not in ("1","5"): raise ValueError("timeframe")
@@ -81,7 +89,13 @@ def self_test():
     def row(m):
         return {"date":f"{date}T{m//60:02d}:{m%60:02d}:00+08:00","open":100,"high":101,"low":99,"close":100,"volume":2}
     rows=[row(m) for m in sorted(EXPECTED)]
-    a,missing=canonical_bars(rows,date,"1")
+    assert chronological_response(rows,"asc")==rows
+    assert chronological_response(rows[::-1],"desc")==rows
+    for bad,direction in ((rows[::-1],"asc"),(rows,"desc"),(rows+[rows[-1]],"asc"),(rows,"unknown")):
+        try: chronological_response(bad,direction)
+        except ValueError: pass
+        else: raise AssertionError("invalid wire order accepted")
+    a,missing=canonical_bars(chronological_response(rows[::-1],"desc"),date,"1")
     assert len(a)==266 and not missing and a[0][5]==2000
     b=aggregate5(a)
     assert len(b)==54 and b[-2][0]==800 and b[-1][0]==810 and b[-1][5]==2000 and b[0][5]==10000
@@ -96,7 +110,7 @@ def self_test():
     return True
 def fugle(sym,date,tf,key,cache):
     fields="open,high,low,close,volume,"+("turnover" if tf=="D" else "average")
-    query=urllib.parse.urlencode({"from":date,"to":date,"timeframe":tf,"fields":fields,"sort":"asc",**({"adjusted":"false"} if tf=="D" else {})})
+    query=urllib.parse.urlencode({"from":date,"to":date,"timeframe":tf,"fields":fields,**({"adjusted":"false"} if tf=="D" else {})})
     url="https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/"+sym+"?"+query
     status,obj=get(url,{"X-API-KEY":key,"Accept":"application/json"})
     r={"source":"Fugle","symbol":sym,"date":date,"timeframe":tf,"url":url,"status":status}
@@ -106,6 +120,8 @@ def fugle(sym,date,tf,key,cache):
         r.update(daily_check(a,date,DAILY.get((sym,date))))
         return r
     try:
+        r["source_sort"]=obj.get("sort")
+        a=chronological_response(a,obj.get("sort"))
         normalized,missing=canonical_bars(a,date,tf)
         cache[(sym,date,tf)]=normalized
         r["missing_regular_minutes" if tf=="1" else "missing_5m_buckets"]=len(missing)
