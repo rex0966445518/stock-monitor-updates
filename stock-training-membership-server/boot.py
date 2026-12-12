@@ -30,14 +30,20 @@ if seed:
         del seed
 httpd=s.ThreadingHTTPServer(('0.0.0.0',int(os.environ.get('PORT','8080'))),s.Handler)
 def smoke():
-    def req(method,path,body=None,cookie=''):
+    def req(method,path,body=None,cookie='',request_origin=origin):
         conn=http.client.HTTPConnection('127.0.0.1',httpd.server_port,timeout=8)
         try:
-            headers={'Cookie':cookie,'Origin':origin}
+            headers={'Cookie':cookie,'Origin':request_origin}
             if body is not None:headers['Content-Type']='application/x-www-form-urlencoded'
             conn.request(method,path,body,headers);res=conn.getresponse();return res.status,res.read(),res.getheader('Set-Cookie','').split(';')[0]
         finally:conn.close()
-    def post(data,cookie=''):return req('POST','/',urllib.parse.urlencode(data),cookie)
+    def post(data,cookie='',request_origin=origin):
+        if data.get('op')=='login':
+            code,body,login_cookie=req('GET','/')
+            assert code==200 and login_cookie.startswith('__Host-login_csrf=')
+            token=re.search(rb'name="login_csrf" value="([^"]+)',body)[1].decode()
+            data=dict(data,login_csrf=token);cookie=login_cookie
+        return req('POST','/',urllib.parse.urlencode(data),cookie,request_origin)
     cookie='';test_id=None;member_cookie='';test_account='0900'+str(secrets.randbelow(1000000)).zfill(6)
     try:
         assert req('GET','/healthz')[0]==200
@@ -54,21 +60,21 @@ def smoke():
             code,_,_=post({'op':'create','csrf':csrf,'account':test_account,'nickname':'暫時部署測試','password':pw,'months':1},cookie);assert code==200
             with s.connect() as c:
                 row=c.execute('SELECT * FROM users WHERE account=?',(test_account,)).fetchone();test_id=row['id'];assert s.expiry(started,1)<=row['expires']<=s.expiry(s.now(),1)
-            code,body,member_cookie=post({'op':'login','account':test_account,'password':pw});assert code==200
+            code,body,member_cookie=post({'op':'login','account':test_account,'password':pw},request_origin='null');assert code==200
             assert '首次登入'.encode() in body
             assert req('GET','/api/session',cookie=member_cookie)[0]==401
             assert req('GET','/api/market/status',cookie=member_cookie)[0]==401
             mcsrf=re.search(rb'name="csrf" value="([^"]+)',body)[1].decode()
             newpw='TestA9'+secrets.token_urlsafe(20)
-            assert post({'op':'change_password','csrf':mcsrf,'old_password':pw,'password':newpw,'confirm_password':newpw},member_cookie)[0]==200
+            assert post({'op':'change_password','csrf':mcsrf,'old_password':pw,'password':newpw,'confirm_password':newpw},member_cookie,request_origin='null')[0]==200
             assert req('GET','/api/session',cookie=member_cookie)[0]==401
-            code,body,member_cookie=post({'op':'login','account':test_account,'password':newpw});assert code==200
+            code,body,member_cookie=post({'op':'login','account':test_account,'password':newpw},request_origin='null');assert code==200
             for name in ('勝率榜','收益榜','反指標榜'):assert name.encode() in body
             code,body,_=req('GET','/api/session',cookie=member_cookie);assert code==200 and json.loads(body)['role']=='member'
             assert post({'op':'renew','csrf':csrf,'id':test_id,'months':3},cookie)[0]==200
             assert post({'op':'toggle','csrf':csrf,'id':test_id},cookie)[0]==200
             assert req('GET','/api/session',cookie=member_cookie)[0]==401
-        print('LIVE_LOOPBACK_SMOKE_PASS health, login page, unauthorized session'+(', admin login, create phone member, mandatory password change, relogin, member session, 3 boards, renew, suspend' if can_smoke_admin else ''),flush=True)
+        print('LIVE_LOOPBACK_SMOKE_PASS health, login page, unauthorized session'+(', admin login, create phone member, WebView null-Origin login, mandatory password change, relogin, member session, 3 boards, renew, suspend' if can_smoke_admin else ''),flush=True)
     except Exception as e:
         print('LIVE_LOOPBACK_SMOKE_FAIL '+type(e).__name__,flush=True)
     finally:

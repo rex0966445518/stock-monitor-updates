@@ -177,7 +177,7 @@ def action(c,uid,op):
 def esc(s):return html.escape(str(s),quote=True)
 STYLE='''<style>*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#0b1220;color:#e8edf5;margin:0}main{max-width:950px;margin:auto;padding:20px}section{background:#142033;border:1px solid #293b54;border-radius:14px;padding:16px;margin:15px 0}h1,h2{color:#f3c775}input,select,button{font:inherit;padding:10px;border-radius:8px;margin:4px;background:#1d3047;color:white;border:1px solid #45617e;max-width:100%}button{background:#1d655b;cursor:pointer}a{color:#82b9ff}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #344258;text-align:left}small,p{color:#b6c5d9}form{margin:4px 0}.scroll{overflow:auto}.bad{color:#ff9f9f}.good{color:#72dec6}</style>'''
 def page(title,body):return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+STYLE+'<main><h1>AI 股市實戰操練神器</h1><small>V0.23 會員手機登入版｜正式排名與私人操練分開</small>'+body+'</main></html>'
-def form(csrf,op,inner):return '<form method="post"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><input type="hidden" name="op" value="'+op+'">'+inner+'</form>'
+def form(csrf,op,inner):return '<form method="post" action="/"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><input type="hidden" name="op" value="'+op+'">'+inner+'</form>'
 def password_form(csrf):
     return form(csrf,'change_password','<input type="password" name="old_password" autocomplete="current-password" required placeholder="目前密碼"><input type="password" name="password" autocomplete="new-password" minlength="10" required placeholder="新密碼（至少10字，含英文字母及數字）"><input type="password" name="confirm_password" autocomplete="new-password" minlength="10" required placeholder="再次輸入新密碼"><button>修改密碼</button>')
 def options():return ''.join(f'<option value="{m}">{label}</option>' for m,label in [(1,'一個月'),(3,'三個月'),(6,'半年'),(12,'一年')])
@@ -223,14 +223,24 @@ class Handler(BaseHTTPRequestHandler):
         super().setup();self.connection.settimeout(15)
     def log_message(self,*a):pass
     def send(self,body,status=200,cookie=None):
-        raw=body.encode();self.send_response(status);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','no-referrer');self.send_header('X-Frame-Options','DENY');self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+        raw=body.encode();self.send_response(status);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','same-origin');self.send_header('X-Frame-Options','DENY');self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
         if cookie:self.send_header('Set-Cookie',cookie)
+        if getattr(self,'login_cookie',None):self.send_header('Set-Cookie',self.login_cookie);self.login_cookie=None
         self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
     def session(self,c):
         t=next((v.strip().split('=',1)[1] for v in self.headers.get('Cookie','').split(';') if v.strip().startswith('sid=')),'')
         return c.execute('SELECT u.*,s.csrf,s.token,s.expires AS session_expires FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>?',(tokenhash(t),now())).fetchone() if t else None
     def cookie(self,t,maxage=28800):return f'sid={t}; Path=/; HttpOnly; SameSite=Strict; Max-Age={maxage}'+('' if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else '; Secure')
-    def loginpage(self,msg=''):return page('登入','<section><h2>會員／管理員登入</h2><p class="bad">'+esc(msg)+'</p><form method="post"><input type="hidden" name="op" value="login"><input name="account" autocomplete="username" required placeholder="手機號碼（管理員輸入 admin）"><input name="password" type="password" autocomplete="current-password" required placeholder="密碼"><button>登入</button></form></section>')
+    def csrf_cookie_name(self):
+        return 'login_csrf' if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else '__Host-login_csrf'
+    def get_login_csrf(self):
+        name=self.csrf_cookie_name()+'='
+        values=[v.strip()[len(name):] for v in self.headers.get('Cookie','').split(';') if v.strip().startswith(name)]
+        return values[0] if len(values)==1 else ''
+    def loginpage(self,msg=''):
+        token=secrets.token_urlsafe(32)
+        self.login_cookie=self.csrf_cookie_name()+'='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=600'+('' if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else '; Secure')
+        return page('登入','<section><h2>會員／管理員登入</h2><p class="bad">'+esc(msg)+'</p><form method="post" action="/"><input type="hidden" name="op" value="login"><input type="hidden" name="login_csrf" value="'+esc(token)+'"><input name="account" autocomplete="username" required placeholder="手機號碼（管理員輸入 admin）"><input name="password" type="password" autocomplete="current-password" required placeholder="密碼"><button>登入</button></form></section>')
     def render(self,c,u):return page('會員中心',admin_page(c,u,u['csrf']) if u['role']=='admin' else member_page(c,u,u['csrf']))
     def send_json(self,data,status=200):
         raw=json.dumps(data,ensure_ascii=False).encode('utf-8');self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
@@ -264,15 +274,24 @@ class Handler(BaseHTTPRequestHandler):
         with connect() as c:
             u=self.session(c);return self.send(self.render(c,u) if active(u) else self.loginpage('會員到期或未登入' if u else ''))
     def do_POST(self):
-        if self.path!='/':return self.send('Not found',404)
+        if urlsplit(self.path).path!='/':return self.send('Not found',404)
         origin=self.headers.get('Origin');allowed=os.environ.get('TRAINING_ORIGIN') or ('http://'+self.headers.get('Host','') if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else None)
-        if origin and origin!=allowed:return self.send('Forbidden',403)
+        # Android WebView/Chromium form submissions can have an opaque or absent Origin.
+        # Exact non-opaque origin still required; every login must prove the host-only
+        # SameSite cookie and form token; all authenticated changes retain session CSRF.
+        if self.headers.get('Sec-Fetch-Site')=='cross-site' or (origin not in (None,'','null') and origin!=allowed):
+            print('POST_REJECT origin_or_cross_site',flush=True)
+            return self.send(page('安全驗證','<section>連線來源不符，請返回會員中心重新登入。<p><a href="/">返回登入</a></p></section>'),403)
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=8192:return self.send('Invalid request',400)
             p={k:v[0] for k,v in parse_qs(self.rfile.read(n).decode(),max_num_fields=20).items()};op=p.get('op')
             with connect() as c:
                 if op=='login':
+                    token=p.get('login_csrf','');bound=self.get_login_csrf()
+                    if not re.fullmatch(r'[A-Za-z0-9_-]{43}',token) or not re.fullmatch(r'[A-Za-z0-9_-]{43}',bound) or not hmac.compare_digest(token,bound):
+                        print('POST_REJECT login_csrf',flush=True)
+                        return self.send(self.loginpage('登入驗證已過期，請重新輸入帳號密碼。'),403)
                     c.execute('BEGIN IMMEDIATE');ip=self.client_address[0];r=c.execute('SELECT * FROM login_limits WHERE ip=?',(ip,)).fetchone()
                     if r and r['until']>now() and r['n']>=10:return self.send(self.loginpage('嘗試次數過多，稍後再試'),429)
                     c.execute('INSERT INTO login_limits VALUES(?,?,?) ON CONFLICT(ip) DO UPDATE SET n=excluded.n,until=excluded.until',(ip,r['n']+1 if r and r['until']>now() else 1,r['until'] if r and r['until']>now() else now()+600))
@@ -281,7 +300,9 @@ class Handler(BaseHTTPRequestHandler):
                     t=secrets.token_urlsafe(32);c.execute('DELETE FROM sessions WHERE expires<=?',(now(),));c.execute('INSERT INTO sessions VALUES(?,?,?,?)',(tokenhash(t),u['id'],secrets.token_urlsafe(24),now()+28800));c.execute('DELETE FROM login_limits WHERE ip=?',(ip,));c.commit();u=self.session_from_token(c,t);return self.send(self.render(c,u),cookie=self.cookie(t))
                 u=self.session(c)
                 if not active(u):return self.send(self.loginpage('會員已到期或登入失效'),401)
-                if not hmac.compare_digest(p.get('csrf',''),u['csrf']):return self.send('Forbidden',403)
+                if not hmac.compare_digest(p.get('csrf',''),u['csrf']):
+                    print('POST_REJECT session_csrf',flush=True)
+                    return self.send(page('安全驗證','<section>操作驗證已失效，請返回會員中心重新操作。<p><a href="/">返回</a></p></section>'),403)
                 if op=='logout':c.execute('DELETE FROM sessions WHERE token=?',(u['token'],));return self.send(self.loginpage(),cookie=self.cookie('',0))
                 if op=='change_password':
                     change_password(c,u,p);c.commit();return self.send(self.loginpage('密碼已變更，請重新登入'),cookie=self.cookie('',0))

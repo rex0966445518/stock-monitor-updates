@@ -7,8 +7,15 @@ class Tests(unittest.TestCase):
    self.admin=s.add_user(c,'admin','Admin','longpassword123',12,'admin');self.member=s.add_user(c,'member','Member','longpassword123',1)
   self.http=s.ThreadingHTTPServer(('127.0.0.1',0),s.Handler);self.thread=threading.Thread(target=self.http.serve_forever,daemon=True);self.thread.start()
  def tearDown(self):self.http.shutdown();self.http.server_close();self.thread.join();self.tmp.cleanup()
- def req(self,op=None,cookie='',**kw):
+ def req(self,op=None,cookie='',_origin=None,_site=None,_raw=False,**kw):
+  if op=='login' and not _raw:
+   code,form,csrf_cookie=self.req()
+   self.assertEqual(code,200)
+   kw['login_csrf']=re.search('name="login_csrf" value="([^"]+)',form)[1]
+   cookie=(cookie+'; ' if cookie else '')+csrf_cookie
   conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5);headers={'Cookie':cookie};body=None
+  if _origin is not None:headers['Origin']=_origin
+  if _site is not None:headers['Sec-Fetch-Site']=_site
   if op:body=urllib.parse.urlencode(dict(op=op,**kw));headers['Content-Type']='application/x-www-form-urlencoded'
   conn.request('POST' if op else 'GET','/',body,headers);r=conn.getresponse();out=(r.status,r.read().decode(),r.getheader('Set-Cookie','').split(';')[0]);conn.close();return out
  def login(self,account):
@@ -17,6 +24,21 @@ class Tests(unittest.TestCase):
   conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5);conn.request('GET','/api/session',headers={'Cookie':cookie});r=conn.getresponse();out=(r.status,json.loads(r.read()));conn.close();return out
  def market_api(self,path,cookie=''):
   conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5);conn.request('GET',path,headers={'Cookie':cookie});r=conn.getresponse();out=(r.status,json.loads(r.read()));conn.close();return out
+ def test_webview_null_origin_login_and_change(self):
+  code,body,ck=self.req('login',account='member',password='longpassword123',_origin='null',_site='same-origin')
+  self.assertEqual(code,200);self.assertTrue(ck.startswith('sid='))
+  token=re.search('name="csrf" value="([^"]+)',body)[1]
+  self.assertEqual(self.req('change_password',ck,csrf=token,old_password='longpassword123',password='replacement123',confirm_password='replacement123',_origin='null')[0],200)
+  self.assertEqual(self.session_api(ck)[0],401)
+  self.assertEqual(self.req('login',account='member',password='replacement123',_origin='null')[0],200)
+ def test_login_csrf_blocks_cross_site_and_missing_cookie(self):
+  self.assertEqual(self.req('login',account='member',password='longpassword123',_origin='null',_raw=True)[0],403)
+  code,body,ck=self.req()
+  token=re.search('name="login_csrf" value="([^"]+)',body)[1]
+  self.assertEqual(self.req('login',ck,login_csrf=token,account='member',password='longpassword123',_origin='https://evil.invalid',_raw=True)[0],403)
+  self.assertEqual(self.req('login',ck,login_csrf=token,account='member',password='longpassword123',_origin='null',_site='cross-site',_raw=True)[0],403)
+  self.assertEqual(self.req('login',login_csrf=token,account='member',password='longpassword123',_origin='null',_raw=True)[0],403)
+  self.assertEqual(self.req('login',ck,login_csrf=token,account='member',password='longpassword123',_origin='null',_raw=True)[0],200)
  def test_market_fail_closed(self):
   from unittest.mock import patch
   with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'0','FUGLE_API_KEY':'fixture-only'}):
