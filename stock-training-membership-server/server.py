@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import parse_qs,urlsplit
 from zoneinfo import ZoneInfo
 import urllib.request, urllib.error
+import math, threading, zlib, shutil
 from urllib.parse import urlencode
 DB=os.environ.get('TRAINING_DB','training.sqlite3')
 TZ=ZoneInfo('Asia/Taipei'); MONTHS=(1,3,6,12); MIN_TRADES=20
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS questions(id INTEGER PRIMARY KEY,symbol TEXT,day TEXT
 CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY,user_id INTEGER REFERENCES users(id),question_id INTEGER REFERENCES questions(id),idx INTEGER NOT NULL,side TEXT,entry INTEGER,exit INTEGER,net INTEGER,done INTEGER NOT NULL DEFAULT 0,created INTEGER,finished INTEGER,UNIQUE(user_id,question_id));
 CREATE TABLE IF NOT EXISTS login_limits(ip TEXT PRIMARY KEY,n INTEGER,until INTEGER);
 CREATE TABLE IF NOT EXISTS market_limits(scope TEXT PRIMARY KEY,n INTEGER,until INTEGER);
+CREATE TABLE IF NOT EXISTS market_day_cache(symbol TEXT NOT NULL,day TEXT NOT NULL,tf TEXT NOT NULL,body BLOB NOT NULL,meta TEXT NOT NULL,quality TEXT NOT NULL,source TEXT NOT NULL,fetched INTEGER NOT NULL,retry_at INTEGER NOT NULL,PRIMARY KEY(symbol,day,tf));
 ''')
         if 'must_change' not in {r['name'] for r in c.execute('PRAGMA table_info(users)')}:
             c.execute('ALTER TABLE users ADD COLUMN must_change INTEGER NOT NULL DEFAULT 0')
@@ -86,6 +88,137 @@ def market_fetch(url):
     except urllib.error.HTTPError as e:
         return (429 if e.code==429 else 404 if e.code==404 else 403 if e.code in (401,403) else 502),{'error':'market_upstream'}
     except Exception:return 503,{'error':'market_unavailable'}
+
+
+# One Railway replica, bounded striped locks, SQLite persistent per-symbol/day/period.
+# This is a cache, not certification for ranked questions.
+CACHE_LOCKS=[threading.Lock() for _ in range(64)]
+CACHE_MAX_BYTES=200*1024*1024
+CACHE_MIN_FREE=100*1024*1024
+GRID1=set(range(540,805))|{810}
+GRID5=set(range(540,805,5))|{810}
+def market_days(a,b):
+    return [(a+dt.timedelta(days=i)).isoformat() for i in range((b-a).days+1)]
+def contiguous_missing(days):
+    runs=[]
+    for day in days:
+        if not runs or dt.date.fromisoformat(day)-dt.date.fromisoformat(runs[-1][-1])!=dt.timedelta(days=1):runs.append([day])
+        else:runs[-1].append(day)
+    return runs
+def validate_market_rows(data,symbol,tf,days):
+    if not isinstance(data,dict) or data.get('symbol')!=symbol or str(data.get('timeframe'))!=tf or not isinstance(data.get('data'),list):raise ValueError('schema')
+    groups={d:[] for d in days}; seen=set()
+    for row in data['data']:
+        if not isinstance(row,dict):raise ValueError('row')
+        stamp=row['date']
+        if not isinstance(stamp,str):raise ValueError('date')
+        if tf=='D':
+            day=dt.date.fromisoformat(stamp).isoformat()
+            if stamp!=day:raise ValueError('daily date')
+        else:
+            x=dt.datetime.fromisoformat(stamp)
+            if x.utcoffset()!=dt.timedelta(hours=8) or x.second or x.microsecond:raise ValueError('minute timezone')
+            day=x.date().isoformat()
+            if x.hour*60+x.minute not in (GRID1 if tf=='1' else GRID5):raise ValueError('session')
+            stamp=x.isoformat()
+        if day not in groups or stamp in seen:raise ValueError('date or duplicate')
+        seen.add(stamp)
+        o,h,l,c,v=(row[k] for k in ('open','high','low','close','volume'))
+        if not all(type(y) in (float,int) and math.isfinite(y) for y in (o,h,l,c,v)) or not 0<l<=min(o,c)<=max(o,c)<=h or v<0 or v!=int(v) or (tf!='D' and v<=0):raise ValueError('OHLCV')
+        out={'date':stamp,'open':o,'high':h,'low':l,'close':c,'volume':int(v)}
+        for k in ('average','turnover'):
+            y=row.get(k)
+            if type(y) in (float,int) and math.isfinite(y) and y>=0:out[k]=y
+        groups[day].append(out)
+    for rows in groups.values():rows.sort(key=lambda r:r['date'])
+    meta={k:data[k] for k in ('name','type','exchange','market') if isinstance(data.get(k),str) and len(data[k])<256}
+    return groups,meta
+def market_quality(rows,tf):
+    if not rows:return 'empty_unconfirmed'
+    if tf=='D':return 'daily_structural'
+    times={dt.datetime.fromisoformat(r['date']).hour*60+dt.datetime.fromisoformat(r['date']).minute for r in rows}
+    return 'grid_complete_structural' if times==(GRID1 if tf=='1' else GRID5) else 'partial_unconfirmed'
+def pack_rows(rows):return zlib.compress(json.dumps(rows,separators=(',',':'),allow_nan=False).encode(),6)
+def unpack_rows(body):return json.loads(zlib.decompress(body))
+def cache_put(c,sym,day,tf,rows,meta,source,fetched=None):
+    stamp=now() if fetched is None else fetched
+    quality=market_quality(rows,tf)
+    retry=stamp+(3600 if quality=='empty_unconfirmed' else 21600 if quality=='partial_unconfirmed' else 30*86400)
+    body=pack_rows(rows)
+    c.execute('INSERT INTO market_day_cache VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(symbol,day,tf) DO UPDATE SET body=excluded.body,meta=excluded.meta,quality=excluded.quality,source=excluded.source,fetched=excluded.fetched,retry_at=excluded.retry_at',(sym,day,tf,body,json.dumps(meta,ensure_ascii=False),quality,source,stamp,retry))
+def cache_get(c,sym,day,tf):
+    row=c.execute('SELECT * FROM market_day_cache WHERE symbol=? AND day=? AND tf=? AND retry_at>?',(sym,day,tf,now())).fetchone()
+    return row
+def derived5(rows):
+    if market_quality(rows,'1')!='grid_complete_structural':raise ValueError('incomplete minute grid')
+    out={}
+    for r in rows:
+        d=dt.datetime.fromisoformat(r['date']); m=d.hour*60+d.minute;k=810 if m==810 else m//5*5
+        stamp=d.replace(hour=k//60,minute=k%60).isoformat()
+        if k not in out:out[k]={'date':stamp,'open':r['open'],'high':r['high'],'low':r['low'],'close':r['close'],'volume':r['volume']}
+        else:
+            b=out[k];b['high']=max(b['high'],r['high']);b['low']=min(b['low'],r['low']);b['close']=r['close'];b['volume']+=r['volume']
+    return [out[k] for k in sorted(out)]
+def storage_available(c,extra=0):
+    # Bound cache footprint and keep headroom for membership data/WAL.
+    used=c.execute('SELECT COALESCE(SUM(length(body)),0) FROM market_day_cache').fetchone()[0]
+    directory=os.path.dirname(os.path.abspath(DB))
+    return used+extra<=CACHE_MAX_BYTES and shutil.disk_usage(directory).free-extra>=CACHE_MIN_FREE
+def cache_stats(c):
+    rows=c.execute('SELECT tf,quality,COUNT(*) n,COALESCE(SUM(length(body)),0) bytes FROM market_day_cache GROUP BY tf,quality').fetchall()
+    return {'groups':[dict(r) for r in rows],'compressed_bytes':sum(r['bytes'] for r in rows),'limit_bytes':CACHE_MAX_BYTES}
+def cached_market(url,uid):
+    # Caller already checked member permission; enforce it again before using cache.
+    if not market_ready():return 403,{'error':'market_not_authorized'}
+    parsed=urlsplit(url)
+    if '/historical/candles/' not in parsed.path:
+        with connect() as c:
+            if not market_quota(c,uid):return 429,{'error':'rate_limit'}
+        return market_fetch(url)
+    sym=parsed.path.rsplit('/',1)[-1];q=parse_qs(parsed.query);tf=q['timeframe'][0]
+    days=market_days(dt.date.fromisoformat(q['from'][0]),dt.date.fromisoformat(q['to'][0]))
+    lock=CACHE_LOCKS[int(hashlib.sha256(sym.encode()).hexdigest(),16)%len(CACHE_LOCKS)]
+    if not lock.acquire(timeout=2):return 429,{'error':'cache_busy_retry'}
+    try:
+        hit=0;derived=0;fetched=0
+        with connect() as c:
+            for day in days:
+                if cache_get(c,sym,day,tf):hit+=1;continue
+                if tf=='5':
+                    one=cache_get(c,sym,day,'1')
+                    if one and one['quality']=='grid_complete_structural':
+                        rows=derived5(unpack_rows(one['body']))
+                        if not storage_available(c,len(pack_rows(rows))):return 507,{'error':'cache_storage_full'}
+                        cache_put(c,sym,day,'5',rows,json.loads(one['meta']),'derived_fugle_1m',one['fetched']);derived+=1
+            c.commit()
+            missing=[d for d in days if not cache_get(c,sym,d,tf)]
+        # Split only missing date ranges; a partial/empty response has a retry TTL,
+        # and is never called a complete trading day or an official holiday.
+        for run in contiguous_missing(missing):
+            if not market_ready():return 403,{'error':'market_not_authorized'}
+            with connect() as c:
+                if not storage_available(c):return 507,{'error':'cache_storage_full'}
+                if not market_quota(c,uid):return 429,{'error':'rate_limit'}
+            sub={k:v[0] for k,v in q.items()};sub['from']=run[0];sub['to']=run[-1]
+            source=parsed.scheme+'://'+parsed.netloc+parsed.path+'?'+urlencode(sub)
+            status,data=market_fetch(source)
+            if status!=200:return status,data
+            try:groups,meta=validate_market_rows(data,sym,tf,run)
+            except (ValueError,KeyError,TypeError,OverflowError):return 502,{'error':'invalid_market_rows'}
+            with connect() as c:
+                c.execute('BEGIN IMMEDIATE')
+                if not storage_available(c,sum(len(pack_rows(rows)) for rows in groups.values())):return 507,{'error':'cache_storage_full'}
+                for day,rows in groups.items():cache_put(c,sym,day,tf,rows,meta,source)
+                c.commit()
+            fetched+=1
+        with connect() as c:
+            result=[];qualities={};meta={}
+            for day in days:
+                row=cache_get(c,sym,day,tf)
+                if row is None:return 503,{'error':'cache_retry'}
+                result.extend(unpack_rows(row['body']));qualities[day]=row['quality'];meta.update(json.loads(row['meta']))
+        return 200,{**meta,'symbol':sym,'timeframe':tf,'sort':'asc','data':result,'cache':{'hit_days':hit,'derived_days':derived,'upstream_requests':fetched,'quality_by_day':qualities}}
+    finally:lock.release()
 
 def add_user(c,account,nick,pw,months,role='member'):
     account=account.strip().lower();nick=nick.strip()
@@ -217,7 +350,8 @@ def admin_page(c,u,csrf):
     out='<section><h2>管理後台</h2>'+form(csrf,'logout','<button>登出</button>')+form(csrf,'change_password','<input type="password" name="old_password" required placeholder="原管理員密碼"><input type="password" name="password" required placeholder="新密碼（至少10字）"><button>修改管理員密碼</button>')+form(csrf,'create','<input name="account" inputmode="numeric" pattern="09[0-9]{8}" maxlength="10" placeholder="會員手機號碼" required><input name="nickname" placeholder="暱稱（可留空）"><input type="password" name="password" placeholder="初始密碼（至少8字）" required><select name="months">'+options()+'</select><button>新增會員</button>')+'</section><section><h2>會員管理</h2>'
     for r in c.execute("SELECT * FROM users WHERE role='member' ORDER BY id DESC"):
         hidden=f'<input type="hidden" name="id" value="{r["id"]}">';out+=f'<p>{esc(r["account"])}｜{esc(r["nickname"])}｜{fmt(r["expires"])}｜'+('有效' if active(r) else '停用／到期')+'</p>'+form(csrf,'renew',hidden+'<select name="months">'+options()+'</select><button>續期</button>')+form(csrf,'toggle',hidden+'<button>'+('停用' if r['active'] else '啟用')+'</button>')+form(csrf,'reset',hidden+'<input type="password" name="password" placeholder="新密碼" required><button>重設密碼</button>')
-    return out+'</section>'+board(c)
+    stats=cache_stats(c);out+='</section><section><h2>中央行情題庫</h2><p>共享行情：'+('已開啟' if market_ready() else '尚未取得授權')+'｜快取壓縮容量 '+str(round(stats['compressed_bytes']/1048576,2))+' MB / 200 MB</p><div class="scroll"><table><tr><th>週期</th><th>品質</th><th>股票日期數</th></tr>'+''.join('<tr><td>'+esc(r['tf'])+'</td><td>'+esc(r['quality'])+'</td><td>'+str(r['n'])+'</td></tr>' for r in stats['groups'])+'</table></div><p>結構完整不等於正式題庫認證；空資料及缺根會安排重查。</p></section>'
+    return out+board(c)
 class Handler(BaseHTTPRequestHandler):
     def setup(self):
         super().setup();self.connection.settimeout(15)
@@ -254,8 +388,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not market_ready():return self.send_json({'error':'market_not_authorized'},403)
                 try:url=market_request(path,urlsplit(self.path).query)
                 except (ValueError,KeyError):return self.send_json({'error':'invalid_query'},400)
-                if not market_quota(c,u['id']):return self.send_json({'error':'rate_limit'},429)
-            code,data=market_fetch(url)
+                uid=u['id']
+            code,data=cached_market(url,uid)
             with connect() as c:
                 if not usable(self.session(c)):return self.send_json({'error':'membership_required'},401)
             return self.send_json(data,code)

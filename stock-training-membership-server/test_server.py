@@ -52,11 +52,68 @@ class Tests(unittest.TestCase):
   with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'market_fetch',return_value=(200,{'symbol':'2454','data':[]})) as fetch:
    m,_=self.login('member')
    self.assertEqual(self.market_api('/api/market/status',m),(200,{'ready':True}))
-   p='/api/market/candles/2454?from=2025-12-01&to=2025-12-07&timeframe=1&sort=asc'
-   self.assertEqual(self.market_api(p+'&extra=evil',m)[0],400)
+   p='/api/market/ticker/2454'
+   self.assertEqual(self.market_api(p+'?extra=evil',m)[0],400)
    for _ in range(8):self.assertEqual(self.market_api(p,m)[0],200)
    self.assertEqual(self.market_api(p,m)[0],429);self.assertEqual(fetch.call_count,8)
    self.assertTrue(fetch.call_args.args[0].startswith('https://api.fugle.tw/marketdata/'))
+ def test_central_cache_overlap_and_two_members(self):
+  from unittest.mock import patch
+  with s.connect() as c:s.add_user(c,'member2','M2','longpassword123',1)
+  def fake(url):
+   p=urllib.parse.urlsplit(url);q=urllib.parse.parse_qs(p.query);sym=p.path.rsplit('/',1)[-1];tf=q['timeframe'][0]
+   days=s.market_days(dt.date.fromisoformat(q['from'][0]),dt.date.fromisoformat(q['to'][0]))
+   return 200,{'symbol':sym,'timeframe':tf,'data':[{'date':d,'open':100,'high':102,'low':99,'close':101,'volume':100000} for d in days]}
+  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'market_fetch',side_effect=fake) as fetch:
+   a,_=self.login('member');b,_=self.login('member2')
+   path=lambda x,y:'/api/market/candles/3037?from='+x+'&to='+y+'&timeframe=D&sort=asc'
+   status,r=self.market_api(path('2025-12-01','2025-12-03'),a);self.assertEqual(status,200);self.assertEqual(len(r['data']),3);self.assertEqual(fetch.call_count,1)
+   status,r=self.market_api(path('2025-12-02','2025-12-04'),b);self.assertEqual(status,200);self.assertEqual(r['cache']['hit_days'],2);self.assertEqual(fetch.call_count,2)
+   self.assertIn('from=2025-12-04&to=2025-12-04',fetch.call_args.args[0])
+   status,r=self.market_api(path('2025-12-01','2025-12-04'),a);self.assertEqual(status,200);self.assertEqual(r['cache']['upstream_requests'],0)
+   self.assertEqual(fetch.call_count,2)
+   with s.connect() as c:self.assertEqual(c.execute('SELECT COUNT(*) FROM market_day_cache').fetchone()[0],4)
+   s.init()
+   self.assertEqual(self.market_api(path('2025-12-01','2025-12-04'),b)[1]['cache']['hit_days'],4)
+   self.assertEqual(fetch.call_count,2)
+ def test_central_cache_derive_5m_and_partial_retry(self):
+  from unittest.mock import patch
+  day='2025-12-01'
+  bars=[{'date':day+'T'+f'{m//60:02}:{m%60:02}:00+08:00','open':100,'high':101,'low':99,'close':100,'volume':2} for m in sorted(s.GRID1)]
+  p=lambda tf:'/api/market/candles/3037?from='+day+'&to='+day+'&timeframe='+tf+'&sort=asc'
+  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'market_fetch',return_value=(200,{'symbol':'3037','timeframe':'1','data':bars})) as fetch:
+   m,_=self.login('member')
+   self.assertEqual(self.market_api(p('1'),m)[0],200)
+   status,r=self.market_api(p('5'),m);self.assertEqual(status,200);self.assertEqual(r['cache']['derived_days'],1);self.assertEqual(len(r['data']),54);self.assertEqual(r['data'][0]['volume'],10);self.assertEqual(r['data'][-1]['volume'],2)
+   self.assertEqual(fetch.call_count,1)
+   with s.connect() as c:
+    s.cache_put(c,'3037',day,'1',bars[:-1],{},'test')
+    q=c.execute("SELECT quality,retry_at FROM market_day_cache WHERE symbol='3037' AND tf='1'").fetchone();self.assertEqual(q['quality'],'partial_unconfirmed');self.assertLessEqual(q['retry_at'],s.now()+21600)
+    c.execute("UPDATE market_day_cache SET retry_at=0 WHERE tf='1'")
+   self.assertEqual(self.market_api(p('1'),m)[0],200);self.assertEqual(fetch.call_count,2)
+ def test_central_cache_concurrent_dedup_and_invalid_response(self):
+  from unittest.mock import patch
+  import time
+  day='2025-12-01'
+  def fake(url):
+   time.sleep(.15)
+   return 200,{'symbol':'3037','timeframe':'D','data':[{'date':day,'open':100,'high':101,'low':99,'close':100,'volume':100}]}
+  url=s.market_request('/api/market/candles/3037','from='+day+'&to='+day+'&timeframe=D')
+  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'market_fetch',side_effect=fake) as fetch:
+   outputs=[];threads=[threading.Thread(target=lambda:outputs.append(s.cached_market(url,self.member))) for _ in range(2)]
+   for th in threads:th.start()
+   for th in threads:th.join()
+   self.assertEqual(len(outputs),2);self.assertTrue(all(x[0]==200 for x in outputs));self.assertEqual(fetch.call_count,1)
+   invalid=s.market_request('/api/market/candles/2454','from='+day+'&to='+day+'&timeframe=D')
+   self.assertEqual(s.cached_market(invalid,self.member)[0],502)
+   with s.connect() as c:self.assertIsNone(s.cache_get(c,'2454',day,'D'))
+ def test_central_cache_permission_and_storage(self):
+  from unittest.mock import patch
+  day='2025-12-01';url=s.market_request('/api/market/candles/3037','from='+day+'&to='+day+'&timeframe=D')
+  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'0','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'market_fetch') as fetch:
+   self.assertEqual(s.cached_market(url,self.member)[0],403);fetch.assert_not_called()
+  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'storage_available',return_value=False),patch.object(s,'market_fetch') as fetch:
+   self.assertEqual(s.cached_market(url,self.member)[0],507);fetch.assert_not_called()
  def test_phone_first_login_and_change(self):
   a,csrf=self.login('admin')
   self.assertEqual(self.req('create',a,csrf=csrf,account='notphone',nickname='Test',password='temp8888',months=1)[0],400)
