@@ -1,0 +1,87 @@
+{
+  "round": 245,
+  "previous_round": 244,
+  "as_of": "2026-12-12T21:36:37+08:00",
+  "previous_report_read": true,
+  "v03": {
+    "html_retrieved": true,
+    "seed_rows": 92,
+    "unique_symbol_date": 92,
+    "ohlcv_errors": 0,
+    "original_csv_accessible": false
+  },
+  "daily": {
+    "sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "rows": 2540,
+    "unique": 2540,
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "new_rows": 0,
+    "ohlcv_errors": 0,
+    "duplicate_errors": 0,
+    "order_errors": 0,
+    "metadata_errors": 0,
+    "average_errors": 0,
+    "width_errors": 0,
+    "sources": {
+      "TWSE_MI_INDEX_archive": 2438,
+      "TWSE_MI_INDEX_official_html": 40,
+      "TWSE": 62
+    },
+    "scope": "Fresh structural audit of entire CSV. No new independent source reconciliation."
+  },
+  "minute": {
+    "new_certified_days": 0,
+    "cumulative_certified_days": 0,
+    "questions": 0,
+    "local_key_configured": false,
+    "local_dns_unavailable": [
+      "api.fugle.tw",
+      "api.finmindtrade.com",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finlab.finance"
+    ],
+    "railway": {
+      "service": "membership-api",
+      "deployment_status": "SUCCESS",
+      "key_configured": false,
+      "volume_mb": 500,
+      "market_data_imported": false
+    },
+    "official_docs": {
+      "endpoint": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "pricing": "https://developer.fugle.tw/docs/pricing/",
+      "history_start": "2023-05-23",
+      "max_range": "less than 1 year",
+      "historical_requests_per_minute": 60,
+      "timeframes": [
+        "1",
+        "5",
+        "D"
+      ],
+      "minute_volume": "lots; convert to shares",
+      "timestamp": "start of bar; 13:30 closing auction separate",
+      "note": "No authorized requests made. Published coverage is not evidence of account entitlement."
+    },
+    "backup": {
+      "provider": "Shioaji",
+      "url": "https://sinotrade.github.io/zh/tutor/market_data/historical/",
+      "status": "Official documentation confirms minute Kbars for historical analysis; account access and quota not tested."
+    },
+    "next": "Private authorized Fugle collector; if unavailable, authorized Shioaji or Fubon; never publish personal quotes to public repo or shared leaderboard without license."
+  },
+  "raw_csv_modified": false,
+  "app_source_modified": false,
+  "apk_published": false
+}
