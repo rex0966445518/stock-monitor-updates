@@ -59,5 +59,22 @@ def smoke():
                 uid=row['id'];c.execute('DELETE FROM sessions WHERE user_id=?',(uid,));c.execute('DELETE FROM audit WHERE target=?',(uid,));c.execute('DELETE FROM users WHERE id=?',(uid,))
             if cookie:c.execute('DELETE FROM sessions WHERE token=?',(s.tokenhash(cookie.split('=',1)[1]),))
         print('Temporary smoke account/session cleanup completed.',flush=True)
+def private_market_probe():
+    # Personal operator diagnostic only. No public endpoint, no raw prices, no secret output.
+    if not os.environ.get('FUGLE_API_KEY'):
+        print('PRIVATE_MARKET_PROBE skipped: key not configured',flush=True);return
+    try:
+        d='2025-12-01'
+        for tf in ('1','5','D'):
+            q=urllib.parse.urlencode({'from':d,'to':d,'timeframe':tf,'sort':'asc'})
+            url=s.market_request('/api/market/candles/2454',q)
+            status,result=s.market_fetch(url)
+            rows=result.get('data',[])
+            ok=status==200 and result.get('symbol')=='2454' and str(result.get('timeframe'))==tf and isinstance(rows,list) and bool(rows)
+            print('PRIVATE_MARKET_PROBE '+json.dumps({'symbol':'2454','date':d,'timeframe':tf,'status':status,'rows':len(rows) if isinstance(rows,list) else 0,'schema_ok':ok,'shared_access_enabled':s.market_ready()}),flush=True)
+            if status in (401,403,429,503):break
+    except Exception as e:
+        print('PRIVATE_MARKET_PROBE failed: '+type(e).__name__,flush=True)
 threading.Thread(target=smoke,daemon=True).start()
+threading.Thread(target=private_market_probe,daemon=True).start()
 httpd.serve_forever()
