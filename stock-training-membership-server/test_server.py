@@ -307,6 +307,30 @@ class Tests(unittest.TestCase):
   self.assertEqual(s.market_quality(sparse,'1'),'partial_unconfirmed')
   five[0]['high']=101
   self.assertEqual(ri.sparse_bucket_evidence(sparse,five)['ohlc_mismatch_buckets'],1)
+ def test_sparse_research_archive_never_counts_as_ranked(self):
+  import ranked_ingest as ri
+  from unittest.mock import patch
+  day='2026-06-01'
+  ref=dict(symbol='2454',date=day,open='100',high='100',low='100',close='100',volume_shares='266001',daily_source='https://example.invalid/daily',limit_status='limited',limit_up='110',limit_down='90',limit_source='https://example.invalid/limit')
+  one=[dict(date=f'{day}T{n//60:02}:{n%60:02}:00+08:00',open=100,high=100,low=100,close=100,volume=1) for n in sorted(s.GRID1)]
+  five=s.derived5(one);daily=[dict(date=day,open=100,high=100,low=100,close=100,volume=266001)]
+  sparse=[r for r in one if 'T09:01:' not in r['date']]
+  with patch.object(ri,'enabled',return_value=True):
+   self.assertFalse(ri.persist_sparse_research(ref,sparse,five,daily))
+   five[0]['volume']-=1
+   self.assertTrue(ri.persist_verified_daily(ref,daily))
+   self.assertTrue(ri.persist_sparse_research(ref,sparse,five,daily))
+   self.assertTrue(ri.persist_sparse_research(ref,sparse,five,daily))
+   self.assertRaises(ValueError,ri.convert_day,ref,sparse,five,daily)
+   report=ri.export_verified_history()
+   self.assertEqual((report['sparse_research_days'],report['sparse_observed_1m_rows'],report['sparse_observed_5m_rows'],report['sparse_missing_minutes'],report['minute_rows']),(1,265,54,1,0))
+   with s.connect() as c:self.assertEqual(c.execute('SELECT COUNT(*) FROM questions').fetchone()[0],0)
+   folder=os.path.join(self.tmp.name,'verified_history')
+   with open(os.path.join(folder,'research_sparse_1m_start_stamped.csv'),encoding='utf-8-sig') as f:rows=list(csv.DictReader(f))
+   self.assertEqual(len(rows),265);self.assertNotIn('09:01',[r['time'] for r in rows])
+   with open(os.path.join(folder,'research_sparse_missing_minutes.csv'),encoding='utf-8-sig') as f:missing=list(csv.DictReader(f))
+   self.assertEqual(missing[0]['time'],'09:01')
+  with patch.object(ri,'enabled',return_value=False):self.assertRaises(PermissionError,ri.persist_sparse_research,ref,sparse,five,daily)
  def test_private_verified_export(self):
   import ranked_ingest as ri
   from unittest.mock import patch

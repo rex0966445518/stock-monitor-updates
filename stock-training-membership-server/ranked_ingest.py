@@ -83,6 +83,31 @@ def convert_day(ref,one,five,daily):
         if (stamp.hour,stamp.minute)!=(13,30):stamp+=dt.timedelta(minutes=1)
         rows.append(dict(symbol=sym,date=day,time=stamp.strftime('%H:%M'),open=r['open'],high=r['high'],low=r['low'],close=r['close'],volume_shares=r['volume']*1000,quality='verified',source=src,limit_status=ref['limit_status'],limit_up=ref['limit_up'],limit_down=ref['limit_down'],limit_source=ref['limit_source']))
     return rows
+def persist_sparse_research(ref,one,five,daily):
+    # Preserve actual trades only. Evidence is same-provider aggregation plus
+    # independently verified daily reference, not a complete minute grid.
+    # Never expose this archive to the ranked player or create synthetic candles.
+    if not enabled():raise PermissionError('authorization_required')
+    sym,day=ref['symbol'],ref['date']
+    if sym not in s.CORE or not s.safe_source(ref['daily_source']):return False
+    s.price_limit_metadata(ref)
+    one=s.validate_market_rows(dict(symbol=sym,timeframe='1',data=one),sym,'1',[day])[0][day]
+    five=s.validate_market_rows(dict(symbol=sym,timeframe='5',data=five),sym,'5',[day])[0][day]
+    if s.market_quality(one,'1')!='partial_unconfirmed' or s.market_quality(five,'5')!='grid_complete_structural':return False
+    if not verified_daily_match(ref,daily):return False
+    gaps=minute_gap_diagnostic(one,'1');e=sparse_bucket_evidence(one,five)
+    if not gaps['missing_count'] or gaps['unexpected_times']:return False
+    if any(e[k] for k in ('volume_mismatch_buckets','ohlc_mismatch_buckets','missing_five_buckets','missing_one_buckets')):return False
+    if e['matching_sparse_missing_minutes']!=gaps['missing_count'] or e['matching_sparse_buckets']+e['complete_matching_buckets']!=len(s.GRID5):return False
+    o,h,l,c=prices(ref)
+    if sum(r['volume'] for r in one)*1000>int(ref['volume_shares']):return False
+    if Decimal(str(one[0]['open']))!=o or Decimal(str(one[-1]['close']))!=c or max(Decimal(str(r['high'])) for r in one)>h or min(Decimal(str(r['low'])) for r in one)<l:return False
+    source='https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/'+sym
+    with s.connect() as c:
+        c.execute("""CREATE TABLE IF NOT EXISTS research_sparse_minutes(symbol TEXT,day TEXT,one BLOB NOT NULL,five BLOB NOT NULL,missing TEXT NOT NULL,source TEXT NOT NULL,official_source TEXT NOT NULL,checked INTEGER NOT NULL,PRIMARY KEY(symbol,day))""")
+        c.execute("""INSERT INTO research_sparse_minutes VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(symbol,day) DO UPDATE SET one=excluded.one,five=excluded.five,missing=excluded.missing,source=excluded.source,official_source=excluded.official_source,checked=excluded.checked""",(sym,day,s.pack_rows(one),s.pack_rows(five),json.dumps(gaps['missing_times']),source,ref['daily_source'],s.now()))
+    return True
+
 def fetch_day(sym,day,tf):
     if not enabled():raise PermissionError('authorization_required')
     with s.connect() as c:
@@ -235,6 +260,8 @@ def run_batch(path=MANIFEST,max_days=2):
             persist_verified_daily(ref,daily)
             if len(daily)!=1 or s.market_quality(one,'1')!='grid_complete_structural' or s.market_quality(five,'5')!='grid_complete_structural':
                 print('RANKED_GAP_DIAGNOSTIC '+json.dumps({'symbol':sym,'date':day,'one':minute_gap_diagnostic(one,'1'),'five':minute_gap_diagnostic(five,'5'),'daily_rows':len(daily),'bucket_evidence':sparse_bucket_evidence(one,five)},ensure_ascii=False),flush=True)
+                if persist_sparse_research(ref,one,five,daily):
+                    print('RESEARCH_SPARSE_SAVED '+json.dumps({'symbol':sym,'date':day,'observed_minutes':len(one),'missing_minutes':len(s.GRID1)-len(one),'ranked_eligible':False}),flush=True)
             rows=convert_day(ref,one,five,daily)
             if not enabled():raise PermissionError('authorization_required')
             # Private temporary file; deleted even if import fails.
@@ -295,9 +322,25 @@ def export_verified_history():
                 for m,o,h,lo,cl,v in json.loads(q['bars']):
                     yield dict(symbol=q['symbol'],date=q['day'],time=f'{m//60:02}:{m%60:02}',open=o,high=h,low=lo,close=cl,volume_shares=v,quality='verified',source=q['source'],limit_status=q['limit_status'],limit_up=q['upper_price'] or '',limit_down=q['lower_price'] or '',limit_source=q['limit_source'],timezone='Asia/Taipei',verified_at=stamp(q['checked']))
         minute_n=private_csv(folder/'ranked_verified_1m_close_stamped.csv',minute_fields,minutes())
+        has_sparse=c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_sparse_minutes'").fetchone()
+        sparse_fields=['symbol','date','time','open','high','low','close','volume_shares','quality','source','official_source','timezone','verified_at']
+        def sparse_rows(tf):
+            if not has_sparse:return
+            for q in c.execute('SELECT * FROM research_sparse_minutes ORDER BY symbol,day'):
+                for r in s.unpack_rows(q[tf]):
+                    yield dict(symbol=q['symbol'],date=q['day'],time=dt.datetime.fromisoformat(r['date']).strftime('%H:%M'),open=r['open'],high=r['high'],low=r['low'],close=r['close'],volume_shares=r['volume']*1000,quality='sparse_bucket_matched_not_ranked',source=q['source'],official_source=q['official_source'],timezone='Asia/Taipei',verified_at=stamp(q['checked']))
+        sparse_n=private_csv(folder/'research_sparse_1m_start_stamped.csv',sparse_fields,sparse_rows('one'))
+        sparse_five_n=private_csv(folder/'research_sparse_5m_start_stamped.csv',sparse_fields,sparse_rows('five'))
+        def sparse_gaps():
+            if not has_sparse:return
+            for q in c.execute('SELECT symbol,day,missing,source,checked FROM research_sparse_minutes ORDER BY symbol,day'):
+                for t in json.loads(q['missing']):
+                    yield dict(symbol=q['symbol'],date=q['day'],time=t,quality='no_trade_evidence_not_confirmed',source=q['source'],verified_at=stamp(q['checked']))
+        sparse_missing=private_csv(folder/'research_sparse_missing_minutes.csv',['symbol','date','time','quality','source','verified_at'],sparse_gaps())
+        sparse_days=c.execute('SELECT COUNT(*) FROM research_sparse_minutes').fetchone()[0] if has_sparse else 0
         union_query="SELECT symbol,COUNT(*) n FROM (SELECT q.symbol,q.day FROM questions q JOIN question_limit_checks l ON l.question_id=q.id"+(" UNION SELECT symbol,day FROM research_verified_daily" if has_daily else "")+") GROUP BY symbol"
         union={r['symbol']:r['n'] for r in c.execute(union_query)}
-    return {'daily_rows':daily_n,'minute_rows':minute_n,'distinct_daily_evidence_by_symbol':union,'distinct_daily_evidence_total':sum(union.values()),'minute_timestamp':'close_stamped','private_storage':True}
+    return {'daily_rows':daily_n,'minute_rows':minute_n,'distinct_daily_evidence_by_symbol':union,'distinct_daily_evidence_total':sum(union.values()),'minute_timestamp':'close_stamped','sparse_research_days':sparse_days,'sparse_observed_1m_rows':sparse_n,'sparse_observed_5m_rows':sparse_five_n,'sparse_missing_minutes':sparse_missing,'sparse_timestamp':'start_stamped','private_storage':True}
 
 def worker():
     last_export=None
@@ -315,12 +358,14 @@ def worker():
                 counts={r['symbol']:r['n'] for r in c.execute('SELECT symbol,COUNT(*) n FROM questions GROUP BY symbol')}
                 research={r['symbol']:r['n'] for r in c.execute('SELECT symbol,COUNT(*) n FROM research_verified_daily GROUP BY symbol')} if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_verified_daily'").fetchone() else {}
             result['research_daily_by_symbol']={sym:research.get(sym,0) for sym in sorted(s.CORE)}
+                sparse=c.execute('SELECT COUNT(*) FROM research_sparse_minutes').fetchone()[0] if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_sparse_minutes'").fetchone() else 0
             result['research_daily_total']=sum(research.values())
+            result['research_sparse_days']=sparse
             if total>=s.RANKED_TARGET:delay=3600
             else:delay=batch_delay(result)
             result.update(total=total,screened=screened,target=s.RANKED_TARGET,by_symbol={sym:counts.get(sym,0) for sym in sorted(s.CORE)},next_delay_seconds=delay)
             print('RANKED_BATCH '+json.dumps(result,ensure_ascii=False),flush=True)
-            signature=(total,result['research_daily_total'])
+            signature=(total,result['research_daily_total'],sparse)
             if enabled() and signature!=last_export:
                 try:
                     exported=export_verified_history()
