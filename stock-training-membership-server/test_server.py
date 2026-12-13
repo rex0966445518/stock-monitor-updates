@@ -315,4 +315,13 @@ class Tests(unittest.TestCase):
    self.assertNotIn('2026-01-05',body)
   self.assertEqual(s.rank_speed('0.01'),'0')
   with s.connect() as c:self.assertEqual(s.attempt(c,self.member)['idx'],29)
+ def test_ranked_settings_separate_from_trade(self):
+  m,t=self.login('member')
+  code,body,_=self.req(cookie=m)
+  self.assertEqual(code,200);self.assertIn('screen=settings',body);self.assertNotIn('勝率榜',body);self.assertNotIn('帳號及密碼管理',body)
+  conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5)
+  conn.request('GET','/?screen=settings',headers={'Cookie':m});r=conn.getresponse();body=r.read().decode();conn.close()
+  self.assertEqual(r.status,200)
+  for label in ('勝率榜','收益榜','反指標榜','帳號及密碼管理','返回正式操練'):self.assertIn(label,body)
+  self.assertNotIn('rank-first',body)
 if __name__=='__main__':unittest.main(verbosity=2)

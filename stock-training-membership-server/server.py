@@ -391,7 +391,7 @@ def action(c,uid,op,expected_attempt=None,expected_idx=None):
     c.execute('UPDATE attempts SET side=?,exit=?,net=?,done=1,finished=? WHERE id=?',(side or 'skip',i,net,now(),a['id']))
 def esc(s):return html.escape(str(s),quote=True)
 STYLE='''<style>*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#0b1220;color:#e8edf5;margin:0}main{max-width:950px;margin:auto;padding:20px}section{background:#142033;border:1px solid #293b54;border-radius:14px;padding:16px;margin:15px 0}h1,h2{color:#f3c775}input,select,button{font:inherit;padding:10px;border-radius:8px;margin:4px;background:#1d3047;color:white;border:1px solid #45617e;max-width:100%}button{background:#1d655b;cursor:pointer}a{color:#82b9ff}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #344258;text-align:left}small,p{color:#b6c5d9}form{margin:4px 0}.scroll{overflow:auto}.bad{color:#ff9f9f}.good{color:#72dec6}</style>'''
-def page(title,body):return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+STYLE+'<main><h1>AI 股市實戰操練神器</h1><small>V0.28 極簡操練介面｜正式排名與私人操練分開</small>'+body+'</main></html>'
+def page(title,body):return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+STYLE+'<main><h1>AI 股市實戰操練神器</h1><small>V0.29 設定與一鍵更新｜正式排名與私人操練分開</small>'+body+'</main></html>'
 def form(csrf,op,inner):return '<form method="post" action="/"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><input type="hidden" name="op" value="'+op+'">'+inner+'</form>'
 def password_form(csrf):
     return form(csrf,'change_password','<input type="password" name="old_password" autocomplete="current-password" required placeholder="目前密碼"><input type="password" name="password" autocomplete="new-password" minlength="10" required placeholder="新密碼（至少10字，含英文字母及數字）"><input type="password" name="confirm_password" autocomplete="new-password" minlength="10" required placeholder="再次輸入新密碼"><button>修改密碼</button>')
@@ -574,7 +574,13 @@ def member_page(c,u,csrf,period='1',view='90',speed='0'):
         if r:out+=rank_trade(c,u,csrf,r,period,view,'0',True)
         elif remaining:out+='<div class="rank-orders">'+rank_button(csrf,'start','開始真實歷史操練','rank-next',period,view,'0',wide=True).replace('<button class="rank-next"','<button id="rank-first" class="rank-next"',1)+'</div><script src="/ranked-replay.js" defer></script>'
         else:out+='<p>目前沒有尚未操練的正式題目。中央題庫持續驗證與更新，私人操練不計入正式排行榜。</p>'
-    out+='</section><section><details><summary>會員資料與帳號設定</summary><p>會員：'+esc(u['nickname'])+'｜有效至 '+fmt(u['expires'])+'</p>'+form(csrf,'logout','<button>登出</button>')+password_form(csrf)+'</details></section>'
+    return out+'</section><p style="text-align:center;margin:8px"><a href="/?screen=settings">⚙ 設定・成績與帳號</a></p>'
+def member_settings(c,u,csrf):
+    if u['must_change']:return member_page(c,u,csrf)
+    total,screened,remaining=ranked_counts(c,u['id'])
+    out='<section><h2>設定</h2><a href="/">← 返回正式操練</a><p>會員：'+esc(u['nickname'])+'｜有效至 '+fmt(u['expires'])+'</p>'
+    out+=f'<p>中央正式題庫：{total} / {RANKED_TARGET} 題｜尚可操練：{remaining} 題</p>'
+    out+='<details><summary>帳號及密碼管理</summary>'+password_form(csrf)+form(csrf,'logout','<button>登出</button>')+'</details></section>'
     return out+board(c)
 def admin_page(c,u,csrf):
     out='<section><h2>管理後台</h2>'+form(csrf,'logout','<button>登出</button>')+form(csrf,'change_password','<input type="password" name="old_password" required placeholder="原管理員密碼"><input type="password" name="password" required placeholder="新密碼（至少10字）"><button>修改管理員密碼</button>')+form(csrf,'create','<input name="account" inputmode="numeric" pattern="09[0-9]{8}" maxlength="10" placeholder="會員手機號碼" required><input name="nickname" placeholder="暱稱（可留空）"><input type="password" name="password" placeholder="初始密碼（至少8字）" required><select name="months">'+options()+'</select><button>新增會員</button>')+'</section><section><h2>會員管理</h2>'
@@ -613,7 +619,7 @@ class Handler(BaseHTTPRequestHandler):
         token=secrets.token_urlsafe(32)
         self.login_cookie=self.csrf_cookie_name()+'='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=600'+('' if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else '; Secure')
         return page('登入','<section><h2>會員／管理員登入</h2><p class="bad">'+esc(msg)+'</p><form method="post" action="/"><input type="hidden" name="op" value="login"><input type="hidden" name="login_csrf" value="'+esc(token)+'"><input name="account" autocomplete="username" required placeholder="手機號碼（管理員輸入 admin）"><input name="password" type="password" autocomplete="current-password" required placeholder="密碼"><button>登入</button></form></section>')
-    def render(self,c,u,period='1',view='90',speed='0'):return page('會員中心',admin_page(c,u,u['csrf']) if u['role']=='admin' else member_page(c,u,u['csrf'],rank_period(period),rank_view(view),rank_speed(speed)))
+    def render(self,c,u,period='1',view='90',speed='0',screen=''):return page('會員中心',admin_page(c,u,u['csrf']) if u['role']=='admin' else member_settings(c,u,u['csrf']) if screen=='settings' else member_page(c,u,u['csrf'],rank_period(period),rank_view(view),rank_speed(speed)))
     def send_json(self,data,status=200):
         raw=json.dumps(data,ensure_ascii=False).encode('utf-8');self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
     def do_GET(self):
@@ -652,7 +658,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({'active':True,'user_id':u['id'],'role':u['role'],'expires_in':remaining})
         if path!='/':return self.send('Not found',404)
         with connect() as c:
-            u=self.session(c);q=parse_qs(urlsplit(self.path).query,max_num_fields=10);return self.send(self.render(c,u,q.get('period',['1'])[0],q.get('view',['90'])[0],q.get('speed',['0'])[0]) if active(u) else self.loginpage('會員到期或未登入' if u else ''))
+            u=self.session(c);q=parse_qs(urlsplit(self.path).query,max_num_fields=10);return self.send(self.render(c,u,q.get('period',['1'])[0],q.get('view',['90'])[0],q.get('speed',['0'])[0],q.get('screen',[''])[0]) if active(u) else self.loginpage('會員到期或未登入' if u else ''))
     def do_POST(self):
         if urlsplit(self.path).path!='/':return self.send('Not found',404)
         origin=self.headers.get('Origin');allowed=os.environ.get('TRAINING_ORIGIN') or ('http://'+self.headers.get('Host','') if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else None)
