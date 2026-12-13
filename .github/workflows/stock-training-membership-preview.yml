@@ -1,4 +1,4 @@
-name: Stock Training Membership V0.25 Resume Download Preview
+name: Stock Training Membership V0.26 Noncommercial Ranked Bank Preview
 on:
   push:
     branches: [stock-training-membership-preview]
@@ -31,22 +31,22 @@ jobs:
       - name: Verify APK
         run: |
           mkdir -p dist
-          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk dist/stock-training-membership-v0.25-preview.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/stock-training-membership-v0.25-preview.apk
+          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk dist/stock-training-membership-v0.26-preview.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/stock-training-membership-v0.26-preview.apk
           cd dist
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: stock-training-membership-v0.25-preview
+          name: stock-training-membership-v0.26-preview
           path: dist/
           if-no-files-found: error
       - name: Publish separate preview
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=stock-training-membership-v0.25-preview
+          tag=stock-training-membership-v0.26-preview
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Existing release retained"
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "股市實戰操練神器 V0.25 續抓優化測試版" --notes "One bounded daily background request; 21-day intraday batches, local persisted daily checkpoint and completed-day resume, visible progress and bounded retries. Server deployment required; existing market authorization unchanged. Debug-signed preview." dist/*
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "股市實戰操練神器 V0.26 免費會員中央題庫測試版" --notes "One bounded daily background request; 21-day intraday batches, local persisted daily checkpoint and completed-day resume, visible progress and bounded retries. Noncommercial free-member historical practice only. Server-managed ranked bank; no market data or API key bundled. Debug-signed preview." dist/*
           fi
