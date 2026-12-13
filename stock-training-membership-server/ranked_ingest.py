@@ -25,6 +25,30 @@ def minute_gap_diagnostic(rows,tf):
     times={dt.datetime.fromisoformat(r['date']).hour*60+dt.datetime.fromisoformat(r['date']).minute for r in rows}
     fmt=lambda m:f'{m//60:02}:{m%60:02}'
     return {'expected':len(grid),'received':len(rows),'missing_count':len(grid-times),'missing_times':[fmt(m) for m in sorted(grid-times)],'unexpected_times':[fmt(m) for m in sorted(times-grid)]}
+def sparse_bucket_evidence(one,five):
+    # Diagnostics only: equal aggregates are evidence of no omitted traded volume,
+    # not independent certification of empty minutes. Never generate replacement candles.
+    minute=lambda r:dt.datetime.fromisoformat(r['date']).hour*60+dt.datetime.fromisoformat(r['date']).minute
+    bucket=lambda m:810 if m==810 else m//5*5
+    observed={}
+    for r in one:observed.setdefault(bucket(minute(r)),[]).append(r)
+    expected={}
+    for m in s.GRID1:expected.setdefault(bucket(m),set()).add(m)
+    five_by={minute(r):r for r in five}
+    result={'matching_sparse_buckets':0,'matching_sparse_missing_minutes':0,'volume_mismatch_buckets':0,'ohlc_mismatch_buckets':0,'missing_five_buckets':0,'missing_one_buckets':0,'complete_matching_buckets':0}
+    for k,grid in expected.items():
+        rows=sorted(observed.get(k,[]),key=minute);f=five_by.get(k)
+        if f is None:result['missing_five_buckets']+=1;continue
+        if not rows:result['missing_one_buckets']+=1;continue
+        if sum(r['volume'] for r in rows)!=f['volume']:result['volume_mismatch_buckets']+=1;continue
+        o,h,l,c=prices(f)
+        if (Decimal(str(rows[0]['open'])),max(Decimal(str(r['high'])) for r in rows),min(Decimal(str(r['low'])) for r in rows),Decimal(str(rows[-1]['close'])))!=(o,h,l,c):
+            result['ohlc_mismatch_buckets']+=1;continue
+        missing=len(grid-{minute(r) for r in rows})
+        if missing:
+            result['matching_sparse_buckets']+=1;result['matching_sparse_missing_minutes']+=missing
+        else:result['complete_matching_buckets']+=1
+    return result
 def verified_daily_match(ref,daily):
     return (len(daily)==1 and daily[0]['date']==ref['date']
             and prices(daily[0])==prices(ref) and int(daily[0]['volume'])==int(ref['volume_shares']))
@@ -210,7 +234,7 @@ def run_batch(path=MANIFEST,max_days=2):
             one=fetch_day(sym,day,'1');five=fetch_day(sym,day,'5');daily=fetch_day(sym,day,'D')
             persist_verified_daily(ref,daily)
             if len(daily)!=1 or s.market_quality(one,'1')!='grid_complete_structural' or s.market_quality(five,'5')!='grid_complete_structural':
-                print('RANKED_GAP_DIAGNOSTIC '+json.dumps({'symbol':sym,'date':day,'one':minute_gap_diagnostic(one,'1'),'five':minute_gap_diagnostic(five,'5'),'daily_rows':len(daily)},ensure_ascii=False),flush=True)
+                print('RANKED_GAP_DIAGNOSTIC '+json.dumps({'symbol':sym,'date':day,'one':minute_gap_diagnostic(one,'1'),'five':minute_gap_diagnostic(five,'5'),'daily_rows':len(daily),'bucket_evidence':sparse_bucket_evidence(one,five)},ensure_ascii=False),flush=True)
             rows=convert_day(ref,one,five,daily)
             if not enabled():raise PermissionError('authorization_required')
             # Private temporary file; deleted even if import fails.

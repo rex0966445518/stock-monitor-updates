@@ -291,6 +291,22 @@ class Tests(unittest.TestCase):
    self.assertEqual(c.execute('SELECT COUNT(*) FROM research_verified_daily').fetchone()[0],1)
    self.assertEqual(c.execute('SELECT COUNT(*) FROM questions').fetchone()[0],0)
    self.assertEqual(c.execute('SELECT volume_shares,quality FROM research_verified_daily').fetchone()[0],266001)
+ def test_sparse_bucket_evidence_does_not_certify_incomplete_day(self):
+  import ranked_ingest as ri
+  day='2026-06-01'
+  one=[dict(date=f'{day}T{n//60:02}:{n%60:02}:00+08:00',open=100,high=100,low=100,close=100,volume=1) for n in sorted(s.GRID1)]
+  five=s.derived5(one)
+  sparse=[r for r in one if 'T09:01:' not in r['date']]
+  mismatch=ri.sparse_bucket_evidence(sparse,five)
+  self.assertEqual(mismatch['volume_mismatch_buckets'],1)
+  self.assertEqual(mismatch['matching_sparse_missing_minutes'],0)
+  five[0]['volume']-=1
+  matched=ri.sparse_bucket_evidence(sparse,five)
+  self.assertEqual(matched['matching_sparse_buckets'],1)
+  self.assertEqual(matched['matching_sparse_missing_minutes'],1)
+  self.assertEqual(s.market_quality(sparse,'1'),'partial_unconfirmed')
+  five[0]['high']=101
+  self.assertEqual(ri.sparse_bucket_evidence(sparse,five)['ohlc_mismatch_buckets'],1)
  def test_private_verified_export(self):
   import ranked_ingest as ri
   from unittest.mock import patch
