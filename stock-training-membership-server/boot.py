@@ -72,7 +72,7 @@ def smoke():
             assert post({'op':'change_password','csrf':mcsrf,'old_password':pw,'password':newpw,'confirm_password':newpw},member_cookie,request_origin='null')[0]==200
             assert req('GET','/api/session',cookie=member_cookie)[0]==401
             code,body,member_cookie=post({'op':'login','account':test_account,'password':newpw},request_origin='null');assert code==200
-            code,body,_=req('GET','/?screen=settings',cookie=member_cookie);assert code==200
+            code,body,_=req('GET','/?screen=rankings',cookie=member_cookie);assert code==200
             for name in ('勝率榜','收益榜','反指標榜'):assert name.encode() in body
             code,body,_=req('GET','/api/session',cookie=member_cookie);assert code==200 and json.loads(body)['role']=='member'
             assert post({'op':'renew','csrf':csrf,'id':test_id,'months':3},cookie)[0]==200

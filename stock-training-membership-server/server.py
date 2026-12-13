@@ -295,9 +295,24 @@ def provision_phone_members(payload):
                 result['created']+=1
             if active(u) and u['must_change'] and verify(pw,u['pw']):result['verified']+=1
     return result
-def rank(c,kind):
+def rank_month(value=None):
+    current=dt.datetime.fromtimestamp(now(),TZ).strftime('%Y-%m')
+    if not isinstance(value,str) or not re.fullmatch(r'20[0-9]{2}-(0[1-9]|1[0-2])',value) or value>current:return current
+    return value
+def rank_bounds(month=None):
+    month=rank_month(month);d=dt.date.fromisoformat(month+'-01')
+    nxt=dt.date(d.year+(d.month==12),1 if d.month==12 else d.month+1,1)
+    return tuple(int(dt.datetime.combine(x,dt.time(),TZ).timestamp()) for x in (d,nxt))
+def rank(c,kind,month=None):
     order={'win':'wins*1.0/trades DESC,net DESC,u.id','profit':'net DESC,wins*1.0/trades DESC,u.id','reverse':'wins*1.0/trades ASC,net ASC,u.id'}[kind]
-    return c.execute('''SELECT u.id,u.nickname,COUNT(*) trades,SUM(CASE WHEN a.net>0 THEN 1 ELSE 0 END) wins,SUM(a.net) net FROM attempts a JOIN users u ON u.id=a.user_id WHERE a.done=1 AND a.side IN ('long','short') AND a.net IS NOT NULL AND u.role='member' GROUP BY u.id HAVING COUNT(*)>=? ORDER BY '''+order+' LIMIT 100',(MIN_TRADES,)).fetchall()
+    lo,hi=rank_bounds(month)
+    return c.execute("""SELECT u.id,u.nickname,COUNT(*) trades,SUM(CASE WHEN a.net>0 THEN 1 ELSE 0 END) wins,SUM(a.net) net FROM attempts a JOIN users u ON u.id=a.user_id WHERE a.done=1 AND a.side IN ('long','short') AND a.net IS NOT NULL AND u.role='member' AND a.finished>=? AND a.finished<? GROUP BY u.id HAVING COUNT(*)>=? ORDER BY """+order+' LIMIT 100',(lo,hi,MIN_TRADES)).fetchall()
+def rank_months(c):
+    current=rank_month();months={current}
+    for r in c.execute("SELECT DISTINCT finished FROM attempts WHERE done=1 AND side IN ('long','short') AND net IS NOT NULL AND finished IS NOT NULL AND finished>0"):
+        try:months.add(dt.datetime.fromtimestamp(r[0],TZ).strftime('%Y-%m'))
+        except (ValueError,OverflowError,OSError):continue
+    return sorted((m for m in months if m<=current),reverse=True)
 def net_pnl(side,entry,exit):
     buy,sell=(entry,exit) if side=='long' else (exit,entry)
     buy=Decimal(str(buy))*5000;sell=Decimal(str(sell))*5000
@@ -391,19 +406,35 @@ def action(c,uid,op,expected_attempt=None,expected_idx=None):
     c.execute('UPDATE attempts SET side=?,exit=?,net=?,done=1,finished=? WHERE id=?',(side or 'skip',i,net,now(),a['id']))
 def esc(s):return html.escape(str(s),quote=True)
 STYLE='''<style>*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#0b1220;color:#e8edf5;margin:0}main{max-width:950px;margin:auto;padding:20px}section{background:#142033;border:1px solid #293b54;border-radius:14px;padding:16px;margin:15px 0}h1,h2{color:#f3c775}input,select,button{font:inherit;padding:10px;border-radius:8px;margin:4px;background:#1d3047;color:white;border:1px solid #45617e;max-width:100%}button{background:#1d655b;cursor:pointer}a{color:#82b9ff}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #344258;text-align:left}small,p{color:#b6c5d9}form{margin:4px 0}.scroll{overflow:auto}.bad{color:#ff9f9f}.good{color:#72dec6}</style>'''
-def page(title,body):return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+STYLE+'<main><h1>AI 股市實戰操練神器</h1><small>V0.29 設定與一鍵更新｜正式排名與私人操練分開</small>'+body+'</main></html>'
+def page(title,body):return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+STYLE+'<main><h1>AI 股市實戰操練神器</h1><small>V0.30 四大功能首頁｜正式排名與私人操練分開</small>'+body+'</main></html>'
 def form(csrf,op,inner):return '<form method="post" action="/"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><input type="hidden" name="op" value="'+op+'">'+inner+'</form>'
 def password_form(csrf):
     return form(csrf,'change_password','<input type="password" name="old_password" autocomplete="current-password" required placeholder="目前密碼"><input type="password" name="password" autocomplete="new-password" minlength="10" required placeholder="新密碼（至少10字，含英文字母及數字）"><input type="password" name="confirm_password" autocomplete="new-password" minlength="10" required placeholder="再次輸入新密碼"><button>修改密碼</button>')
 def options():return ''.join(f'<option value="{m}">{label}</option>' for m,label in [(1,'一個月'),(3,'三個月'),(6,'半年'),(12,'一年')])
-def board(c):
+def board(c,month=None,kind=None):
+    month=rank_month(month)
     out=''
-    for kind,title in [('win','勝率榜'),('profit','收益榜'),('reverse','反指標榜（勝率由低至高）')]:
-        rows=rank(c,kind);out+=f'<section><h2>{title}</h2><p>至少 {MIN_TRADES} 筆有效交易；僅正式題庫，模擬淨損益。</p><div class="scroll"><table><tr><th>名次</th><th>暱稱</th><th>交易數</th><th>勝率</th><th>淨收益</th></tr>'
+    for k,title in [('profit','收益榜'),('win','勝率榜'),('reverse','反指標榜（勝率由低至高）')]:
+        if kind and kind!=k:continue
+        rows=rank(c,k,month);out+=f'<section><h2>{title}</h2><p>{month}｜當月至少 {MIN_TRADES} 筆有效交易；僅正式題庫，模擬淨損益。</p><div class="scroll"><table><tr><th>名次</th><th>暱稱</th><th>交易數</th><th>勝率</th><th>淨收益</th></tr>'
         for i,r in enumerate(rows,1):out+=f'<tr><td>{i}</td><td>{esc(r["nickname"])}</td><td>{r["trades"]}</td><td>{r["wins"]/r["trades"]:.1%}</td><td>{r["net"]:,}</td></tr>'
         if not rows:out+='<tr><td colspan="5">暫無達標會員</td></tr>'
         out+='</table></div></section>'
     return out
+def member_home(c,u,csrf):
+    total,_,remaining=ranked_counts(c,u['id'])
+    return f"""<style>.hub{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}}.hub a{{display:flex;flex-direction:column;justify-content:space-between;min-height:142px;padding:17px 12px;border:1px solid #405775;border-radius:16px;background:linear-gradient(145deg,#1c314a,#142033);text-decoration:none;color:#f4e3be}}.hub strong{{font-size:19px}}.hub span{{font-size:28px;color:#e6bd72}}.hub small{{font-size:12px}}</style><section id="member-home"><h2>歡迎，{esc(u['nickname'])}</h2><p>選擇操練模式</p><div class="hub"><a href="/app/private"><span>▤</span><strong>私人操練</strong><small>自選股票・不計排行</small></a><a href="/?screen=trade"><span>▥</span><strong>正式操盤</strong><small>{remaining} 道未練習題目</small></a><a href="/?screen=rankings"><span>♜</span><strong>排行榜</strong><small>每月收益、勝率、反指標</small></a><a href="/?screen=settings"><span>⚙</span><strong>設定</strong><small>會員・更新・關於</small></a></div><small>中央正式題庫 {total}/{RANKED_TARGET} 題｜免費非營利</small></section>"""
+def member_rankings(c,month=None,kind=None):
+    month=rank_month(month);kind=kind if kind in ('profit','win','reverse') else None
+    suffix='&amp;kind='+kind if kind else ''
+    out='<section><a href="/">← 返回首頁</a><h2>正式操盤排行榜</h2><p>每月1日00:00（台灣時間）開始新榜；依完成交易時間計入月份。歷史紀錄不刪除。</p><div class="rank-tools">'
+    for k,label in [('profit','收益榜'),('win','勝率榜'),('reverse','反指標榜')]:out+=f'<a style="margin:6px" href="/?screen=rankings&amp;month={month}&amp;kind={k}">{label}</a>'
+    out+='</div><form method="get" action="/"><input type="hidden" name="screen" value="rankings">'
+    if kind:out+=f'<input type="hidden" name="kind" value="{kind}">'
+    out+='<label>追溯歷史榜單 <select name="month">'
+    for m in sorted(set(rank_months(c)+[month]),reverse=True):out+=f'<option value="{m}"'+(' selected' if m==month else '')+'>'+m+('（本月）' if m==rank_month() else '')+'</option>'
+    out+='</select></label><button>查詢</button></form><a href="/?screen=rankings">回本月三榜</a></section>'
+    return out+board(c,month,kind)
 RANKED_STYLE="""<style>
 main:has(.ranked-trade){padding:7px;max-width:760px}main:has(.ranked-trade)>h1,main:has(.ranked-trade)>small{display:none}
 .ranked-trade{margin:3px 0;padding:7px;border-radius:10px;background:#101b2a;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}
@@ -518,7 +549,7 @@ def rank_indicator_svg(series,view,rsi=False):
     return ''.join(p)+'</svg>'
 def rank_fmt(v):return '—' if v is None else f'{v:.2f}'
 def rank_link(period,view,speed,label,active=False):
-    return f'<a class="{"active" if active else ""}" href="/?period={period}&amp;view={view}&amp;speed={speed}">{esc(label)}</a>'
+    return f'<a class="{"active" if active else ""}" href="/?screen=trade&amp;period={period}&amp;view={view}&amp;speed={speed}">{esc(label)}</a>'
 def rank_button(csrf,op,label,cls,period,view,speed,a=None,disabled=False,wide=False):
     if disabled:return f'<div class="{"wide" if wide else ""}"><button class="{cls}" type="button" disabled>{esc(label)}</button></div>'
     extra=f'<input type="hidden" name="period" value="{period}"><input type="hidden" name="view" value="{view}"><input type="hidden" name="speed" value="{speed}">'
@@ -574,14 +605,14 @@ def member_page(c,u,csrf,period='1',view='90',speed='0'):
         if r:out+=rank_trade(c,u,csrf,r,period,view,'0',True)
         elif remaining:out+='<div class="rank-orders">'+rank_button(csrf,'start','開始真實歷史操練','rank-next',period,view,'0',wide=True).replace('<button class="rank-next"','<button id="rank-first" class="rank-next"',1)+'</div><script src="/ranked-replay.js" defer></script>'
         else:out+='<p>目前沒有尚未操練的正式題目。中央題庫持續驗證與更新，私人操練不計入正式排行榜。</p>'
-    return out+'</section><p style="text-align:center;margin:8px"><a href="/?screen=settings">⚙ 設定・成績與帳號</a></p>'
+    return out+'</section><p style="text-align:center;margin:8px"><a href="/">← 返回首頁</a></p>'
 def member_settings(c,u,csrf):
     if u['must_change']:return member_page(c,u,csrf)
     total,screened,remaining=ranked_counts(c,u['id'])
-    out='<section><h2>設定</h2><a href="/">← 返回正式操練</a><p>會員：'+esc(u['nickname'])+'｜有效至 '+fmt(u['expires'])+'</p>'
+    out='<section><h2>設定</h2><a href="/">← 返回首頁</a><p>會員：'+esc(u['nickname'])+'<br>帳號：'+esc(u['account'])+'<br>使用期限：'+fmt(u['expires'])+'</p>'
     out+=f'<p>中央正式題庫：{total} / {RANKED_TARGET} 題｜尚可操練：{remaining} 題</p>'
-    out+='<details><summary>帳號及密碼管理</summary>'+password_form(csrf)+form(csrf,'logout','<button>登出</button>')+'</details></section>'
-    return out+board(c)
+    out+='<p><a href="/app/update">一鍵更新</a></p><p><a href="/app/changelog">更新日誌</a></p><p><a href="/app/about">關於版本及作者</a></p><details><summary>帳號及密碼管理</summary>'+password_form(csrf)+form(csrf,'logout','<button>登出</button>')+'</details></section>'
+    return out
 def admin_page(c,u,csrf):
     out='<section><h2>管理後台</h2>'+form(csrf,'logout','<button>登出</button>')+form(csrf,'change_password','<input type="password" name="old_password" required placeholder="原管理員密碼"><input type="password" name="password" required placeholder="新密碼（至少10字）"><button>修改管理員密碼</button>')+form(csrf,'create','<input name="account" inputmode="numeric" pattern="09[0-9]{8}" maxlength="10" placeholder="會員手機號碼" required><input name="nickname" placeholder="暱稱（可留空）"><input type="password" name="password" placeholder="初始密碼（至少8字）" required><select name="months">'+options()+'</select><button>新增會員</button>')+'</section><section><h2>會員管理</h2>'
     for r in c.execute("SELECT * FROM users WHERE role='member' ORDER BY id DESC"):
@@ -619,7 +650,14 @@ class Handler(BaseHTTPRequestHandler):
         token=secrets.token_urlsafe(32)
         self.login_cookie=self.csrf_cookie_name()+'='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=600'+('' if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else '; Secure')
         return page('登入','<section><h2>會員／管理員登入</h2><p class="bad">'+esc(msg)+'</p><form method="post" action="/"><input type="hidden" name="op" value="login"><input type="hidden" name="login_csrf" value="'+esc(token)+'"><input name="account" autocomplete="username" required placeholder="手機號碼（管理員輸入 admin）"><input name="password" type="password" autocomplete="current-password" required placeholder="密碼"><button>登入</button></form></section>')
-    def render(self,c,u,period='1',view='90',speed='0',screen=''):return page('會員中心',admin_page(c,u,u['csrf']) if u['role']=='admin' else member_settings(c,u,u['csrf']) if screen=='settings' else member_page(c,u,u['csrf'],rank_period(period),rank_view(view),rank_speed(speed)))
+    def render(self,c,u,period='1',view='90',speed='0',screen='',month=None,kind=None):
+        if u['role']=='admin':body=admin_page(c,u,u['csrf'])
+        elif u['must_change']:body=member_page(c,u,u['csrf'])
+        elif screen=='trade':body=member_page(c,u,u['csrf'],rank_period(period),rank_view(view),rank_speed(speed))
+        elif screen=='settings':body=member_settings(c,u,u['csrf'])
+        elif screen=='rankings':body=member_rankings(c,month,kind)
+        else:body=member_home(c,u,u['csrf'])
+        return page('會員中心',body)
     def send_json(self,data,status=200):
         raw=json.dumps(data,ensure_ascii=False).encode('utf-8');self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
     def do_GET(self):
@@ -656,9 +694,18 @@ class Handler(BaseHTTPRequestHandler):
                 remaining=min(u['expires'],u['session_expires'])-now()
                 if remaining<=0:return self.send_json({'active':False},401)
                 return self.send_json({'active':True,'user_id':u['id'],'role':u['role'],'expires_in':remaining})
+        if path in ('/app/private','/app/update','/app/changelog','/app/about'):
+            with connect() as c:
+                u=self.session(c)
+                if not usable(u):return self.send(self.loginpage(),401)
+                return self.send(page('App 功能','<section>此功能請在 Android App 內操作。<p><a href="/">返回首頁</a></p></section>'))
         if path!='/':return self.send('Not found',404)
+        try:q=parse_qs(urlsplit(self.path).query,max_num_fields=10)
+        except ValueError:return self.send('Invalid query',400)
         with connect() as c:
-            u=self.session(c);q=parse_qs(urlsplit(self.path).query,max_num_fields=10);return self.send(self.render(c,u,q.get('period',['1'])[0],q.get('view',['90'])[0],q.get('speed',['0'])[0],q.get('screen',[''])[0]) if active(u) else self.loginpage('會員到期或未登入' if u else ''))
+            u=self.session(c)
+            if q.get('screen',[''])[0]=='login':return self.send(self.loginpage())
+            return self.send(self.render(c,u,q.get('period',['1'])[0],q.get('view',['90'])[0],q.get('speed',['0'])[0],q.get('screen',[''])[0],q.get('month',[None])[0],q.get('kind',[None])[0]) if active(u) else self.loginpage('會員到期或未登入' if u else ''))
     def do_POST(self):
         if urlsplit(self.path).path!='/':return self.send('Not found',404)
         origin=self.headers.get('Origin');allowed=os.environ.get('TRAINING_ORIGIN') or ('http://'+self.headers.get('Host','') if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else None)
@@ -712,7 +759,7 @@ class Handler(BaseHTTPRequestHandler):
                     c.execute('INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',(u['id'],op,target,now()))
                 elif op in ('start','long','short','next','close','skip'):action(c,u['id'],op,p.get('expected_attempt'),p.get('expected_idx'))
                 else:return self.send('Forbidden',403)
-                c.commit();return self.send(self.render(c,u,p.get('period','1'),p.get('view','90'),p.get('speed','0')))
+                c.commit();return self.send(self.render(c,u,p.get('period','1'),p.get('view','90'),p.get('speed','0'),'trade'))
         except (ValueError,KeyError,AssertionError,sqlite3.IntegrityError):return self.send(page('操作未完成','<section>操作未完成，請確認欄位或題庫是否充足。<p><a href="/">返回</a></p></section>'),400)
     def session_from_token(self,c,t):return c.execute('SELECT u.*,s.csrf,s.token FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?',(tokenhash(t),)).fetchone()
 if __name__=='__main__':

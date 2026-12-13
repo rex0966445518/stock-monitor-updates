@@ -22,6 +22,9 @@ class Tests(unittest.TestCase):
   code,body,cookie=self.req('login',account=account,password='longpassword123');self.assertEqual(code,200)
   if not re.search('name="csrf" value="([^"]+)',body):body=self.settings_body(cookie)
   return cookie,re.search('name="csrf" value="([^"]+)',body)[1]
+ def screen_body(self,cookie,path):
+  conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5)
+  conn.request('GET',path,headers={'Cookie':cookie});r=conn.getresponse();body=r.read().decode();conn.close();self.assertEqual(r.status,200);return body
  def settings_body(self,cookie):
   conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5)
   conn.request('GET','/?screen=settings',headers={'Cookie':cookie});r=conn.getresponse();body=r.read().decode();conn.close();self.assertEqual(r.status,200);return body
@@ -203,7 +206,7 @@ class Tests(unittest.TestCase):
    b=s.add_user(c,'member2','B','longpassword123',3);z=s.add_user(c,'member3','C','longpassword123',3)
    for i in range(20):
     q=c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',('2454',str(i),'[]','test')).lastrowid
-    for user,net in [(self.member,100 if i<18 else -100),(b,1000 if i<10 else -100)]+([(z,99999)] if i==0 else []):c.execute('INSERT INTO attempts(user_id,question_id,idx,side,done,net) VALUES(?,?,0,\'long\',1,?)',(user,q,net))
+    for user,net in [(self.member,100 if i<18 else -100),(b,1000 if i<10 else -100)]+([(z,99999)] if i==0 else []):c.execute('INSERT INTO attempts(user_id,question_id,idx,side,done,net,finished) VALUES(?,?,0,\'long\',1,?,?)',(user,q,net,s.now()))
    self.assertEqual([r['id'] for r in s.rank(c,'win')],[self.member,b]);self.assertEqual([r['id'] for r in s.rank(c,'profit')],[b,self.member]);self.assertEqual([r['id'] for r in s.rank(c,'reverse')],[b,self.member])
  def test_ranked_no_future_and_no_forged_pnl(self):
   with s.connect() as c:
@@ -333,6 +336,29 @@ class Tests(unittest.TestCase):
   conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5)
   conn.request('GET','/?screen=settings',headers={'Cookie':m});r=conn.getresponse();body=r.read().decode();conn.close()
   self.assertEqual(r.status,200)
-  for label in ('勝率榜','收益榜','反指標榜','帳號及密碼管理','返回正式操練'):self.assertIn(label,body)
+  for label in ('帳號及密碼管理','返回首頁','更新日誌','使用期限'):self.assertIn(label,body)
+   self.assertNotIn('勝率榜',body)
+   ranks=self.screen_body(m,'/?screen=rankings')
+   for label in ('勝率榜','收益榜','反指標榜','追溯歷史榜單'):self.assertIn(label,ranks)
   self.assertNotIn('rank-first',body)
+ def test_monthly_rankings_boundary_and_history(self):
+  from unittest.mock import patch
+  stamp=lambda y,m,d,h=0: int(dt.datetime(y,m,d,h,tzinfo=s.TZ).timestamp())
+  with patch.object(s,'now',return_value=stamp(2026,12,14)):
+   with s.connect() as c:
+    for i in range(40):
+     q=c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',('2454',str(i),'[]','test')).lastrowid
+     when=stamp(2026,11,30,23) if i<20 else stamp(2026,12,1)
+     c.execute("INSERT INTO attempts(user_id,question_id,idx,side,done,net,finished) VALUES(?,?,0,'long',1,?,?)",(self.member,q,100 if i<20 else -50,when))
+    self.assertEqual(s.rank(c,'profit','2026-11')[0]['net'],2000)
+    self.assertEqual(s.rank(c,'profit')[0]['net'],-1000)
+    self.assertEqual(s.rank(c,'win','2026-11')[0]['wins'],20)
+    self.assertEqual(s.rank(c,'reverse')[0]['wins'],0)
+    self.assertEqual(s.rank_months(c),['2026-12','2026-11'])
+   m,_=self.login('member')
+   body=self.screen_body(m,'/?screen=rankings&month=2026-11&kind=profit')
+   self.assertIn('2,000',body);self.assertNotIn('-1,000',body)
+   home=self.screen_body(m,'/')
+   for label in ('私人操練','正式操盤','排行榜','設定'):self.assertIn(label,home)
+   self.assertNotIn('rank-first',home)
 if __name__=='__main__':unittest.main(verbosity=2)
