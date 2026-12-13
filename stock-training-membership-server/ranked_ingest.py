@@ -45,7 +45,7 @@ def fetch_day(sym,day,tf):
     return groups[day]
 # Official TWSE reports: date, code, and named columns must match; never infer limits.
 DAILY_URL='https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY'
-LIMIT_URL='https://www.twse.com.tw/rwd/zh/trading/twt84u'
+LIMIT_URL='https://www.twse.com.tw/rwd/zh/variation/TWT84U'
 LIMIT_FALLBACK='https://www.twse.com.tw/exchangeReport/TWT84U'
 def official_json(url,params):
     req=urllib.request.Request(url+'?'+urllib.parse.urlencode(params),headers={'Accept':'application/json','User-Agent':'StockTraining/0.26'})
@@ -65,7 +65,7 @@ def report_date_matches(data,day):
     # Accept explicit exact date or exact ROC date in report title; not month-only.
     explicit=str(data.get('date','')).strip()
     if explicit:
-        return explicit in (day,d.strftime('%Y%m%d'),f'{roc}/{d.month:02}/{d.day:02}')
+        return explicit in (day,d.strftime('%Y%m%d'),f'{roc}/{d.month:02}/{d.day:02}',f'{roc}.{d.month:02}.{d.day:02}')
     title=str(data.get('title',''))
     return bool(re.search(r'(?<!\d)'+str(roc)+r'年0?'+str(d.month)+r'月0?'+str(d.day)+r'日',title))
 def named_rows(data,required):
@@ -83,7 +83,22 @@ def parse_reference(sym,day,daily,limits,limit_url=LIMIT_URL):
     # STOCK_DAY is one symbol per monthly report; require code in its title.
     if not re.search(r'(?<![0-9A-Z])'+re.escape(sym)+r'(?![0-9A-Z])',str(daily.get('title',''))):raise ValueError('official_daily_symbol_mismatch')
     dr=[r for r in named_rows(daily,['日期','成交股數','開盤價','最高價','最低價','收盤價']) if str(r['日期']).strip()==roc]
-    lr=[r for r in named_rows(limits,['證券代號','本日漲停價','本日跌停價']) if str(r['證券代號']).strip()==sym]
+    try:
+        lrows=named_rows(limits,['證券代號','本日漲停價','本日跌停價'])
+    except ValueError:
+        # Official grouped header can label only "漲停價"/"跌停價".
+        # Require both labels exactly once to prevent ambiguous column mapping.
+        lrows=[]
+        for table in [limits]+[x for x in limits.get('tables',[]) if isinstance(x,dict)]:
+            f=table.get('fields');rr=table.get('data')
+            if not isinstance(f,list) or not isinstance(rr,list):continue
+            f=[str(x).strip() for x in f]
+            if not all(f.count(k)==1 for k in ('證券代號','漲停價','跌停價')):continue
+            i,j,k=[f.index(k) for k in ('證券代號','漲停價','跌停價')]
+            lrows=[{'證券代號':r[i],'本日漲停價':r[j],'本日跌停價':r[k]} for r in rr if isinstance(r,list) and len(r)==len(f)]
+            break
+        if not lrows:raise ValueError('official_limit_schema')
+    lr=[r for r in lrows if str(r['證券代號']).strip()==sym]
     if len(dr)!=1 or len(lr)!=1:raise ValueError('official_row_missing')
     r=dr[0];l=lr[0];up=dec(l['本日漲停價']);down=dec(l['本日跌停價'])
     if not up>down>0:raise ValueError('official_limit_invalid')
@@ -99,9 +114,14 @@ def official_reference(sym,day):
     last=None
     for url in (LIMIT_URL,LIMIT_FALLBACK):
         try:
-            limits=official_json(url,{'date':date,'selectType':'ALL','response':'json'})
+            limits=official_json(url,{'date':date,'selectType':'ALLBUT0999','response':'json'})
             return parse_reference(sym,day,daily,limits,url)
-        except Exception as e:last=e
+        except Exception as e:
+            last=e
+            # Diagnostic only; do not log payloads, request headers or credentials.
+            code=getattr(e,'code',None)
+            reason=str(e) if isinstance(e,ValueError) and re_safe(str(e)) else type(e).__name__
+            print('OFFICIAL_LIMIT_DIAGNOSTIC '+json.dumps({'symbol':sym,'date':day,'endpoint':url,'reason':reason,'http_status':code if isinstance(code,int) else None}),flush=True)
     raise ValueError('official_limit_unavailable') from last
 def run_auto_batch(max_days=2):
     if not enabled():return {'status':'authorization_required','added':0}

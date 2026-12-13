@@ -270,6 +270,10 @@ class Tests(unittest.TestCase):
   d={'title':'115年01月 2454 聯發科 各日成交資訊','fields':['日期','成交股數','開盤價','最高價','最低價','收盤價'],'data':[['115/01/05','266,001','100','101','99','100']]}
   l={'date':'20260105','fields':['證券代號','本日漲停價','本日跌停價'],'data':[['2454','110','90']]}
   r=ri.parse_reference('2454',day,d,l);self.assertEqual((r['volume_shares'],r['limit_up'],r['limit_down']),('266001','110','90'))
+  grouped=dict(l,fields=['證券代號','證券名稱','漲停價','開盤競價基準','跌停價','開盤競價基準'],data=[['2454','聯發科','110','100','90','100']])
+  self.assertEqual(ri.parse_reference('2454',day,d,grouped)['limit_up'],'110')
+  ambiguous=dict(grouped,fields=['證券代號','證券名稱','漲停價','漲停價','跌停價','開盤競價基準'])
+  self.assertRaises(ValueError,ri.parse_reference,'2454',day,d,ambiguous)
   self.assertRaises(ValueError,ri.parse_reference,'2454',day,d,dict(l,date='20260106'))
   self.assertRaises(ValueError,ri.parse_reference,'2454',day,dict(d,title='115年01月 2330 台積電'),l)
 if __name__=='__main__':unittest.main(verbosity=2)
