@@ -1,0 +1,93 @@
+{
+  "round": 254,
+  "as_of": "2026-12-13T11:39:59+08:00",
+  "previous_audit": 253,
+  "v03": {
+    "html_materialized_and_parsed": true,
+    "unique_daily": 92,
+    "invalid_ohlcv": 0,
+    "minute_archive_empty": true,
+    "original_csv_found": false
+  },
+  "daily": {
+    "new_rows": 0,
+    "structural_rows": 2540,
+    "sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "invalid_or_duplicate_or_out_of_order": 0,
+    "source_counts": {
+      "TWSE_MI_INDEX_archive": 2438,
+      "TWSE_MI_INDEX_official_html": 40,
+      "TWSE": 62
+    },
+    "independent_verified_total": null,
+    "common_dates_last": "2026-12-11"
+  },
+  "corporate_action_check": {
+    "symbol": "00631L",
+    "suspended_dates": [
+      "2026-03-25",
+      "2026-03-26",
+      "2026-03-27",
+      "2026-03-30"
+    ],
+    "split_ratio": 22,
+    "resumed": "2026-03-31",
+    "last_close_before_split": 443.15,
+    "official_resume_reference": 20.14,
+    "archive_resume_close": 19.26,
+    "source": "https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260330&fund=00631L&seq=1&type=all",
+    "finding": "All four gaps in 00631L relative to common dates are documented suspensions, not missing trades. The pre-split close matches official announcement. Keep raw trade price for execution; display point-in-time reference separately; never treat split as loss or synthesize bars. No full OHLCV independent verification added."
+  },
+  "minute": {
+    "new_complete": 0,
+    "previous_verified": 0,
+    "local_key_configured": false,
+    "dns_failure": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com",
+      "api.finmindtrade.com"
+    ],
+    "actual_account_quota_not_tested": true
+  },
+  "production": {
+    "deployment": "d45ab1d2-0a26-4f37-b37c-07421082f39d",
+    "status": "SUCCESS",
+    "bank_at_startup": {
+      "total": 0,
+      "screened": 0,
+      "target": 500
+    },
+    "latest_worker": "2026-12-13T11:16:22+08:00",
+    "latest_worker_status": "authorization_required",
+    "worker_added": 0,
+    "key_variable_present": true,
+    "shared_authorization_variable_present": false,
+    "ranked_authorization_variable_present": false,
+    "reference_manifest_presence": "not verified"
+  },
+  "official_limits": {
+    "new_rows": 0,
+    "failed_urls": [
+      "https://www.twse.com.tw/rwd/zh/trading/delivery/TWT84U?date=20261211&selectType=ALL&response=json",
+      "https://www.twse.com.tw/rwd/zh/trading/delivery/TWT84U?date=20261211&selectType=ALL&response=html"
+    ],
+    "archive_repository_has_no_limit_dataset_in_data_directory": true
+  },
+  "raw_csv_modified": false,
+  "production_db_modified": false,
+  "apk_published": false,
+  "next": "Obtain permission confirmation and dated official TWT84U; continue permissible public sources and treat documented suspensions separately."
+}
