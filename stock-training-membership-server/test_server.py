@@ -19,7 +19,12 @@ class Tests(unittest.TestCase):
   if op:body=urllib.parse.urlencode(dict(op=op,**kw));headers['Content-Type']='application/x-www-form-urlencoded'
   conn.request('POST' if op else 'GET','/',body,headers);r=conn.getresponse();out=(r.status,r.read().decode(),r.getheader('Set-Cookie','').split(';')[0]);conn.close();return out
  def login(self,account):
-  code,body,cookie=self.req('login',account=account,password='longpassword123');self.assertEqual(code,200);return cookie,re.search('name="csrf" value="([^"]+)',body)[1]
+  code,body,cookie=self.req('login',account=account,password='longpassword123');self.assertEqual(code,200)
+  if not re.search('name="csrf" value="([^"]+)',body):body=self.settings_body(cookie)
+  return cookie,re.search('name="csrf" value="([^"]+)',body)[1]
+ def settings_body(self,cookie):
+  conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5)
+  conn.request('GET','/?screen=settings',headers={'Cookie':cookie});r=conn.getresponse();body=r.read().decode();conn.close();self.assertEqual(r.status,200);return body
  def session_api(self,cookie=''):
   conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5);conn.request('GET','/api/session',headers={'Cookie':cookie});r=conn.getresponse();out=(r.status,json.loads(r.read()));conn.close();return out
  def market_api(self,path,cookie=''):
@@ -27,7 +32,7 @@ class Tests(unittest.TestCase):
  def test_webview_null_origin_login_and_change(self):
   code,body,ck=self.req('login',account='member',password='longpassword123',_origin='null',_site='same-origin')
   self.assertEqual(code,200);self.assertTrue(ck.startswith('sid='))
-  token=re.search('name="csrf" value="([^"]+)',body)[1]
+  token=re.search('name="csrf" value="([^"]+)',self.settings_body(ck))[1]
   self.assertEqual(self.req('change_password',ck,csrf=token,old_password='longpassword123',password='replacement123',confirm_password='replacement123',_origin='null')[0],200)
   self.assertEqual(self.session_api(ck)[0],401)
   self.assertEqual(self.req('login',account='member',password='replacement123',_origin='null')[0],200)
@@ -157,7 +162,7 @@ class Tests(unittest.TestCase):
   self.assertEqual(self.req('change_password',ck,csrf=token,old_password='temp8888',password='replacement123',confirm_password='wrong')[0],400)
   self.assertEqual(self.req('change_password',ck,csrf=token,old_password='temp8888',password='replacement123',confirm_password='replacement123')[0],200)
   self.assertEqual(self.session_api(ck)[0],401);self.assertEqual(self.req('login',account='0900000201',password='temp8888')[0],401)
-  code,body,ck=self.req('login',account='0900000201',password='replacement123');self.assertEqual(code,200);self.assertIn('修改密碼',body);self.assertEqual(self.session_api(ck)[0],200)
+  code,body,ck=self.req('login',account='0900000201',password='replacement123');self.assertEqual(code,200);body=self.settings_body(ck);self.assertIn('修改密碼',body);self.assertEqual(self.session_api(ck)[0],200)
   token=re.search('name="csrf" value="([^"]+)',body)[1]
   self.assertEqual(self.req('change_password',ck,csrf=token,old_password='replacement123',password='changed123456',confirm_password='changed123456')[0],200)
   self.assertEqual(self.session_api(ck)[0],401)
