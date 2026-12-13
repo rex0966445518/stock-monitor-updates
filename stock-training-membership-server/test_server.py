@@ -316,6 +316,34 @@ class Tests(unittest.TestCase):
   self.assertEqual(code,200);self.assertIn('2026-01-05',body);self.assertIn('全日走勢已公開',body);self.assertIn('本題已實現淨損益',body)
   self.assertEqual(len(s.rank_bars(bars[:31],'5')),7)
   self.assertEqual(s.rank_bars(bars[:31],'D')[0][2],'101')
+ def test_ranked_full_review_and_exact_trade_markers(self):
+  for side,entry_label,exit_label in [('long','買入','賣出'),('short','現賣沖','買回')]:
+   bars=[[541+i,'100','102','99','101',1000] for i in range(269)]+[[810,'103','104','102','103',1000]]
+   day='2026-01-06' if side=='long' else '2026-01-07'
+   with s.connect() as c:c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',('2454',day,json.dumps(bars),'test'))
+   m,t=self.login('member')
+   self.assertEqual(self.req('start',m,csrf=t,period='5',view='30')[0],200)
+   self.assertEqual(self.req(side,m,csrf=t,period='5',view='30')[0],200)
+   code,body,_=self.req('next',m,csrf=t,period='5',view='30')
+   self.assertEqual(code,200)
+   live=body.split('<div class="rank-chart">')[1].split('</svg>')[0]
+   self.assertNotIn('13:30',live)
+   code,body,_=self.req('close',m,csrf=t,period='5',view='30')
+   self.assertEqual(code,200)
+   chart=body.split('<div class="rank-chart">')[1].split('</svg>')[0]
+   self.assertIn('09:01',chart);self.assertIn('13:30',chart)
+   self.assertIn(f'data-trade-minute="570" data-trade-label="{entry_label}"',chart)
+   self.assertIn(f'data-trade-minute="571" data-trade-label="{exit_label}"',chart)
+   self.assertIn('09:30｜101 元',body);self.assertIn('09:31｜101 元',body)
+   self.assertIn('本題已實現淨損益',body)
+   body=self.screen_body(m,'/?screen=trade')
+   self.assertIn('data-trade-minute="570"',body)
+   body=self.screen_body(m,'/?screen=trade&period=1&view=30')
+   chart=body.split('<div class="rank-chart">')[1].split('</svg>')[0]
+   self.assertNotIn('data-trade-minute="570"',chart)
+   self.assertNotIn('data-trade-minute="571"',chart)
+   body=self.screen_body(m,'/?screen=trade&period=5&view=all')
+   self.assertIn('data-trade-minute="570"',body);self.assertIn('data-trade-minute="571"',body)
  def test_ranked_three_speeds_and_first_entry(self):
   bars=[[541+i,'100','101','99','100',1000] for i in range(40)]+[[810,'999','999','999','999',1000]]
   with s.connect() as c:c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',('2454','2026-01-05',json.dumps(bars),'test'))

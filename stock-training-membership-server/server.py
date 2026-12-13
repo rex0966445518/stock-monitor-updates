@@ -453,7 +453,7 @@ main:has(.ranked-trade){padding:7px;max-width:760px}main:has(.ranked-trade)>h1,m
 </style>"""
 RANK_NAMES={'2454':'聯發科','3661':'世芯-KY','3711':'日月光投控','2408':'南亞科','2449':'京元電子','2327':'國巨','6770':'力積電','00631L':'元大台灣50正2','2886':'兆豐金','2880':'華南金'}
 def rank_period(value):return value if value in ('1','5','D') else '1'
-def rank_view(value):return value if value in ('30','90','all') else '90'
+def rank_view(value):return value if value in ('30','90','all','auto') else '90'
 def rank_speed(value):return value if value in ('0.5','1','2.5','5') else '0'
 def rank_clock(m):return f'{m//60:02}:{m%60:02}'
 def rank_aggregate(rows):
@@ -522,10 +522,16 @@ def rank_svg(rows,view,marks=(),review_cut=None):
             j=start+i
             if j>=window-1:pts.append(f'{x(i):.2f},{y(sum(float(r[4]) for r in rows[j-window+1:j+1])/window):.2f}')
         if len(pts)>1:p.append(f'<polyline points="{" ".join(pts)}" stroke="{col}" stroke-width="1.3" fill="none"/>')
-    for minute,price,label,col in marks:
-        j=next((i for i,r in enumerate(shown) if r[0]>=minute),None)
-        if j is not None and lo<=float(price)<=hi:
-            X=x(j);Y=y(price);p.append(f'<line x1="{X:.2f}" x2="{X:.2f}" y1="{top}" y2="{volbottom}" stroke="{col}" stroke-dasharray="3 3"/><circle cx="{X:.2f}" cy="{Y:.2f}" r="4" fill="{col}"/><text x="{max(12,min(W-R-40,X+5)):.2f}" y="{max(12,Y-7):.2f}" font-size="10" fill="{col}">{esc(label)}</text>')
+    for k,(minute,price,label,col) in enumerate(marks):
+        # Locate the containing candle in the full series BEFORE clipping the viewport.
+        # A trade outside the visible window must never be drawn on its first candle.
+        absolute=next((i for i,r in enumerate(rows) if r[0]>=minute),None)
+        if absolute is not None and absolute>=start and lo<=float(price)<=hi:
+            X=x(absolute-start);Y=y(price)
+            anchor='end' if X>W-R-72 or k==0 and len(marks)>1 and X>L+72 else 'start'
+            tx=max(L+2,min(W-R-2,X+(-6 if anchor=='end' else 6)))
+            ty=max(top+11,min(bottom-3,Y+(13 if k else -8)))
+            p.append(f'<g data-trade-minute="{minute}" data-trade-label="{esc(label)}"><title>{esc(label)} {rank_clock(minute)} {esc(price)} 元</title><line x1="{X:.2f}" x2="{X:.2f}" y1="{top}" y2="{volbottom}" stroke="{col}" stroke-dasharray="3 3"/><circle cx="{X:.2f}" cy="{Y:.2f}" r="4" fill="{col}" stroke="#142033" stroke-width="1"/><text x="{tx:.2f}" y="{ty:.2f}" text-anchor="{anchor}" font-size="11" font-weight="bold" fill="{col}" stroke="#142033" stroke-width="2.2" paint-order="stroke">{esc(label)} {esc(price)}</text></g>')
     for i in sorted({0,(len(shown)-1)//2,len(shown)-1}):
         p.append(f'<text x="{max(25,min(W-R-20,x(i))):.2f}" y="235" text-anchor="middle" fill="#9aabc0" font-size="10">{rank_clock(shown[i][0])}</text>')
     return ''.join(p)+'</svg>'
@@ -561,8 +567,8 @@ def rank_trade(c,u,csrf,a,period,view,speed,review=False):
     rs,dif,dea,hist=rank_indicators(shown);side=a['side'];entry=bars[a['entry']] if a['entry'] is not None else None
     exitbar=bars[a['exit']] if review and a['exit'] is not None else None
     marks=[]
-    if entry:marks.append((entry[0],entry[4],'進場','#e6bd72'))
-    if exitbar and entry:marks.append((exitbar[0],exitbar[4],'平倉','#eef4ff'))
+    if entry:marks.append((entry[0],entry[4],'買入' if side=='long' else '現賣沖','#ff8c9c' if side=='long' else '#38d7a0'))
+    if exitbar and entry:marks.append((exitbar[0],exitbar[4],'賣出' if side=='long' else '買回','#38d7a0' if side=='long' else '#ff8c9c'))
     pnl=a['net'] if review else net_pnl(side,entry[4],b[4]) if entry and side in ('long','short') else None
     ret=pnl/(float(entry[4])*5000)*100 if pnl is not None and entry else None
     pos='做多5張' if side=='long' else '做空5張' if side=='short' else '空手'
@@ -573,6 +579,10 @@ def rank_trade(c,u,csrf,a,period,view,speed,review=False):
     if period=='D':out+='<p class="rank-muted">日K為本題當日已揭露行情合成；尚未提供前期日K背景。</p>'
     elif period=='5' and not review:out+='<small class="rank-muted">當前5分K只含已揭露分鐘。</small>'
     out+='<div class="rank-chart">'+rank_svg(shown,view,marks,b[0] if review else None)+'</div>'
+    if review and marks:
+        out+='<div class="rank-meta" aria-label="成交點位">'+''.join(f'<small style="color:{col}">● {esc(label)} {rank_clock(minute)}｜{esc(price)} 元</small>' for minute,price,label,col in marks)+'</div>'
+        if period=='D':out+='<small class="rank-muted">日K為單根合成K線；切換1分K可查看精確成交時間。</small>'
+        elif view!='all':out+='<small class="rank-muted">縮放可能隱藏較早成交點；點擊全圖可查看完整進出場。</small>'
     out+=f'<div class="rank-indicator"><div class="rank-indicator-head"><strong style="color:#c9a5ff">RSI(14) {rank_fmt(rs[-1])}</strong><small>30 / 50 / 70</small></div>'+rank_indicator_svg([rs],view,True)+'</div>'
     out+=f'<div class="rank-indicator macd"><div class="rank-indicator-head"><strong style="color:#e6bd72">MACD(12,26,9)</strong><span>DIF {rank_fmt(dif[-1])}</span><span>DEA {rank_fmt(dea[-1])}</span><span>柱 {rank_fmt(hist[-1])}</span></div>'+rank_indicator_svg([dif,dea,hist],view)+'</div>'
     color='rank-pos' if pnl is not None and pnl>0 else 'rank-neg' if pnl is not None and pnl<0 else ''
@@ -590,7 +600,7 @@ def rank_trade(c,u,csrf,a,period,view,speed,review=False):
         out+=rank_button(csrf,'next','下一分鐘','rank-next',period,view,speed,a,wide=True)
     out+='</div>'
     out+=f'<div class="rank-meta"><small>持倉：{esc(pos)}</small><small>進場價：{esc(entry[4]) if entry else "—"}</small><small>平倉價：{esc(exitbar[4]) if exitbar and entry else "—"}</small><small>單量：5張</small></div>'
-    if review:out+='<div class="rank-review">全日走勢已公開，淡藍區為結算後行情，不改變已記錄的正式損益。</div>'
+    if review:out+='<div class="rank-review">全日走勢已公開，淡藍區為結算後行情；買入／賣出或現賣沖／買回標示實際模擬成交點，不改變已記錄的正式損益。</div>'
     out+='<small class="rank-muted">紅K上漲・綠K下跌｜MA5 金色、MA10 藍色。單邊手續費0.1425%；未模擬交易稅、滑價與券源。</small>'
     if not review and speed!='0':out+='<script src="/ranked-replay.js" defer></script>'
     return out
@@ -599,10 +609,10 @@ def member_page(c,u,csrf,period='1',view='90',speed='0'):
         return '<section><h2>首次登入｜請先修改密碼</h2><p>為保護帳號，請將初始密碼改為至少10字、含英文與數字的新密碼，再重新登入。</p>'+password_form(csrf)+form(csrf,'logout','<button>登出</button>')+'</section>'
     a=attempt(c,u['id']);total,screened,remaining=ranked_counts(c,u['id'])
     out=RANKED_STYLE+f'<section class="ranked-trade"><h2>正式排行操練</h2><small>中央正式題庫：{total} / {RANKED_TARGET} 題｜尚可操練：{remaining} 題｜免費非營利</small>'
-    if a:out+=rank_trade(c,u,csrf,a,period,view,speed)
+    if a:out+=rank_trade(c,u,csrf,a,period,'90' if view=='auto' else view,speed)
     else:
         r=c.execute('SELECT a.*,q.symbol,q.day,q.bars FROM attempts a JOIN questions q ON q.id=a.question_id WHERE user_id=? AND done=1 ORDER BY a.id DESC LIMIT 1',(u['id'],)).fetchone()
-        if r:out+=rank_trade(c,u,csrf,r,period,view,'0',True)
+        if r:out+=rank_trade(c,u,csrf,r,period,'all' if view=='auto' else view,'0',True)
         elif remaining:out+='<div class="rank-orders">'+rank_button(csrf,'start','開始真實歷史操練','rank-next',period,view,'0',wide=True).replace('<button class="rank-next"','<button id="rank-first" class="rank-next"',1)+'</div><script src="/ranked-replay.js" defer></script>'
         else:out+='<p>目前沒有尚未操練的正式題目。中央題庫持續驗證與更新，私人操練不計入正式排行榜。</p>'
     return out+'</section><p style="text-align:center;margin:8px"><a href="/">← 返回首頁</a></p>'
@@ -705,7 +715,7 @@ class Handler(BaseHTTPRequestHandler):
         with connect() as c:
             u=self.session(c)
             if q.get('screen',[''])[0]=='login':return self.send(self.loginpage())
-            return self.send(self.render(c,u,q.get('period',['1'])[0],q.get('view',['90'])[0],q.get('speed',['0'])[0],q.get('screen',[''])[0],q.get('month',[None])[0],q.get('kind',[None])[0]) if active(u) else self.loginpage('會員到期或未登入' if u else ''))
+            return self.send(self.render(c,u,q.get('period',['1'])[0],q.get('view',['auto'])[0],q.get('speed',['0'])[0],q.get('screen',[''])[0],q.get('month',[None])[0],q.get('kind',[None])[0]) if active(u) else self.loginpage('會員到期或未登入' if u else ''))
     def do_POST(self):
         if urlsplit(self.path).path!='/':return self.send('Not found',404)
         origin=self.headers.get('Origin');allowed=os.environ.get('TRAINING_ORIGIN') or ('http://'+self.headers.get('Host','') if os.environ.get('TRAINING_LOCAL_HTTP')=='1' else None)
@@ -759,7 +769,11 @@ class Handler(BaseHTTPRequestHandler):
                     c.execute('INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',(u['id'],op,target,now()))
                 elif op in ('start','long','short','next','close','skip'):action(c,u['id'],op,p.get('expected_attempt'),p.get('expected_idx'))
                 else:return self.send('Forbidden',403)
-                c.commit();return self.send(self.render(c,u,p.get('period','1'),p.get('view','90'),p.get('speed','0'),'trade'))
+                c.commit()
+                # A completed attempt opens the full 1m review, even after zooming or replaying 5m/D.
+                if u['role']=='member' and op in ('close','next','skip') and not attempt(c,u['id']):
+                    return self.send(self.render(c,u,'1','all','0','trade'))
+                return self.send(self.render(c,u,p.get('period','1'),p.get('view','90'),p.get('speed','0'),'trade'))
         except (ValueError,KeyError,AssertionError,sqlite3.IntegrityError):return self.send(page('操作未完成','<section>操作未完成，請確認欄位或題庫是否充足。<p><a href="/">返回</a></p></section>'),400)
     def session_from_token(self,c,t):return c.execute('SELECT u.*,s.csrf,s.token FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?',(tokenhash(t),)).fetchone()
 if __name__=='__main__':
