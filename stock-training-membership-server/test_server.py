@@ -281,6 +281,12 @@ class Tests(unittest.TestCase):
   self.assertRaises(ValueError,ri.parse_reference,'2454',day,d,ambiguous)
   self.assertRaises(ValueError,ri.parse_reference,'2454',day,d,dict(l,date='20260106'))
   self.assertRaises(ValueError,ri.parse_reference,'2454',day,dict(d,title='115年01月 2330 台積電'),l)
+ def test_ranked_candidate_market_day_skips_confirmed_closures(self):
+  import ranked_ingest as ri
+  for day in ('2026-10-23','2026-10-26','2026-10-24','2026-02-12','2026-12-25'):
+   self.assertFalse(ri.candidate_market_day(dt.date.fromisoformat(day)))
+  for day in ('2026-10-22','2026-10-27','2026-12-14','2025-10-23'):
+   self.assertTrue(ri.candidate_market_day(dt.date.fromisoformat(day)))
  def test_ranked_accelerated_worker_backoff(self):
   import ranked_ingest as ri
   self.assertEqual(ri.batch_delay({'status':'ok','attempted':2,'added':2}),60)

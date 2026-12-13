@@ -8,6 +8,14 @@ import server as s
 FIELDS=['symbol','date','time','open','high','low','close','volume_shares','quality','source','limit_status','limit_up','limit_down','limit_source']
 REFERENCE=['symbol','date','open','high','low','close','volume_shares','daily_source','limit_status','limit_up','limit_down','limit_source']
 MANIFEST='/data/ranked_reference.csv'
+# Confirmed exchange closures. Never mark an unknown date closed solely because an API fails.
+# TWSE 115-year calendar: https://www.twse.com.tw/holidaySchedule/holidaySchedule?queryYear=91&response=html
+# Unscheduled typhoon closure 2026-10-23: https://www.sinotrade.com.tw/newweb/AnnouncementPage/?GUID=40b671e2-b134-47b2-b33a-d005b4904a9d
+CONFIRMED_CLOSED_2026=frozenset((
+    '2026-01-01','2026-02-12','2026-02-13','2026-02-16','2026-02-17','2026-02-18','2026-02-19','2026-02-20','2026-02-27',
+    '2026-04-03','2026-04-06','2026-05-01','2026-06-19','2026-09-25','2026-09-28','2026-10-09','2026-10-23','2026-10-26','2026-12-25'))
+def candidate_market_day(day):
+    return day.weekday()<5 and day.isoformat() not in CONFIRMED_CLOSED_2026
 def enabled():
     return bool(os.environ.get('FUGLE_API_KEY')) and os.environ.get('FUGLE_NONCOMMERCIAL_RANKED_AUTHORIZED')=='1' and os.environ.get('TRAINING_RANKED_INGEST_AUTHORIZED')=='1'
 def prices(row):
@@ -134,7 +142,7 @@ def run_auto_batch(max_days=2):
     yesterday=dt.datetime.now(s.TZ).date()-dt.timedelta(days=1)
     for offset in range(730):
         day=yesterday-dt.timedelta(days=offset)
-        if day.weekday()>=5:continue
+        if not candidate_market_day(day):continue
         for sym in sorted(s.CORE,key=lambda x:(counts[x],x)):
             key=(sym,day.isoformat())
             if counts[sym]>=50 or key in existing or key in tried:continue
