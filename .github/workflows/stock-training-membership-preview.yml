@@ -1,4 +1,4 @@
-name: Stock Training Membership V0.29 Unified Ranked Practice UI Preview
+name: Stock Training Membership V0.30 Unified Ranked Practice UI Preview
 on:
   push:
     branches: [stock-training-membership-preview]
@@ -46,22 +46,22 @@ jobs:
       - name: Verify APK
         run: |
           mkdir -p dist
-          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk dist/stock-training-membership-v0.29-preview.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/stock-training-membership-v0.29-preview.apk
+          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk dist/stock-training-membership-v0.30-preview.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/stock-training-membership-v0.30-preview.apk
           cd dist
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: stock-training-membership-v0.29-preview
+          name: stock-training-membership-v0.30-preview
           path: dist/
           if-no-files-found: error
       - name: Publish separate preview
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=stock-training-membership-v0.29-preview
+          tag=stock-training-membership-v0.30-preview
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Existing release retained"
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "股市實戰操練神器 V0.29 設定與一鍵更新版" --notes "Unified settings, in-app release checking, checksum and signing identity validation. Debug preview signatures may differ; never uninstall to force an update. Stable signing requires privately configured signing credentials." dist/*
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "股市實戰操練神器 V0.30 四大功能首頁・月度排行榜" --notes "Four-card home after login, separate private and ranked practice, monthly ranking history, member settings, GitHub release history and automatic update checks. Requires V0.30 server. Preview signatures may differ; never uninstall to force updates." dist/*
           fi

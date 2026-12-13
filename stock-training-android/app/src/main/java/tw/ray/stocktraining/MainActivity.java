@@ -16,7 +16,7 @@ public class MainActivity extends Activity {
  private WebView web;
  private static final String SERVER="https://membership-api-production-7cb6fd27.up.railway.app";
  private String origin=SERVER;
- private boolean ready=false;
+ private boolean ready=false,loginChecked=false,atHome=false,checkingPrivate=false;
  private static String canonical(String input) throws Exception {
   URI u=new URI(input.trim());
   if(!"https".equalsIgnoreCase(u.getScheme())||u.getHost()==null||u.getUserInfo()!=null||u.getQuery()!=null||u.getFragment()!=null||!(u.getPath().isEmpty()||u.getPath().equals("/")))throw new IllegalArgumentException();
@@ -33,46 +33,48 @@ public class MainActivity extends Activity {
   super.onCreate(state);
   getWindow().setStatusBarColor(0xff090f1b);
   LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff101927);
-  web=new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
-  Button more=button("⚙ 設定");more.setTextSize(12);more.setMinHeight(0);more.setMinimumHeight(0);more.setPadding(8,4,8,4);root.addView(more,new LinearLayout.LayoutParams(-1,-2));setContentView(root);
+  web=new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,-1));setContentView(root);
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(false);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setCacheMode(WebSettings.LOAD_NO_CACHE);s.setSaveFormData(false);WebView.setWebContentsDebuggingEnabled(false);
   CookieManager.getInstance().setAcceptCookie(true);CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
   web.setWebViewClient(new WebViewClient(){
-   @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return !same(r.getUrl());}
+   @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
+    Uri u=r.getUrl();if(!same(u))return true;
+    if(!r.isForMainFrame()||!"GET".equals(r.getMethod()))return false;
+    if(u.getQuery()!=null||u.getFragment()!=null)return false;
+    String path=u.getPath();if("/app/private".equals(path)){openPrivate();return true;}
+    if("/app/update".equals(path)){AppUpdater.check(MainActivity.this);return true;}
+    if("/app/changelog".equals(path)){AppUpdater.showHistory(MainActivity.this);return true;}
+    if("/app/about".equals(path)){new AlertDialog.Builder(MainActivity.this).setTitle("關於版本及作者").setMessage("AI 股市實戰操練神器 "+AppUpdater.currentVersion(MainActivity.this)+"\n作者：雷允澤\n非營利免費會員操練").setPositiveButton("關閉",null).show();return true;}
+    return false;
+   }
    @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){return same(r.getUrl())?null:blocked();}
    @Override public void onReceivedSslError(WebView w,SslErrorHandler h,android.net.http.SslError e){h.cancel();Toast.makeText(MainActivity.this,"TLS 憑證錯誤，已阻止連線",Toast.LENGTH_LONG).show();}
-   @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame()){Toast.makeText(MainActivity.this,"連線失敗，請從下方選單重新整理",Toast.LENGTH_LONG).show();}}
-   @Override public void onPageFinished(WebView w,String url){if(ready&&same(Uri.parse(url)))CookieManager.getInstance().flush();}
+   @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame()){Toast.makeText(MainActivity.this,"連線失敗，請返回首頁重試",Toast.LENGTH_LONG).show();}}
+   @Override public void onPageFinished(WebView w,String url){
+    if(!ready||!same(Uri.parse(url)))return;CookieManager.getInstance().flush();
+    w.evaluateJavascript("(function(){return document.getElementById('member-home')?'home':document.querySelector('input[name=login_csrf]')?'login':'other'})()",value->{
+     if(isFinishing()||isDestroyed())return;
+     atHome="\"home\"".equals(value);
+     if("\"login\"".equals(value)){loginChecked=false;}
+     if(atHome&&!loginChecked){loginChecked=true;AppUpdater.checkAutomatic(MainActivity.this);}
+    });
+   }
   });
   
-  more.setOnClickListener(v->{
-   PopupMenu menu=new PopupMenu(this,more);
-   menu.getMenu().add(0,4,0,"一鍵更新");menu.getMenu().add(0,1,1,"私人操練");menu.getMenu().add(0,5,2,"會員資料與排行榜");menu.getMenu().add(0,2,3,"重新整理");menu.getMenu().add(0,3,4,"登出／清除登入");menu.getMenu().add(0,6,5,"關於版本");
-   menu.setOnMenuItemClickListener(item->{switch(item.getItemId()){
-    case 1:openPrivate();return true;
-    case 4:AppUpdater.check(this);return true;
-    case 5:if(ready)web.loadUrl(origin+"/?screen=settings");return true;
-    case 6:new AlertDialog.Builder(this).setTitle("關於").setMessage("AI 股市實戰操練神器 "+AppUpdater.currentVersion(this)+"\n非營利免費會員操練").setPositiveButton("關閉",null).show();return true;
-    case 2:openHome();return true;
-    case 3:new AlertDialog.Builder(this).setMessage("確定登出？正式操練及成績會保留。").setNegativeButton("取消",null).setPositiveButton("登出",(d,w)->clearLogin()).show();return true;
-    default:return false;
-   }});menu.show();
-  });
-  try{origin=canonical(SERVER);ready=true;openHome();}catch(Exception e){ready=false;}
+  try{origin=canonical(SERVER);ready=true;web.loadUrl(origin+"/?screen=login");}catch(Exception e){ready=false;}
  }
- private void clearLogin(){web.stopLoading();web.setVisibility(View.INVISIBLE);CookieManager.getInstance().removeAllCookies(ok->{CookieManager.getInstance().flush();web.clearHistory();openHome();});}
  private void openPrivate(){
-  if(!ready)return;
+  if(!ready||checkingPrivate)return;checkingPrivate=true;
   final String requested=origin;
   new Thread(()->{MemberAuth.Lease l=MemberAuth.check(requested);runOnUiThread(()->{
-   if(isFinishing()||isDestroyed())return;
+   checkingPrivate=false;if(isFinishing()||isDestroyed())return;
    if(l==null||!ready||!requested.equals(origin)){Toast.makeText(this,"請先登入有效會員，首次登入須完成密碼修改。",Toast.LENGTH_LONG).show();return;}
    web.stopLoading();android.content.Intent i=new android.content.Intent(this,PracticeActivity.class);i.putExtra("origin",requested);i.putExtra("member",l.id);startActivity(i);
   });}).start();
  }
  private void openHome(){if(!ready)return;web.setVisibility(View.VISIBLE);web.loadUrl(origin+"/");}
- @Override protected void onResume(){super.onResume();if(web!=null){web.onResume();if(ready)openHome();}}
+ @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
  @Override protected void onPause(){if(web!=null)web.onPause();super.onPause();}
- @Override public void onBackPressed(){new AlertDialog.Builder(this).setMessage("離開會員中心？").setNegativeButton("取消",null).setPositiveButton("離開",(d,w)->finish()).show();}
+ @Override public void onBackPressed(){if(!atHome&&loginChecked){openHome();return;}new AlertDialog.Builder(this).setMessage("離開會員中心？").setNegativeButton("取消",null).setPositiveButton("離開",(d,w)->finish()).show();}
  @Override protected void onDestroy(){if(web!=null){web.stopLoading();web.destroy();}super.onDestroy();}
 }

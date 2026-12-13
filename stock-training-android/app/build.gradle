@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
  namespace 'tw.ray.stocktraining'
  compileSdk 35
- defaultConfig { applicationId 'tw.ray.stocktraining.membership'; minSdk 26; targetSdk 34; versionCode 29; versionName '0.29-preview' }
+ defaultConfig { applicationId 'tw.ray.stocktraining.membership'; minSdk 26; targetSdk 34; versionCode 30; versionName '0.30-preview' }
  def stableStore = System.getenv('TRAINING_SIGNING_STORE_FILE')
  if (stableStore) {
    signingConfigs {

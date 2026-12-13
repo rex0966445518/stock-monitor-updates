@@ -62,14 +62,34 @@ final class AppUpdater {
    if(apk!=null&&sha!=null){best=new Release();best.code=code;best.tag=tag;best.apk=apk;best.sha=sha;}
   }return best;
  }
- static void check(Activity a){
+ static void check(Activity a){check(a,false);}
+ static void checkAutomatic(Activity a){check(a,true);}
+ private static void check(Activity a,boolean automatic){
   if(busy)return;busy=true;
-  ProgressDialog p=ProgressDialog.show(a,"一鍵更新","正在檢查版本…",true,false);
+  ProgressDialog p=automatic?null:ProgressDialog.show(a,"一鍵更新","正在檢查版本…",true,false);
   new Thread(()->{try{
     Release r=find(version(a.getPackageManager().getPackageInfo(a.getPackageName(),0)));
-    a.runOnUiThread(()->{busy=false;if(a.isFinishing()||a.isDestroyed())return;p.dismiss();if(r==null){new AlertDialog.Builder(a).setTitle("版本檢查").setMessage("目前已是最新版本 "+currentVersion(a)).setPositiveButton("確定",null).show();return;}
+    a.runOnUiThread(()->{busy=false;if(a.isFinishing()||a.isDestroyed())return;if(p!=null)p.dismiss();if(r==null){if(automatic)return;new AlertDialog.Builder(a).setTitle("版本檢查").setMessage("目前已是最新版本 "+currentVersion(a)).setPositiveButton("確定",null).show();return;}
      new AlertDialog.Builder(a).setTitle("發現新版 "+r.tag.substring(PREFIX.length())).setMessage("目前版本 "+currentVersion(a)+"。下載後會檢查檔案及簽章，符合才交由 Android 安裝。").setNegativeButton("取消",null).setPositiveButton("下載並安裝",(d,w)->download(a,r)).show();});
-   }catch(Exception e){a.runOnUiThread(()->{busy=false;if(!a.isFinishing()&&!a.isDestroyed()){p.dismiss();Toast.makeText(a,"檢查更新失敗，請稍後重試。",Toast.LENGTH_LONG).show();}});}
+   }catch(Exception e){a.runOnUiThread(()->{busy=false;if(!a.isFinishing()&&!a.isDestroyed()){if(p!=null)p.dismiss();if(!automatic)Toast.makeText(a,"檢查更新失敗，請稍後重試。",Toast.LENGTH_LONG).show();}});}
+  }).start();
+ }
+ static void showHistory(Activity a){
+  if(busy)return;busy=true;ProgressDialog p=ProgressDialog.show(a,"更新日誌","正在取得 GitHub 版本紀錄…",true,false);
+  new Thread(()->{try{
+    JSONArray releases=new JSONArray(new String(read("https://api.github.com/repos/"+REPO+"/releases?per_page=100",8*1024*1024),StandardCharsets.UTF_8));
+    TreeMap<Integer,String> history=new TreeMap<>(Collections.reverseOrder());
+    for(int i=0;i<releases.length();i++){
+     JSONObject r=releases.getJSONObject(i);if(r.optBoolean("draft")||r.isNull("published_at"))continue;
+     Matcher m=TAG.matcher(r.optString("tag_name"));if(!m.matches())continue;
+     int v=Integer.parseInt(m.group(1));String date=r.optString("published_at");if(date.length()>=10)date=date.substring(0,10);
+     String body=r.optString("body");if(body.length()>1800)body=body.substring(0,1800)+"…";
+     history.put(v,"V0."+v+"  |  "+date+"\n"+r.optString("name")+"\n"+body);
+    }
+    StringBuilder text=new StringBuilder();for(String item:history.values())text.append(item).append("\n\n────────────\n\n");
+    String msg=text.length()==0?"尚無已發布的版本紀錄":text.toString();
+    a.runOnUiThread(()->{busy=false;if(a.isFinishing()||a.isDestroyed())return;p.dismiss();new AlertDialog.Builder(a).setTitle("更新日誌").setMessage(msg).setPositiveButton("關閉",null).show();});
+   }catch(Exception e){a.runOnUiThread(()->{busy=false;if(a.isFinishing()||a.isDestroyed())return;p.dismiss();Toast.makeText(a,"無法取得更新日誌，請稍後重試",Toast.LENGTH_LONG).show();});}
   }).start();
  }
  private static void download(Activity a,Release r){
