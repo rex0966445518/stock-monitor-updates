@@ -239,7 +239,44 @@ def batch_delay(result):
     if any(x in ('rate_limit','upstream_429','upstream_503','upstream_502') for x in outcomes):return 300
     if result.get('attempted',0)==0:return 300
     return 60
+def private_csv(path,fields,rows):
+    # Same-directory temporary file, restrictive permissions, atomic replacement.
+    # Never place licensed data in GitHub, logs, or public HTTP routes.
+    path=Path(path);tmp=None;count=0
+    try:
+        with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8-sig',newline='',dir=path.parent,delete=False) as f:
+            tmp=f.name
+            w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
+            for row in rows:w.writerow(row);count+=1
+            f.flush();os.fsync(f.fileno())
+        os.replace(tmp,path);tmp=None
+        return count
+    finally:
+        if tmp is not None:os.unlink(tmp)
+
+def export_verified_history():
+    if not enabled():raise PermissionError('authorization_required')
+    folder=Path(s.DB).resolve().parent/'verified_history'
+    folder.mkdir(mode=0o700,exist_ok=True);folder.chmod(0o700)
+    stamp=lambda n:dt.datetime.fromtimestamp(n,s.TZ).isoformat()
+    daily_fields=['symbol','date','open','high','low','close','volume_shares','official_source','fugle_source','verified_at','quality']
+    minute_fields=FIELDS+['timezone','verified_at']
+    with s.connect() as c:
+        c.execute('BEGIN')
+        has_daily=c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_verified_daily'").fetchone()
+        daily=(dict(symbol=r['symbol'],date=r['day'],open=r['open'],high=r['high'],low=r['low'],close=r['close'],volume_shares=r['volume_shares'],official_source=r['official_source'],fugle_source=r['fugle_source'],verified_at=stamp(r['checked']),quality=r['quality']) for r in c.execute('SELECT * FROM research_verified_daily ORDER BY symbol,day')) if has_daily else iter(())
+        daily_n=private_csv(folder/'research_verified_daily.csv',daily_fields,daily)
+        def minutes():
+            for q in c.execute('SELECT q.*,l.limit_status,l.upper_price,l.lower_price,l.limit_source,l.checked FROM questions q JOIN question_limit_checks l ON l.question_id=q.id ORDER BY q.symbol,q.day'):
+                for m,o,h,lo,cl,v in json.loads(q['bars']):
+                    yield dict(symbol=q['symbol'],date=q['day'],time=f'{m//60:02}:{m%60:02}',open=o,high=h,low=lo,close=cl,volume_shares=v,quality='verified',source=q['source'],limit_status=q['limit_status'],limit_up=q['upper_price'] or '',limit_down=q['lower_price'] or '',limit_source=q['limit_source'],timezone='Asia/Taipei',verified_at=stamp(q['checked']))
+        minute_n=private_csv(folder/'ranked_verified_1m_close_stamped.csv',minute_fields,minutes())
+        union_query="SELECT symbol,COUNT(*) n FROM (SELECT q.symbol,q.day FROM questions q JOIN question_limit_checks l ON l.question_id=q.id"+(" UNION SELECT symbol,day FROM research_verified_daily" if has_daily else "")+") GROUP BY symbol"
+        union={r['symbol']:r['n'] for r in c.execute(union_query)}
+    return {'daily_rows':daily_n,'minute_rows':minute_n,'distinct_daily_evidence_by_symbol':union,'distinct_daily_evidence_total':sum(union.values()),'minute_timestamp':'close_stamped','private_storage':True}
+
 def worker():
+    last_export=None
     while True:
         delay=300
         try:
@@ -259,6 +296,13 @@ def worker():
             else:delay=batch_delay(result)
             result.update(total=total,screened=screened,target=s.RANKED_TARGET,by_symbol={sym:counts.get(sym,0) for sym in sorted(s.CORE)},next_delay_seconds=delay)
             print('RANKED_BATCH '+json.dumps(result,ensure_ascii=False),flush=True)
+            signature=(total,result['research_daily_total'])
+            if enabled() and signature!=last_export:
+                try:
+                    exported=export_verified_history()
+                    print('VERIFIED_HISTORY_EXPORT '+json.dumps(exported,ensure_ascii=False),flush=True)
+                    last_export=signature
+                except Exception as e:print('VERIFIED_HISTORY_EXPORT_ERROR '+type(e).__name__,flush=True)
         except Exception as e:print('RANKED_BATCH_ERROR '+type(e).__name__,flush=True)
         time.sleep(delay)
 
