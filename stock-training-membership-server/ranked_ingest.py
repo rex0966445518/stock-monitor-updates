@@ -357,8 +357,8 @@ def worker():
                 total,screened,_=s.ranked_counts(c)
                 counts={r['symbol']:r['n'] for r in c.execute('SELECT symbol,COUNT(*) n FROM questions GROUP BY symbol')}
                 research={r['symbol']:r['n'] for r in c.execute('SELECT symbol,COUNT(*) n FROM research_verified_daily GROUP BY symbol')} if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_verified_daily'").fetchone() else {}
-            result['research_daily_by_symbol']={sym:research.get(sym,0) for sym in sorted(s.CORE)}
                 sparse=c.execute('SELECT COUNT(*) FROM research_sparse_minutes').fetchone()[0] if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_sparse_minutes'").fetchone() else 0
+            result['research_daily_by_symbol']={sym:research.get(sym,0) for sym in sorted(s.CORE)}
             result['research_daily_total']=sum(research.values())
             result['research_sparse_days']=sparse
             if total>=s.RANKED_TARGET:delay=3600
