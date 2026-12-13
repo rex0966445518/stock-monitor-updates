@@ -21,7 +21,7 @@ function dynPanView(total,view,delta){
  return {count:view.count,end,follow:end===total};
 }
 
-let dynView=dynDefaultView('1'),dynShownCount=0,dynPlotWidth=1,dynPointers=new Map(),dynGesture=null,dynExpanded=false,dynQ=null,dynPeriod='1',busy=false,timer=null,root=null,meta=null;
+let dynView=dynDefaultView('1'),dynShownCount=0,dynPlotWidth=1,dynPointers=new Map(),dynGesture=null,dynExpanded=false,dynQ=null,dynPeriod='1',busy=false,halted=false,timer=null,root=null,meta=null;
 const dynReviewBars=q=>q.d.bars;
 function dynIndicators(bars){
  const rsi=[],dif=[],dea=[],hist=[];let gain=0,loss=0,e12=null,e26=null,signal=null,sum12=0,sum26=0,sumSignal=0,signalCount=0;
@@ -105,7 +105,7 @@ function dynTouchSnapshot(){
 }
 
 function stop(){clearTimeout(timer);timer=null;}
-function schedule(){stop();if(busy||document.hidden||dynPointers.size)return;const b=$('rank-first')||$('rank-step');if(!b)return;const d=b.id==='rank-first'?0:Number(b.form.elements.auto_delay?.value);if(b.id!=='rank-first'&&![.5,1,2.5,5].includes(d))return;timer=setTimeout(()=>{if(!document.hidden&&!busy&&!dynPointers.size)submit(b.form);},d*1000);}
+function schedule(){stop();if(busy||halted||document.hidden||dynPointers.size)return;const b=$('rank-first')||$('rank-step');if(!b)return;const d=b.id==='rank-first'?0:Number(b.form.elements.auto_delay?.value);if(b.id!=='rank-first'&&![.5,1,2.5,5].includes(d))return;timer=setTimeout(()=>{if(!document.hidden&&!busy&&!dynPointers.size)submit(b.form);},d*1000);}
 function refreshStatus(msg){let el=$('rank-client-status');if(!el&&root){el=document.createElement('div');el.id='rank-client-status';el.setAttribute('role','status');root.prepend(el);}if(el)el.textContent=msg;}
 function mapBars(rows){return rows.map(r=>({m:Number(r[0]),o:Number(r[1]),h:Number(r[2]),l:Number(r[3]),c:Number(r[4]),v:Number(r[5])}));}
 function make(tag,id,label){const e=document.createElement(tag);if(id)e.id=id;if(label)e.textContent=label;return e;}
@@ -143,7 +143,7 @@ function mount(reset=false){
  root.classList.add('rank-interactive');setFull(dynExpanded);schedule();
 }
 async function navigate(url,body=null){
- if(busy)return;busy=true;stop();dynPointers.clear();dynGesture=null;
+ if(busy||halted)return;busy=true;stop();dynPointers.clear();dynGesture=null;
  const oldScroll=window.scrollY,oldInner=root?.scrollTop||0;
  try{
   const response=await fetch(url,{method:body?'POST':'GET',body:body||undefined,credentials:'same-origin',cache:'no-store'});
@@ -151,7 +151,7 @@ async function navigate(url,body=null){
   if(!response.ok||!next)throw Error('request');
   if(!root)throw Error('missing trade');
   root.replaceWith(document.importNode(next,true));mount();if(dynExpanded)root.scrollTop=oldInner;else window.scrollTo(0,oldScroll);
- }catch(e){refreshStatus('操作結果尚未確認，請重新整理正式操盤（不會自動重送下單）。');const link=make('a',null,'重新整理正式操盤');link.href='/?screen=trade';$('rank-client-status')?.append(' ',link);busy=false;return;}
+ }catch(e){refreshStatus('操作結果尚未確認，請重新整理正式操盤（不會自動重送下單）。');const link=make('a',null,'重新整理正式操盤');link.href='/?screen=trade';$('rank-client-status')?.append(' ',link);halted=true;busy=false;return;}
  busy=false;schedule();
 }
 function submit(form){const params=new URLSearchParams(new FormData(form));navigate('/',params);}
