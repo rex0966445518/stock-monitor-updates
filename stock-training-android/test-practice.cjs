@@ -58,15 +58,17 @@ assert.ok(html.includes('id="dynReviewTitle"')&&html.includes('id="dynPreStats"'
 console.log('Previous session context, true turnover-based average, no future leak and full-day post-settlement review PASS');
 
 const speedCalls=[],speedEls=new Map();const speedEl=id=>{if(!speedEls.has(id))speedEls.set(id,{setAttribute(k,v){this[k]=v;}});return speedEls.get(id);};
-const sc=vm.createContext({$:speedEl,document:{hidden:false},setInterval:(fn,ms)=>{speedCalls.push(['start',ms,fn]);return speedCalls.length;},clearInterval:id=>speedCalls.push(['stop',id]),dynRender(){},dynSettle(){},DYN_INTERVAL:5000,DYN_FAST_INTERVAL:1000});
-vm.runInContext("let dynTimer=null,dynQ={i:3,done:false,d:{bars:Array(20)},position:{side:'long',price:100}},dynActive=true;"+js.slice(js.indexOf('function dynStop('),js.indexOf('function dynMode('))+";dynSchedule();dynToggleSpeed();",sc);
-assert.deepEqual(speedCalls.map(x=>x.slice(0,2)),[['start',5000],['stop',1],['start',1000]]);
+const sc=vm.createContext({$:speedEl,document:{hidden:false},setInterval:(fn,ms)=>{speedCalls.push(['start',ms,fn]);return speedCalls.length;},clearInterval:id=>speedCalls.push(['stop',id]),dynRender(){},dynSettle(){},DYN_INTERVAL:5000});
+vm.runInContext("let dynTimer=null,dynQ={i:3,done:false,d:{bars:Array(20)},position:{side:'long',price:100}},dynActive=true;"+js.slice(js.indexOf('function dynStop('),js.indexOf('function dynMode('))+";dynSchedule();dynSetSpeed(2);dynSetSpeed(5);dynSetSpeed(10);",sc);
+assert.deepEqual(speedCalls.filter(x=>x[0]==='start').map(x=>x[1]),[5000,2500,1000,500]);
+assert.equal(speedCalls.filter(x=>x[0]==='stop').length,3);
 assert.equal(vm.runInContext('dynQ.i',sc),3);
 assert.equal(vm.runInContext('dynQ.position.price',sc),100);
 speedCalls.at(-1)[2]();assert.equal(vm.runInContext('dynQ.i',sc),4);
-vm.runInContext('dynToggleSpeed()',sc);assert.equal(speedCalls.at(-1)[1],5000);
-vm.runInContext('dynQ.done=true;dynStop();dynToggleSpeed()',sc);assert.equal(speedCalls.at(-1)[0],'stop');
-assert.ok(html.includes('id="dynSpeed"'));console.log('Dynamic speed 5s/1s, one timer, unchanged position/index and no restart after settlement PASS');
+vm.runInContext('dynSetSpeed(10)',sc);assert.equal(speedCalls.at(-1)[1],5000);
+vm.runInContext('dynQ.done=true;dynStop();dynSetSpeed(2)',sc);assert.equal(speedCalls.at(-1)[0],'stop');
+for(const n of [2,5,10])assert.ok(html.includes('id="dynSpeed'+n+'"'));
+console.log('Dynamic speed 2x/5x/10x, one timer, unchanged position/index and no restart after settlement PASS');
 
 const clearRows=[{at:'2026-12-01T15:59:59Z',day:'2026-12-01',source:'歷史',net:30},{at:'2026-12-01T16:00:00Z',day:'2026-12-01',source:'歷史',net:100},{at:'2026-12-02T01:00:00Z',day:'2026-12-02',source:'模擬',net:-20},{at:'2026-12-02T16:00:00Z',day:'2026-12-03',source:'歷史',net:40},{day:'2026-12-02',net:0}];
 let clearWrites=[],clearConfirm=false,clearFail=false,clearRefresh=0;
