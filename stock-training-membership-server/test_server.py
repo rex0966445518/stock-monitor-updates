@@ -320,8 +320,8 @@ class Tests(unittest.TestCase):
   bars=[[541+i,'100','101','99','100',1000] for i in range(40)]+[[810,'999','999','999','999',1000]]
   with s.connect() as c:c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',('2454','2026-01-05',json.dumps(bars),'test'))
   m,t=self.login('member')
-  code,body,_=self.req(cookie=m)
-  self.assertEqual(code,200);self.assertIn('id="rank-first"',body);self.assertIn('ranked-replay.js',body)
+  body=self.screen_body(m,'/?screen=trade')
+  self.assertIn('id="rank-first"',body);self.assertIn('ranked-replay.js',body)
   for speed,label in [('2.5','2倍'),('1','5倍'),('0.5','10倍')]:
    self.assertEqual(s.rank_speed(speed),speed)
    code,body,_=self.req('start',m,csrf=t,speed=speed)
@@ -337,9 +337,9 @@ class Tests(unittest.TestCase):
   conn.request('GET','/?screen=settings',headers={'Cookie':m});r=conn.getresponse();body=r.read().decode();conn.close()
   self.assertEqual(r.status,200)
   for label in ('帳號及密碼管理','返回首頁','更新日誌','使用期限'):self.assertIn(label,body)
-   self.assertNotIn('勝率榜',body)
-   ranks=self.screen_body(m,'/?screen=rankings')
-   for label in ('勝率榜','收益榜','反指標榜','追溯歷史榜單'):self.assertIn(label,ranks)
+  self.assertNotIn('勝率榜',body)
+  ranks=self.screen_body(m,'/?screen=rankings')
+  for label in ('勝率榜','收益榜','反指標榜','追溯歷史榜單'):self.assertIn(label,ranks)
   self.assertNotIn('rank-first',body)
  def test_monthly_rankings_boundary_and_history(self):
   from unittest.mock import patch
