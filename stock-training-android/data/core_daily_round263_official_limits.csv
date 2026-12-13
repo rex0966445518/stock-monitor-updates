@@ -1,0 +1,11 @@
+symbol,date,limit_up,opening_reference,limit_down,source_url,retrieved_at,quality,daily_bounds_match,previous_close_match
+2454,2026-12-04,4390.00,3995.00,3600.00,https://www.twse.com.tw/rwd/zh/variation/TWT84U?date=20261204&response=html&selectType=ALLBUT0999,2026-12-13T20:41:12+08:00,official_html_transcribed,true,true
+3661,2026-12-04,4620.00,4200.00,3780.00,https://www.twse.com.tw/rwd/zh/variation/TWT84U?date=20261204&response=html&selectType=ALLBUT0999,2026-12-13T20:41:12+08:00,official_html_transcribed,true,true
+3711,2026-12-04,646.00,588.00,530.00,https://www.twse.com.tw/rwd/zh/variation/TWT84U?date=20261204&response=html&selectType=ALLBUT0999,2026-12-13T20:41:12+08:00,official_html_transcribed,true,true
+2408,2026-12-04,405.50,369.00,332.50,https://www.twse.com.tw/rwd/zh/variation/TWT84U?date=20261204&response=html&selectType=ALLBUT0999,2026-12-13T20:41:12+08:00,official_html_transcribed,true,true
+2449,2026-12-04,229.50,209.00,188.50,https://www.twse.com.tw/rwd/zh/variation/TWT84U?date=20261204&response=html&selectType=ALLBUT0999,2026-12-13T20:41:12+08:00,official_html_transcribed,true,true
+2327,2026-12-04,439.00,399.50,360.00,https://www.twse.com.tw/rwd/zh/variation/TWT84U?date=20261204&response=html&selectType=ALLBUT0999,2026-12-13T20:41:12+08:00,official_html_transcribed,true,true
+6770,2026-12-04,60.20,54.80,49.35,https://www.twse.com.tw/rwd/zh/variation/TWT84U?date=20261204&response=html&selectType=ALLBUT0999,2026-12-13T20:41:12+08:00,official_html_transcribed,true,true
+00631L,2026-12-04,34.82,29.02,23.22,https://www.twse.com.tw/rwd/zh/variation/TWT84U?date=20261204&response=html&selectType=ALLBUT0999,2026-12-13T20:41:12+08:00,official_html_transcribed,true,true
+2886,2026-12-04,52.80,48.00,43.20,https://www.twse.com.tw/rwd/zh/variation/TWT84U?date=20261204&response=html&selectType=ALLBUT0999,2026-12-13T20:41:12+08:00,official_html_transcribed,true,true
+2880,2026-12-04,45.75,41.60,37.45,https://www.twse.com.tw/rwd/zh/variation/TWT84U?date=20261204&response=html&selectType=ALLBUT0999,2026-12-13T20:41:12+08:00,official_html_transcribed,true,true
