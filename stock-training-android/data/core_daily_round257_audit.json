@@ -1,0 +1,376 @@
+{
+  "round": 257,
+  "as_of": "2026-12-13T14:42:19+08:00",
+  "previous_audit": 256,
+  "v03": {
+    "html_seed_parsed": true,
+    "unique_daily": 92,
+    "original_csv_found": false,
+    "embedded_minute_archive_empty": true,
+    "comparison": {
+      "ohlc_matches": 92,
+      "exact_ohlcv_matches": 42,
+      "volume_differences": 50,
+      "consistent_with_nearest_thousand": 50,
+      "max_abs_share_difference": 457,
+      "details": [
+        {
+          "symbol": "00631L",
+          "date": "2026-10-07",
+          "v03_shares": 98280000,
+          "archive_shares": 98279840
+        },
+        {
+          "symbol": "00631L",
+          "date": "2026-10-08",
+          "v03_shares": 148412000,
+          "archive_shares": 148411561
+        },
+        {
+          "symbol": "00631L",
+          "date": "2026-10-12",
+          "v03_shares": 130463000,
+          "archive_shares": 130463306
+        },
+        {
+          "symbol": "2327",
+          "date": "2026-11-10",
+          "v03_shares": 60474000,
+          "archive_shares": 60474142
+        },
+        {
+          "symbol": "2327",
+          "date": "2026-11-11",
+          "v03_shares": 44805000,
+          "archive_shares": 44804634
+        },
+        {
+          "symbol": "2327",
+          "date": "2026-11-12",
+          "v03_shares": 37380000,
+          "archive_shares": 37380306
+        },
+        {
+          "symbol": "2327",
+          "date": "2026-11-13",
+          "v03_shares": 37300000,
+          "archive_shares": 37299919
+        },
+        {
+          "symbol": "2327",
+          "date": "2026-11-16",
+          "v03_shares": 42985000,
+          "archive_shares": 42985444
+        },
+        {
+          "symbol": "2327",
+          "date": "2026-11-17",
+          "v03_shares": 57307000,
+          "archive_shares": 57306586
+        },
+        {
+          "symbol": "2327",
+          "date": "2026-11-18",
+          "v03_shares": 57763000,
+          "archive_shares": 57763006
+        },
+        {
+          "symbol": "2327",
+          "date": "2026-11-19",
+          "v03_shares": 61486000,
+          "archive_shares": 61486056
+        },
+        {
+          "symbol": "2449",
+          "date": "2026-11-06",
+          "v03_shares": 28180000,
+          "archive_shares": 28179612
+        },
+        {
+          "symbol": "2449",
+          "date": "2026-11-09",
+          "v03_shares": 44115000,
+          "archive_shares": 44114908
+        },
+        {
+          "symbol": "2449",
+          "date": "2026-11-10",
+          "v03_shares": 46427000,
+          "archive_shares": 46426975
+        },
+        {
+          "symbol": "2449",
+          "date": "2026-11-11",
+          "v03_shares": 15931000,
+          "archive_shares": 15931345
+        },
+        {
+          "symbol": "2449",
+          "date": "2026-11-12",
+          "v03_shares": 19171000,
+          "archive_shares": 19171437
+        },
+        {
+          "symbol": "2449",
+          "date": "2026-11-13",
+          "v03_shares": 26719000,
+          "archive_shares": 26718758
+        },
+        {
+          "symbol": "2880",
+          "date": "2026-11-10",
+          "v03_shares": 18101000,
+          "archive_shares": 18101206
+        },
+        {
+          "symbol": "2880",
+          "date": "2026-11-11",
+          "v03_shares": 13134000,
+          "archive_shares": 13134455
+        },
+        {
+          "symbol": "2880",
+          "date": "2026-11-12",
+          "v03_shares": 9444000,
+          "archive_shares": 9443688
+        },
+        {
+          "symbol": "2880",
+          "date": "2026-11-13",
+          "v03_shares": 15066000,
+          "archive_shares": 15065981
+        },
+        {
+          "symbol": "2880",
+          "date": "2026-11-16",
+          "v03_shares": 18502000,
+          "archive_shares": 18501744
+        },
+        {
+          "symbol": "2880",
+          "date": "2026-11-17",
+          "v03_shares": 19499000,
+          "archive_shares": 19499026
+        },
+        {
+          "symbol": "2880",
+          "date": "2026-11-18",
+          "v03_shares": 17689000,
+          "archive_shares": 17689089
+        },
+        {
+          "symbol": "2880",
+          "date": "2026-11-19",
+          "v03_shares": 17297000,
+          "archive_shares": 17297423
+        },
+        {
+          "symbol": "2886",
+          "date": "2026-11-06",
+          "v03_shares": 35723000,
+          "archive_shares": 35722703
+        },
+        {
+          "symbol": "2886",
+          "date": "2026-11-09",
+          "v03_shares": 39303000,
+          "archive_shares": 39303309
+        },
+        {
+          "symbol": "2886",
+          "date": "2026-11-10",
+          "v03_shares": 31964000,
+          "archive_shares": 31964015
+        },
+        {
+          "symbol": "2886",
+          "date": "2026-11-11",
+          "v03_shares": 31919000,
+          "archive_shares": 31918991
+        },
+        {
+          "symbol": "2886",
+          "date": "2026-11-12",
+          "v03_shares": 20176000,
+          "archive_shares": 20175748
+        },
+        {
+          "symbol": "2886",
+          "date": "2026-11-13",
+          "v03_shares": 22949000,
+          "archive_shares": 22949457
+        },
+        {
+          "symbol": "2886",
+          "date": "2026-11-17",
+          "v03_shares": 33236000,
+          "archive_shares": 33235996
+        },
+        {
+          "symbol": "3661",
+          "date": "2026-11-05",
+          "v03_shares": 2752000,
+          "archive_shares": 2751691
+        },
+        {
+          "symbol": "3661",
+          "date": "2026-11-06",
+          "v03_shares": 3261000,
+          "archive_shares": 3260619
+        },
+        {
+          "symbol": "3661",
+          "date": "2026-11-09",
+          "v03_shares": 660000,
+          "archive_shares": 660225
+        },
+        {
+          "symbol": "3661",
+          "date": "2026-11-10",
+          "v03_shares": 4646000,
+          "archive_shares": 4645742
+        },
+        {
+          "symbol": "3661",
+          "date": "2026-11-11",
+          "v03_shares": 3964000,
+          "archive_shares": 3963733
+        },
+        {
+          "symbol": "3661",
+          "date": "2026-11-12",
+          "v03_shares": 5341000,
+          "archive_shares": 5341415
+        },
+        {
+          "symbol": "3661",
+          "date": "2026-11-13",
+          "v03_shares": 4209000,
+          "archive_shares": 4208801
+        },
+        {
+          "symbol": "3711",
+          "date": "2026-11-05",
+          "v03_shares": 32030000,
+          "archive_shares": 32029747
+        },
+        {
+          "symbol": "3711",
+          "date": "2026-11-06",
+          "v03_shares": 43145000,
+          "archive_shares": 43145321
+        },
+        {
+          "symbol": "3711",
+          "date": "2026-11-09",
+          "v03_shares": 30415000,
+          "archive_shares": 30415215
+        },
+        {
+          "symbol": "3711",
+          "date": "2026-11-10",
+          "v03_shares": 33676000,
+          "archive_shares": 33676365
+        },
+        {
+          "symbol": "3711",
+          "date": "2026-11-11",
+          "v03_shares": 19775000,
+          "archive_shares": 19774892
+        },
+        {
+          "symbol": "3711",
+          "date": "2026-11-12",
+          "v03_shares": 23611000,
+          "archive_shares": 23611233
+        },
+        {
+          "symbol": "3711",
+          "date": "2026-11-13",
+          "v03_shares": 20216000,
+          "archive_shares": 20215935
+        },
+        {
+          "symbol": "6770",
+          "date": "2026-11-06",
+          "v03_shares": 149715000,
+          "archive_shares": 149714585
+        },
+        {
+          "symbol": "6770",
+          "date": "2026-11-09",
+          "v03_shares": 49855000,
+          "archive_shares": 49855395
+        },
+        {
+          "symbol": "6770",
+          "date": "2026-11-10",
+          "v03_shares": 134620000,
+          "archive_shares": 134620134
+        },
+        {
+          "symbol": "6770",
+          "date": "2026-11-11",
+          "v03_shares": 116899000,
+          "archive_shares": 116898895
+        }
+      ],
+      "note": "Comparison of existing sources; not independent verification. Prefer exact-share archived daily data after source validation."
+    }
+  },
+  "daily": {
+    "new_rows": 0,
+    "structural_rows": 2540,
+    "sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "invalid_or_duplicate_or_out_of_order": 0,
+    "last_date": "2026-12-11",
+    "independent_full_ohlcv_total_not_established": true
+  },
+  "minute": {
+    "new_complete": 0,
+    "confirmed_complete": 0,
+    "local_key_present": false,
+    "local_dns_unavailable": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "openapi.twse.com.tw",
+      "query1.finance.yahoo.com"
+    ]
+  },
+  "production": {
+    "deployment": "d45ab1d2-0a26-4f37-b37c-07421082f39d",
+    "status": "SUCCESS",
+    "latest_worker": "2026-12-13T14:16:22+08:00",
+    "latest_worker_status": "authorization_required",
+    "worker_added": 0,
+    "key_variable_present": true,
+    "shared_authorization_variable_present": false,
+    "ranked_authorization_variable_present": false,
+    "bank_last_reported": 0,
+    "bank_live_count_not_independently_queried": true
+  },
+  "official_limits": {
+    "new_rows": 0,
+    "attempts": [
+      "https://openapi.twse.com.tw/v1/exchangeReport/TWT84U",
+      "https://www.twse.com.tw/rwd/zh/afterTrading/TWT84U?date=20261211&response=json"
+    ],
+    "note": "Web fetch inaccessible; local DNS failed. Prior archive repository has no TWT84U directory."
+  },
+  "raw_csv_modified": false,
+  "production_db_modified": false,
+  "apk_published": false,
+  "next": "Obtain official dated limit file and provider storage/shared-use permission; use exact-share daily source rather than V0.3 rounded seed where corroborated."
+}
