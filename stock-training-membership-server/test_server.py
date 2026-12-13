@@ -383,6 +383,22 @@ class Tests(unittest.TestCase):
    self.assertNotIn('data-trade-minute="571"',chart)
    body=self.screen_body(m,'/?screen=trade&period=5&view=all')
    self.assertIn('data-trade-minute="570"',body);self.assertIn('data-trade-minute="571"',body)
+ def test_ranked_interactive_payload_causal_and_review(self):
+  import html,re
+  bars=[[541+i,'100','101','99','100',1000] for i in range(40)]+[[810,'999','999','999','999',1000]]
+  with s.connect() as c:c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',('2454','2026-01-05',json.dumps(bars),'test'))
+  m,t=self.login('member')
+  def payload(body):return json.loads(html.unescape(re.search(r'data-rank-payload="([^"]+)"',body).group(1)))
+  code,body,_=self.req('start',m,csrf=t,period='1',speed='5')
+  self.assertEqual(code,200);d=payload(body);self.assertFalse(d['done']);self.assertEqual(d['bars'],bars[:30]);self.assertEqual(d['shown'],bars[:30]);self.assertIsNone(d['exit'])
+  self.assertNotIn('999',json.dumps(d));self.assertNotIn('2026-01-05',json.dumps(d))
+  self.assertEqual(self.req('short',m,csrf=t)[0],200)
+  code,body,_=self.req('next',m,csrf=t,period='5',speed='1')
+  d=payload(body);self.assertEqual(d['bars'],bars[:31]);self.assertEqual(d['shown'],s.rank_bars(bars[:31],'5'));self.assertEqual(d['entry'],bars[29]);self.assertIsNone(d['exit'])
+  code,body,_=self.req('close',m,csrf=t,period='5',view='30')
+  d=payload(body);self.assertTrue(d['done']);self.assertEqual(d['bars'],bars);self.assertEqual(d['shown'],bars);self.assertEqual(d['period'],'1');self.assertEqual(d['exit'],bars[30])
+  script=self.screen_body(m,'/ranked-replay.js')
+  for name in ('dynZoomView','dynPanView','dynDrawIndicators','pointerdown','pointermove','dynFull','dynLive','fetch('):self.assertIn(name,script)
  def test_ranked_three_speeds_and_first_entry(self):
   bars=[[541+i,'100','101','99','100',1000] for i in range(40)]+[[810,'999','999','999','999',1000]]
   with s.connect() as c:c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',('2454','2026-01-05',json.dumps(bars),'test'))

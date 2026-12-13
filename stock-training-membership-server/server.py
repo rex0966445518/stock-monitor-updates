@@ -448,6 +448,14 @@ main:has(.ranked-trade){padding:7px;max-width:760px}main:has(.ranked-trade)>h1,m
 .rank-orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:3px 0}.rank-orders form{margin:0}.rank-orders button{width:100%;margin:0;min-height:40px;padding:5px 3px;font-size:13px;font-weight:700}.rank-orders .wide{grid-column:1/-1}.rank-orders button:disabled{opacity:.35}
 .rank-long{background:#702f42;border-color:#ff687a}.rank-short{background:#174b43;border-color:#38d7a0}.rank-skip{background:#40351e;border-color:#ac8c49;color:#ffda87}.rank-next{background:#274467;border-color:#81b6e8}
 .rank-pos{color:#ff687a}.rank-neg{color:#38d7a0}.rank-muted{color:#9aabc0;font-size:11px}.rank-meta{display:flex;gap:7px;flex-wrap:wrap;margin:3px 0}
+.rank-tools button{display:inline-block;padding:5px 8px;margin:0;border:1px solid #405670;background:#1b2a40;border-radius:6px;color:#e9eef7;font-size:12px;font-weight:650;min-height:28px}.rank-tools button.selected{background:#31557a;border-color:#81b6e8}.rank-tools [hidden]{display:none!important}
+.rank-interactive .rank-chart svg,.rank-interactive .rank-indicator svg{display:none}
+.rank-interactive canvas{display:block;width:100%;background:#0e1826;touch-action:none;user-select:none;-webkit-user-select:none}
+#dynChart{height:clamp(168px,32dvh,340px)}#dynRsi{height:clamp(44px,7dvh,82px)}#dynMacd{height:clamp(48px,8dvh,94px)}
+#dynRsiValue,.rank-indicator:not(.macd) strong{color:#c9a5ff;font-weight:700}.rank-indicator.macd strong,#dynDifValue{color:#e6bd72}#dynDeaValue{color:#80b6ff}.pos{color:#ff687a}.neg{color:#38d7a0}#dynIndicatorTime{display:block;font-size:11px;text-align:center;color:#9aabc0;padding:0 6px 2px}
+#dynViewStatus{font-size:11px;color:#9aabc0;align-self:center}.rank-full{position:fixed;inset:0;z-index:1000;margin:0;overflow:auto;border-radius:0;padding:6px 7px max(6px,env(safe-area-inset-bottom));background:#090f1b;overscroll-behavior:contain}.rank-full-body{overflow:hidden}.rank-full .rank-meta,.rank-full .rank-review{display:none}.rank-full .rank-tools{gap:3px}.rank-full .rank-tools button,.rank-full .rank-tools a{padding:3px 5px;font-size:11px}
+#rank-client-status{color:#ffda87;padding:5px}.rank-orders button{min-height:42px}
+@media(max-height:650px){#dynChart{height:clamp(132px,28dvh,210px)}#dynRsi{height:40px}#dynMacd{height:44px}}
 .rank-review{border:1px solid #47617d;border-radius:7px;padding:6px;margin:4px 0;color:#b9d7ee}.ranked-trade details{margin:6px 0}.ranked-trade summary{cursor:pointer;color:#c2d5ed}
 @media(max-height:650px){.rank-chart svg{height:clamp(132px,28dvh,210px)}.rank-indicator svg{height:40px}.rank-indicator.macd svg{height:44px}}
 </style>"""
@@ -593,7 +601,7 @@ def rank_trade(c,u,csrf,a,period,view,speed,review=False):
         out+=rank_button(csrf,op,n,cl,period,view,speed,a,disabled=review or not allowed)
     if review:
         _,_,remaining=ranked_counts(c,u['id'])
-        out+=rank_button(csrf,'start','下一題 →','rank-next',period,view,'0',disabled=not remaining,wide=True)
+        out+=rank_button(csrf,'start','下一題 →','rank-next','1','90','5',disabled=not remaining,wide=True)
         out+='<div class="wide"><small class="rank-muted">正式題目不可重作計分；可返回私人操練練習。</small></div>'
     else:
         out+=rank_button(csrf,'skip','跳過今日・不進場','rank-skip',period,view,'0',a,disabled=bool(side),wide=True)
@@ -602,7 +610,9 @@ def rank_trade(c,u,csrf,a,period,view,speed,review=False):
     out+=f'<div class="rank-meta"><small>持倉：{esc(pos)}</small><small>進場價：{esc(entry[4]) if entry else "—"}</small><small>平倉價：{esc(exitbar[4]) if exitbar and entry else "—"}</small><small>單量：5張</small></div>'
     if review:out+='<div class="rank-review">全日走勢已公開，淡藍區為結算後行情；買入／賣出或現賣沖／買回標示實際模擬成交點，不改變已記錄的正式損益。</div>'
     out+='<small class="rank-muted">紅K上漲・綠K下跌｜MA5 金色、MA10 藍色。單邊手續費0.1425%；未模擬交易稅、滑價與券源。</small>'
-    if not review and speed!='0':out+='<script src="/ranked-replay.js" defer></script>'
+    # Never serialize future bars: only known is sent until the server commits settlement.
+    payload={'id':a['id'],'idx':idx,'period':period,'view':view,'done':review,'bars':known,'shown':shown,'side':side,'entry':entry,'exit':exitbar}
+    out+='<div hidden data-rank-payload="'+esc(json.dumps(payload,separators=(',',':')))+'"></div><script src="/ranked-replay.js" defer></script>'
     return out
 def member_page(c,u,csrf,period='1',view='90',speed='0'):
     if u['must_change']:
@@ -613,7 +623,7 @@ def member_page(c,u,csrf,period='1',view='90',speed='0'):
     else:
         r=c.execute('SELECT a.*,q.symbol,q.day,q.bars FROM attempts a JOIN questions q ON q.id=a.question_id WHERE user_id=? AND done=1 ORDER BY a.id DESC LIMIT 1',(u['id'],)).fetchone()
         if r:out+=rank_trade(c,u,csrf,r,period,'all' if view=='auto' else view,'0',True)
-        elif remaining:out+='<div class="rank-orders">'+rank_button(csrf,'start','開始真實歷史操練','rank-next',period,view,'0',wide=True).replace('<button class="rank-next"','<button id="rank-first" class="rank-next"',1)+'</div><script src="/ranked-replay.js" defer></script>'
+        elif remaining:out+='<div class="rank-orders">'+rank_button(csrf,'start','開始真實歷史操練','rank-next','1','90','5',wide=True).replace('<button class="rank-next"','<button id="rank-first" class="rank-next"',1)+'</div><script src="/ranked-replay.js" defer></script>'
         else:out+='<p>目前沒有尚未操練的正式題目。中央題庫持續驗證與更新，私人操練不計入正式排行榜。</p>'
     return out+'</section><p style="text-align:center;margin:8px"><a href="/">← 返回首頁</a></p>'
 def member_settings(c,u,csrf):
@@ -642,7 +652,7 @@ class Handler(BaseHTTPRequestHandler):
         super().setup();self.connection.settimeout(15)
     def log_message(self,*a):pass
     def send(self,body,status=200,cookie=None):
-        raw=body.encode();self.send_response(status);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','same-origin');self.send_header('X-Frame-Options','DENY');self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+        raw=body.encode();self.send_response(status);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','same-origin');self.send_header('X-Frame-Options','DENY');self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
         if cookie:self.send_header('Set-Cookie',cookie)
         if getattr(self,'login_cookie',None):self.send_header('Set-Cookie',self.login_cookie);self.login_cookie=None
         self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
@@ -673,7 +683,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         if path=='/ranked-replay.js':
-            raw=b"""(()=>{const first=document.getElementById('rank-first');if(first){if(!document.hidden)first.form.requestSubmit(first);return;}const b=document.getElementById('rank-step');if(!b)return;const f=b.form;const d=Number(f.elements.auto_delay?.value);if(![0.5,1,2.5,5].includes(d))return;let t;const stop=()=>clearTimeout(t);const start=()=>{stop();if(!document.hidden)t=setTimeout(()=>{if(!document.hidden)f.requestSubmit(b)},d*1000)};document.addEventListener('visibilitychange',start);document.addEventListener('submit',stop);window.addEventListener('pagehide',stop);start()})();"""
+            with open(os.path.join(os.path.dirname(__file__),'ranked_chart.js'),'rb') as script:raw=script.read()
             self.send_response(200);self.send_header('Content-Type','application/javascript; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);return
         if path.startswith('/api/market/'):
             with connect() as c:
