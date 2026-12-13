@@ -1,0 +1,74 @@
+{
+  "round": 259,
+  "as_of": "2026-12-13T16:44:21+08:00",
+  "previous_audit": 258,
+  "v03": {
+    "html_library_materialized": true,
+    "unique_daily": 92,
+    "original_csv_found": false
+  },
+  "daily": {
+    "new_rows": 0,
+    "structural_rows": 2540,
+    "sha": "0ad3b6a08ca12ba72bd78e44fb6ed300552199dd",
+    "per_symbol": {
+      "2327": 254,
+      "2408": 254,
+      "2449": 254,
+      "2454": 254,
+      "2880": 254,
+      "2886": 254,
+      "3661": 254,
+      "3711": 254,
+      "6770": 254,
+      "00631L": 254
+    },
+    "invalid_or_duplicate_or_out_of_order": 0,
+    "last_date": "2026-12-11",
+    "independent_full_ohlcv_total_not_established": true
+  },
+  "minute": {
+    "new_complete": 0,
+    "confirmed_complete": 0,
+    "local_key_present": false,
+    "local_dns_unavailable": [
+      "api.fugle.tw",
+      "www.twse.com.tw",
+      "query1.finance.yahoo.com"
+    ]
+  },
+  "production": {
+    "status": "SUCCESS",
+    "latest_worker": "2026-12-13T16:16:19+08:00",
+    "latest_worker_status": "authorization_required",
+    "worker_added": 0,
+    "bank_last_reported": 0,
+    "bank_live_count_not_independently_queried": true
+  },
+  "new_findings": {
+    "delayed_auction": {
+      "official_source": "https://www.twse.com.tw/zh/products/system/trading.html",
+      "closing": "13:33 under applicable stability measures; not a 13:30 trade",
+      "opening": "may be delayed to 09:02",
+      "code": "stock-training-membership-server/server.py:132-174",
+      "current_grid": "GRID1=540..804 plus 810; GRID5=540..800 step 5 plus 810; 13:33 is rejected; delayed-open/no-trade gaps fail exact grid",
+      "action": "Keep such days excluded until exchange-supported completeness and timestamp semantics are independently proven; never fabricate bars. No code modified this round."
+    },
+    "fugle_documentation": {
+      "historical": "https://developer.fugle.tw/docs/data/http-api/historical/candles/",
+      "homepage": "https://developer.fugle.tw/",
+      "note": "Historical docs say minute data from 2023-05-23, homepage FAQ says last 30 days. Actual account historical scope not tested this round."
+    },
+    "price_limits": {
+      "official_api": "https://openapi.twse.com.tw/v1/exchangeReport/TWT84U",
+      "dated": "https://www.twse.com.tw/rwd/zh/afterTrading/TWT84U?date=20261211&response=json",
+      "result": "Both inaccessible in web fetch. No rows obtained.",
+      "archive_directory": "https://github.com/joy40217/TWSE-daily/tree/main/data",
+      "note": "No dedicated price limit directory listed."
+    }
+  },
+  "raw_csv_modified": false,
+  "production_db_modified": false,
+  "apk_published": false,
+  "next": "Confirm authorized Fugle usage and actual date scope, acquire dated official limits, keep exceptional-session days excluded until verified."
+}
