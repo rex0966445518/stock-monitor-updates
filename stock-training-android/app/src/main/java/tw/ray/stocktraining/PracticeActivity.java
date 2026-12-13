@@ -88,6 +88,8 @@ public class PracticeActivity extends Activity {
   }catch(Exception e){return response(503,"Network unavailable","{}");}finally{if(c!=null)c.disconnect();}
  }
  class Exporter {
+  @JavascriptInterface public void checkUpdate(){if(allowed())runOnUiThread(()->{if(allowed())AppUpdater.check(PracticeActivity.this);});}
+  @JavascriptInterface public void returnFormal(){if(allowed())runOnUiThread(()->{if(allowed())finish();});}
   @JavascriptInterface public void saveCsv(String name,String body){
    if(!allowed()||body==null||body.length()>60*1024*1024)return;
    runOnUiThread(()->{if(!allowed())return;if(pending!=null){Toast.makeText(PracticeActivity.this,"請先完成目前匯出",Toast.LENGTH_SHORT).show();return;}

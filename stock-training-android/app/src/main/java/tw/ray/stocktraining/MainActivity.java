@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
   getWindow().setStatusBarColor(0xff090f1b);
   LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff101927);
   web=new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
-  Button more=button("⋯ 操練選單");more.setTextSize(12);more.setMinHeight(0);more.setMinimumHeight(0);more.setPadding(8,4,8,4);root.addView(more,new LinearLayout.LayoutParams(-1,-2));setContentView(root);
+  Button more=button("⚙ 設定");more.setTextSize(12);more.setMinHeight(0);more.setMinimumHeight(0);more.setPadding(8,4,8,4);root.addView(more,new LinearLayout.LayoutParams(-1,-2));setContentView(root);
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(false);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setCacheMode(WebSettings.LOAD_NO_CACHE);s.setSaveFormData(false);WebView.setWebContentsDebuggingEnabled(false);
   CookieManager.getInstance().setAcceptCookie(true);CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
   web.setWebViewClient(new WebViewClient(){
@@ -47,9 +47,12 @@ public class MainActivity extends Activity {
   
   more.setOnClickListener(v->{
    PopupMenu menu=new PopupMenu(this,more);
-   menu.getMenu().add(0,1,0,"私人操練");menu.getMenu().add(0,2,1,"重新整理");menu.getMenu().add(0,3,2,"登出／清除登入");
+   menu.getMenu().add(0,4,0,"一鍵更新");menu.getMenu().add(0,1,1,"私人操練");menu.getMenu().add(0,5,2,"會員資料與排行榜");menu.getMenu().add(0,2,3,"重新整理");menu.getMenu().add(0,3,4,"登出／清除登入");menu.getMenu().add(0,6,5,"關於版本");
    menu.setOnMenuItemClickListener(item->{switch(item.getItemId()){
     case 1:openPrivate();return true;
+    case 4:AppUpdater.check(this);return true;
+    case 5:if(ready)web.loadUrl(origin+"/?screen=settings");return true;
+    case 6:new AlertDialog.Builder(this).setTitle("關於").setMessage("AI 股市實戰操練神器 "+AppUpdater.currentVersion(this)+"\n非營利免費會員操練").setPositiveButton("關閉",null).show();return true;
     case 2:openHome();return true;
     case 3:new AlertDialog.Builder(this).setMessage("確定登出？正式操練及成績會保留。").setNegativeButton("取消",null).setPositiveButton("登出",(d,w)->clearLogin()).show();return true;
     default:return false;
