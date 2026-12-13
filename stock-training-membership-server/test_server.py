@@ -246,7 +246,7 @@ class Tests(unittest.TestCase):
  def test_ranked_batch_gate_and_conversion(self):
   from unittest.mock import patch
   import ranked_ingest as ri
-  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'0','TRAINING_RANKED_INGEST_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'market_fetch') as fetch:
+  with patch.dict(os.environ,{'FUGLE_NONCOMMERCIAL_RANKED_AUTHORIZED':'0','TRAINING_RANKED_INGEST_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'market_fetch') as fetch:
    self.assertEqual(ri.run_batch()['status'],'authorization_required');fetch.assert_not_called()
   day='2026-01-05'
   ref=dict(symbol='2454',date=day,open='100',high='100',low='100',close='100',volume_shares='266001',daily_source='https://example.invalid/daily',limit_status='limited',limit_up='110',limit_down='90',limit_source='https://example.invalid/limit')
@@ -256,7 +256,7 @@ class Tests(unittest.TestCase):
   self.assertEqual((len(rows),rows[0]['time'],rows[-1]['time'],rows[0]['volume_shares']),(266,'09:01','13:30',1000))
   self.assertRaises(ValueError,ri.convert_day,ref,one[:-1],five,daily)
   self.assertRaises(ValueError,ri.convert_day,ref,one,five[:-1],daily)
-  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'1','TRAINING_RANKED_INGEST_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}):
+  with patch.dict(os.environ,{'FUGLE_NONCOMMERCIAL_RANKED_AUTHORIZED':'1','TRAINING_RANKED_INGEST_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}):
    self.assertEqual(ri.run_batch(os.path.join(self.tmp.name,'missing.csv'))['status'],'official_reference_manifest_missing')
    manifest=os.path.join(self.tmp.name,'reference.csv')
    with open(manifest,'w',newline='') as f:
@@ -264,4 +264,12 @@ class Tests(unittest.TestCase):
    with patch.object(ri,'fetch_day',side_effect=[one,five,daily]):
     self.assertEqual(ri.run_batch(manifest)['added'],1)
    self.assertEqual(ri.run_batch(manifest)['added'],0)
+ def test_official_reference_exact_date_and_symbol(self):
+  import ranked_ingest as ri
+  day='2026-01-05'
+  d={'title':'115年01月 2454 聯發科 各日成交資訊','fields':['日期','成交股數','開盤價','最高價','最低價','收盤價'],'data':[['115/01/05','266,001','100','101','99','100']]}
+  l={'date':'20260105','fields':['證券代號','本日漲停價','本日跌停價'],'data':[['2454','110','90']]}
+  r=ri.parse_reference('2454',day,d,l);self.assertEqual((r['volume_shares'],r['limit_up'],r['limit_down']),('266001','110','90'))
+  self.assertRaises(ValueError,ri.parse_reference,'2454',day,d,dict(l,date='20260106'))
+  self.assertRaises(ValueError,ri.parse_reference,'2454',day,dict(d,title='115年01月 2330 台積電'),l)
 if __name__=='__main__':unittest.main(verbosity=2)

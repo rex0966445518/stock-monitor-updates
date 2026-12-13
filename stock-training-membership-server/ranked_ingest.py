@@ -1,5 +1,5 @@
 """Authorized ranked ingest: independent official reference manifest is required."""
-import csv,datetime as dt,json,os,tempfile,time
+import csv,datetime as dt,json,os,tempfile,time,urllib.request,urllib.parse,re
 from decimal import Decimal
 from pathlib import Path
 from itertools import islice
@@ -9,7 +9,7 @@ FIELDS=['symbol','date','time','open','high','low','close','volume_shares','qual
 REFERENCE=['symbol','date','open','high','low','close','volume_shares','daily_source','limit_status','limit_up','limit_down','limit_source']
 MANIFEST='/data/ranked_reference.csv'
 def enabled():
-    return s.market_ready() and os.environ.get('TRAINING_RANKED_INGEST_AUTHORIZED')=='1'
+    return bool(os.environ.get('FUGLE_API_KEY')) and os.environ.get('FUGLE_NONCOMMERCIAL_RANKED_AUTHORIZED')=='1' and os.environ.get('TRAINING_RANKED_INGEST_AUTHORIZED')=='1'
 def prices(row):
     return tuple(Decimal(str(row[k])) for k in ('open','high','low','close'))
 def convert_day(ref,one,five,daily):
@@ -43,9 +43,102 @@ def fetch_day(sym,day,tf):
     if code!=200:raise RuntimeError('upstream_'+str(code))
     groups,_=s.validate_market_rows(data,sym,tf,[day])
     return groups[day]
+# Official TWSE reports: date, code, and named columns must match; never infer limits.
+DAILY_URL='https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY'
+LIMIT_URL='https://www.twse.com.tw/rwd/zh/trading/twt84u'
+LIMIT_FALLBACK='https://www.twse.com.tw/exchangeReport/TWT84U'
+def official_json(url,params):
+    req=urllib.request.Request(url+'?'+urllib.parse.urlencode(params),headers={'Accept':'application/json','User-Agent':'StockTraining/0.26'})
+    # Reuse no-redirect opener; official hosts only.
+    with s.MARKET_OPENER.open(req,timeout=15) as r:
+        raw=r.read(8*1024*1024+1)
+        if len(raw)>8*1024*1024:raise ValueError('official_response_size')
+        data=json.loads(raw)
+    if not isinstance(data,dict) or data.get('stat')!='OK':raise ValueError('official_report_unavailable')
+    return data
+def dec(value):
+    d=Decimal(str(value).replace(',','').strip())
+    if not d.is_finite():raise ValueError('official_numeric')
+    return d
+def report_date_matches(data,day):
+    d=dt.date.fromisoformat(day);roc=d.year-1911
+    # Accept explicit exact date or exact ROC date in report title; not month-only.
+    explicit=str(data.get('date','')).strip()
+    if explicit:
+        return explicit in (day,d.strftime('%Y%m%d'),f'{roc}/{d.month:02}/{d.day:02}')
+    title=str(data.get('title',''))
+    return bool(re.search(r'(?<!\d)'+str(roc)+r'年0?'+str(d.month)+r'月0?'+str(d.day)+r'日',title))
+def named_rows(data,required):
+    tables=[data]+[x for x in data.get('tables',[]) if isinstance(x,dict)]
+    for t in tables:
+        fields=t.get('fields');rows=t.get('data')
+        if not isinstance(fields,list) or not isinstance(rows,list):continue
+        names=[str(x).strip() for x in fields]
+        if all(x in names for x in required):
+            return [dict(zip(names,r)) for r in rows if isinstance(r,list) and len(r)==len(names)]
+    raise ValueError('official_schema')
+def parse_reference(sym,day,daily,limits,limit_url=LIMIT_URL):
+    d=dt.date.fromisoformat(day);roc=f'{d.year-1911}/{d.month:02}/{d.day:02}'
+    if not report_date_matches(limits,day):raise ValueError('official_limit_date_mismatch')
+    # STOCK_DAY is one symbol per monthly report; require code in its title.
+    if not re.search(r'(?<![0-9A-Z])'+re.escape(sym)+r'(?![0-9A-Z])',str(daily.get('title',''))):raise ValueError('official_daily_symbol_mismatch')
+    dr=[r for r in named_rows(daily,['日期','成交股數','開盤價','最高價','最低價','收盤價']) if str(r['日期']).strip()==roc]
+    lr=[r for r in named_rows(limits,['證券代號','本日漲停價','本日跌停價']) if str(r['證券代號']).strip()==sym]
+    if len(dr)!=1 or len(lr)!=1:raise ValueError('official_row_missing')
+    r=dr[0];l=lr[0];up=dec(l['本日漲停價']);down=dec(l['本日跌停價'])
+    if not up>down>0:raise ValueError('official_limit_invalid')
+    vol=dec(r['成交股數'])
+    if vol<=0 or vol!=int(vol):raise ValueError('official_volume')
+    out=dict(symbol=sym,date=day,open=str(dec(r['開盤價'])),high=str(dec(r['最高價'])),low=str(dec(r['最低價'])),close=str(dec(r['收盤價'])),volume_shares=str(int(vol)),daily_source=DAILY_URL,limit_status='limited',limit_up=str(up),limit_down=str(down),limit_source=limit_url)
+    o,h,lo,c=prices(out)
+    if not 0<lo<=min(o,c)<=max(o,c)<=h:raise ValueError('official_ohlc')
+    return out
+def official_reference(sym,day):
+    date=day.replace('-','')
+    daily=official_json(DAILY_URL,{'date':date,'stockNo':sym,'response':'json'})
+    last=None
+    for url in (LIMIT_URL,LIMIT_FALLBACK):
+        try:
+            limits=official_json(url,{'date':date,'selectType':'ALL','response':'json'})
+            return parse_reference(sym,day,daily,limits,url)
+        except Exception as e:last=e
+    raise ValueError('official_limit_unavailable') from last
+def run_auto_batch(max_days=2):
+    if not enabled():return {'status':'authorization_required','added':0}
+    with s.connect() as c:
+        c.execute('CREATE TABLE IF NOT EXISTS ranked_reference_audit(symbol TEXT,day TEXT,status TEXT,checked INTEGER,PRIMARY KEY(symbol,day))')
+        counts={sym:c.execute('SELECT COUNT(*) FROM questions WHERE symbol=?',(sym,)).fetchone()[0] for sym in s.CORE}
+        existing={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM questions')}
+        tried={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM ranked_reference_audit WHERE checked>?',(s.now()-86400,))}
+    refs=[];outcomes=[];attempts=0
+    yesterday=dt.datetime.now(s.TZ).date()-dt.timedelta(days=1)
+    for offset in range(730):
+        day=yesterday-dt.timedelta(days=offset)
+        if day.weekday()>=5:continue
+        for sym in sorted(s.CORE,key=lambda x:(counts[x],x)):
+            key=(sym,day.isoformat())
+            if counts[sym]>=50 or key in existing or key in tried:continue
+            if attempts>=max_days:break
+            attempts+=1
+            try:
+                ref=official_reference(*key);refs.append(ref);status='reference_ready'
+            except Exception as e:status=str(e) if re_safe(str(e)) else type(e).__name__
+            with s.connect() as c:c.execute('INSERT OR REPLACE INTO ranked_reference_audit VALUES(?,?,?,?)',(*key,status,s.now()))
+            outcomes.append({'symbol':sym,'date':key[1],'status':status})
+            # Respect public data endpoint access; never bypass block.
+            if attempts<max_days:time.sleep(3)
+        if attempts>=max_days:break
+    if not refs:return {'status':'official_reference_unavailable','added':0,'reference_outcomes':outcomes}
+    with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',newline='',suffix='.csv') as tmp:
+        w=csv.DictWriter(tmp,fieldnames=REFERENCE);w.writeheader();w.writerows(refs);tmp.flush()
+        result=run_batch(tmp.name,max_days)
+    result['reference_outcomes']=outcomes
+    return result
 def run_batch(path=MANIFEST,max_days=2):
     if not enabled():return {'status':'authorization_required','added':0}
-    if not Path(path).is_file():return {'status':'official_reference_manifest_missing','added':0}
+    if not Path(path).is_file():
+        if path==MANIFEST and os.environ.get('TRAINING_AUTO_OFFICIAL_REFERENCE')=='1':return run_auto_batch(max_days)
+        return {'status':'official_reference_manifest_missing','added':0}
     with open(path,encoding='utf-8-sig',newline='') as f:
         reader=csv.DictReader(f)
         if not set(REFERENCE)<=set(reader.fieldnames or []):raise ValueError('reference_schema')

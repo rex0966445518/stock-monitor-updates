@@ -416,7 +416,7 @@ def member_page(c,u,csrf):
         return '<section><h2>首次登入｜請先修改密碼</h2><p>為保護帳號，請將初始密碼改為至少10字、含英文與數字的新密碼，再重新登入。</p>'+password_form(csrf)+form(csrf,'logout','<button>登出</button>')+'</section>'
     a=attempt(c,u['id']);out=f'<section>會員：{esc(u["nickname"])}｜有效至 {fmt(u["expires"])}'+form(csrf,'logout','<button>登出</button>')+password_form(csrf)+'</section>'
     total,screened,remaining=ranked_counts(c,u['id'])
-    out+=f'<section><h2>正式排行操練</h2><p>中央正式題庫：{total} / {RANKED_TARGET} 題｜尚可操練：{remaining} 題</p>'
+    out+=f'<section><h2>正式排行操練</h2><p>非營利免費會員操練｜歷史行情來源：富果</p><p>中央正式題庫：{total} / {RANKED_TARGET} 題｜尚可操練：{remaining} 題</p>'
     if a:
         bars=json.loads(a['bars']);shown=bars[:a['idx']+1];b=shown[-1];out+=f'<p>已揭露 {len(shown)} 根｜{b[0]//60:02}:{b[0]%60:02}｜目前價格 {esc(b[4])} 元</p>'
         out+=candle_chart(shown)
