@@ -20,13 +20,30 @@ def enabled():
     return bool(os.environ.get('FUGLE_API_KEY')) and os.environ.get('FUGLE_NONCOMMERCIAL_RANKED_AUTHORIZED')=='1' and os.environ.get('TRAINING_RANKED_INGEST_AUTHORIZED')=='1'
 def prices(row):
     return tuple(Decimal(str(row[k])) for k in ('open','high','low','close'))
+def minute_gap_diagnostic(rows,tf):
+    grid=s.GRID1 if tf=='1' else s.GRID5
+    times={dt.datetime.fromisoformat(r['date']).hour*60+dt.datetime.fromisoformat(r['date']).minute for r in rows}
+    fmt=lambda m:f'{m//60:02}:{m%60:02}'
+    return {'expected':len(grid),'received':len(rows),'missing_count':len(grid-times),'missing_times':[fmt(m) for m in sorted(grid-times)],'unexpected_times':[fmt(m) for m in sorted(times-grid)]}
+def verified_daily_match(ref,daily):
+    return (len(daily)==1 and daily[0]['date']==ref['date']
+            and prices(daily[0])==prices(ref) and int(daily[0]['volume'])==int(ref['volume_shares']))
+def persist_verified_daily(ref,daily):
+    # Independent daily archive, not a formal question. Only exact cross-source matches.
+    if not enabled():raise PermissionError('authorization_required')
+    if not verified_daily_match(ref,daily):return False
+    with s.connect() as c:
+        c.execute("""CREATE TABLE IF NOT EXISTS research_verified_daily(symbol TEXT,day TEXT,open TEXT,high TEXT,low TEXT,close TEXT,volume_shares INTEGER,official_source TEXT,fugle_source TEXT,checked INTEGER,quality TEXT,PRIMARY KEY(symbol,day))""")
+        c.execute("""INSERT INTO research_verified_daily VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(symbol,day) DO UPDATE SET open=excluded.open,high=excluded.high,low=excluded.low,close=excluded.close,volume_shares=excluded.volume_shares,official_source=excluded.official_source,fugle_source=excluded.fugle_source,checked=excluded.checked,quality=excluded.quality""",
+                  (ref['symbol'],ref['date'],*map(str,prices(ref)),int(ref['volume_shares']),ref['daily_source'],'https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/'+ref['symbol'],s.now(),'cross_verified_daily'))
+    return True
 def convert_day(ref,one,five,daily):
     sym,day=ref['symbol'],ref['date']
     if sym not in s.CORE or dt.date.fromisoformat(day).weekday()>=5:raise ValueError('symbol_or_date')
     if not s.safe_source(ref['daily_source']):raise ValueError('daily_source')
     limit=s.price_limit_metadata(ref)
     if len(daily)!=1 or s.market_quality(one,'1')!='grid_complete_structural' or s.market_quality(five,'5')!='grid_complete_structural':raise ValueError('incomplete')
-    if prices(daily[0])!=prices(ref) or int(daily[0]['volume'])!=int(ref['volume_shares']):raise ValueError('daily_reference_mismatch')
+    if not verified_daily_match(ref,daily):raise ValueError('daily_reference_mismatch')
     derived=s.derived5(one)
     def canonical(r):return (r['date'],prices(r),int(r['volume']))
     if list(map(canonical,derived))!=list(map(canonical,five)):raise ValueError('five_minute_mismatch')
@@ -190,7 +207,11 @@ def run_batch(path=MANIFEST,max_days=2):
             d=dt.date.fromisoformat(day)
             if d.weekday()>=5 or d>=dt.datetime.now(s.TZ).date():raise ValueError('reference_date')
             s.price_limit_metadata(ref)
-            rows=convert_day(ref,fetch_day(sym,day,'1'),fetch_day(sym,day,'5'),fetch_day(sym,day,'D'))
+            one=fetch_day(sym,day,'1');five=fetch_day(sym,day,'5');daily=fetch_day(sym,day,'D')
+            persist_verified_daily(ref,daily)
+            if len(daily)!=1 or s.market_quality(one,'1')!='grid_complete_structural' or s.market_quality(five,'5')!='grid_complete_structural':
+                print('RANKED_GAP_DIAGNOSTIC '+json.dumps({'symbol':sym,'date':day,'one':minute_gap_diagnostic(one,'1'),'five':minute_gap_diagnostic(five,'5'),'daily_rows':len(daily)},ensure_ascii=False),flush=True)
+            rows=convert_day(ref,one,five,daily)
             if not enabled():raise PermissionError('authorization_required')
             # Private temporary file; deleted even if import fails.
             with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',newline='',suffix='.csv') as tmp:
@@ -231,6 +252,9 @@ def worker():
             with s.connect() as c:
                 total,screened,_=s.ranked_counts(c)
                 counts={r['symbol']:r['n'] for r in c.execute('SELECT symbol,COUNT(*) n FROM questions GROUP BY symbol')}
+                research={r['symbol']:r['n'] for r in c.execute('SELECT symbol,COUNT(*) n FROM research_verified_daily GROUP BY symbol')} if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_verified_daily'").fetchone() else {}
+            result['research_daily_by_symbol']={sym:research.get(sym,0) for sym in sorted(s.CORE)}
+            result['research_daily_total']=sum(research.values())
             if total>=s.RANKED_TARGET:delay=3600
             else:delay=batch_delay(result)
             result.update(total=total,screened=screened,target=s.RANKED_TARGET,by_symbol={sym:counts.get(sym,0) for sym in sorted(s.CORE)},next_delay_seconds=delay)
