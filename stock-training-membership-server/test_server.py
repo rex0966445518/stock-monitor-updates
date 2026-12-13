@@ -285,4 +285,21 @@ class Tests(unittest.TestCase):
   self.assertEqual(ri.batch_delay({'status':'ok','attempted':1,'outcomes':[{'status':'upstream_403'}]}),3600)
   self.assertEqual(ri.batch_delay({'status':'target_reached'}),3600)
   self.assertEqual(ri.batch_delay({'status':'authorization_required'}),3600)
+ def test_ranked_compact_layout_and_review(self):
+  bars=[[541+i,'100','101','99','100',1000] for i in range(40)]+[[810,'999','999','999','999',1000]]
+  with s.connect() as c:c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',('2454','2026-01-05',json.dumps(bars),'test'))
+  m,t=self.login('member');code,body,_=self.req('start',m,csrf=t,period='5',view='30',speed='1')
+  self.assertEqual(code,200)
+  for label in ('RSI(14)','MACD(12,26,9)','買入做多','現賣沖','賣出平倉','買回平倉','ranked-replay.js','目前預估淨損益'):
+   self.assertIn(label,body)
+  self.assertNotIn('999',body.split('<div class="rank-chart">')[1].split('</svg>')[0])
+  self.assertNotIn('2026-01-05',body)
+  with s.connect() as c:a=s.attempt(c,self.member);aid=str(a['id']);idx=str(a['idx'])
+  self.assertEqual(self.req('long',m,csrf=t,expected_attempt=aid,expected_idx=idx)[0],200)
+  self.assertEqual(self.req('next',m,csrf=t,expected_attempt=aid,expected_idx=idx)[0],200)
+  self.assertEqual(self.req('next',m,csrf=t,expected_attempt=aid,expected_idx=idx)[0],400)
+  code,body,_=self.req('close',m,csrf=t,period='D')
+  self.assertEqual(code,200);self.assertIn('2026-01-05',body);self.assertIn('全日走勢已公開',body);self.assertIn('本題已實現淨損益',body)
+  self.assertEqual(len(s.rank_bars(bars[:31],'5')),7)
+  self.assertEqual(s.rank_bars(bars[:31],'D')[0][2],'101')
 if __name__=='__main__':unittest.main(verbosity=2)
