@@ -302,4 +302,17 @@ class Tests(unittest.TestCase):
   self.assertEqual(code,200);self.assertIn('2026-01-05',body);self.assertIn('全日走勢已公開',body);self.assertIn('本題已實現淨損益',body)
   self.assertEqual(len(s.rank_bars(bars[:31],'5')),7)
   self.assertEqual(s.rank_bars(bars[:31],'D')[0][2],'101')
+ def test_ranked_three_speeds_and_first_entry(self):
+  bars=[[541+i,'100','101','99','100',1000] for i in range(40)]+[[810,'999','999','999','999',1000]]
+  with s.connect() as c:c.execute('INSERT INTO questions(symbol,day,bars,source) VALUES(?,?,?,?)',('2454','2026-01-05',json.dumps(bars),'test'))
+  m,t=self.login('member')
+  code,body,_=self.req(cookie=m)
+  self.assertEqual(code,200);self.assertIn('id="rank-first"',body);self.assertIn('ranked-replay.js',body)
+  for speed,label in [('2.5','2倍'),('1','5倍'),('0.5','10倍')]:
+   self.assertEqual(s.rank_speed(speed),speed)
+   code,body,_=self.req('start',m,csrf=t,speed=speed)
+   self.assertEqual(code,200);self.assertIn(label,body);self.assertIn('name="auto_delay" value="'+speed+'"',body)
+   self.assertNotIn('2026-01-05',body)
+  self.assertEqual(s.rank_speed('0.01'),'0')
+  with s.connect() as c:self.assertEqual(s.attempt(c,self.member)['idx'],29)
 if __name__=='__main__':unittest.main(verbosity=2)

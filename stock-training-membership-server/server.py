@@ -391,7 +391,7 @@ def action(c,uid,op,expected_attempt=None,expected_idx=None):
     c.execute('UPDATE attempts SET side=?,exit=?,net=?,done=1,finished=? WHERE id=?',(side or 'skip',i,net,now(),a['id']))
 def esc(s):return html.escape(str(s),quote=True)
 STYLE='''<style>*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#0b1220;color:#e8edf5;margin:0}main{max-width:950px;margin:auto;padding:20px}section{background:#142033;border:1px solid #293b54;border-radius:14px;padding:16px;margin:15px 0}h1,h2{color:#f3c775}input,select,button{font:inherit;padding:10px;border-radius:8px;margin:4px;background:#1d3047;color:white;border:1px solid #45617e;max-width:100%}button{background:#1d655b;cursor:pointer}a{color:#82b9ff}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #344258;text-align:left}small,p{color:#b6c5d9}form{margin:4px 0}.scroll{overflow:auto}.bad{color:#ff9f9f}.good{color:#72dec6}</style>'''
-def page(title,body):return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+STYLE+'<main><h1>AI 股市實戰操練神器</h1><small>V0.27 會員操練介面｜正式排名與私人操練分開</small>'+body+'</main></html>'
+def page(title,body):return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+STYLE+'<main><h1>AI 股市實戰操練神器</h1><small>V0.28 極簡操練介面｜正式排名與私人操練分開</small>'+body+'</main></html>'
 def form(csrf,op,inner):return '<form method="post" action="/"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><input type="hidden" name="op" value="'+op+'">'+inner+'</form>'
 def password_form(csrf):
     return form(csrf,'change_password','<input type="password" name="old_password" autocomplete="current-password" required placeholder="目前密碼"><input type="password" name="password" autocomplete="new-password" minlength="10" required placeholder="新密碼（至少10字，含英文字母及數字）"><input type="password" name="confirm_password" autocomplete="new-password" minlength="10" required placeholder="再次輸入新密碼"><button>修改密碼</button>')
@@ -423,7 +423,7 @@ main:has(.ranked-trade){padding:7px;max-width:760px}main:has(.ranked-trade)>h1,m
 RANK_NAMES={'2454':'聯發科','3661':'世芯-KY','3711':'日月光投控','2408':'南亞科','2449':'京元電子','2327':'國巨','6770':'力積電','00631L':'元大台灣50正2','2886':'兆豐金','2880':'華南金'}
 def rank_period(value):return value if value in ('1','5','D') else '1'
 def rank_view(value):return value if value in ('30','90','all') else '90'
-def rank_speed(value):return value if value in ('1','5') else '0'
+def rank_speed(value):return value if value in ('0.5','1','2.5','5') else '0'
 def rank_clock(m):return f'{m//60:02}:{m%60:02}'
 def rank_aggregate(rows):
     return [rows[-1][0],rows[0][1],str(max(Decimal(r[2]) for r in rows)),str(min(Decimal(r[3]) for r in rows)),rows[-1][4],sum(int(r[5]) for r in rows)]
@@ -524,7 +524,7 @@ def rank_button(csrf,op,label,cls,period,view,speed,a=None,disabled=False,wide=F
     extra=f'<input type="hidden" name="period" value="{period}"><input type="hidden" name="view" value="{view}"><input type="hidden" name="speed" value="{speed}">'
     if a is not None:extra+=f'<input type="hidden" name="expected_attempt" value="{a["id"]}"><input type="hidden" name="expected_idx" value="{a["idx"]}">'
     if op=='next' and speed!='0':extra+=f'<input type="hidden" name="auto_delay" value="{speed}">'
-    return '<div class="'+('wide' if wide else '')+'">'+form(csrf,op,extra+f'<button class="{cls}"'+(' id="rank-step"' if op=='next' else '')+'>'+esc(label)+'</button>')+'</div>'
+    return '<div class="'+('wide' if wide else '')+'">'+form(csrf,op,extra+f'<button class="{cls}"'+(' id="rank-step"' if op=='next' else ' id="rank-first"' if op=='start' and a is None and not wide else '')+'>'+esc(label)+'</button>')+'</div>'
 def rank_trade(c,u,csrf,a,period,view,speed,review=False):
     bars=json.loads(a['bars']);idx=a['idx'];known=bars if review else bars[:idx+1];b=bars[idx];shown=rank_bars(known,period)
     rs,dif,dea,hist=rank_indicators(shown);side=a['side'];entry=bars[a['entry']] if a['entry'] is not None else None
@@ -538,7 +538,7 @@ def rank_trade(c,u,csrf,a,period,view,speed,review=False):
     label='已結算｜'+RANK_NAMES.get(a['symbol'],a['symbol'])+' '+a['symbol']+' '+a['day'] if review else '正式動態盲測｜股票與日期隱藏'
     out=f'<div class="rank-top"><strong>{esc(label)}</strong><small>{rank_clock(b[0])} {"已結算" if review else "模擬行情"}</small></div><div class="rank-quote"><div><small>目前回放股價</small> <strong class="rank-price">{esc(b[4])} 元</strong></div><small>已揭露 {len(known)} 根</small></div>'
     out+='<div class="rank-tools">'+''.join(rank_link(p,view,speed,n,p==period) for p,n in [('1','1分K'),('5','5分K'),('D','日K')])+''.join(rank_link(period,v,speed,n,v==view) for v,n in [('30','＋放大'),('90','－縮小'),('all','全圖')])+'</div>'
-    if not review:out+='<div class="rank-tools">'+''.join(rank_link(period,view,v,n,v==speed) for v,n in [('0','暫停／手動'),('5','5秒／根'),('1','⚡ 加速1秒／根')])+'</div>'
+    if not review:out+='<div class="rank-tools">'+''.join(rank_link(period,view,v,n,v==speed) for v,n in [('0','暫停'),('5','正常'),('2.5','2倍'),('1','5倍'),('0.5','10倍')])+'</div>'
     if period=='D':out+='<p class="rank-muted">日K為本題當日已揭露行情合成；尚未提供前期日K背景。</p>'
     elif period=='5' and not review:out+='<small class="rank-muted">當前5分K只含已揭露分鐘。</small>'
     out+='<div class="rank-chart">'+rank_svg(shown,view,marks,b[0] if review else None)+'</div>'
@@ -572,7 +572,7 @@ def member_page(c,u,csrf,period='1',view='90',speed='0'):
     else:
         r=c.execute('SELECT a.*,q.symbol,q.day,q.bars FROM attempts a JOIN questions q ON q.id=a.question_id WHERE user_id=? AND done=1 ORDER BY a.id DESC LIMIT 1',(u['id'],)).fetchone()
         if r:out+=rank_trade(c,u,csrf,r,period,view,'0',True)
-        elif remaining:out+='<div class="rank-orders">'+rank_button(csrf,'start','開始真實歷史操練','rank-next',period,view,'0',wide=True)+'</div>'
+        elif remaining:out+='<div class="rank-orders">'+rank_button(csrf,'start','開始真實歷史操練','rank-next',period,view,'0',wide=True).replace('<button class="rank-next"','<button id="rank-first" class="rank-next"',1)+'</div><script src="/ranked-replay.js" defer></script>'
         else:out+='<p>目前沒有尚未操練的正式題目。中央題庫持續驗證與更新，私人操練不計入正式排行榜。</p>'
     out+='</section><section><details><summary>會員資料與帳號設定</summary><p>會員：'+esc(u['nickname'])+'｜有效至 '+fmt(u['expires'])+'</p>'+form(csrf,'logout','<button>登出</button>')+password_form(csrf)+'</details></section>'
     return out+board(c)
@@ -619,7 +619,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         if path=='/ranked-replay.js':
-            raw=b"""(()=>{const b=document.getElementById('rank-step');if(!b)return;const f=b.form;const d=Number(f.elements.auto_delay?.value);if(d!==1&&d!==5)return;let t;const stop=()=>clearTimeout(t);const start=()=>{stop();if(!document.hidden)t=setTimeout(()=>{if(!document.hidden)f.requestSubmit(b)},d*1000)};document.addEventListener('visibilitychange',start);document.addEventListener('submit',stop);window.addEventListener('pagehide',stop);start()})();"""
+            raw=b"""(()=>{const first=document.getElementById('rank-first');if(first){if(!document.hidden)first.form.requestSubmit(first);return;}const b=document.getElementById('rank-step');if(!b)return;const f=b.form;const d=Number(f.elements.auto_delay?.value);if(![0.5,1,2.5,5].includes(d))return;let t;const stop=()=>clearTimeout(t);const start=()=>{stop();if(!document.hidden)t=setTimeout(()=>{if(!document.hidden)f.requestSubmit(b)},d*1000)};document.addEventListener('visibilitychange',start);document.addEventListener('submit',stop);window.addEventListener('pagehide',stop);start()})();"""
             self.send_response(200);self.send_header('Content-Type','application/javascript; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);return
         if path.startswith('/api/market/'):
             with connect() as c:
