@@ -276,4 +276,13 @@ class Tests(unittest.TestCase):
   self.assertRaises(ValueError,ri.parse_reference,'2454',day,d,ambiguous)
   self.assertRaises(ValueError,ri.parse_reference,'2454',day,d,dict(l,date='20260106'))
   self.assertRaises(ValueError,ri.parse_reference,'2454',day,dict(d,title='115年01月 2330 台積電'),l)
+ def test_ranked_accelerated_worker_backoff(self):
+  import ranked_ingest as ri
+  self.assertEqual(ri.batch_delay({'status':'ok','attempted':2,'added':2}),60)
+  self.assertEqual(ri.batch_delay({'status':'ok','attempted':2,'added':0}),60)
+  self.assertEqual(ri.batch_delay({'status':'ok','attempted':1,'outcomes':[{'status':'upstream_429'}]}),300)
+  self.assertEqual(ri.batch_delay({'status':'official_reference_unavailable'}),300)
+  self.assertEqual(ri.batch_delay({'status':'ok','attempted':1,'outcomes':[{'status':'upstream_403'}]}),3600)
+  self.assertEqual(ri.batch_delay({'status':'target_reached'}),3600)
+  self.assertEqual(ri.batch_delay({'status':'authorization_required'}),3600)
 if __name__=='__main__':unittest.main(verbosity=2)

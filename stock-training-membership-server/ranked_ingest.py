@@ -199,13 +199,36 @@ def run_batch(path=MANIFEST,max_days=2):
     return result
 def re_safe(value):
     return bool(value) and len(value)<80 and all(x.isascii() and (x.isalnum() or x=='_') for x in value)
+def batch_delay(result):
+    # Two days per batch = at most six Fugle calls; retain existing 8/min
+    # worker and 24/min global quotas. Delay begins after the batch finishes.
+    status=result.get('status')
+    if status in ('authorization_required','official_reference_manifest_missing','target_reached'):return 3600
+    if status=='official_reference_unavailable':return 300
+    outcomes=[x.get('status') for x in result.get('outcomes',[])]
+    if any(x in ('authorization_required','upstream_403') for x in outcomes):return 3600
+    if any(x in ('rate_limit','upstream_429','upstream_503','upstream_502') for x in outcomes):return 300
+    if result.get('attempted',0)==0:return 300
+    return 60
 def worker():
     while True:
+        delay=300
         try:
-            result=run_batch()
+            with s.connect() as c:
+                total,screened,_=s.ranked_counts(c)
+            if total>=s.RANKED_TARGET:
+                result={'status':'target_reached','added':0}
+            else:
+                result=run_batch()
+            with s.connect() as c:
+                total,screened,_=s.ranked_counts(c)
+                counts={r['symbol']:r['n'] for r in c.execute('SELECT symbol,COUNT(*) n FROM questions GROUP BY symbol')}
+            if total>=s.RANKED_TARGET:delay=3600
+            else:delay=batch_delay(result)
+            result.update(total=total,screened=screened,target=s.RANKED_TARGET,by_symbol={sym:counts.get(sym,0) for sym in sorted(s.CORE)},next_delay_seconds=delay)
             print('RANKED_BATCH '+json.dumps(result,ensure_ascii=False),flush=True)
         except Exception as e:print('RANKED_BATCH_ERROR '+type(e).__name__,flush=True)
-        time.sleep(3600)
+        time.sleep(delay)
 
 if __name__=='__main__':
     s.init();print(json.dumps(run_batch(),ensure_ascii=False))
