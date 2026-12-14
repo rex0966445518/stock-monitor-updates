@@ -14,8 +14,16 @@ MANIFEST='/data/ranked_reference.csv'
 CONFIRMED_CLOSED_2026=frozenset((
     '2026-01-01','2026-02-12','2026-02-13','2026-02-16','2026-02-17','2026-02-18','2026-02-19','2026-02-20','2026-02-27',
     '2026-04-03','2026-04-06','2026-05-01','2026-06-19','2026-09-25','2026-09-28','2026-10-09','2026-10-23','2026-10-26','2026-12-25'))
+# 2025 scheduled cash-market closures (including settlement-only days).
+# https://www.wstock.net/wstock/big5/twholiday.htm
+# https://stock.concords.com.tw/event/event_data_view.aspx?ID=4105
+CONFIRMED_CLOSED_2025=frozenset((
+    '2025-01-01','2025-01-23','2025-01-24','2025-01-27','2025-01-28','2025-01-29','2025-01-30','2025-01-31',
+    '2025-02-28','2025-04-03','2025-04-04','2025-05-01','2025-05-30','2025-09-29','2025-10-06','2025-10-10','2025-10-24','2025-12-25'))
+CONFIRMED_CLOSED=CONFIRMED_CLOSED_2025 | CONFIRMED_CLOSED_2026
+
 def candidate_market_day(day):
-    return day.weekday()<5 and day.isoformat() not in CONFIRMED_CLOSED_2026
+    return day.weekday()<5 and day.isoformat() not in CONFIRMED_CLOSED
 def enabled():
     return bool(os.environ.get('FUGLE_API_KEY')) and os.environ.get('FUGLE_NONCOMMERCIAL_RANKED_AUTHORIZED')=='1' and os.environ.get('TRAINING_RANKED_INGEST_AUTHORIZED')=='1'
 def prices(row):
