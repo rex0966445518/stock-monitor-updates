@@ -13,7 +13,7 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 public class MainActivity extends Activity {
- private volatile String quoteKey=""; private volatile String keyStatus="尚未設定 API"; private AppUpdater updater; WebView web; TextToSpeech tts; boolean ready=false; ExecutorService pool=Executors.newFixedThreadPool(3);
+ private volatile String quoteKey=""; private volatile String keyStatus="尚未設定 API"; private long keyRevision=0,probeSequence=0; private AppUpdater updater; WebView web; TextToSpeech tts; boolean ready=false; ExecutorService pool=Executors.newFixedThreadPool(3);
  final Set<String> hosts=new HashSet<>(Arrays.asList("openapi.twse.com.tw","www.twse.com.tw","www.tpex.org.tw","opendata.tdcc.com.tw"));
  @Override public void onCreate(Bundle b){super.onCreate(b);updater=new AppUpdater(this);try{quoteKey=KeyVault.load(this);if(!quoteKey.isEmpty())keyStatus="已載入上次儲存的 API（尚未驗證連線）";}catch(Exception e){keyStatus="無法讀取舊金鑰，請重新設定";}web=new WebView(this);setContentView(web);web.setBackgroundColor(0xff0b1420);WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);web.setWebViewClient(new WebViewClient(){@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}});web.addJavascriptInterface(new Bridge(),"Native");web.loadUrl("file:///android_asset/index.html");tts=new TextToSpeech(this,status->{if(status==TextToSpeech.SUCCESS&&tts!=null){ready=tts.setLanguage(Locale.TAIWAN)>=0;}});}
  void reply(String id,boolean ok,String msg){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())web.evaluateJavascript("window.nativeReply("+JSONObject.quote(id)+","+ok+","+JSONObject.quote(msg)+")",null);});}
@@ -30,8 +30,26 @@ public class MainActivity extends Activity {
  @JavascriptInterface public void setupQuoteKey(){runOnUiThread(()->{
   android.widget.EditText input=new android.widget.EditText(MainActivity.this);input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);input.setHint("輸入新的富果 API 金鑰");
   new android.app.AlertDialog.Builder(MainActivity.this).setTitle("設定個人行情金鑰").setMessage(keyStatus+"。使用 Android Keystore 加密保存，僅在本機使用。").setView(input)
-  .setPositiveButton("儲存",(dialog,which)->{String next=input.getText().toString().trim();input.setText("");if(next.isEmpty()){android.widget.Toast.makeText(MainActivity.this,"未輸入新金鑰，保留原設定",0).show();return;}try{KeyVault.save(MainActivity.this,next);stopService(new Intent(MainActivity.this,RadarService.class));quoteKey=next;keyStatus="API 已加密儲存（尚未驗證連線）";}catch(Exception e){keyStatus="新金鑰儲存失敗，保留原設定";}android.widget.Toast.makeText(MainActivity.this,keyStatus,1).show();})
-  .setNegativeButton("取消",null).setNeutralButton("清除",(dialog,which)->{stopService(new Intent(MainActivity.this,RadarService.class));quoteKey="";try{KeyVault.clear(MainActivity.this);keyStatus="已清除 API";}catch(Exception e){keyStatus="清除失敗，請至系統設定清除 App 資料";}android.widget.Toast.makeText(MainActivity.this,keyStatus,1).show();}).show();
+  .setPositiveButton("儲存",(dialog,which)->{String next=input.getText().toString().trim();input.setText("");if(next.isEmpty()){android.widget.Toast.makeText(MainActivity.this,"未輸入新金鑰，保留原設定",0).show();return;}try{KeyVault.save(MainActivity.this,next);stopService(new Intent(MainActivity.this,RadarService.class));quoteKey=next;keyRevision++;keyStatus="API 已加密儲存（尚未驗證連線）";}catch(Exception e){keyStatus="新金鑰儲存失敗，保留原設定";}android.widget.Toast.makeText(MainActivity.this,keyStatus,1).show();})
+  .setNegativeButton("取消",null).setNeutralButton("清除",(dialog,which)->{stopService(new Intent(MainActivity.this,RadarService.class));quoteKey="";keyRevision++;try{KeyVault.clear(MainActivity.this);keyStatus="已清除 API";}catch(Exception e){keyStatus="清除失敗，請至系統設定清除 App 資料";}android.widget.Toast.makeText(MainActivity.this,keyStatus,1).show();}).show();
+ });}
+ // Test only the user's locally stored credential against one fixed public symbol.
+ // No raw response, credential, or exception text crosses the JavaScript bridge.
+ @JavascriptInterface public void testQuoteKey(){runOnUiThread(()->{
+  if(quoteKey.isEmpty()){android.widget.Toast.makeText(MainActivity.this,"請先儲存自己的富果 API 金鑰",0).show();return;}
+  if(!RadarService.reserveProbe()){android.widget.Toast.makeText(MainActivity.this,"請先停止監控或等候上次測試完成",0).show();return;}
+  final String credential=quoteKey;final long revision=keyRevision,sequence=++probeSequence;
+  keyStatus="API 已儲存｜正在測試 2330 台積電行情（單次請求）";
+  try{
+   new Thread(()->{
+    String outcome;
+    try{JSONObject q=RadarService.fetchQuote("2330",credential);long now=System.currentTimeMillis();outcome=RadarService.probeOutcome(q,now)+"｜測試時間 "+QuoteRules.local(now).toLocalDateTime().withNano(0).toString().replace('T',' ');}
+    catch(Exception e){outcome=RadarService.probeFailure(e);}
+    finally{RadarService.releaseProbe();}
+    final String reported=outcome;
+    runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()&&keyRevision==revision&&probeSequence==sequence)keyStatus="API 已儲存｜"+reported;});
+   },"wick-quote-probe").start();
+  }catch(RuntimeException e){RadarService.releaseProbe();keyStatus="API 已儲存｜無法啟動測試，請重試";}
  });}
  @JavascriptInterface public void checkUpdate(){runOnUiThread(()->updater.start());}
  @JavascriptInterface public String updateStatus(){return updater.status();}

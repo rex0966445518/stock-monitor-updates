@@ -14,8 +14,19 @@ public class RadarService extends Service {
  static volatile String state="{\"running\":false,\"status\":\"停止\",\"rows\":{}}";
  static volatile boolean active=false;
  static String stagedKey="",stagedRows="";
+ // Single probe and monitor are mutually exclusive. Serialize network calls
+ // across service recreation as well, so Stop/Test cannot bypass pacing.
+ private static boolean probeBusy=false;
+ private static final Object NETWORK_LOCK=new Object();
+ private static long lastNetworkStart=-1;
+ static synchronized boolean reserveProbe(){
+  if(probeBusy||active||!stagedKey.isEmpty())return false;
+  probeBusy=true;return true;
+ }
+ static synchronized void releaseProbe(){probeBusy=false;}
  static synchronized boolean prepare(String key,String rows) throws JSONException {
   if(active||!stagedKey.isEmpty())return false;
+  if(probeBusy){notice("API 連線測試進行中，完成後再開始監控");return false;}
   if(!QuoteRules.canRun(System.currentTimeMillis())){notice("可於交易日 08:55–13:30 啟動");return false;}
   JSONArray a=new JSONArray(rows);if(a.length()<1||a.length()>20)throw new JSONException("監控數量");
   Set<String> seen=new HashSet<>();for(int i=0;i<a.length();i++){JSONObject s=a.getJSONObject(i);String code=s.getString("code"),m=s.getString("m");if(!code.matches("[0-9]{4}")||!(m.equals("tse")||m.equals("otc"))||!seen.add(m+"_"+code))throw new JSONException("標的格式");}
@@ -130,9 +141,35 @@ public class RadarService extends Service {
   for(Runnable action:actions)try{action.run();}catch(RuntimeException ignored){}
  }
  void schedule(long seconds){if(!ended)try{executor.schedule(this::round,seconds,TimeUnit.SECONDS);}catch(RejectedExecutionException ignored){}}
- JSONObject query(String symbol) throws Exception{
+ JSONObject query(String symbol) throws Exception{return fetchQuote(symbol,key);}
+ static JSONObject fetchQuote(String symbol,String key) throws Exception{
+  if(!symbol.matches("[0-9]{4}")||key.isEmpty())throw new IOException("invalid quote request");
+  synchronized(NETWORK_LOCK){
+  if(lastNetworkStart>=0){long wait=2000-(SystemClock.elapsedRealtime()-lastNetworkStart);if(wait>0)Thread.sleep(wait);}
+  if(Thread.currentThread().isInterrupted())throw new InterruptedException();
+  lastNetworkStart=SystemClock.elapsedRealtime();
   HttpURLConnection c=(HttpURLConnection)new URL("https://api.fugle.tw/marketdata/v1.0/stock/intraday/quote/"+symbol).openConnection();
   try{c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(8000);c.setRequestProperty("X-API-KEY",key);c.setRequestProperty("Accept","application/json");c.setRequestProperty("User-Agent","WickRadar/2.0");int status=c.getResponseCode();if(status!=200)throw new IOException("HTTP "+status);try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){if(out.size()+n>1000000)throw new IOException("response too large");out.write(b,0,n);}return new JSONObject(out.toString("UTF-8"));}}finally{c.disconnect();}
+  }
+ }
+ // A successful HTTP response is not proof of a usable real-time quote.
+ // Use exactly the production date, timestamp, status and volume rules.
+ static String probeOutcome(JSONObject q,long now){
+  if(!"2330".equals(q.opt("symbol"))||!"EQUITY".equals(q.opt("type"))||!"TSE".equals(q.opt("market")))return "HTTP 200，但標的或市場格式不符；未通過行情驗證";
+  JSONObject t=q.optJSONObject("lastTrade"),v=q.optJSONObject("total");
+  if(t==null||v==null||!Double.isFinite(positive(t,"price"))||!QuoteRules.validTradeVolume(integer(v,"tradeVolume"),integer(t,"size")))return "HTTP 200，但價格或成交量欄位缺失／矛盾；未通過行情驗證";
+  if(!QuoteRules.fresh(now,q.optString("date"),integer(t,"time"),integer(v,"time"),integer(q,"lastUpdated"),blockedQuote(q)))return "HTTP 200，來源已回應；非交易時段、資料過期、試撮或時間異常，未通過即時行情驗證";
+  return "2330 單次即時行情驗證通過（非持續監控）";
+ }
+ static String probeFailure(Exception e){
+  String msg=e.getMessage();
+  if("HTTP 401".equals(msg))return "HTTP 401：金鑰未通過身分驗證";
+  if("HTTP 403".equals(msg))return "HTTP 403：行情存取權限被拒絕";
+  if("HTTP 429".equals(msg))return "HTTP 429：請求速率或額度受限，請稍後手動重試";
+  if(e instanceof java.net.SocketTimeoutException)return "連線逾時，未通過驗證";
+  if(e instanceof org.json.JSONException)return "回應格式錯誤，未通過驗證";
+  if(msg!=null&&msg.matches("HTTP [1-5][0-9]{2}"))return msg+"：來源回應異常，未通過驗證";
+  return "網路、TLS 或來源錯誤，未通過驗證";
  }
  static double positive(JSONObject j,String k){Object v=j.opt(k);if(!(v instanceof Number))return Double.NaN;double n=((Number)v).doubleValue();return Double.isFinite(n)&&n>0?n:Double.NaN;}
  static long integer(JSONObject j,String k){return QuoteRules.exactNonnegativeInteger(j.opt(k));}

@@ -37,6 +37,29 @@ public final class VaultSmoke extends Instrumentation {
  }
  // Exercise the production state transition methods without starting a
  // foreground service, using a network, or requiring a trading session.
+ private void checkProbe() throws Exception {
+  long now=java.time.ZonedDateTime.of(2026,12,4,10,0,0,0,QuoteRules.TAIPEI).toInstant().toEpochMilli(), t=(now-2000)*1000L;
+  org.json.JSONObject q=new org.json.JSONObject().put("symbol","2330").put("type","EQUITY").put("market","TSE").put("date","2026-12-04").put("lastUpdated",t)
+    .put("lastTrade",new org.json.JSONObject().put("price",100).put("size",1).put("time",t))
+    .put("total",new org.json.JSONObject().put("tradeVolume",100).put("time",t));
+  check(RadarService.probeOutcome(q,now).contains("驗證通過"),"valid quote probe");
+  for(String field:new String[]{"symbol","type","market"})check(!RadarService.probeOutcome(new org.json.JSONObject(q.toString()).put(field,"bad"),now).contains("驗證通過"),"probe wrong identity "+field);
+  check(!RadarService.probeOutcome(q,now+61000).contains("驗證通過"),"stale probe");
+  check(!RadarService.probeOutcome(new org.json.JSONObject(q.toString()).put("date","2026-12-03"),now).contains("驗證通過"),"wrong probe date");
+  check(!RadarService.probeOutcome(new org.json.JSONObject(q.toString()).put("isTrial",true),now).contains("驗證通過"),"trial probe");
+  org.json.JSONObject bad=new org.json.JSONObject(q.toString());bad.getJSONObject("total").put("tradeVolume",0);
+  check(!RadarService.probeOutcome(bad,now).contains("驗證通過"),"invalid probe volume");
+  check(RadarService.probeFailure(new java.io.IOException("HTTP 401")).contains("身分驗證"),"401 classified");
+  check(RadarService.probeFailure(new java.io.IOException("HTTP 403")).contains("權限"),"403 classified");
+  check(RadarService.probeFailure(new java.io.IOException("HTTP 429")).contains("額度"),"429 classified");
+  check(!RadarService.probeFailure(new java.io.IOException(FIXTURE)).contains(FIXTURE),"raw errors never leak");
+  check(RadarService.reserveProbe(),"first probe reserved");
+  try{
+   check(!RadarService.reserveProbe(),"duplicate probe blocked");
+   check(!RadarService.prepare(FIXTURE,"[]"),"monitor blocked during probe");
+  }finally{RadarService.releaseProbe();}
+  check(RadarService.reserveProbe(),"probe available after release");RadarService.releaseProbe();
+ }
  private void checkUpdateManifest() throws Exception {
   org.json.JSONObject valid=new org.json.JSONObject().put("package",UpdatePolicy.PACKAGE).put("sha256","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").put("versionCode",221).put("size",56311);
   long[] parsed=AppUpdater.validateManifest(valid);
@@ -352,7 +375,7 @@ public final class VaultSmoke extends Instrumentation {
     KeyVault.clear(c);check(KeyVault.load(c).isEmpty()&&p.getAll().isEmpty(),"clear persisted key");
    }else if("empty".equals(phase)){
     check(KeyVault.load(c).isEmpty()&&p.getAll().isEmpty(),"clear survives separate process");
-    stage="quote-json";checkQuoteJson();
+    stage="quote-json";checkQuoteJson();stage="quote-probe";checkProbe();
     stage="update-manifest";checkUpdateManifest();
     stage="snapshot-baseline";checkSnapshotBaseline();
     stage="radar-stop";checkRadarStop();
