@@ -358,6 +358,11 @@ public final class VaultSmoke extends Instrumentation {
    Context c=getTargetContext();
    SharedPreferences p=c.getSharedPreferences(PREF,Context.MODE_PRIVATE);
    if("write".equals(phase)){
+    SharedPreferences rankFixture=c.getSharedPreferences("wick_rank_test_fixture",Context.MODE_PRIVATE);
+    check(rankFixture.edit().clear().commit(),"rank fixture clear");
+    DailyVoiceRank.record(rankFixture,"2026-12-11","tse_2330","A");
+    DailyVoiceRank.record(rankFixture,"2026-12-11","otc_3147","B");
+    DailyVoiceRank.record(rankFixture,"2026-12-11","otc_3147","B");
     KeyVault.clear(c);check(KeyVault.load(c).isEmpty(),"initial clear");
     KeyVault.save(c,FIXTURE);check(FIXTURE.equals(KeyVault.load(c)),"write round trip");
     check(p.getString("ciphertext","").length()>0&&!p.getAll().toString().contains(FIXTURE),"no plaintext in preferences");
@@ -365,6 +370,14 @@ public final class VaultSmoke extends Instrumentation {
     KeyVault.save(c,FIXTURE);check(!oldIv.equals(p.getString("iv","")),"fresh IV");
     KeyVault.save(c,SECOND);check(SECOND.equals(KeyVault.load(c)),"replace key");
    }else if("read".equals(phase)){
+    SharedPreferences rankFixture=c.getSharedPreferences("wick_rank_test_fixture",Context.MODE_PRIVATE);
+    org.json.JSONArray rankRows=new org.json.JSONObject(DailyVoiceRank.snapshot(rankFixture,"2026-12-11")).getJSONArray("rows");
+    check(rankRows.length()==2&&rankRows.getJSONObject(0).getString("id").equals("otc_3147")&&rankRows.getJSONObject(0).getInt("count")==2,"rank order and persistence across process");
+    check(new org.json.JSONObject(DailyVoiceRank.snapshot(rankFixture,"2026-12-14")).getJSONArray("rows").length()==0,"new day empty");
+    DailyVoiceRank.record(rankFixture,"2026-12-14","tse_2330","A");
+    check(new org.json.JSONObject(DailyVoiceRank.snapshot(rankFixture,"2026-12-14")).getJSONArray("rows").getJSONObject(0).getInt("count")==1,"new day starts at one");
+    check(new org.json.JSONObject(DailyVoiceRank.snapshot(rankFixture,"2026-12-11")).getJSONArray("rows").getJSONObject(0).getInt("count")==2,"old day remains intact");
+    check(rankFixture.edit().clear().commit(),"rank fixture cleanup");
     check(SECOND.equals(KeyVault.load(c)),"key survives separate process");
     String saved=p.getString("ciphertext","");
     check(p.edit().putString("ciphertext","AAAA").commit(),"corrupt fixture");

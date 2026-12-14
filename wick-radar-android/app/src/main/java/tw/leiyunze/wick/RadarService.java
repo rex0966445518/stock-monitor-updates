@@ -3,6 +3,7 @@ import android.app.*;
 import android.content.*;
 import android.os.*;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import org.json.*;
 import java.io.*;
 import java.net.*;
@@ -86,8 +87,35 @@ public class RadarService extends Service {
  }
  final ScheduledExecutorService executor=Executors.newSingleThreadScheduledExecutor();
  volatile boolean ended=false; String key="";JSONArray symbols;TextToSpeech tts;volatile boolean voiceReady=false;PowerManager.WakeLock wake;String finalStatus="監控已停止";
+ private static final class VoiceEvent {
+  final String id,name,day;
+  VoiceEvent(String id,String name,String day){this.id=id;this.name=name;this.day=day;}
+ }
+ private final ConcurrentMap<String,VoiceEvent> voiceEvents=new ConcurrentHashMap<>();
+ private int registerVoiceListener(){
+  return tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
+   @Override public void onStart(String utteranceId){}
+   @Override public void onDone(String utteranceId){
+    VoiceEvent event=voiceEvents.remove(utteranceId);
+    if(event!=null)try{DailyVoiceRank.record(DailyVoiceRank.prefs(RadarService.this),event.day,event.id,event.name);}
+    catch(Exception e){DailyVoiceRank.writeFailed=true;}
+   }
+   @Override public void onError(String utteranceId){voiceEvents.remove(utteranceId);}
+   @Override public void onStop(String utteranceId,boolean interrupted){voiceEvents.remove(utteranceId);}
+  });
+ }
+ private boolean queueRankedVoice(String id,String name,String day){
+  if(!voiceReady||tts==null)return false;
+  String utterance=UUID.randomUUID().toString();
+  voiceEvents.put(utterance,new VoiceEvent(id,name,day));
+  boolean accepted=false;
+  try{
+   accepted=tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,utterance)==TextToSpeech.SUCCESS;
+   return accepted;
+  }finally{if(!accepted)voiceEvents.remove(utterance);}
+ }
  @Override public IBinder onBind(Intent i){return null;}
- @Override public void onCreate(){super.onCreate();NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel(CHANNEL,"做空雷達監控狀態",NotificationManager.IMPORTANCE_LOW));tts=new TextToSpeech(this,status->{if(status==TextToSpeech.SUCCESS&&tts!=null)voiceReady=tts.setLanguage(Locale.TAIWAN)>=0;});}
+ @Override public void onCreate(){super.onCreate();NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel(CHANNEL,"做空雷達監控狀態",NotificationManager.IMPORTANCE_LOW));tts=new TextToSpeech(this,status->{if(status==TextToSpeech.SUCCESS&&tts!=null)voiceReady=tts.setLanguage(Locale.TAIWAN)>=0&&registerVoiceListener()==TextToSpeech.SUCCESS;});}
  // A background monitor must remain visible to the user. A channel can be
  // disabled independently of the app-wide notification permission.
  boolean notificationAllowed(){
@@ -223,7 +251,7 @@ public class RadarService extends Service {
   long now=System.currentTimeMillis();
   if(!requireNotification()||!alertStillCurrent(id,day,trade,total,updated,baseline,now))return;
   claimAlert(alertTimes,id,SystemClock.elapsedRealtime(),true,
-   ()->voiceReady&&tts!=null&&tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,id+"-"+now)==TextToSpeech.SUCCESS,
+   ()->queueRankedVoice(id,name,day),
    ()->{Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);
     if(v==null||!v.hasVibrator())return false;
     v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));return true;});
@@ -275,5 +303,5 @@ public class RadarService extends Service {
   }
   if(!ended)schedule(1);
  }
- @Override public void onDestroy(){synchronized(this){ended=true;publish(false,finalStatus,new JSONObject());}main.removeCallbacksAndMessages(null);key="";voiceReady=false;silenceOutputs();runCleanup(()->executor.shutdownNow(),()->{if(wake!=null&&wake.isHeld())wake.release();},()->{if(tts!=null)tts.shutdown();});synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+ @Override public void onDestroy(){synchronized(this){ended=true;publish(false,finalStatus,new JSONObject());}main.removeCallbacksAndMessages(null);key="";voiceReady=false;silenceOutputs();runCleanup(()->executor.shutdownNow(),()->{if(wake!=null&&wake.isHeld())wake.release();},()->{if(tts!=null)tts.shutdown();});voiceEvents.clear();synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
 }

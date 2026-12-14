@@ -553,6 +553,7 @@ function monitorStatus(){
   }
   renderWatch();monitorPrerequisites();
  }
+ if(!$('rank').hidden)renderDailyRank();
  // Updater/key status is independent of the native monitor snapshot.
  try{if(typeof Native.updateStatus==='function')$('updateStatus').textContent=Native.updateStatus();if(typeof Native.updateBusy==='function')$('updateApp').disabled=Native.updateBusy();if(typeof Native.quoteKeyStatus==='function')$('keyStatus').textContent=Native.quoteKeyStatus()}catch(e){$('updateStatus').textContent='版本或金鑰狀態暫時無法讀取'}
  try{
@@ -563,6 +564,25 @@ function monitorStatus(){
 }
 let lastWatchRender='';
 function renderWatch(){let root=$('watch');let fingerprint=JSON.stringify([liveWasRunning,watch]);if(fingerprint===lastWatchRender)return;lastWatchRender=fingerprint;root.replaceChildren();for(let [key,x] of Object.entries(watch)){let a=element('article',x.code+' '+x.name+'｜'+(x.status||'等待報價')+'｜價格 '+(x.price??'—')+'｜累計量 '+(x.vol??'—')+' 張｜'+(x.time??'—')+'｜均價 '+(x.avg??'—')+'｜開盤 '+(x.open??'—')+'｜觀察條件 '+(x.weak??'—'));let b=element('button','移除');b.disabled=liveWasRunning;b.onclick=()=>{if(liveWasRunning)return;let previous=watch[key];delete watch[key];try{save()}catch(e){watch[key]=previous;$('liveStatus').textContent='無法儲存清單';return}renderWatch();syncWatchButtons()};if(Array.isArray(x.signals)){let details=element('div','');for(let item of x.signals){let line=element('div',(item.state===1?'✓ ':item.state===0?'－ ':'? ')+item.label+(item.state===-1?'（資料不足）':''));line.className=item.state===1?'good':item.state===-1?'muted':'';details.append(line)}a.append(details)}a.append(document.createElement('br'),b);root.append(a)}}
-function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live';if(id==='live')monitorPrerequisites()}
+let lastRankRender='';
+function renderDailyRank(){
+ const root=$('rankRows'),status=$('rankStatus');
+ try{
+  const r=JSON.parse(Native.dailyVoiceRank()),t=timeTaipei(),today=t.year+'-'+t.month+'-'+t.day;
+  if(r.date!==today||!Array.isArray(r.rows))throw Error('rank unavailable');
+  const seen=new Set();
+  for(const x of r.rows){
+   if(!x||typeof x.id!=='string'||!/^(tse|otc)_[0-9]{4}$/.test(x.id)||seen.has(x.id)||typeof x.name!=='string'||!Number.isSafeInteger(x.count)||x.count<=0)throw Error('invalid rank');
+   seen.add(x.id);
+  }
+  const sorted=r.rows.slice().sort((a,b)=>b.count-a.count||a.id.localeCompare(b.id));
+  const fingerprint=JSON.stringify([today,sorted]);if(lastRankRender===fingerprint)return;
+  lastRankRender=fingerprint;root.replaceChildren();
+  status.textContent=today+'｜'+sorted.length+' 檔曾完成播報';
+  if(!sorted.length)root.append(element('p','今日尚無語音播報紀錄'));
+  sorted.forEach((x,i)=>root.append(element('article',(i+1)+'．'+x.id.split('_')[1]+' '+x.name+'｜播報 '+x.count+' 次')));
+ }catch(e){lastRankRender='';root.replaceChildren();status.textContent='排行資料暫時無法讀取，請重試';}
+}
+function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live';$('rank').hidden=id!=='rank';if(id==='live')monitorPrerequisites();if(id==='rank')renderDailyRank()}
 if(typeof document!=='undefined'){$('red').onchange=syncWick;$('green').onchange=syncWick;for(const input of $('scan').querySelectorAll('input'))input.addEventListener('change',invalidateScanMatches);syncWick();$('scanBtn').onclick=scan;$('apply').onclick=()=>{if(!scanning)render()};$('addAll').onclick=()=>{if(liveWasRunning||scanning)return;let count=0;for(const x of matches){if(Object.keys(watch).length>=WATCH_MAX)break;if(add(x,true))count++}$('addNotice').textContent='✓ 新增 '+count+' 檔；目前 '+Object.keys(watch).length+'/'+WATCH_MAX+' 檔';syncWatchButtons();renderWatch()};$('start').onclick=()=>{if(liveWasRunning)return;if(!monitorPrerequisites())return;let rows=Object.values(watch);Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
 if(typeof module!=='undefined')module.exports={marketReferenceAnchor,applyForeignHistory,ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,calendarSessions,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,otcMarginDated,fetchOtcMargin,otcCreditFields,fugleQuote,parseHoldings,holdingChange,readHoldingCache,sortMatches,archiveWeek,archiveSha,archiveYears,archiveCandidate,dailySignals,watchInsert,watchKey,WATCH_MAX};
