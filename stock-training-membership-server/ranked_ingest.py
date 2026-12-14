@@ -116,6 +116,85 @@ def persist_sparse_research(ref,one,five,daily):
         c.execute("""INSERT INTO research_sparse_minutes VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(symbol,day) DO UPDATE SET one=excluded.one,five=excluded.five,missing=excluded.missing,source=excluded.source,official_source=excluded.official_source,checked=excluded.checked""",(sym,day,s.pack_rows(one),s.pack_rows(five),json.dumps(gaps['missing_times']),source,ref['daily_source'],s.now()))
     return True
 
+def research_tables(c):
+    c.execute("""CREATE TABLE IF NOT EXISTS research_complete_minutes(
+        symbol TEXT,day TEXT,one BLOB NOT NULL,five BLOB NOT NULL,
+        source TEXT NOT NULL,official_source TEXT NOT NULL,checked INTEGER NOT NULL,
+        PRIMARY KEY(symbol,day))""")
+    c.execute("""CREATE TABLE IF NOT EXISTS research_history_audit(
+        symbol TEXT,day TEXT,status TEXT,checked INTEGER,PRIMARY KEY(symbol,day))""")
+
+def recent_research_candidates(today=None,limit=250):
+    # Calendar candidates, not a claim that every date had a trading session.
+    # Actual exchange references must pass before a day can be saved.
+    day=(today or dt.datetime.now(s.TZ).date())-dt.timedelta(days=1)
+    dates=[]
+    while len(dates)<limit:
+        if candidate_market_day(day):dates.append(day.isoformat())
+        day-=dt.timedelta(days=1)
+    return dates
+
+def complete_research_keys(c):
+    research_tables(c)
+    return {(r['symbol'],r['day']) for r in c.execute(
+        'SELECT q.symbol,q.day FROM questions q JOIN question_limit_checks l ON l.question_id=q.id '
+        'UNION SELECT symbol,day FROM research_complete_minutes')}
+
+def persist_complete_research(ref,one,five,daily):
+    # The study archive uses the same strict market checks, but never imports a
+    # question, applies a per-symbol ranked cap, or exposes research to members.
+    if not enabled():raise PermissionError('authorization_required')
+    sym,day=ref['symbol'],ref['date']
+    if dt.date.fromisoformat(day)>=dt.datetime.now(s.TZ).date():raise ValueError('reference_date')
+    one=s.validate_market_rows(dict(symbol=sym,timeframe='1',data=one),sym,'1',[day])[0][day]
+    five=s.validate_market_rows(dict(symbol=sym,timeframe='5',data=five),sym,'5',[day])[0][day]
+    convert_day(ref,one,five,daily)
+    source='https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/'+sym
+    with s.connect() as c:
+        research_tables(c)
+        if (sym,day) in complete_research_keys(c):return False
+        c.execute('INSERT INTO research_complete_minutes VALUES(?,?,?,?,?,?,?)',
+                  (sym,day,s.pack_rows(one),s.pack_rows(s.derived5(one)),source,ref['daily_source'],s.now()))
+    return True
+
+def run_research_batch(max_days=2):
+    if not enabled():return {'status':'authorization_required','added':0,'research_added':0}
+    dates=recent_research_candidates()
+    window=set(dates)
+    with s.connect() as c:
+        existing=complete_research_keys(c)
+        sparse={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM research_sparse_minutes')} if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_sparse_minutes'").fetchone() else set()
+        recent={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM research_history_audit WHERE checked>?',(s.now()-86400,))}
+    counts={sym:sum(k[0]==sym and k[1] in window for k in existing) for sym in s.CORE}
+    candidates=((sym,day) for day in dates for sym in sorted(s.CORE,key=lambda sym:(counts[sym],sym)))
+    result={'status':'ok','added':0,'research_added':0,'attempted':0,'outcomes':[]}
+    for sym,day in candidates:
+        key=(sym,day)
+        if key in existing or key in sparse or key in recent:continue
+        if result['attempted']>=max_days:break
+        if result['attempted']:time.sleep(3)
+        result['attempted']+=1
+        try:
+            ref=official_reference(sym,day)
+            daily=fetch_day(sym,day,'D')
+            if not persist_verified_daily(ref,daily):raise ValueError('daily_reference_mismatch')
+            one=fetch_day(sym,day,'1');five=fetch_day(sym,day,'5')
+            if s.market_quality(one,'1')=='grid_complete_structural' and s.market_quality(five,'5')=='grid_complete_structural':
+                n=persist_complete_research(ref,one,five,daily)
+                result['research_added']+=int(n)
+                status='research_complete_saved' if n else 'already_complete'
+            elif persist_sparse_research(ref,one,five,daily):
+                status='research_sparse_saved'
+            else:status='incomplete'
+        except (PermissionError,RuntimeError,ValueError,KeyError,TypeError,ArithmeticError,OSError) as e:
+            status=str(e) if re_safe(str(e)) else type(e).__name__
+        result['outcomes'].append({'symbol':sym,'date':day,'status':status})
+        if status in ('authorization_required','rate_limit','upstream_429','upstream_403','upstream_503','upstream_502'):break
+        with s.connect() as c:
+            research_tables(c)
+            c.execute('INSERT OR REPLACE INTO research_history_audit VALUES(?,?,?,?)',(sym,day,status,s.now()))
+    return result
+
 def fetch_day(sym,day,tf):
     if not enabled():raise PermissionError('authorization_required')
     with s.connect() as c:
@@ -346,34 +425,53 @@ def export_verified_history():
                     yield dict(symbol=q['symbol'],date=q['day'],time=t,quality='no_trade_evidence_not_confirmed',source=q['source'],verified_at=stamp(q['checked']))
         sparse_missing=private_csv(folder/'research_sparse_missing_minutes.csv',['symbol','date','time','quality','source','verified_at'],sparse_gaps())
         sparse_days=c.execute('SELECT COUNT(*) FROM research_sparse_minutes').fetchone()[0] if has_sparse else 0
+        has_complete=c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_complete_minutes'").fetchone()
+        def complete_rows(tf):
+            if not has_complete:return
+            for q in c.execute('SELECT * FROM research_complete_minutes ORDER BY symbol,day'):
+                for r in s.unpack_rows(q[tf]):
+                    yield dict(symbol=q['symbol'],date=q['day'],time=dt.datetime.fromisoformat(r['date']).strftime('%H:%M'),open=r['open'],high=r['high'],low=r['low'],close=r['close'],volume_shares=r['volume']*1000,quality='grid_complete_cross_verified_research',source=q['source'],official_source=q['official_source'],timezone='Asia/Taipei',verified_at=stamp(q['checked']))
+        complete_one_n=private_csv(folder/'research_complete_1m_start_stamped.csv',sparse_fields,complete_rows('one'))
+        complete_five_n=private_csv(folder/'research_complete_5m_start_stamped.csv',sparse_fields,complete_rows('five'))
+        complete_days=c.execute('SELECT COUNT(*) FROM research_complete_minutes').fetchone()[0] if has_complete else 0
+        full_keys={(r['symbol'],r['day']) for r in c.execute('SELECT q.symbol,q.day FROM questions q JOIN question_limit_checks l ON l.question_id=q.id'+(' UNION SELECT symbol,day FROM research_complete_minutes' if has_complete else ''))}
+        recent_window=set(recent_research_candidates())
+        recent_complete={sym:sum(k[0]==sym and k[1] in recent_window for k in full_keys) for sym in sorted(s.CORE)}
+        recent_daily={sym:0 for sym in sorted(s.CORE)}
         union_query="SELECT symbol,COUNT(*) n FROM (SELECT q.symbol,q.day FROM questions q JOIN question_limit_checks l ON l.question_id=q.id"+(" UNION SELECT symbol,day FROM research_verified_daily" if has_daily else "")+") GROUP BY symbol"
         union={r['symbol']:r['n'] for r in c.execute(union_query)}
-    return {'daily_rows':daily_n,'minute_rows':minute_n,'distinct_daily_evidence_by_symbol':union,'distinct_daily_evidence_total':sum(union.values()),'minute_timestamp':'close_stamped','sparse_research_days':sparse_days,'sparse_observed_1m_rows':sparse_n,'sparse_observed_5m_rows':sparse_five_n,'sparse_missing_minutes':sparse_missing,'sparse_timestamp':'start_stamped','private_storage':True}
+        daily_keys={(r['symbol'],r['day']) for r in c.execute('SELECT q.symbol,q.day FROM questions q JOIN question_limit_checks l ON l.question_id=q.id'+(' UNION SELECT symbol,day FROM research_verified_daily' if has_daily else ''))}
+        recent_daily={sym:sum(k[0]==sym and k[1] in recent_window for k in daily_keys) for sym in sorted(s.CORE)}
+    return {'daily_rows':daily_n,'minute_rows':minute_n,'distinct_daily_evidence_by_symbol':union,'distinct_daily_evidence_total':sum(union.values()),'minute_timestamp':'close_stamped','sparse_research_days':sparse_days,'sparse_observed_1m_rows':sparse_n,'sparse_observed_5m_rows':sparse_five_n,'sparse_missing_minutes':sparse_missing,'sparse_timestamp':'start_stamped','research_complete_days':complete_days,'research_complete_1m_rows':complete_one_n,'research_complete_5m_rows':complete_five_n,'research_complete_timestamp':'start_stamped','all_distinct_complete_days':len(full_keys),'recent_candidate_complete_by_symbol':recent_complete,'recent_candidate_daily_by_symbol':recent_daily,'recent_candidate_dates':len(recent_window),'private_storage':True}
 
 def worker():
     last_export=None
+    cycle=0
     while True:
         delay=300
         try:
             with s.connect() as c:
                 total,screened,_=s.ranked_counts(c)
-            if total>=s.RANKED_TARGET:
-                result={'status':'target_reached','added':0}
-            else:
-                result=run_batch()
+            # One shared worker/quota: three ranked batches then one independent
+            # research batch. After the ranked target, research continues.
+            research_turn=total>=s.RANKED_TARGET or cycle%4==3
+            cycle+=1
+            result=run_research_batch() if research_turn else run_batch()
+            result['mode']='research' if research_turn else 'ranked'
             with s.connect() as c:
                 total,screened,_=s.ranked_counts(c)
                 counts={r['symbol']:r['n'] for r in c.execute('SELECT symbol,COUNT(*) n FROM questions GROUP BY symbol')}
                 research={r['symbol']:r['n'] for r in c.execute('SELECT symbol,COUNT(*) n FROM research_verified_daily GROUP BY symbol')} if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_verified_daily'").fetchone() else {}
                 sparse=c.execute('SELECT COUNT(*) FROM research_sparse_minutes').fetchone()[0] if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_sparse_minutes'").fetchone() else 0
+                complete=c.execute('SELECT COUNT(*) FROM research_complete_minutes').fetchone()[0] if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_complete_minutes'").fetchone() else 0
             result['research_daily_by_symbol']={sym:research.get(sym,0) for sym in sorted(s.CORE)}
             result['research_daily_total']=sum(research.values())
             result['research_sparse_days']=sparse
-            if total>=s.RANKED_TARGET:delay=3600
-            else:delay=batch_delay(result)
+            result['research_complete_days']=complete
+            delay=batch_delay(result)
             result.update(total=total,screened=screened,target=s.RANKED_TARGET,by_symbol={sym:counts.get(sym,0) for sym in sorted(s.CORE)},next_delay_seconds=delay)
             print('RANKED_BATCH '+json.dumps(result,ensure_ascii=False),flush=True)
-            signature=(total,result['research_daily_total'],sparse)
+            signature=(total,result['research_daily_total'],sparse,complete)
             if enabled() and signature!=last_export:
                 try:
                     exported=export_verified_history()
