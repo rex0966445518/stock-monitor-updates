@@ -517,6 +517,18 @@ function quoteFresh(x,t){let now=t.year+t.month+t.day,ts=String(x.t??''),clock=t
 function fugleQuote(q,stock,now){if(q.symbol!==stock.code||q.type!=='EQUITY'||q.market!==(stock.m==='tse'?'TSE':'OTC'))throw Error('報價標的或市場不符');let p=q.lastTrade?.price,v=q.total?.tradeVolume,size=q.lastTrade?.size,trade=q.lastTrade?.time,total=q.total?.time,updated=q.lastUpdated;let times=[trade,total,updated];if(!Number.isFinite(p)||p<=0||!Number.isSafeInteger(v)||!Number.isSafeInteger(size)||size<=0||v<size||!times.every(x=>Number.isSafeInteger(x)&&x>=1e15&&x<1e16))throw Error('報價欄位缺失或矛盾');let t=parts(new Date(trade/1000)),d=t.year+t.month+t.day,ts=t.hour+':'+t.minute+':'+t.second,nt=parts(new Date(now)),has=(obj,k)=>Object.prototype.hasOwnProperty.call(obj,k),blocked=['isTrial','isClose','isDelayedOpen','isDelayedClose','isLimitUpHalt','isLimitDownHalt'].some(k=>has(q,k)&&q[k]!==false)||(has(q,'tradingHalt')&&q.tradingHalt?.isHalted!==false);let fresh=q.date===nt.year+'-'+nt.month+'-'+nt.day&&!blocked&&times.every(x=>{let a=parts(new Date(x/1000));return now*1000-x>=0&&now*1000-x<=60000000&&quoteFresh({d:a.year+a.month+a.day,t:a.hour+':'+a.minute+':'+a.second},nt)});return {p,v,trade,d,ts,fresh,avg:Number.isFinite(q.avgPrice)&&q.avgPrice>0?q.avgPrice:null}}
 function parts(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).reduce((a,b)=>(a[b.type]=b.value,a),{})}
 let liveTimer=null,liveWasRunning=false;
+function monitorPrerequisites(){
+ const count=Object.keys(watch).length;
+ let hasKey=null;
+ try{const value=Native.hasQuoteKey();if(typeof value==='boolean')hasKey=value}catch(e){}
+ const missing=[];
+ if(!count)missing.push('監控清單為空：請先到全市場掃描，將股票加入監控');
+ else if(count>WATCH_MAX)missing.push('請保留1至20檔監控股');
+ if(hasKey===false)missing.push('請先設定自己的富果免費 API 金鑰');
+ if(hasKey===null)missing.push('無法確認金鑰狀態，請重新開啟 App');
+ $('monitorPrereq').textContent=missing.length?missing.join('；'):'監控清單及金鑰已設定；不代表行情已授權。交易日08:55起可啟動。';
+ return missing.length===0;
+}
 function monitorStatus(){
  // An unavailable bridge is not proof the native monitor stopped. Lock
  // editing/start, leave Stop available, and discard any previously shown signal.
@@ -539,7 +551,7 @@ function monitorStatus(){
    x.weak=validSignals?score:null;x.signals=validSignals?z.signals:null;
    if(verified&&((z.weak!=null||z.signals!=null)&&!validSignals||x.status==='原三項轉弱觀察（非進場指令）'&&(!validSignals||!z.signals.slice(0,3).every(v=>v.state===1)))){x.weak=null;x.signals=null;x.status='評分資料異常，禁止提示';}
   }
-  renderWatch();
+  renderWatch();monitorPrerequisites();
  }
  // Updater/key status is independent of the native monitor snapshot.
  try{if(typeof Native.updateStatus==='function')$('updateStatus').textContent=Native.updateStatus();if(typeof Native.updateBusy==='function')$('updateApp').disabled=Native.updateBusy();if(typeof Native.quoteKeyStatus==='function')$('keyStatus').textContent=Native.quoteKeyStatus()}catch(e){$('updateStatus').textContent='版本或金鑰狀態暫時無法讀取'}
@@ -551,6 +563,6 @@ function monitorStatus(){
 }
 let lastWatchRender='';
 function renderWatch(){let root=$('watch');let fingerprint=JSON.stringify([liveWasRunning,watch]);if(fingerprint===lastWatchRender)return;lastWatchRender=fingerprint;root.replaceChildren();for(let [key,x] of Object.entries(watch)){let a=element('article',x.code+' '+x.name+'｜'+(x.status||'等待報價')+'｜價格 '+(x.price??'—')+'｜累計量 '+(x.vol??'—')+' 張｜'+(x.time??'—')+'｜均價 '+(x.avg??'—')+'｜開盤 '+(x.open??'—')+'｜觀察條件 '+(x.weak??'—'));let b=element('button','移除');b.disabled=liveWasRunning;b.onclick=()=>{if(liveWasRunning)return;let previous=watch[key];delete watch[key];try{save()}catch(e){watch[key]=previous;$('liveStatus').textContent='無法儲存清單';return}renderWatch();syncWatchButtons()};if(Array.isArray(x.signals)){let details=element('div','');for(let item of x.signals){let line=element('div',(item.state===1?'✓ ':item.state===0?'－ ':'? ')+item.label+(item.state===-1?'（資料不足）':''));line.className=item.state===1?'good':item.state===-1?'muted':'';details.append(line)}a.append(details)}a.append(document.createElement('br'),b);root.append(a)}}
-function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live'}
-if(typeof document!=='undefined'){$('red').onchange=syncWick;$('green').onchange=syncWick;for(const input of $('scan').querySelectorAll('input'))input.addEventListener('change',invalidateScanMatches);syncWick();$('scanBtn').onclick=scan;$('apply').onclick=()=>{if(!scanning)render()};$('addAll').onclick=()=>{if(liveWasRunning||scanning)return;let count=0;for(const x of matches){if(Object.keys(watch).length>=WATCH_MAX)break;if(add(x,true))count++}$('addNotice').textContent='✓ 新增 '+count+' 檔；目前 '+Object.keys(watch).length+'/'+WATCH_MAX+' 檔';syncWatchButtons();renderWatch()};$('start').onclick=()=>{if(liveWasRunning)return;let rows=Object.values(watch);if(!rows.length||rows.length>WATCH_MAX){$('liveStatus').textContent='請保留1至20檔監控股';return}if(!Native.hasQuoteKey()){$('liveStatus').textContent='請先設定自己的富果免費 API 金鑰';return}Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
+function tab(id){$('scan').hidden=id!=='scan';$('live').hidden=id!=='live';if(id==='live')monitorPrerequisites()}
+if(typeof document!=='undefined'){$('red').onchange=syncWick;$('green').onchange=syncWick;for(const input of $('scan').querySelectorAll('input'))input.addEventListener('change',invalidateScanMatches);syncWick();$('scanBtn').onclick=scan;$('apply').onclick=()=>{if(!scanning)render()};$('addAll').onclick=()=>{if(liveWasRunning||scanning)return;let count=0;for(const x of matches){if(Object.keys(watch).length>=WATCH_MAX)break;if(add(x,true))count++}$('addNotice').textContent='✓ 新增 '+count+' 檔；目前 '+Object.keys(watch).length+'/'+WATCH_MAX+' 檔';syncWatchButtons();renderWatch()};$('start').onclick=()=>{if(liveWasRunning)return;if(!monitorPrerequisites())return;let rows=Object.values(watch);Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
 if(typeof module!=='undefined')module.exports={marketReferenceAnchor,applyForeignHistory,ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,calendarSessions,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,otcMarginDated,fetchOtcMargin,otcCreditFields,fugleQuote,parseHoldings,holdingChange,readHoldingCache,sortMatches,archiveWeek,archiveSha,archiveYears,archiveCandidate,dailySignals,watchInsert,watchKey,WATCH_MAX};
