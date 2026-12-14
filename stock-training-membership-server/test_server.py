@@ -351,6 +351,51 @@ class Tests(unittest.TestCase):
    self.assertEqual((rows[0]['time'],rows[-1]['time'],rows[0]['volume_shares']),('09:01','13:30','1000'))
    self.assertEqual(os.stat(os.path.join(folder,'research_verified_daily.csv')).st_mode&0o777,0o600)
   with patch.object(ri,'enabled',return_value=False):self.assertRaises(PermissionError,ri.export_verified_history)
+ def test_independent_complete_research_archive_and_export(self):
+  import ranked_ingest as ri
+  from unittest.mock import patch
+  day='2026-01-05'
+  ref=dict(symbol='2454',date=day,open='100',high='100',low='100',close='100',volume_shares='266001',daily_source='https://example.invalid/daily',limit_status='limited',limit_up='110',limit_down='90',limit_source='https://example.invalid/limit')
+  one=[dict(date=f'{day}T{n//60:02}:{n%60:02}:00+08:00',open=100,high=100,low=100,close=100,volume=1) for n in sorted(s.GRID1)]
+  five=s.derived5(one);daily=[dict(date=day,open=100,high=100,low=100,close=100,volume=266001)]
+  with patch.object(ri,'enabled',return_value=True),patch.object(ri,'recent_research_candidates',return_value=[day]),patch.object(s,'CORE',{'2454'}):
+   self.assertRaises(ValueError,ri.persist_complete_research,ref,one[:-1],five,daily)
+   with patch.object(ri,'official_reference',return_value=ref),patch.object(ri,'fetch_day',side_effect=[daily,one,five]):
+    result=ri.run_research_batch()
+    self.assertEqual((result['added'],result['research_added']),(0,1))
+   with patch.object(ri,'fetch_day') as fetch:
+    self.assertEqual(ri.run_research_batch()['attempted'],0)
+    fetch.assert_not_called()
+   self.assertFalse(ri.persist_complete_research(ref,one,five,daily))
+   report=ri.export_verified_history()
+   self.assertEqual((report['research_complete_days'],report['research_complete_1m_rows'],report['research_complete_5m_rows'],report['minute_rows'],report['all_distinct_complete_days']),(1,266,54,0,1))
+   self.assertEqual(report['recent_candidate_complete_by_symbol'],{'2454':1})
+   self.assertEqual(report['recent_candidate_daily_by_symbol'],{'2454':1})
+   with s.connect() as c:self.assertEqual(c.execute('SELECT COUNT(*) FROM questions').fetchone()[0],0)
+   folder=os.path.join(self.tmp.name,'verified_history')
+   with open(os.path.join(folder,'research_complete_1m_start_stamped.csv'),encoding='utf-8-sig') as f:rows=list(csv.DictReader(f))
+   self.assertEqual((rows[0]['time'],rows[-1]['time'],rows[0]['volume_shares']),('09:00','13:30','1000'))
+  with patch.object(ri,'enabled',return_value=False):
+   self.assertEqual(ri.run_research_batch()['status'],'authorization_required')
+ def test_research_recent_calendar_window_and_ranked_dedup(self):
+  import ranked_ingest as ri
+  from unittest.mock import patch
+  days=ri.recent_research_candidates(dt.date(2026,12,14))
+  self.assertEqual((len(days),len(set(days)),days[0]),(250,250,'2026-12-11'))
+  self.assertNotIn('2026-10-26',days)
+  day='2026-01-05'
+  ref=dict(symbol='2454',date=day,open='100',high='100',low='100',close='100',volume_shares='266001',daily_source='https://example.invalid/daily',limit_status='limited',limit_up='110',limit_down='90',limit_source='https://example.invalid/limit')
+  one=[dict(date=f'{day}T{n//60:02}:{n%60:02}:00+08:00',open=100,high=100,low=100,close=100,volume=1) for n in sorted(s.GRID1)]
+  five=s.derived5(one);daily=[dict(date=day,open=100,high=100,low=100,close=100,volume=266001)]
+  with patch.object(ri,'enabled',return_value=True),patch.object(ri,'recent_research_candidates',return_value=[day]),patch.object(s,'CORE',{'2454'}):
+   path=os.path.join(self.tmp.name,'research-ranked.csv')
+   with open(path,'w',newline='') as f:
+    w=csv.DictWriter(f,fieldnames=ri.FIELDS);w.writeheader();w.writerows(ri.convert_day(ref,one,five,daily))
+   self.assertEqual(s.import_questions(path),1)
+   with patch.object(ri,'fetch_day') as fetch:
+    self.assertEqual(ri.run_research_batch()['attempted'],0)
+    fetch.assert_not_called()
+   self.assertEqual(ri.export_verified_history()['all_distinct_complete_days'],1)
  def test_official_reference_exact_date_and_symbol(self):
   import ranked_ingest as ri
   day='2026-01-05'
