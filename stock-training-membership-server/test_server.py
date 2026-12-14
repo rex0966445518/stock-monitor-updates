@@ -414,6 +414,35 @@ class Tests(unittest.TestCase):
    self.assertFalse(ri.candidate_market_day(dt.date.fromisoformat(day)))
   for day in ('2026-10-22','2026-10-27','2026-12-14','2025-10-23'):
    self.assertTrue(ri.candidate_market_day(dt.date.fromisoformat(day)))
+ def test_ranked_fallback_priority_and_caps(self):
+  from unittest.mock import patch
+  import ranked_ingest as ri
+  day=dt.date(2026,1,5)
+  with patch.object(s,'CORE',{'2454'}),patch.object(s,'RANKED_FALLBACK',{'2330'}):
+   self.assertEqual(list(ri.ranked_candidates(day,{},set(),set(),days=1)),[('2454','2026-01-05'),('2330','2026-01-05')])
+   self.assertEqual(list(ri.ranked_candidates(day,{'2454':50},set(),set(),days=1)),[('2330','2026-01-05')])
+   self.assertEqual(list(ri.ranked_candidates(day,{},set(),{('2454','2026-01-05')},days=1)),[('2330','2026-01-05')])
+   self.assertEqual(list(ri.ranked_candidates(day,{'2454':50,'2330':50},set(),set(),days=1)),[])
+   self.assertEqual(s.CORE,{'2454'})
+   self.assertEqual(s.ranked_symbols(),{'2454','2330'})
+ def test_ranked_fallback_same_validation_and_import(self):
+  from unittest.mock import patch
+  import ranked_ingest as ri
+  day='2026-01-05'
+  ref=dict(symbol='2330',date=day,open='100',high='100',low='100',close='100',volume_shares='266001',daily_source='https://example.invalid/daily',limit_status='limited',limit_up='110',limit_down='90',limit_source='https://example.invalid/limit')
+  one=[dict(date=f'{day}T{n//60:02}:{n%60:02}:00+08:00',open=100,high=100,low=100,close=100,volume=1) for n in sorted(s.GRID1)]
+  five=s.derived5(one);daily=[dict(date=day,open=100,high=100,low=100,close=100,volume=266001)]
+  self.assertRaises(ValueError,ri.convert_day,ref,one[:-1],five,daily)
+  self.assertRaises(ValueError,ri.convert_day,dict(ref,symbol='9999'),one,five,daily)
+  manifest=os.path.join(self.tmp.name,'fallback.csv')
+  with open(manifest,'w',newline='',encoding='utf-8') as f:
+   w=csv.DictWriter(f,fieldnames=ri.REFERENCE);w.writeheader();w.writerow(ref)
+  with patch.dict(os.environ,{'FUGLE_NONCOMMERCIAL_RANKED_AUTHORIZED':'1','TRAINING_RANKED_INGEST_AUTHORIZED':'1','FUGLE_API_KEY':'fixture-only'}),patch.object(ri,'fetch_day',side_effect=[one,five,daily]):
+   self.assertEqual(ri.run_batch(manifest)['added'],1)
+   self.assertEqual(ri.run_batch(manifest)['added'],0)
+  with s.connect() as conn:
+   self.assertEqual(s.ranked_counts(conn)[:2],(1,1))
+   self.assertEqual(conn.execute('SELECT symbol FROM questions').fetchone()[0],'2330')
  def test_ranked_accelerated_worker_backoff(self):
   import ranked_ingest as ri
   self.assertEqual(ri.batch_delay({'status':'ok','attempted':2,'added':2}),60)

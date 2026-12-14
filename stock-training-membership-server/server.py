@@ -11,6 +11,9 @@ from urllib.parse import urlencode
 DB=os.environ.get('TRAINING_DB','training.sqlite3')
 TZ=ZoneInfo('Asia/Taipei'); MONTHS=(1,3,6,12); MIN_TRADES=20; RANKED_TARGET=500
 CORE={'2454','3661','3711','2408','2449','2327','6770','00631L','2886','2880'}
+# Additional listed electronic / AI candidates; never change the independent core research cohort.
+RANKED_FALLBACK={'2330','2317','2303','2308','2382','3037'}
+def ranked_symbols():return CORE | RANKED_FALLBACK
 def now():return int(time.time())
 def expiry(base,months):
     d=dt.datetime.fromtimestamp(base,TZ);m=d.month-1+months;y=d.year+m//12;m=m%12+1
@@ -350,7 +353,7 @@ def import_questions(path):
     groups={};limits={}
     with open(path,encoding='utf-8-sig',newline='') as f:
         for r in csv.DictReader(f):
-            if r['quality']!='verified' or r['symbol'] not in CORE or not safe_source(r['source']):raise ValueError('來源／品質／股票不合格')
+            if r['quality']!='verified' or r['symbol'] not in ranked_symbols() or not safe_source(r['source']):raise ValueError('來源／品質／股票不合格')
             day=dt.date.fromisoformat(r['date'])
             if day.weekday()>=5:raise ValueError('非平日')
             t=dt.time.fromisoformat(r['time'])

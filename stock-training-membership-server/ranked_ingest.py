@@ -71,7 +71,7 @@ def persist_verified_daily(ref,daily):
     return True
 def convert_day(ref,one,five,daily):
     sym,day=ref['symbol'],ref['date']
-    if sym not in s.CORE or dt.date.fromisoformat(day).weekday()>=5:raise ValueError('symbol_or_date')
+    if sym not in s.ranked_symbols() or dt.date.fromisoformat(day).weekday()>=5:raise ValueError('symbol_or_date')
     if not s.safe_source(ref['daily_source']):raise ValueError('daily_source')
     limit=s.price_limit_metadata(ref)
     if len(daily)!=1 or s.market_quality(one,'1')!='grid_complete_structural' or s.market_quality(five,'5')!='grid_complete_structural':raise ValueError('incomplete')
@@ -284,31 +284,37 @@ def official_reference(sym,day):
             reason=str(e) if isinstance(e,ValueError) and re_safe(str(e)) else type(e).__name__
             print('OFFICIAL_LIMIT_DIAGNOSTIC '+json.dumps({'symbol':sym,'date':day,'endpoint':url,'reason':reason,'http_status':code if isinstance(code,int) else None}),flush=True)
     raise ValueError('official_limit_unavailable') from last
+def ranked_candidates(yesterday,counts,existing,tried,days=730):
+    # Exhaust eligible core pairs before considering listed fallback candidates.
+    # An official-reference failure does not authorize bypassing the source.
+    for pool in (s.CORE,s.RANKED_FALLBACK-s.CORE):
+        for offset in range(days):
+            day=yesterday-dt.timedelta(days=offset)
+            if not candidate_market_day(day):continue
+            for sym in sorted(pool,key=lambda x:(counts.get(x,0),x)):
+                key=(sym,day.isoformat())
+                if counts.get(sym,0)<50 and key not in existing and key not in tried:yield key
+
 def run_auto_batch(max_days=2):
     if not enabled():return {'status':'authorization_required','added':0}
     with s.connect() as c:
         c.execute('CREATE TABLE IF NOT EXISTS ranked_reference_audit(symbol TEXT,day TEXT,status TEXT,checked INTEGER,PRIMARY KEY(symbol,day))')
-        counts={sym:c.execute('SELECT COUNT(*) FROM questions WHERE symbol=?',(sym,)).fetchone()[0] for sym in s.CORE}
+        counts={sym:c.execute('SELECT COUNT(*) FROM questions WHERE symbol=?',(sym,)).fetchone()[0] for sym in s.ranked_symbols()}
         existing={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM questions')}
         tried={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM ranked_reference_audit WHERE checked>?',(s.now()-86400,))}
     refs=[];outcomes=[];attempts=0
     yesterday=dt.datetime.now(s.TZ).date()-dt.timedelta(days=1)
-    for offset in range(730):
-        day=yesterday-dt.timedelta(days=offset)
-        if not candidate_market_day(day):continue
-        for sym in sorted(s.CORE,key=lambda x:(counts[x],x)):
-            key=(sym,day.isoformat())
-            if counts[sym]>=50 or key in existing or key in tried:continue
-            if attempts>=max_days:break
-            attempts+=1
-            try:
-                ref=official_reference(*key);refs.append(ref);status='reference_ready'
-            except Exception as e:status=str(e) if re_safe(str(e)) else type(e).__name__
-            with s.connect() as c:c.execute('INSERT OR REPLACE INTO ranked_reference_audit VALUES(?,?,?,?)',(*key,status,s.now()))
-            outcomes.append({'symbol':sym,'date':key[1],'status':status})
-            # Respect public data endpoint access; never bypass block.
-            if attempts<max_days:time.sleep(3)
+    if len(existing)>=s.RANKED_TARGET:return {'status':'target_reached','added':0}
+    for key in ranked_candidates(yesterday,counts,existing,tried):
         if attempts>=max_days:break
+        sym,day=key
+        if attempts:time.sleep(3)
+        attempts+=1
+        try:
+            ref=official_reference(*key);refs.append(ref);status='reference_ready'
+        except Exception as e:status=str(e) if re_safe(str(e)) else type(e).__name__
+        with s.connect() as c:c.execute('INSERT OR REPLACE INTO ranked_reference_audit VALUES(?,?,?,?)',(*key,status,s.now()))
+        outcomes.append({'symbol':sym,'date':day,'status':status})
     if not refs:return {'status':'official_reference_unavailable','added':0,'reference_outcomes':outcomes}
     with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',newline='',suffix='.csv') as tmp:
         w=csv.DictWriter(tmp,fieldnames=REFERENCE);w.writeheader();w.writerows(refs);tmp.flush()
@@ -327,19 +333,19 @@ def run_batch(path=MANIFEST,max_days=2):
     if len(refs)>10000:raise ValueError('reference_too_large')
     with s.connect() as c:
         existing={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM questions')}
-        counts={sym:sum(k[0]==sym for k in existing) for sym in s.CORE}
+        counts={sym:sum(k[0]==sym for k in existing) for sym in s.ranked_symbols()}
         # Persist outcomes only, never raw unverified market rows.
         c.execute('CREATE TABLE IF NOT EXISTS ranked_ingest_audit(symbol TEXT,day TEXT,status TEXT,checked INTEGER,PRIMARY KEY(symbol,day))')
         recent={ (r['symbol'],r['day']) for r in c.execute("SELECT symbol,day FROM ranked_ingest_audit WHERE checked>? OR status='excluded_limit'",(s.now()-86400,))}
     result={'status':'ok','added':0,'attempted':0,'outcomes':[]}
     seen=set()
-    for ref in sorted(refs,key=lambda r:(counts.get(r['symbol'],999),r['symbol'],r['date']),reverse=False):
+    for ref in sorted(refs,key=lambda r:(r['symbol'] not in s.CORE,counts.get(r['symbol'],999),r['symbol'],r['date']),reverse=False):
         sym,day=ref['symbol'],ref['date'];key=(sym,day)
         if key in existing or key in recent or key in seen or counts.get(sym,50)>=50:continue
         if result['attempted']>=max_days or len(existing)+result['added']>=s.RANKED_TARGET:break
         seen.add(key);result['attempted']+=1;status='error'
         try:
-            if sym not in s.CORE or not s.safe_source(ref['daily_source']):raise ValueError('reference')
+            if sym not in s.ranked_symbols() or not s.safe_source(ref['daily_source']):raise ValueError('reference')
             d=dt.date.fromisoformat(day)
             if d.weekday()>=5 or d>=dt.datetime.now(s.TZ).date():raise ValueError('reference_date')
             s.price_limit_metadata(ref)
@@ -442,7 +448,7 @@ def export_verified_history():
         union={r['symbol']:r['n'] for r in c.execute(union_query)}
         daily_keys={(r['symbol'],r['day']) for r in c.execute('SELECT q.symbol,q.day FROM questions q JOIN question_limit_checks l ON l.question_id=q.id'+(' UNION SELECT symbol,day FROM research_verified_daily' if has_daily else ''))}
         recent_daily={sym:sum(k[0]==sym and k[1] in recent_window for k in daily_keys) for sym in sorted(s.CORE)}
-    return {'daily_rows':daily_n,'minute_rows':minute_n,'distinct_daily_evidence_by_symbol':union,'distinct_daily_evidence_total':sum(union.values()),'minute_timestamp':'close_stamped','sparse_research_days':sparse_days,'sparse_observed_1m_rows':sparse_n,'sparse_observed_5m_rows':sparse_five_n,'sparse_missing_minutes':sparse_missing,'sparse_timestamp':'start_stamped','research_complete_days':complete_days,'research_complete_1m_rows':complete_one_n,'research_complete_5m_rows':complete_five_n,'research_complete_timestamp':'start_stamped','all_distinct_complete_days':len(full_keys),'recent_candidate_complete_by_symbol':recent_complete,'recent_candidate_daily_by_symbol':recent_daily,'recent_candidate_dates':len(recent_window),'private_storage':True}
+    return {'daily_rows':daily_n,'minute_rows':minute_n,'distinct_daily_evidence_by_symbol':union,'distinct_daily_evidence_total':sum(union.values()),'minute_timestamp':'close_stamped','sparse_research_days':sparse_days,'sparse_observed_1m_rows':sparse_n,'sparse_observed_5m_rows':sparse_five_n,'sparse_missing_minutes':sparse_missing,'sparse_timestamp':'start_stamped','research_complete_days':complete_days,'research_complete_1m_rows':complete_one_n,'research_complete_5m_rows':complete_five_n,'research_complete_timestamp':'start_stamped','all_distinct_complete_days':len(full_keys),'core_distinct_complete_days':sum(k[0] in s.CORE for k in full_keys),'recent_candidate_complete_by_symbol':recent_complete,'recent_candidate_daily_by_symbol':recent_daily,'recent_candidate_dates':len(recent_window),'private_storage':True}
 
 def worker():
     last_export=None
@@ -469,7 +475,7 @@ def worker():
             result['research_sparse_days']=sparse
             result['research_complete_days']=complete
             delay=batch_delay(result)
-            result.update(total=total,screened=screened,target=s.RANKED_TARGET,by_symbol={sym:counts.get(sym,0) for sym in sorted(s.CORE)},next_delay_seconds=delay)
+            result.update(total=total,screened=screened,target=s.RANKED_TARGET,by_symbol={sym:counts.get(sym,0) for sym in sorted(s.CORE)},fallback_by_symbol={sym:counts.get(sym,0) for sym in sorted(s.RANKED_FALLBACK-s.CORE)},next_delay_seconds=delay)
             print('RANKED_BATCH '+json.dumps(result,ensure_ascii=False),flush=True)
             signature=(total,result['research_daily_total'],sparse,complete)
             if enabled() and signature!=last_export:
