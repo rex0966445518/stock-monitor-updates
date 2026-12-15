@@ -64,10 +64,19 @@ def sparse_bucket_evidence(one,five):
 def verified_daily_match(ref,daily):
     return (len(daily)==1 and daily[0]['date']==ref['date']
             and prices(daily[0])==prices(ref) and int(daily[0]['volume'])==int(ref['volume_shares']))
+def daily_mismatch_fields(ref,daily):
+    if len(daily)!=1:return ['row_count']
+    if daily[0]['date']!=ref['date']:return ['date']
+    fields=[k for k,a,b in zip(('open','high','low','close'),prices(ref),prices(daily[0])) if a!=b]
+    if int(daily[0]['volume'])!=int(ref['volume_shares']):fields.append('volume_shares')
+    return fields
 def persist_verified_daily(ref,daily):
     # Independent daily archive, not a formal question. Only exact cross-source matches.
     if not enabled():raise PermissionError('authorization_required')
-    if not verified_daily_match(ref,daily):return False
+    if not verified_daily_match(ref,daily):
+        # Field names only: no credentials or raw provider payloads in logs.
+        print('DAILY_REFERENCE_DIAGNOSTIC '+json.dumps({'symbol':ref['symbol'],'date':ref['date'],'mismatch_fields':daily_mismatch_fields(ref,daily)}),flush=True)
+        return False
     with s.connect() as c:
         c.execute("""CREATE TABLE IF NOT EXISTS research_verified_daily(symbol TEXT,day TEXT,open TEXT,high TEXT,low TEXT,close TEXT,volume_shares INTEGER,official_source TEXT,fugle_source TEXT,checked INTEGER,quality TEXT,PRIMARY KEY(symbol,day))""")
         c.execute("""INSERT INTO research_verified_daily VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(symbol,day) DO UPDATE SET open=excluded.open,high=excluded.high,low=excluded.low,close=excluded.close,volume_shares=excluded.volume_shares,official_source=excluded.official_source,fugle_source=excluded.fugle_source,checked=excluded.checked,quality=excluded.quality""",
