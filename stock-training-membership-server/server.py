@@ -434,7 +434,7 @@ def action(c,uid,op,expected_attempt=None,expected_idx=None):
     net=net_pnl(side,bars[a['entry']][4],bars[i][4]) if side else 0
     c.execute('UPDATE attempts SET side=?,exit=?,net=?,done=1,finished=? WHERE id=?',(side or 'skip',i,net,now(),a['id']))
 def esc(s):return html.escape(str(s),quote=True)
-STYLE='''<style>*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#0b1220;color:#e8edf5;margin:0}main{max-width:950px;margin:auto;padding:20px}section{background:#142033;border:1px solid #293b54;border-radius:14px;padding:16px;margin:15px 0}h1,h2{color:#f3c775}input,select,button{font:inherit;padding:10px;border-radius:8px;margin:4px;background:#1d3047;color:white;border:1px solid #45617e;max-width:100%}button{background:#1d655b;cursor:pointer}a{color:#82b9ff}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #344258;text-align:left}small,p{color:#b6c5d9}form{margin:4px 0}.scroll{overflow:auto}.bad{color:#ff9f9f}.good{color:#72dec6}</style>'''
+STYLE='''<style>*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#0b1220;color:#e8edf5;margin:0}main{max-width:950px;margin:auto;padding:20px}section{background:#142033;border:1px solid #293b54;border-radius:14px;padding:16px;margin:15px 0}h1,h2{color:#f3c775}input,select,button{font:inherit;padding:10px;border-radius:8px;margin:4px;background:#1d3047;color:white;border:1px solid #45617e;max-width:100%}button{background:#1d655b;cursor:pointer}a{color:#82b9ff}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #344258;text-align:left}small,p{color:#b6c5d9}form{margin:4px 0}.scroll{overflow:auto}.bad{color:#ff9f9f}.good{color:#72dec6}.member-edit{border:1px solid #45617e;border-radius:12px;padding:12px;margin:12px 0}.member-edit label{display:block}.member-edit input[type=datetime-local]{display:block;width:min(100%,340px);margin:7px 0}.member-edit .save-expiry{display:block;background:#e9bd63;color:#142033;font-weight:800;border-color:#f3d38e;width:min(100%,340px);margin:8px 0}.member-edit small{display:block;margin-bottom:10px}.expiry-notice{padding:12px;border:1px solid #72dec6;border-radius:8px;color:#72dec6;background:#13332e}</style>'''
 def page(title,body):return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+STYLE+'<main><h1>AI 股市實戰操練神器</h1><small>V0.30 四大功能首頁｜正式排名與私人操練分開</small>'+body+'</main></html>'
 def form(csrf,op,inner):return '<form method="post" action="/"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><input type="hidden" name="op" value="'+op+'">'+inner+'</form>'
 def password_form(csrf):
@@ -662,10 +662,22 @@ def member_settings(c,u,csrf):
     out+=f'<p>中央正式題庫：{total} / {RANKED_TARGET} 題｜尚可操練：{remaining} 題</p>'
     out+='<p><a href="/app/update">一鍵更新</a></p><p><a href="/app/changelog">更新日誌</a></p><p><a href="/app/about">關於版本及作者</a></p><details><summary>帳號及密碼管理</summary>'+password_form(csrf)+form(csrf,'logout','<button>登出</button>')+'</details></section>'
     return out
+def parse_member_expiry(value):
+    # datetime-local is interpreted in the displayed Taiwan timezone, never server UTC.
+    if not re.fullmatch(r'20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}',value or ''):
+        raise ValueError('期限格式錯誤')
+    stamp=dt.datetime.strptime(value,'%Y-%m-%dT%H:%M').replace(tzinfo=TZ)
+    return int(stamp.timestamp())
+
 def admin_page(c,u,csrf):
     out='<section><h2>管理後台</h2>'+form(csrf,'logout','<button>登出</button>')+form(csrf,'change_password','<input type="password" name="old_password" required placeholder="原管理員密碼"><input type="password" name="password" required placeholder="新密碼（至少10字）"><button>修改管理員密碼</button>')+form(csrf,'create','<input name="account" inputmode="numeric" pattern="09[0-9]{8}" maxlength="10" placeholder="會員手機號碼" required><input name="nickname" placeholder="暱稱（可留空）"><input type="password" name="password" placeholder="初始密碼（至少8字）" required><select name="months">'+options()+'</select><button>新增會員</button>')+'</section><section><h2>會員管理</h2>'
     for r in c.execute("SELECT * FROM users WHERE role='member' ORDER BY id DESC"):
-        hidden=f'<input type="hidden" name="id" value="{r["id"]}">';out+=f'<p>{esc(r["account"])}｜{esc(r["nickname"])}｜{fmt(r["expires"])}｜'+('有效' if active(r) else '停用／到期')+'</p>'+form(csrf,'renew',hidden+'<select name="months">'+options()+'</select><button>續期</button>')+form(csrf,'toggle',hidden+'<button>'+('停用' if r['active'] else '啟用')+'</button>')+form(csrf,'reset',hidden+'<input type="password" name="password" placeholder="新密碼" required><button>重設密碼</button>')
+        hidden=f'<input type="hidden" name="id" value="{r["id"]}">'
+        current=dt.datetime.fromtimestamp(r['expires'],TZ).strftime('%Y-%m-%dT%H:%M')
+        out+='<div class="member-edit"><p>'+esc(r['account'])+'｜'+esc(r['nickname'])+'｜目前到期：'+fmt(r['expires'])+'｜'+('有效' if active(r) else '停用／到期')+'</p>'
+        out+=form(csrf,'set_expiry',hidden+'<label>使用期限（台灣時間）<input type="datetime-local" name="expires_at" value="'+esc(current)+'" required step="60"></label><button type="submit" class="save-expiry">儲存使用期限</button><small>直接設定到期日期及時間；不會自動加月。到期後停止會員授權。</small>')
+        out+=form(csrf,'renew',hidden+'<label>快速延長 <select name="months">'+options()+'</select></label><button type="submit">確認續期</button>')
+        out+=form(csrf,'toggle',hidden+'<button>'+('停用' if r['active'] else '啟用')+'</button>')+form(csrf,'reset',hidden+'<input type="password" name="password" placeholder="新密碼" required><button>重設密碼</button>')+'</div>'
     total,screened,_=ranked_counts(c)
     out+=f'</section><section><h2>正式題庫進度</h2><p>已匯入：{total} / {RANKED_TARGET} 題｜已通過90%漲跌停檢查：{screened} 題</p><p>90%及以上排除；尚未驗證或授權的行情不可匯入。</p>'
     stats=cache_stats(c);out+='</section><section><h2>中央行情題庫</h2><p>共享行情：'+('已開啟' if market_ready() else '尚未取得授權')+'｜快取壓縮容量 '+str(round(stats['compressed_bytes']/1048576,2))+' MB / 200 MB</p><div class="scroll"><table><tr><th>週期</th><th>品質</th><th>股票日期數</th></tr>'+''.join('<tr><td>'+esc(r['tf'])+'</td><td>'+esc(r['quality'])+'</td><td>'+str(r['n'])+'</td></tr>' for r in stats['groups'])+'</table></div><p>結構完整不等於正式題庫認證；空資料及缺根會安排重查。</p></section>'
@@ -819,6 +831,10 @@ class Handler(BaseHTTPRequestHandler):
                             months=int(p['months'])
                             if months not in MONTHS:raise ValueError('期限錯誤')
                             c.execute('UPDATE users SET expires=? WHERE id=?',(expiry(max(now(),m['expires']),months),target))
+                        elif op=='set_expiry':
+                            stamp=parse_member_expiry(p.get('expires_at',''))
+                            c.execute('UPDATE users SET expires=? WHERE id=?',(stamp,target))
+                            if stamp<=now():c.execute('DELETE FROM sessions WHERE user_id=?',(target,))
                         elif op=='toggle':c.execute('UPDATE users SET active=1-active WHERE id=?',(target,));c.execute('DELETE FROM sessions WHERE user_id=?',(target,))
                         elif op=='reset':
                             if not 8<=len(p['password'])<=128:raise ValueError('密碼長度不符')
@@ -828,6 +844,10 @@ class Handler(BaseHTTPRequestHandler):
                 elif op in ('start','long','short','next','close','skip'):action(c,u['id'],op,p.get('expected_attempt'),p.get('expected_idx'))
                 else:return self.send('Forbidden',403)
                 c.commit()
+                if u['role']=='admin' and op in ('set_expiry','renew'):
+                    saved=c.execute("SELECT expires FROM users WHERE id=? AND role='member'",(target,)).fetchone()
+                    notice='<p class="expiry-notice" role="status">已儲存使用期限：'+esc(m['account'])+'｜'+fmt(saved['expires'])+'（台灣時間）</p>'
+                    return self.send(page('會員中心',notice+admin_page(c,u,u['csrf'])))
                 # A completed attempt opens the full 1m review, even after zooming or replaying 5m/D.
                 if u['role']=='member' and op in ('close','next','skip') and not attempt(c,u['id']):
                     return self.send(self.render(c,u,'1','all','0','trade'))

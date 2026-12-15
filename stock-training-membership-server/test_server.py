@@ -222,6 +222,26 @@ class Tests(unittest.TestCase):
   self.assertEqual(self.req('renew',a,csrf=t,id=self.member,months=6)[0],200)
   with s.connect() as c:self.assertEqual(c.execute('SELECT expires FROM users WHERE id=?',(self.member,)).fetchone()[0],s.expiry(old,6))
   self.assertEqual(self.req('toggle',a,csrf=t,id=self.member)[0],200);self.assertEqual(self.req('start',m,csrf=k)[0],401)
+ def test_admin_save_exact_member_expiry(self):
+  a,t=self.login('admin');m,k=self.login('member')
+  page=self.screen_body(a,'/')
+  self.assertIn('name="expires_at"',page);self.assertIn('儲存使用期限',page)
+  future=(dt.datetime.now(s.TZ)+dt.timedelta(days=30)).replace(second=0,microsecond=0)
+  value=future.strftime('%Y-%m-%dT%H:%M');expected=int(future.timestamp())
+  self.assertEqual(self.req('set_expiry',m,csrf=k,id=self.member,expires_at=value)[0],403)
+  self.assertEqual(self.req('set_expiry',a,csrf='wrong',id=self.member,expires_at=value)[0],403)
+  self.assertEqual(self.req('set_expiry',a,csrf=t,id=self.admin,expires_at=value)[0],400)
+  code,body,_=self.req('set_expiry',a,csrf=t,id=self.member,expires_at=value)
+  self.assertEqual(code,200);self.assertIn('已儲存使用期限',body);self.assertIn(s.fmt(expected),body)
+  with s.connect() as c:
+   self.assertEqual(c.execute('SELECT expires FROM users WHERE id=?',(self.member,)).fetchone()[0],expected)
+   self.assertEqual(c.execute("SELECT COUNT(*) FROM audit WHERE action='set_expiry' AND target=?",(self.member,)).fetchone()[0],1)
+  self.assertIn('value="'+value+'"',self.screen_body(a,'/'))
+  self.assertEqual(self.req('set_expiry',a,csrf=t,id=self.member,expires_at='2026-02-30T00:00')[0],400)
+  with s.connect() as c:self.assertEqual(c.execute('SELECT expires FROM users WHERE id=?',(self.member,)).fetchone()[0],expected)
+  past=(dt.datetime.now(s.TZ)-dt.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M')
+  self.assertEqual(self.req('set_expiry',a,csrf=t,id=self.member,expires_at=past)[0],200)
+  self.assertEqual(self.session_api(m)[0],401)
  def test_password_reset_revokes(self):
   a,t=self.login('admin');m,k=self.login('member');self.assertEqual(self.req('reset',a,csrf=t,id=self.member,password='newpassword123')[0],200);self.assertEqual(self.req('start',m,csrf=k)[0],401)
  def test_rank_order_and_threshold(self):
