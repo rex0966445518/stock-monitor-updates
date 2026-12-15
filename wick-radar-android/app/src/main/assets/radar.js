@@ -537,7 +537,7 @@ function monitorPrerequisites(){
  if(!memberAllowed())missing.push("請先登入有效會員");
  if(!count)missing.push('監控清單為空：請先到全市場掃描，將股票加入監控');
  else if(count>WATCH_MAX)missing.push('監控清單數量異常');
- if(hasKey===false)missing.push('請先設定自己的富果免費 API 金鑰');
+ if(hasKey===false)missing.push('尚無已授權行情；請確認本人富果後台授權，或設定免費 API 金鑰備援');
  if(hasKey===null)missing.push('無法確認金鑰狀態，請重新開啟 App');
  $('monitorPrereq').textContent=missing.length?missing.join('；'):'監控清單及金鑰已設定；不代表行情已授權。交易日08:55起可啟動。';
  return missing.length===0;
@@ -570,7 +570,7 @@ function monitorStatus(){
  }
  if(!$('rank').hidden)renderDailyRank();
  // Updater/key status is independent of the native monitor snapshot.
- try{if(typeof Native.updateStatus==='function')$('updateStatus').textContent=Native.updateStatus();if(typeof Native.updateBusy==='function')$('updateApp').disabled=Native.updateBusy();if(typeof Native.quoteKeyStatus==='function')$('keyStatus').textContent=Native.quoteKeyStatus()}catch(e){$('updateStatus').textContent='版本或金鑰狀態暫時無法讀取'}
+ try{if(typeof Native.updateStatus==='function')$('updateStatus').textContent=Native.updateStatus();if(typeof Native.updateBusy==='function')$('updateApp').disabled=Native.updateBusy();if(typeof Native.quoteKeyStatus==='function')$('keyStatus').textContent=Native.quoteKeyStatus();if(typeof Native.autoRadarReady==='function')$('localKeyBackup').hidden=Native.autoRadarReady()===true}catch(e){$('updateStatus').textContent='版本或金鑰狀態暫時無法讀取'}
  try{
   const s=JSON.parse(Native.monitorStatus());
   if(!s||typeof s.running!=='boolean'||typeof s.status!=='string'||!s.rows||typeof s.rows!=='object'||Array.isArray(s.rows))throw Error('invalid monitor snapshot');

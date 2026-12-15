@@ -39,22 +39,29 @@ public class MainActivity extends Activity {
    long rev=MemberSession.begin();pool.execute(()->MemberSession.login(a,p,rev));
   }).setNegativeButton("取消",null).show();
  });}
- @JavascriptInterface public boolean hasQuoteKey(){return !quoteKey.isEmpty();}
- @JavascriptInterface public String quoteKeyStatus(){return keyStatus;}
+ String radarSource(){return MemberSession.radarReady()?MemberSession.SERVER_RADAR:quoteKey;}
+ @JavascriptInterface public boolean hasQuoteKey(){return !radarSource().isEmpty();}
+ @JavascriptInterface public boolean autoRadarReady(){return MemberSession.radarReady();}
+ @JavascriptInterface public String quoteKeyStatus(){
+  if(MemberSession.radarReady())return MemberSession.radarStatus()+(keyStatus.startsWith("後台測試")?"｜"+keyStatus:"");
+  if(quoteKey.isEmpty())return MemberSession.radarStatus();
+  return keyStatus+"｜本機備援";
+ }
  @JavascriptInterface public void setupQuoteKey(){runOnUiThread(()->{
   android.widget.EditText input=new android.widget.EditText(MainActivity.this);input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);input.setHint("輸入新的富果 API 金鑰");
   new android.app.AlertDialog.Builder(MainActivity.this).setTitle("設定個人行情金鑰").setMessage(keyStatus+"。使用 Android Keystore 加密保存，僅在本機使用。").setView(input)
-  .setPositiveButton("儲存",(dialog,which)->{String next=input.getText().toString().trim();input.setText("");if(next.isEmpty()){android.widget.Toast.makeText(MainActivity.this,"未輸入新金鑰，保留原設定",0).show();return;}try{KeyVault.save(MainActivity.this,next);stopService(new Intent(MainActivity.this,RadarService.class));quoteKey=next;keyRevision++;keyStatus="API 已加密儲存，下次開啟自動載入（尚未驗證連線）";}catch(Exception e){keyStatus="新金鑰儲存失敗，保留原設定";}android.widget.Toast.makeText(MainActivity.this,keyStatus,1).show();})
+  .setPositiveButton("儲存",(dialog,which)->{String next=input.getText().toString().trim();input.setText("");if(MemberSession.SERVER_RADAR.equals(next)){android.widget.Toast.makeText(MainActivity.this,"無效金鑰",0).show();return;}if(next.isEmpty()){android.widget.Toast.makeText(MainActivity.this,"未輸入新金鑰，保留原設定",0).show();return;}try{KeyVault.save(MainActivity.this,next);stopService(new Intent(MainActivity.this,RadarService.class));quoteKey=next;keyRevision++;keyStatus="API 已加密儲存，下次開啟自動載入（尚未驗證連線）";}catch(Exception e){keyStatus="新金鑰儲存失敗，保留原設定";}android.widget.Toast.makeText(MainActivity.this,keyStatus,1).show();})
   .setNegativeButton("取消",null).setNeutralButton("清除",(dialog,which)->{stopService(new Intent(MainActivity.this,RadarService.class));quoteKey="";keyRevision++;try{KeyVault.clear(MainActivity.this);keyStatus="已清除 API";}catch(Exception e){keyStatus="清除失敗，請至系統設定清除 App 資料";}android.widget.Toast.makeText(MainActivity.this,keyStatus,1).show();}).show();
  });}
  // Test only the user's locally stored credential against one fixed public symbol.
  // No raw response, credential, or exception text crosses the JavaScript bridge.
  @JavascriptInterface public void testQuoteKey(){runOnUiThread(()->{
   if(!MemberSession.allowed()){android.widget.Toast.makeText(MainActivity.this,"請先登入有效會員",0).show();return;}
-  if(quoteKey.isEmpty()){android.widget.Toast.makeText(MainActivity.this,"請先儲存自己的富果 API 金鑰",0).show();return;}
+  if(radarSource().isEmpty()){android.widget.Toast.makeText(MainActivity.this,"尚無已授權的後台行情；請確認會員授權",0).show();return;}
   if(!RadarService.reserveProbe()){android.widget.Toast.makeText(MainActivity.this,"請先停止監控或等候上次測試完成",0).show();return;}
-  final String credential=quoteKey;final long revision=keyRevision,sequence=++probeSequence;
-  keyStatus="API 已儲存｜正在測試 2330 台積電行情（單次請求）";
+  final String credential=radarSource();final long revision=keyRevision,sequence=++probeSequence;
+  final String prefix=MemberSession.SERVER_RADAR.equals(credential)?"後台測試":"API 已儲存";
+  keyStatus=prefix+"｜正在測試 2330 台積電行情（單次請求）";
   try{
    new Thread(()->{
     String outcome;
@@ -62,7 +69,7 @@ public class MainActivity extends Activity {
     catch(Exception e){outcome=RadarService.probeFailure(e);}
     finally{RadarService.releaseProbe();}
     final String reported=outcome;
-    runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()&&keyRevision==revision&&probeSequence==sequence)keyStatus="API 已儲存｜"+reported;});
+    runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()&&keyRevision==revision&&probeSequence==sequence)keyStatus=prefix+"｜"+reported;});
    },"wick-quote-probe").start();
   }catch(RuntimeException e){RadarService.releaseProbe();keyStatus="API 已儲存｜無法啟動測試，請重試";}
  });}
@@ -70,7 +77,7 @@ public class MainActivity extends Activity {
  @JavascriptInterface public String updateStatus(){return updater.status();}
  @JavascriptInterface public boolean updateBusy(){return updater.busy();}
  @JavascriptInterface public void alert(String msg){runOnUiThread(()->{if(ready&&tts!=null)tts.speak(msg,TextToSpeech.QUEUE_ADD,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
- @JavascriptInterface public void startMonitor(String rows){runOnUiThread(()->{try{if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},42);RadarService.notice("請允許通知，再按開始監控");return;}if(!getSystemService(android.app.NotificationManager.class).areNotificationsEnabled()){RadarService.notice("請在系統設定啟用通知");return;}if(!MemberSession.allowed()){RadarService.notice("請先登入有效會員");return;}if(quoteKey.isEmpty()){RadarService.notice("尚未設定金鑰");return;}if(RadarService.prepare(quoteKey,rows))startForegroundService(new Intent(MainActivity.this,RadarService.class));}catch(Exception e){RadarService.notice("無法啟動監控，請重新開啟 App");}});}
+ @JavascriptInterface public void startMonitor(String rows){runOnUiThread(()->{try{if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},42);RadarService.notice("請允許通知，再按開始監控");return;}if(!getSystemService(android.app.NotificationManager.class).areNotificationsEnabled()){RadarService.notice("請在系統設定啟用通知");return;}if(!MemberSession.allowed()){RadarService.notice("請先登入有效會員");return;}String source=radarSource();if(source.isEmpty()){RadarService.notice("尚無已授權的富果行情來源");return;}if(RadarService.prepare(source,rows))startForegroundService(new Intent(MainActivity.this,RadarService.class));}catch(Exception e){RadarService.notice("無法啟動監控，請重新開啟 App");}});}
  @JavascriptInterface public void stopMonitor(){runOnUiThread(()->{stopService(new Intent(MainActivity.this,RadarService.class));RadarService.notice("監控已停止");});}
  @JavascriptInterface public String monitorStatus(){return RadarService.snapshot();}
  @JavascriptInterface public int saveRankClose(String date,String payload){

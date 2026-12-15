@@ -396,6 +396,10 @@ public final class VaultSmoke extends Instrumentation {
     check(MemberSession.leaseSeconds(new org.json.JSONObject().put("active",true).put("role","admin").put("expires_in",3600))==0,"admin not member");
     check(MemberSession.leaseSeconds(new org.json.JSONObject().put("active",false).put("role","member").put("expires_in",3600))==0,"expired denied");
     check(MemberSession.leaseSeconds(new org.json.JSONObject().put("active",true).put("role","member").put("expires_in",0))==0,"zero lease denied");
+    check(MemberSession.validRadarStatus(new org.json.JSONObject().put("ready",true).put("mode","personal").put("max_requests_per_minute",12)),"personal radar fixture");
+    check(!MemberSession.validRadarStatus(new org.json.JSONObject().put("ready",true).put("mode","shared").put("max_requests_per_minute",12)),"shared radar denied");
+    check(!MemberSession.validRadarStatus(new org.json.JSONObject().put("ready",false).put("mode","personal").put("max_requests_per_minute",12)),"unauthorized radar denied");
+    check(MemberSession.allowedPath("/api/radar/quote/2330")&&!MemberSession.allowedPath("/api/radar/quote/2330?url=bad")&&!MemberSession.allowedPath("/api/radar/quote/../../secret"),"radar path allowlist");
     android.content.SharedPreferences paperFixture=c.getSharedPreferences("wick-paper-test",Context.MODE_PRIVATE);
     check(paperFixture.edit().clear().commit(),"clear paper fixture");
     long barStart=java.time.ZonedDateTime.of(2026,12,14,9,0,0,0,QuoteRules.TAIPEI).toInstant().toEpochMilli();

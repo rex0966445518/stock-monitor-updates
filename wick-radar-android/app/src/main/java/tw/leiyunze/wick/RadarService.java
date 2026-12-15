@@ -101,7 +101,7 @@ public class RadarService extends Service {
    JSONObject candles=fetchMarket(code,key,true);long received=System.currentTimeMillis();
    m=MinuteShort.parse(candles,code,market,DailyVoiceRank.day(received),received);
    if(m==null)indicators.remove(id);else indicators.put(id,m);return m;
-  }catch(InterruptedException ex){throw ex;}catch(Exception ex){indicators.remove(id);if("HTTP 429".equals(ex.getMessage()))finish("富果分K請求速率受限：HTTP 429");return null;}
+  }catch(InterruptedException ex){throw ex;}catch(Exception ex){indicators.remove(id);if("HTTP 429".equals(ex.getMessage())||"HTTP 401".equals(ex.getMessage())||"HTTP 403".equals(ex.getMessage()))finish("富果分K權限或額度受限："+ex.getMessage());return null;}
  }
  void paperAlert(String id,String name,String day,long trade,String action,String reason){
   main.post(()->{
@@ -233,9 +233,11 @@ public class RadarService extends Service {
  static JSONObject fetchMarket(String symbol,String key,boolean candles) throws Exception{
   if(!symbol.matches("[0-9]{4}")||key.isEmpty())throw new IOException("invalid quote request");
   synchronized(NETWORK_LOCK){
-  if(lastNetworkStart>=0){long wait=2000-(SystemClock.elapsedRealtime()-lastNetworkStart);if(wait>0)Thread.sleep(wait);}
+  boolean serverRoute=MemberSession.SERVER_RADAR.equals(key);
+  if(lastNetworkStart>=0){long wait=(serverRoute?8000:2000)-(SystemClock.elapsedRealtime()-lastNetworkStart);if(wait>0)Thread.sleep(wait);}
   if(Thread.currentThread().isInterrupted())throw new InterruptedException();
   lastNetworkStart=SystemClock.elapsedRealtime();
+  if(serverRoute)return MemberSession.radarFetch(symbol,candles);
   HttpURLConnection c=(HttpURLConnection)new URL("https://api.fugle.tw/marketdata/v1.0/stock/intraday/"+(candles?"candles/":"quote/")+symbol+(candles?"?timeframe=1&sort=asc":"")).openConnection();
   try{c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(8000);c.setRequestProperty("X-API-KEY",key);c.setRequestProperty("Accept","application/json");c.setRequestProperty("User-Agent","WickRadar/2.0");int status=c.getResponseCode();if(status!=200)throw new IOException("HTTP "+status);try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){if(out.size()+n>1000000)throw new IOException("response too large");out.write(b,0,n);}return new JSONObject(out.toString("UTF-8"));}}finally{c.disconnect();}
   }
@@ -368,7 +370,7 @@ public class RadarService extends Service {
    historyEvent("quote",id,r);
    try{output.put(id,r);}catch(JSONException ignored){}
    if(ended)return;
-   String summary="富果分組輪詢｜"+(idx+1)+"/"+symbols.length()+"｜第 "+(batchPass+1)+"/2 輪｜"+QuoteRules.local(System.currentTimeMillis()).toLocalTime().withNano(0)+"｜每次至少2秒";
+   String summary="富果分組輪詢｜"+(idx+1)+"/"+symbols.length()+"｜第 "+(batchPass+1)+"/2 輪｜"+QuoteRules.local(System.currentTimeMillis()).toLocalTime().withNano(0)+"｜每次至少"+(MemberSession.SERVER_RADAR.equals(key)?"8":"2")+"秒";
    if(!publishActive(summary,output))return;
    if(pendingAlert!=null)pendingAlert.run();
    if(idx==end-1)main.post(()->{if(requireNotification())getSystemService(NotificationManager.class).notify(ID,notification(summary));});
