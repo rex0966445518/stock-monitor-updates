@@ -416,6 +416,12 @@ public final class VaultSmoke extends Instrumentation {
     WeakSignals.Sample entrySample=new WeakSignals.Sample(100,101,102,102,103,98,1000,tr,tr,tr,500,400,"2026-12-14");
     org.json.JSONObject paper=MinuteShort.view(paperFixture,"tse_2330",entrySample,bearish,decision);
     check(paper.optString("action").equals("entry"),"paper entry");
+    MinuteShort.Indicator futureBar=new MinuteShort.Indicator(decision,-.4,-.2,-.2,-.1,2,101,100);
+    check(MinuteShort.view(paperFixture,"tse_2303",entrySample,futureBar,decision).optString("action").isEmpty(),"quote before candle close cannot enter");
+    check(!futureBar.usableAt(decision,tr),"candle closes after quote timestamp");
+    check(!bearish.usableAt(decision+121000,tr),"expired candle cannot trigger");
+    MinuteShort.Indicator oldRebound=new MinuteShort.Indicator(decision-10000,-.2,-.1,-.1,-.2,2,101,100);
+    check(MinuteShort.view(paperFixture,"tse_2330",entrySample,oldRebound,decision).optString("action").isEmpty(),"same pre-entry candle cannot trigger reversal cover");
     check(MinuteShort.view(paperFixture,"tse_2330",entrySample,bearish,decision).optString("action").isEmpty(),"no duplicate entry");
     long next=decision+30000,tr2=next*1000L-1000000L;
     WeakSignals.Sample coverSample=new WeakSignals.Sample(98.9,101,102,102,103,98,1100,tr2,tr2,tr2,550,420,"2026-12-14");

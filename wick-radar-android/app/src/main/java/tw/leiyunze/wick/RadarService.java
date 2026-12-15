@@ -50,6 +50,14 @@ public class RadarService extends Service {
     // string or floating point timestamp into an apparently fresh quote.
     if(QuoteRules.fresh(now,r.optString("day"),integer(r,"tradeUs"),integer(r,"totalUs"),integer(r,"updatedUs"),false)){
      freshCount++;
+     JSONObject paper=r.optJSONObject("paper");
+     if(paper!=null&&paper.has("barEnd")){
+      long barEnd=integer(paper,"barEnd");
+      if(barEnd<=0||barEnd>integer(r,"tradeUs")/1000L||barEnd>now||now-barEnd>120000L){
+       for(String k:new String[]{"macd","dif","dea","ratio","barEnd"})paper.remove(k);
+       if("entry".equals(paper.optString("action"))||"MACD 空方動能減弱".equals(paper.optString("reason")))paper.remove("action");
+      }
+     }
      // A quote may remain fresh after its older comparison baseline expires.
      // Do not keep showing a previously computed momentum observation.
      if(r.has("baselineUs")||r.has("baselineTotalUs")||r.has("baselineUpdatedUs")||"原三項轉弱觀察（非進場指令）".equals(r.opt("status"))){
@@ -102,6 +110,10 @@ public class RadarService extends Service {
    try{
     JSONObject state=new JSONObject(snapshotAt(now)),r=state.getJSONObject("rows").getJSONObject(id);
     if(!state.getBoolean("running")||!r.optBoolean("verified")||!day.equals(r.optString("day"))||integer(r,"tradeUs")!=trade||!action.equals(r.getJSONObject("paper").optString("action")))return;
+    JSONObject paper=r.getJSONObject("paper");
+    boolean indicatorRequired="entry".equals(action)||"MACD 空方動能減弱".equals(reason);
+    long barEnd=paper.optLong("barEnd",-1);
+    if(indicatorRequired&&(barEnd<=0||barEnd>trade/1000||barEnd>now||now-barEnd>120000L))return;
     String msg=name+("entry".equals(action)?" 模擬做空進場訊號":" 模擬買回訊號 "+reason);
     Notification n=new Notification.Builder(this,"wick_paper_signals").setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("做空雷達｜模擬訊號").setContentText(msg+"｜"+r.optDouble("price")).setAutoCancel(true).build();
     getSystemService(NotificationManager.class).notify(3000+Math.floorMod(id.hashCode(),100000),n);

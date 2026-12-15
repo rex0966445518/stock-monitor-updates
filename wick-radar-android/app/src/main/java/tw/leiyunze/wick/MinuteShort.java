@@ -12,6 +12,7 @@ final class MinuteShort {
   final long end;final double dif,dea,hist,previous,ratio,barOpen,barClose;
   Indicator(long end,double dif,double dea,double hist,double previous,double ratio,double o,double c){this.end=end;this.dif=dif;this.dea=dea;this.hist=hist;this.previous=previous;this.ratio=ratio;barOpen=o;barClose=c;}
   boolean fresh(long now){return end<=now&&now-end<=120000L;}
+  boolean usableAt(long now,long quoteUs){return fresh(now)&&quoteUs/1000L>=end;}
   boolean entry(){return hist<0&&hist<previous&&ratio>=1.5&&barClose<barOpen;}
   boolean rebound(){return hist>previous;}
  }
@@ -44,18 +45,19 @@ final class MinuteShort {
   JSONObject p=load(prefs,s.day,id);boolean open="open".equals(p.optString("state")),closed="closed".equals(p.optString("state"));
   String action="";
   boolean fresh=QuoteRules.fresh(now,s.day,s.trade,s.totalTime,s.updated,false);
+  boolean usable=m!=null&&m.usableAt(now,s.trade);
   if(fresh){
    if(open){
     double entry=p.getDouble("entry"),ret=(entry-s.price)/entry;
-    String reason=ret<=-STOP?"停損":ret>=TARGET?"停利":!QuoteRules.local(now).toLocalTime().isBefore(LocalTime.of(13,20))?"收盤前風控":m!=null&&m.fresh(now)&&m.rebound()?"MACD 空方動能減弱":"";
+    String reason=ret<=-STOP?"停損":ret>=TARGET?"停利":!QuoteRules.local(now).toLocalTime().isBefore(LocalTime.of(13,20))?"收盤前風控":usable&&m.end>p.optLong("entryAt",Long.MAX_VALUE)&&m.rebound()?"MACD 空方動能減弱":"";
     if(!reason.isEmpty()){p.put("state","closed").put("exit",s.price).put("exitAt",now).put("reason",reason);action="cover";}
-   }else if(!closed&&m!=null&&m.fresh(now)&&m.entry()&&s.price<s.avg&&s.price<s.open&&QuoteRules.local(now).toLocalTime().isBefore(LocalTime.of(13,20))){
+   }else if(!closed&&usable&&m.entry()&&s.price<s.avg&&s.price<s.open&&QuoteRules.local(now).toLocalTime().isBefore(LocalTime.of(13,20))){
     p.put("state","open").put("entry",s.price).put("entryAt",now);action="entry";
    }
   }
   if(!action.isEmpty()&&!prefs.edit().putString(s.day+"_"+id,p.toString()).commit())throw new JSONException("paper state save failed");
   JSONObject out=new JSONObject(p.toString()).put("action",action);
-  if(m!=null&&m.fresh(now))out.put("macd",m.hist).put("dif",m.dif).put("dea",m.dea).put("ratio",m.ratio).put("barEnd",m.end);
+  if(usable)out.put("macd",m.hist).put("dif",m.dif).put("dea",m.dea).put("ratio",m.ratio).put("barEnd",m.end);
   if(p.has("entry")&&(fresh||"closed".equals(p.optString("state")))){
    double entry=p.getDouble("entry"),mark="closed".equals(p.optString("state"))?p.getDouble("exit"):s.price;
    out.put("gross",Math.round((entry-mark)*1000.0*100)/100.0).put("pct",(entry-mark)/entry*100);
