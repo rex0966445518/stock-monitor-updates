@@ -11,7 +11,7 @@ import java.util.*;
 import java.util.concurrent.*;
 public class RadarService extends Service {
  static final String CHANNEL="wick_radar_service", ACTION_STOP="tw.leiyunze.wick.STOP";
- static final int ID=203;
+ static final int ID=203, WATCH_MAX=20000, BATCH_SIZE=12;
  static volatile String state="{\"running\":false,\"status\":\"停止\",\"rows\":{}}";
  static volatile boolean active=false;
  static String stagedKey="",stagedRows="";
@@ -29,7 +29,7 @@ public class RadarService extends Service {
   if(active||!stagedKey.isEmpty())return false;
   if(probeBusy){notice("API 連線測試進行中，完成後再開始監控");return false;}
   if(!QuoteRules.canRun(System.currentTimeMillis())){notice("可於交易日 08:55–13:30 啟動");return false;}
-  JSONArray a=new JSONArray(rows);if(a.length()<1||a.length()>20)throw new JSONException("監控數量");
+  JSONArray a=new JSONArray(rows);if(a.length()<1||a.length()>WATCH_MAX)throw new JSONException("監控數量");
   Set<String> seen=new HashSet<>();for(int i=0;i<a.length();i++){JSONObject s=a.getJSONObject(i);String code=s.getString("code"),m=s.getString("m");if(!code.matches("[0-9]{4}")||!(m.equals("tse")||m.equals("otc"))||!seen.add(m+"_"+code))throw new JSONException("標的格式");}
   stagedKey=key;stagedRows=rows;return true;
  }
@@ -68,6 +68,20 @@ public class RadarService extends Service {
  }
  static void publish(boolean run,String msg,JSONObject rows){try{state=new JSONObject().put("running",run).put("status",msg).put("rows",rows).toString();}catch(JSONException ignored){}}
  long lastRequestStart=-1;
+ int batchStart=0,batchPass=0;
+ boolean historySession=false;
+ static int batchEnd(int start,int count){return Math.min(start+BATCH_SIZE,count);}
+ static int nextBatch(int start,int count){int end=batchEnd(start,count);return end>=count?0:end;}
+ void historyEvent(String kind,String id,JSONObject row){
+  if(!historySession)return;
+  try{MonitorHistory.get(this).append(System.currentTimeMillis(),kind,id,row);}
+  catch(Exception e){MonitorHistory.writeFailed=true;}
+ }
+ void historyStop(String reason){
+  if(!historySession)return;
+  try{historyEvent("stop","",new JSONObject().put("reason",reason));}catch(JSONException ignored){}
+  historySession=false;
+ }
  final Map<String,WeakSignals.Sample> old=new HashMap<>();
  // Retain the last accepted watermark across transient failures, while old
  // is cleared so a signal cannot bridge an invalid snapshot.
@@ -144,6 +158,8 @@ public class RadarService extends Service {
   if(!requireNotification())return START_NOT_STICKY;
   if(key.isEmpty()||symbols==null||!QuoteRules.canRun(System.currentTimeMillis())){finish("金鑰或交易時段不符");return START_NOT_STICKY;}
   try{wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"WickRadar:Session");wake.setReferenceCounted(false);wake.acquire(4*60*60*1000L+40*60*1000L);}catch(Exception e){finish("無法啟動熄屏服務");return START_NOT_STICKY;}
+  historySession=true;
+  try{historyEvent("start","",new JSONObject().put("symbols",symbols));}catch(JSONException ignored){}
   if(publishActive("背景服務啟動，等待第一輪",new JSONObject())){main.postDelayed(permissionWatch,1000);executor.execute(this::round);}return START_NOT_STICKY;
  }
  // Serialize active status publication with stopping: a worker returning
@@ -154,7 +170,7 @@ public class RadarService extends Service {
  }
  synchronized void finish(String reason){
   if(ended)return;
-  finalStatus=reason;ended=true;
+  finalStatus=reason;ended=true;historyStop(reason);
   publish(false,reason,new JSONObject());
   main.removeCallbacks(permissionWatch);
    main.post(()->{silenceOutputs();stopSelf();});
@@ -262,7 +278,8 @@ public class RadarService extends Service {
   if(!requireNotification())return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
   if(!QuoteRules.trading(now)){old.clear();lastAccepted.clear();if(publishActive("等待 09:00 正常交易",new JSONObject()))schedule(15);return;}
   JSONObject output=new JSONObject();try{output=new JSONObject(state).getJSONObject("rows");}catch(JSONException ignored){}
-  for(int idx=0;idx<symbols.length();idx++){
+  int end=batchEnd(batchStart,symbols.length());
+  for(int idx=batchStart;idx<end;idx++){
    if(ended)return;if(!QuoteRules.trading(System.currentTimeMillis())){finish("收盤，監控停止");return;}
    JSONObject s=symbols.optJSONObject(idx);String code=s.optString("code"),market=s.optString("m"),id=market+"_"+code;JSONObject r=new JSONObject();Runnable pendingAlert=null;
    try{
@@ -296,15 +313,17 @@ public class RadarService extends Service {
      old.put(id,sample);
      }
     }
-   }catch(InterruptedException e){Thread.currentThread().interrupt();return;}catch(Exception e){old.remove(id);String msg=e.getMessage()==null?"來源錯誤":e.getMessage();if(msg.matches("HTTP (401|403|429)")){finish("金鑰、權限或速率受限："+msg);return;}try{r.put("verified",false).put("status","報價失敗，禁止提示");r.remove("weak");r.remove("signals");}catch(Exception ignored){}}
+   }catch(InterruptedException e){Thread.currentThread().interrupt();return;}catch(Exception e){old.remove(id);String msg=e.getMessage()==null?"來源錯誤":e.getMessage();if(msg.matches("HTTP (401|403|429)")){try{r.put("verified",false).put("status","金鑰、權限或速率受限："+msg);historyEvent("quote",id,r);}catch(JSONException ignored){}finish("金鑰、權限或速率受限："+msg);return;}try{r.put("verified",false).put("status","報價失敗，禁止提示");r.remove("weak");r.remove("signals");}catch(Exception ignored){}}
+   historyEvent("quote",id,r);
    try{output.put(id,r);}catch(JSONException ignored){}
    if(ended)return;
-   String summary="富果輪詢｜"+(idx+1)+"/"+symbols.length()+"｜"+QuoteRules.local(System.currentTimeMillis()).toLocalTime().withNano(0)+"｜每次至少2秒";
+   String summary="富果分組輪詢｜"+(idx+1)+"/"+symbols.length()+"｜第 "+(batchPass+1)+"/2 輪｜"+QuoteRules.local(System.currentTimeMillis()).toLocalTime().withNano(0)+"｜每次至少2秒";
    if(!publishActive(summary,output))return;
    if(pendingAlert!=null)pendingAlert.run();
-   if(idx==symbols.length()-1)main.post(()->{if(requireNotification())getSystemService(NotificationManager.class).notify(ID,notification(summary));});
+   if(idx==end-1)main.post(()->{if(requireNotification())getSystemService(NotificationManager.class).notify(ID,notification(summary));});
   }
+  if(++batchPass>=2){batchPass=0;batchStart=nextBatch(batchStart,symbols.length());}
   if(!ended)schedule(1);
  }
- @Override public void onDestroy(){synchronized(this){ended=true;publish(false,finalStatus,new JSONObject());}main.removeCallbacksAndMessages(null);key="";voiceReady=false;silenceOutputs();runCleanup(()->executor.shutdownNow(),()->{if(wake!=null&&wake.isHeld())wake.release();},()->{if(tts!=null)tts.shutdown();});voiceEvents.clear();synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+ @Override public void onDestroy(){synchronized(this){ended=true;historyStop(finalStatus);publish(false,finalStatus,new JSONObject());}main.removeCallbacksAndMessages(null);key="";voiceReady=false;silenceOutputs();runCleanup(()->executor.shutdownNow(),()->{if(wake!=null&&wake.isHeld())wake.release();},()->{if(tts!=null)tts.shutdown();});voiceEvents.clear();synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
 }

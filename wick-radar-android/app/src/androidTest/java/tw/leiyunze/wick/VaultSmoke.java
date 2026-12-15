@@ -392,6 +392,15 @@ public final class VaultSmoke extends Instrumentation {
     detail=new org.json.JSONObject(DailyVoiceRank.snapshot(rankFixture,"2026-12-14",start+5*3600000L)).getJSONArray("rows").getJSONObject(0);
     check(detail.getJSONObject("stats").getInt("closeHits")==2&&detail.getJSONObject("stats").getInt("closeN")==2,"close success excludes legacy");
     check(rankFixture.edit().clear().commit(),"rank fixture cleanup");
+    check(RadarService.batchEnd(0,48)==12&&RadarService.nextBatch(36,48)==0&&RadarService.batchEnd(36,43)==43,"batch rotation covers full watchlist");
+    MonitorHistory hist=new MonitorHistory(c,"wick-history-test.db");
+    try{
+     long stamp=start;
+     hist.append(stamp,"quote","tse_2330",new org.json.JSONObject().put("verified",true).put("price",100));
+     hist.append(stamp,"quote","otc_3147",new org.json.JSONObject().put("verified",false));
+     check(hist.page("2026-12-14","quote","2330",0).getJSONArray("rows").length()==1,"history symbol query");
+     check(hist.page("2026-12-15","all","",0).getJSONArray("rows").length()==0,"history date isolation");
+    }finally{hist.close();c.deleteDatabase("wick-history-test.db");}
     check(SECOND.equals(KeyVault.load(c)),"key survives separate process");
     String saved=p.getString("ciphertext","");
     check(p.edit().putString("ciphertext","AAAA").commit(),"corrupt fixture");
