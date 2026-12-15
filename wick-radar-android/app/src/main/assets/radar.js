@@ -480,7 +480,7 @@ function syncWatchButtons(force=false){
  if(!force&&fingerprint===watchButtonsFingerprint)return;
  watchButtonsFingerprint=fingerprint;
  $('watchCount').textContent='已加入監控 '+count+' 檔';
- $('liveCount').textContent='監控清單 '+count+' 檔｜至少 '+Math.ceil(count*2)+' 秒／全清單單次輪詢';
+ $('liveCount').textContent='監控清單 '+count+' 檔｜至少 '+Math.ceil(count*(typeof Native.autoRadarReady==='function'&&Native.autoRadarReady()?8:2))+' 秒／全清單單次輪詢（不含分K及延遲）';
  $('watchEditHint').textContent=liveWasRunning?'監控運作中：請先停止監控再新增或移除股票。':'可新增或移除股票；監控清單會保留。';
  for(const input of $('scan').querySelectorAll('input'))input.disabled=scanning;
  syncWick();

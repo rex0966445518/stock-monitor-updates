@@ -437,6 +437,7 @@ public final class VaultSmoke extends Instrumentation {
     check(paper.optString("action").equals("cover")&&paper.optString("reason").equals("停損"),"paper stop cover");
     check(paperFixture.edit().clear().commit(),"paper fixture cleanup");
     check(RadarService.batchEnd(0,48)==12&&RadarService.nextBatch(36,48)==0&&RadarService.batchEnd(36,43)==43,"batch rotation covers full watchlist");
+    check(RadarService.batchSize(MemberSession.SERVER_RADAR)==2&&RadarService.batchEnd(0,48,2)==2&&RadarService.batchEnd(46,47,2)==47,"server quota group fixture");
     MonitorHistory hist=new MonitorHistory(c,"wick-history-test.db");
     try{
      long stamp=start;

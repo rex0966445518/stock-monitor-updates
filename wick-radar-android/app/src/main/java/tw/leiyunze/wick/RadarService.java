@@ -78,7 +78,9 @@ public class RadarService extends Service {
  long lastRequestStart=-1;
  int batchStart=0,batchPass=0;
  boolean historySession=false;
- static int batchEnd(int start,int count){return Math.min(start+BATCH_SIZE,count);}
+ static int batchEnd(int start,int count){return batchEnd(start,count,BATCH_SIZE);}
+ static int batchEnd(int start,int count,int size){return Math.min(start+size,count);}
+ static int batchSize(String route){return MemberSession.SERVER_RADAR.equals(route)?2:BATCH_SIZE;}
  static int nextBatch(int start,int count){int end=batchEnd(start,count);return end>=count?0:end;}
  void historyEvent(String kind,String id,JSONObject row){
   if(!historySession)return;
@@ -324,7 +326,7 @@ public class RadarService extends Service {
   if(!requireNotification())return;MemberSession.refresh();if(!MemberSession.allowed()){finish("會員授權到期或驗證失敗");return;}long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
   if(!QuoteRules.trading(now)){old.clear();lastAccepted.clear();if(publishActive("等待 09:00 正常交易",new JSONObject()))schedule(15);return;}
   JSONObject output=new JSONObject();try{output=new JSONObject(state).getJSONObject("rows");}catch(JSONException ignored){}
-  int end=batchEnd(batchStart,symbols.length());
+  int end=batchEnd(batchStart,symbols.length(),batchSize(key));
   for(int idx=batchStart;idx<end;idx++){
    if(ended)return;if(!QuoteRules.trading(System.currentTimeMillis())){finish("收盤，監控停止");return;}
    JSONObject s=symbols.optJSONObject(idx);String code=s.optString("code"),market=s.optString("m"),id=market+"_"+code;JSONObject r=new JSONObject();Runnable pendingAlert=null;
@@ -375,7 +377,7 @@ public class RadarService extends Service {
    if(pendingAlert!=null)pendingAlert.run();
    if(idx==end-1)main.post(()->{if(requireNotification())getSystemService(NotificationManager.class).notify(ID,notification(summary));});
   }
-  if(++batchPass>=2){batchPass=0;batchStart=nextBatch(batchStart,symbols.length());}
+  if(++batchPass>=2){batchPass=0;batchStart=end>=symbols.length()?0:end;}
   if(!ended)schedule(1);
  }
  @Override public void onDestroy(){synchronized(this){ended=true;historyStop(finalStatus);publish(false,finalStatus,new JSONObject());}main.removeCallbacksAndMessages(null);key="";voiceReady=false;silenceOutputs();runCleanup(()->executor.shutdownNow(),()->{if(wake!=null&&wake.isHeld())wake.release();},()->{if(tts!=null)tts.shutdown();});voiceEvents.clear();synchronized(RadarService.class){active=false;stagedKey="";stagedRows="";publish(false,finalStatus,new JSONObject());}stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
