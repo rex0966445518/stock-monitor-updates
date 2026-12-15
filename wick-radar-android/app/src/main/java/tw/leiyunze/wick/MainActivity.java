@@ -26,6 +26,19 @@ public class MainActivity extends Activity {
  }
  class Bridge {
  @JavascriptInterface public void get(String id,String raw){pool.execute(()->{HttpURLConnection c=null;try{URL u=new URL(raw);if(!u.getProtocol().equals("https")||!(hosts.contains(u.getHost())||allowedArchiveUrl(raw))||u.getUserInfo()!=null||u.getPort()!=-1)throw new IOException("禁止網址");c=(HttpURLConnection)u.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(22000);c.setRequestProperty("User-Agent","Mozilla/5.0 WickRadar/2.0");c.setRequestProperty("Accept","application/json,text/csv,*/*");int status=c.getResponseCode();if(status!=200)throw new IOException("HTTP "+status);try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(out.size()+n>25000000)throw new IOException("資料過大");out.write(buf,0,n);}reply(id,true,out.toString("UTF-8"));}}catch(Exception e){reply(id,false,String.valueOf(e.getMessage()));}finally{if(c!=null)c.disconnect();}});}
+ @JavascriptInterface public boolean memberAllowed(){return MemberSession.allowed();}
+ @JavascriptInterface public String memberStatus(){return MemberSession.status();}
+ @JavascriptInterface public void memberRefresh(){if(MemberSession.allowed())pool.execute(MemberSession::refresh);}
+ @JavascriptInterface public void memberLogout(){MemberSession.logout();runOnUiThread(()->stopService(new Intent(MainActivity.this,RadarService.class)));}
+ @JavascriptInterface public void memberLogin(){runOnUiThread(()->{
+  android.widget.LinearLayout panel=new android.widget.LinearLayout(MainActivity.this);panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+  android.widget.EditText account=new android.widget.EditText(MainActivity.this);account.setInputType(android.text.InputType.TYPE_CLASS_PHONE);account.setHint("會員手機號碼");panel.addView(account);
+  android.widget.EditText password=new android.widget.EditText(MainActivity.this);password.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);password.setHint("會員密碼");panel.addView(password);
+  new android.app.AlertDialog.Builder(MainActivity.this).setTitle("會員登入").setMessage("共用股市操練會員中心；期限由伺服器驗證，不保存密碼。").setView(panel).setPositiveButton("登入",(d,w)->{
+   String a=account.getText().toString().trim(),p=password.getText().toString();password.setText("");
+   pool.execute(()->MemberSession.login(a,p));
+  }).setNegativeButton("取消",null).show();
+ });}
  @JavascriptInterface public boolean hasQuoteKey(){return !quoteKey.isEmpty();}
  @JavascriptInterface public String quoteKeyStatus(){return keyStatus;}
  @JavascriptInterface public void setupQuoteKey(){runOnUiThread(()->{
@@ -37,6 +50,7 @@ public class MainActivity extends Activity {
  // Test only the user's locally stored credential against one fixed public symbol.
  // No raw response, credential, or exception text crosses the JavaScript bridge.
  @JavascriptInterface public void testQuoteKey(){runOnUiThread(()->{
+  if(!MemberSession.allowed()){android.widget.Toast.makeText(MainActivity.this,"請先登入有效會員",0).show();return;}
   if(quoteKey.isEmpty()){android.widget.Toast.makeText(MainActivity.this,"請先儲存自己的富果 API 金鑰",0).show();return;}
   if(!RadarService.reserveProbe()){android.widget.Toast.makeText(MainActivity.this,"請先停止監控或等候上次測試完成",0).show();return;}
   final String credential=quoteKey;final long revision=keyRevision,sequence=++probeSequence;
@@ -56,7 +70,7 @@ public class MainActivity extends Activity {
  @JavascriptInterface public String updateStatus(){return updater.status();}
  @JavascriptInterface public boolean updateBusy(){return updater.busy();}
  @JavascriptInterface public void alert(String msg){runOnUiThread(()->{if(ready&&tts!=null)tts.speak(msg,TextToSpeech.QUEUE_ADD,null,Long.toString(System.currentTimeMillis()));Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));});}
- @JavascriptInterface public void startMonitor(String rows){runOnUiThread(()->{try{if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},42);RadarService.notice("請允許通知，再按開始監控");return;}if(!getSystemService(android.app.NotificationManager.class).areNotificationsEnabled()){RadarService.notice("請在系統設定啟用通知");return;}if(quoteKey.isEmpty()){RadarService.notice("尚未設定金鑰");return;}if(RadarService.prepare(quoteKey,rows))startForegroundService(new Intent(MainActivity.this,RadarService.class));}catch(Exception e){RadarService.notice("無法啟動監控，請重新開啟 App");}});}
+ @JavascriptInterface public void startMonitor(String rows){runOnUiThread(()->{try{if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},42);RadarService.notice("請允許通知，再按開始監控");return;}if(!getSystemService(android.app.NotificationManager.class).areNotificationsEnabled()){RadarService.notice("請在系統設定啟用通知");return;}if(!MemberSession.allowed()){RadarService.notice("請先登入有效會員");return;}if(quoteKey.isEmpty()){RadarService.notice("尚未設定金鑰");return;}if(RadarService.prepare(quoteKey,rows))startForegroundService(new Intent(MainActivity.this,RadarService.class));}catch(Exception e){RadarService.notice("無法啟動監控，請重新開啟 App");}});}
  @JavascriptInterface public void stopMonitor(){runOnUiThread(()->{stopService(new Intent(MainActivity.this,RadarService.class));RadarService.notice("監控已停止");});}
  @JavascriptInterface public String monitorStatus(){return RadarService.snapshot();}
  @JavascriptInterface public int saveRankClose(String date,String payload){

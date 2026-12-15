@@ -44,7 +44,7 @@ public class RadarService extends Service {
     if(!Boolean.TRUE.equals(r.opt("verified"))){
      // Never leave a prior alert message visible on an unverified row.
      if(r.has("weak")||r.has("signals")||"原三項轉弱觀察（非進場指令）".equals(r.opt("status")))r.put("status","報價未驗證，禁止提示");
-     r.put("verified",false);r.remove("weak");r.remove("signals");continue;
+     r.put("verified",false);r.remove("weak");r.remove("signals");r.remove("paper");continue;
     }reported++;
     // Use the same exact integer policy as the network parser; never coerce a
     // string or floating point timestamp into an apparently fresh quote.
@@ -58,7 +58,7 @@ public class RadarService extends Service {
       }
      }
     }
-    else{r.put("verified",false).put("status","報價已超時／收盤，禁止提示");r.remove("weak");r.remove("signals");}
+    else{r.put("verified",false).put("status","報價已超時／收盤，禁止提示");r.remove("weak");r.remove("signals");r.remove("paper");}
    }
    if(s.optBoolean("running")&&reported>0&&freshCount<reported)s.put("status",s.optString("status")+"｜目前有效 "+freshCount+" 檔（部分報價已過期）");
    return s.toString();
@@ -83,6 +83,34 @@ public class RadarService extends Service {
   historySession=false;
  }
  final Map<String,WeakSignals.Sample> old=new HashMap<>();
+ final Map<String,MinuteShort.Indicator> indicators=new HashMap<>();
+ final Map<String,Long> candleAttempt=new HashMap<>();
+ MinuteShort.Indicator minuteIndicator(String id,String code,String market,long now)throws InterruptedException{
+  MinuteShort.Indicator m=indicators.get(id);long last=candleAttempt.getOrDefault(id,0L);
+  if(now-last<60000L)return m!=null&&m.fresh(now)?m:null;
+  candleAttempt.put(id,now);
+  try{
+   JSONObject candles=fetchMarket(code,key,true);long received=System.currentTimeMillis();
+   m=MinuteShort.parse(candles,code,market,DailyVoiceRank.day(received),received);
+   if(m==null)indicators.remove(id);else indicators.put(id,m);return m;
+  }catch(InterruptedException ex){throw ex;}catch(Exception ex){indicators.remove(id);return null;}
+ }
+ void paperAlert(String id,String name,String day,long trade,String action,String reason){
+  main.post(()->{
+   long now=System.currentTimeMillis();
+   if(!requireNotification()||!MemberSession.allowed()||!QuoteRules.trading(now))return;
+   try{
+    JSONObject state=new JSONObject(snapshotAt(now)),r=state.getJSONObject("rows").getJSONObject(id);
+    if(!state.getBoolean("running")||!r.optBoolean("verified")||!day.equals(r.optString("day"))||integer(r,"tradeUs")!=trade||!action.equals(r.getJSONObject("paper").optString("action")))return;
+    String msg=name+("entry".equals(action)?" 模擬做空進場訊號":" 模擬買回訊號 "+reason);
+    Notification n=new Notification.Builder(this,"wick_paper_signals").setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("做空雷達｜模擬訊號").setContentText(msg+"｜"+r.optDouble("price")).setAutoCancel(true).build();
+    getSystemService(NotificationManager.class).notify(3000+Math.floorMod(id.hashCode(),100000),n);
+    if("entry".equals(action))queueRankedVoice(id,name,day,r.getDouble("price"),trade/1000,msg);
+    else if(voiceReady&&tts!=null)tts.speak(msg,TextToSpeech.QUEUE_ADD,null,UUID.randomUUID().toString());
+    Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));
+   }catch(Exception ignored){}
+  });
+ }
  // Retain the last accepted watermark across transient failures, while old
  // is cleared so a signal cannot bridge an invalid snapshot.
  final Map<String,WeakSignals.Sample> lastAccepted=new HashMap<>();
@@ -95,6 +123,7 @@ public class RadarService extends Service {
  long sessionClock(){return System.currentTimeMillis();}
  synchronized void watchTick(){
   if(!requireNotification())return;
+  if(historySession&&!MemberSession.allowed()){finish("會員授權到期或驗證失敗，停止監控");return;}
   if(!QuoteRules.canRun(sessionClock())){finish("收盤或非交易時段，監控停止");return;}
   main.removeCallbacks(permissionWatch);
   main.postDelayed(permissionWatch,1000);
@@ -118,18 +147,19 @@ public class RadarService extends Service {
    @Override public void onStop(String utteranceId,boolean interrupted){voiceEvents.remove(utteranceId);}
   });
  }
- private boolean queueRankedVoice(String id,String name,String day,double price,long quoteAt){
+ private boolean queueRankedVoice(String id,String name,String day,double price,long quoteAt){return queueRankedVoice(id,name,day,price,quoteAt,name+" 價格轉弱，成交量增加，請觀察");}
+ private boolean queueRankedVoice(String id,String name,String day,double price,long quoteAt,String message){
   if(!voiceReady||tts==null)return false;
   String utterance=UUID.randomUUID().toString();
   voiceEvents.put(utterance,new VoiceEvent(id,name,day,price,quoteAt));
   boolean accepted=false;
   try{
-   accepted=tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,utterance)==TextToSpeech.SUCCESS;
+   accepted=tts.speak(message,TextToSpeech.QUEUE_FLUSH,null,utterance)==TextToSpeech.SUCCESS;
    return accepted;
   }finally{if(!accepted)voiceEvents.remove(utterance);}
  }
  @Override public IBinder onBind(Intent i){return null;}
- @Override public void onCreate(){super.onCreate();NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel(CHANNEL,"做空雷達監控狀態",NotificationManager.IMPORTANCE_LOW));tts=new TextToSpeech(this,status->{if(status==TextToSpeech.SUCCESS&&tts!=null)voiceReady=tts.setLanguage(Locale.TAIWAN)>=0&&registerVoiceListener()==TextToSpeech.SUCCESS;});}
+ @Override public void onCreate(){super.onCreate();NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel(CHANNEL,"做空雷達監控狀態",NotificationManager.IMPORTANCE_LOW));nm.createNotificationChannel(new NotificationChannel("wick_paper_signals","模擬做空與買回訊號",NotificationManager.IMPORTANCE_HIGH));tts=new TextToSpeech(this,status->{if(status==TextToSpeech.SUCCESS&&tts!=null)voiceReady=tts.setLanguage(Locale.TAIWAN)>=0&&registerVoiceListener()==TextToSpeech.SUCCESS;});}
  // A background monitor must remain visible to the user. A channel can be
  // disabled independently of the app-wide notification permission.
  boolean notificationAllowed(){
@@ -156,6 +186,7 @@ public class RadarService extends Service {
   startForeground(ID,notification("正在啟動免費行情監控"));
   synchronized(RadarService.class){key=stagedKey;String rows=stagedRows;stagedKey="";stagedRows="";try{symbols=new JSONArray(rows);}catch(Exception e){symbols=null;}active=true;}
   if(!requireNotification())return START_NOT_STICKY;
+  if(!MemberSession.allowed()){finish("會員授權未驗證");return START_NOT_STICKY;}
   if(key.isEmpty()||symbols==null||!QuoteRules.canRun(System.currentTimeMillis())){finish("金鑰或交易時段不符");return START_NOT_STICKY;}
   try{wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"WickRadar:Session");wake.setReferenceCounted(false);wake.acquire(4*60*60*1000L+40*60*1000L);}catch(Exception e){finish("無法啟動熄屏服務");return START_NOT_STICKY;}
   historySession=true;
@@ -186,13 +217,14 @@ public class RadarService extends Service {
  }
  void schedule(long seconds){if(!ended)try{executor.schedule(this::round,seconds,TimeUnit.SECONDS);}catch(RejectedExecutionException ignored){}}
  JSONObject query(String symbol) throws Exception{return fetchQuote(symbol,key);}
- static JSONObject fetchQuote(String symbol,String key) throws Exception{
+ static JSONObject fetchQuote(String symbol,String key) throws Exception{return fetchMarket(symbol,key,false);}
+ static JSONObject fetchMarket(String symbol,String key,boolean candles) throws Exception{
   if(!symbol.matches("[0-9]{4}")||key.isEmpty())throw new IOException("invalid quote request");
   synchronized(NETWORK_LOCK){
   if(lastNetworkStart>=0){long wait=2000-(SystemClock.elapsedRealtime()-lastNetworkStart);if(wait>0)Thread.sleep(wait);}
   if(Thread.currentThread().isInterrupted())throw new InterruptedException();
   lastNetworkStart=SystemClock.elapsedRealtime();
-  HttpURLConnection c=(HttpURLConnection)new URL("https://api.fugle.tw/marketdata/v1.0/stock/intraday/quote/"+symbol).openConnection();
+  HttpURLConnection c=(HttpURLConnection)new URL("https://api.fugle.tw/marketdata/v1.0/stock/intraday/"+(candles?"candles/":"quote/")+symbol+(candles?"?timeframe=1&sort=asc":"")).openConnection();
   try{c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(8000);c.setRequestProperty("X-API-KEY",key);c.setRequestProperty("Accept","application/json");c.setRequestProperty("User-Agent","WickRadar/2.0");int status=c.getResponseCode();if(status!=200)throw new IOException("HTTP "+status);try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){if(out.size()+n>1000000)throw new IOException("response too large");out.write(b,0,n);}return new JSONObject(out.toString("UTF-8"));}}finally{c.disconnect();}
   }
  }
@@ -265,7 +297,7 @@ public class RadarService extends Service {
  }
  synchronized void deliverAlert(String id,String name,String day,long trade,long total,long updated,WeakSignals.Sample baseline){
   long now=System.currentTimeMillis();
-  if(!requireNotification()||!alertStillCurrent(id,day,trade,total,updated,baseline,now))return;
+  if(!requireNotification()||!MemberSession.allowed()||!alertStillCurrent(id,day,trade,total,updated,baseline,now))return;
   double price=Double.NaN;try{price=positive(new JSONObject(snapshotAt(now)).getJSONObject("rows").getJSONObject(id),"price");}catch(JSONException ignored){}
   final double alertPrice=price;
   claimAlert(alertTimes,id,SystemClock.elapsedRealtime(),true,
@@ -275,7 +307,7 @@ public class RadarService extends Service {
     v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));return true;});
  }
  void round(){
-  if(!requireNotification())return;long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
+  if(!requireNotification())return;MemberSession.refresh();if(!MemberSession.allowed()){finish("會員授權到期或驗證失敗");return;}long now=System.currentTimeMillis();if(!QuoteRules.canRun(now)){finish("收盤或非交易時段，監控停止");return;}
   if(!QuoteRules.trading(now)){old.clear();lastAccepted.clear();if(publishActive("等待 09:00 正常交易",new JSONObject()))schedule(15);return;}
   JSONObject output=new JSONObject();try{output=new JSONObject(state).getJSONObject("rows");}catch(JSONException ignored){}
   int end=batchEnd(batchStart,symbols.length());
@@ -287,8 +319,11 @@ public class RadarService extends Service {
     if(lastRequestStart>=0){long wait=2000-(elapsed-lastRequestStart);if(wait>0)Thread.sleep(wait);}
     if(ended||!QuoteRules.trading(System.currentTimeMillis())){if(!ended)finish("收盤，監控停止");return;}
     if(!requireNotification())return;
+    MemberSession.refresh();if(!MemberSession.allowed()){finish("會員授權到期或驗證失敗");return;}
+    MinuteShort.Indicator indicator=minuteIndicator(id,code,market,System.currentTimeMillis());
+    if(ended||!MemberSession.allowed()||!QuoteRules.trading(System.currentTimeMillis())){if(!ended)finish("會員授權或交易時段失效");return;}
     lastRequestStart=SystemClock.elapsedRealtime();
-    JSONObject q=query(code);now=System.currentTimeMillis();if(!requireNotification())return;
+    JSONObject q=query(code);now=System.currentTimeMillis();if(!requireNotification())return;if(!MemberSession.allowed()){finish("會員授權到期或驗證失敗");return;}
     if(!QuoteRules.trading(now)){finish("收盤或非交易時段，監控停止");return;}
     if(!code.equals(q.optString("symbol"))||!"EQUITY".equals(q.optString("type"))||!(market.equals("tse")?"TSE":"OTC").equals(q.optString("market")))throw new IOException("標的或市場不符");
     JSONObject t=q.getJSONObject("lastTrade"),total=q.getJSONObject("total");double p=positive(t,"price"),avg=positive(q,"avgPrice"),open=positive(q,"openPrice");long vol=integer(total,"tradeVolume"),lastSize=integer(t,"size"),trade=integer(t,"time"),totalTime=integer(total,"time"),updated=integer(q,"lastUpdated");String d=q.optString("date");
@@ -309,7 +344,11 @@ public class RadarService extends Service {
      for(int k=0;k<scores.length;k++){if(scores[k]>=0)known++;if(scores[k]==1)yes++;detail.put(new JSONObject().put("label",WeakSignals.LABELS[k]).put("state",scores[k]));}
      boolean core=scores[0]==1&&scores[1]==1&&scores[2]==1;
      r.put("signals",detail).put("weak",yes+"/8（可判定 "+known+" 項）").put("status",core?"原三項轉弱觀察（非進場指令）":"報價更新");
-     if(core){pendingAlert=()->speak(id,s.optString("name",code),d,trade,totalTime,updated,baseline);}
+     JSONObject paper=MinuteShort.view(MinuteShort.prefs(this),id,sample,indicator,now);
+     r.put("paper",paper);
+     String action=paper.optString("action"),reason=paper.optString("reason");
+     if(!action.isEmpty())pendingAlert=()->paperAlert(id,s.optString("name",code),d,trade,action,reason);
+     else if(core){pendingAlert=()->speak(id,s.optString("name",code),d,trade,totalTime,updated,baseline);}
      old.put(id,sample);
      }
     }

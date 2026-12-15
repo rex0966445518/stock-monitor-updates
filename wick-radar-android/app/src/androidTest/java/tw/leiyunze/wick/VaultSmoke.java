@@ -392,6 +392,9 @@ public final class VaultSmoke extends Instrumentation {
     detail=new org.json.JSONObject(DailyVoiceRank.snapshot(rankFixture,"2026-12-14",start+5*3600000L)).getJSONArray("rows").getJSONObject(0);
     check(detail.getJSONObject("stats").getInt("closeHits")==2&&detail.getJSONObject("stats").getInt("closeN")==2,"close success excludes legacy");
     check(rankFixture.edit().clear().commit(),"rank fixture cleanup");
+    check(MemberSession.leaseSeconds(new org.json.JSONObject().put("active",true).put("role","member").put("expires_in",3600))==3600,"member lease fixture");
+    check(MemberSession.leaseSeconds(new org.json.JSONObject().put("active",true).put("role","admin").put("expires_in",3600))==0,"admin not member");
+    check(MemberSession.leaseSeconds(new org.json.JSONObject().put("active",false).put("role","member").put("expires_in",3600))==0,"expired denied");
     check(RadarService.batchEnd(0,48)==12&&RadarService.nextBatch(36,48)==0&&RadarService.batchEnd(36,43)==43,"batch rotation covers full watchlist");
     MonitorHistory hist=new MonitorHistory(c,"wick-history-test.db");
     try{
