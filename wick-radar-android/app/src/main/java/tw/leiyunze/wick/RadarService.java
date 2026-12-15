@@ -88,26 +88,26 @@ public class RadarService extends Service {
  final ScheduledExecutorService executor=Executors.newSingleThreadScheduledExecutor();
  volatile boolean ended=false; String key="";JSONArray symbols;TextToSpeech tts;volatile boolean voiceReady=false;PowerManager.WakeLock wake;String finalStatus="監控已停止";
  private static final class VoiceEvent {
-  final String id,name,day;
-  VoiceEvent(String id,String name,String day){this.id=id;this.name=name;this.day=day;}
+  final String id,name,day;final double price;final long quoteAt;volatile long start;
+  VoiceEvent(String id,String name,String day,double price,long quoteAt){this.id=id;this.name=name;this.day=day;this.price=price;this.quoteAt=quoteAt;}
  }
  private final ConcurrentMap<String,VoiceEvent> voiceEvents=new ConcurrentHashMap<>();
  private int registerVoiceListener(){
   return tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
-   @Override public void onStart(String utteranceId){}
+   @Override public void onStart(String utteranceId){VoiceEvent event=voiceEvents.get(utteranceId);if(event!=null&&event.start==0)event.start=System.currentTimeMillis();}
    @Override public void onDone(String utteranceId){
     VoiceEvent event=voiceEvents.remove(utteranceId);
-    if(event!=null)try{DailyVoiceRank.record(DailyVoiceRank.prefs(RadarService.this),event.day,event.id,event.name);}
+    if(event!=null)try{DailyVoiceRank.record(DailyVoiceRank.prefs(RadarService.this),event.day,event.id,event.name,event.start,event.price,event.quoteAt);}
     catch(Exception e){DailyVoiceRank.writeFailed=true;}
    }
    @Override public void onError(String utteranceId){voiceEvents.remove(utteranceId);}
    @Override public void onStop(String utteranceId,boolean interrupted){voiceEvents.remove(utteranceId);}
   });
  }
- private boolean queueRankedVoice(String id,String name,String day){
+ private boolean queueRankedVoice(String id,String name,String day,double price,long quoteAt){
   if(!voiceReady||tts==null)return false;
   String utterance=UUID.randomUUID().toString();
-  voiceEvents.put(utterance,new VoiceEvent(id,name,day));
+  voiceEvents.put(utterance,new VoiceEvent(id,name,day,price,quoteAt));
   boolean accepted=false;
   try{
    accepted=tts.speak(name+" 價格轉弱，成交量增加，請觀察",TextToSpeech.QUEUE_FLUSH,null,utterance)==TextToSpeech.SUCCESS;
@@ -250,8 +250,10 @@ public class RadarService extends Service {
  synchronized void deliverAlert(String id,String name,String day,long trade,long total,long updated,WeakSignals.Sample baseline){
   long now=System.currentTimeMillis();
   if(!requireNotification()||!alertStillCurrent(id,day,trade,total,updated,baseline,now))return;
+  double price=Double.NaN;try{price=positive(new JSONObject(snapshotAt(now)).getJSONObject("rows").getJSONObject(id),"price");}catch(JSONException ignored){}
+  final double alertPrice=price;
   claimAlert(alertTimes,id,SystemClock.elapsedRealtime(),true,
-   ()->queueRankedVoice(id,name,day),
+   ()->queueRankedVoice(id,name,day,alertPrice,trade/1000),
    ()->{Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);
     if(v==null||!v.hasVibrator())return false;
     v.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));return true;});
@@ -284,6 +286,7 @@ public class RadarService extends Service {
       old.remove(id);r.put("status","成交時間倒退或累計量矛盾，禁止提示");
      }else{
      lastAccepted.put(id,sample);
+     try{DailyVoiceRank.observe(DailyVoiceRank.prefs(this),d,id,p,trade/1000);}catch(Exception e){DailyVoiceRank.writeFailed=true;}
      r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
      WeakSignals.Sample baseline=old.get(id);if(WeakSignals.baselineFresh(baseline,now))r.put("baselineUs",baseline.trade).put("baselineTotalUs",baseline.totalTime).put("baselineUpdatedUs",baseline.updated);int[] scores=WeakSignals.evaluateAt(sample,baseline,now);int yes=0,known=0;JSONArray detail=new JSONArray();
      for(int k=0;k<scores.length;k++){if(scores[k]>=0)known++;if(scores[k]==1)yes++;detail.put(new JSONObject().put("label",WeakSignals.LABELS[k]).put("state",scores[k]));}

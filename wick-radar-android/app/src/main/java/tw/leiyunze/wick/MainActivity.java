@@ -58,6 +58,12 @@ public class MainActivity extends Activity {
  @JavascriptInterface public void startMonitor(String rows){runOnUiThread(()->{try{if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},42);RadarService.notice("請允許通知，再按開始監控");return;}if(!getSystemService(android.app.NotificationManager.class).areNotificationsEnabled()){RadarService.notice("請在系統設定啟用通知");return;}if(quoteKey.isEmpty()){RadarService.notice("尚未設定金鑰");return;}if(RadarService.prepare(quoteKey,rows))startForegroundService(new Intent(MainActivity.this,RadarService.class));}catch(Exception e){RadarService.notice("無法啟動監控，請重新開啟 App");}});}
  @JavascriptInterface public void stopMonitor(){runOnUiThread(()->{stopService(new Intent(MainActivity.this,RadarService.class));RadarService.notice("監控已停止");});}
  @JavascriptInterface public String monitorStatus(){return RadarService.snapshot();}
+ @JavascriptInterface public int saveRankClose(String date,String payload){
+  try{
+   if(payload==null||payload.length()>500000)return -1;
+   return DailyVoiceRank.close(DailyVoiceRank.prefs(MainActivity.this),date,new JSONArray(payload),System.currentTimeMillis());
+  }catch(Exception e){return -1;}
+ }
  @JavascriptInterface public String dailyVoiceRank(){
   try{
    if(DailyVoiceRank.writeFailed)throw new IllegalStateException("rank storage error");
