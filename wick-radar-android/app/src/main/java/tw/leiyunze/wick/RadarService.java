@@ -93,7 +93,7 @@ public class RadarService extends Service {
    JSONObject candles=fetchMarket(code,key,true);long received=System.currentTimeMillis();
    m=MinuteShort.parse(candles,code,market,DailyVoiceRank.day(received),received);
    if(m==null)indicators.remove(id);else indicators.put(id,m);return m;
-  }catch(InterruptedException ex){throw ex;}catch(Exception ex){indicators.remove(id);return null;}
+  }catch(InterruptedException ex){throw ex;}catch(Exception ex){indicators.remove(id);if("HTTP 429".equals(ex.getMessage()))finish("富果分K請求速率受限：HTTP 429");return null;}
  }
  void paperAlert(String id,String name,String day,long trade,String action,String reason){
   main.post(()->{

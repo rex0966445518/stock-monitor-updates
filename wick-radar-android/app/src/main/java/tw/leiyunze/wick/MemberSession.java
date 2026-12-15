@@ -62,8 +62,7 @@ final class MemberSession {
   if(seconds<=0||deadline<=SystemClock.elapsedRealtime()){deny(rev,"會員已到期、停用或尚未完成密碼設定");return;}
   sid=token;expires=deadline;checkedUntil=Math.min(expires,checkedAt+90000L);message="會員有效";
  }
- static void login(String account,String password){
-  long rev=begin();
+ static void login(String account,String password,long rev){
   try{
    if(!account.matches("09[0-9]{8}")||password.isEmpty()||password.length()>128)throw new IOException("credentials");
    Response get=http("/","GET","",null);

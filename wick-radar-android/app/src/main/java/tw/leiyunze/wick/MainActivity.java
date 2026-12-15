@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
   android.widget.EditText password=new android.widget.EditText(MainActivity.this);password.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);password.setHint("會員密碼");panel.addView(password);
   new android.app.AlertDialog.Builder(MainActivity.this).setTitle("會員登入").setMessage("共用股市操練會員中心；期限由伺服器驗證，不保存密碼。").setView(panel).setPositiveButton("登入",(d,w)->{
    String a=account.getText().toString().trim(),p=password.getText().toString();password.setText("");
-   pool.execute(()->MemberSession.login(a,p));
+   long rev=MemberSession.begin();pool.execute(()->MemberSession.login(a,p,rev));
   }).setNegativeButton("取消",null).show();
  });}
  @JavascriptInterface public boolean hasQuoteKey(){return !quoteKey.isEmpty();}

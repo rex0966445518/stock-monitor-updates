@@ -395,6 +395,37 @@ public final class VaultSmoke extends Instrumentation {
     check(MemberSession.leaseSeconds(new org.json.JSONObject().put("active",true).put("role","member").put("expires_in",3600))==3600,"member lease fixture");
     check(MemberSession.leaseSeconds(new org.json.JSONObject().put("active",true).put("role","admin").put("expires_in",3600))==0,"admin not member");
     check(MemberSession.leaseSeconds(new org.json.JSONObject().put("active",false).put("role","member").put("expires_in",3600))==0,"expired denied");
+    check(MemberSession.leaseSeconds(new org.json.JSONObject().put("active",true).put("role","member").put("expires_in",0))==0,"zero lease denied");
+    android.content.SharedPreferences paperFixture=c.getSharedPreferences("wick-paper-test",Context.MODE_PRIVATE);
+    check(paperFixture.edit().clear().commit(),"clear paper fixture");
+    long barStart=java.time.ZonedDateTime.of(2026,12,14,9,0,0,0,QuoteRules.TAIPEI).toInstant().toEpochMilli();
+    long decision=barStart+35*60000L+10000;
+    org.json.JSONArray bars=new org.json.JSONArray();
+    for(int i=0;i<36;i++){
+     double px=100-i*.05;
+     bars.put(new org.json.JSONObject().put("date",QuoteRules.local(barStart+i*60000L).toOffsetDateTime().toString()).put("open",px+.1).put("high",px+.2).put("low",px-.1).put("close",px).put("volume",i==34?200:100));
+    }
+    org.json.JSONObject candleFixture=new org.json.JSONObject().put("date","2026-12-14").put("symbol","2330").put("market","TSE").put("type","EQUITY").put("timeframe","1").put("data",bars);
+    MinuteShort.Indicator computed=MinuteShort.parse(candleFixture,"2330","tse","2026-12-14",decision);
+    check(computed!=null&&computed.end==barStart+35*60000L&&computed.ratio==2.0,"completed candle and volume ratio");
+    org.json.JSONArray fewer=new org.json.JSONArray();for(int i=0;i<34;i++)fewer.put(bars.getJSONObject(i));
+    candleFixture.put("data",fewer);
+    check(MinuteShort.parse(candleFixture,"2330","tse","2026-12-14",decision)==null,"insufficient warmup");
+    MinuteShort.Indicator bearish=new MinuteShort.Indicator(decision-10000,-.4,-.2,-.2,-.1,2,101,100);
+    long tr=decision*1000L-1000000L;
+    WeakSignals.Sample entrySample=new WeakSignals.Sample(100,101,102,102,103,98,1000,tr,tr,tr,500,400,"2026-12-14");
+    org.json.JSONObject paper=MinuteShort.view(paperFixture,"tse_2330",entrySample,bearish,decision);
+    check(paper.optString("action").equals("entry"),"paper entry");
+    check(MinuteShort.view(paperFixture,"tse_2330",entrySample,bearish,decision).optString("action").isEmpty(),"no duplicate entry");
+    long next=decision+30000,tr2=next*1000L-1000000L;
+    WeakSignals.Sample coverSample=new WeakSignals.Sample(98.9,101,102,102,103,98,1100,tr2,tr2,tr2,550,420,"2026-12-14");
+    paper=MinuteShort.view(paperFixture,"tse_2330",coverSample,bearish,next);
+    check(paper.optString("action").equals("cover")&&paper.optString("reason").equals("停利")&&paper.getDouble("gross")==1100.0,"paper profit cover");
+    MinuteShort.view(paperFixture,"tse_2317",entrySample,bearish,decision);
+    WeakSignals.Sample stopSample=new WeakSignals.Sample(100.6,101,102,102,103,98,1100,tr2,tr2,tr2,550,420,"2026-12-14");
+    paper=MinuteShort.view(paperFixture,"tse_2317",stopSample,bearish,next);
+    check(paper.optString("action").equals("cover")&&paper.optString("reason").equals("停損"),"paper stop cover");
+    check(paperFixture.edit().clear().commit(),"paper fixture cleanup");
     check(RadarService.batchEnd(0,48)==12&&RadarService.nextBatch(36,48)==0&&RadarService.batchEnd(36,43)==43,"batch rotation covers full watchlist");
     MonitorHistory hist=new MonitorHistory(c,"wick-history-test.db");
     try{
