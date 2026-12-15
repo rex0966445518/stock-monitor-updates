@@ -23,8 +23,11 @@ CONFIRMED_CLOSED_2025=frozenset((
     '2025-02-28','2025-04-03','2025-04-04','2025-05-01','2025-05-30','2025-09-29','2025-10-06','2025-10-10','2025-10-24','2025-12-25'))
 CONFIRMED_CLOSED=CONFIRMED_CLOSED_2025 | CONFIRMED_CLOSED_2026
 
-def candidate_market_day(day):
-    return day.weekday()<5 and day.isoformat() not in CONFIRMED_CLOSED
+# Symbol-specific suspension, confirmed by TWSE ETF announcement dated 2026-02-10.
+# https://www.twse.com.tw/zh/ETFortune/announcement?company=A00005&date=20260210&fund=00631L&seq=1&type=all
+SYMBOL_CLOSED={'00631L':frozenset(('2026-03-25','2026-03-26','2026-03-27','2026-03-30'))}
+def candidate_market_day(day,symbol=None):
+    return day.weekday()<5 and day.isoformat() not in CONFIRMED_CLOSED and day.isoformat() not in SYMBOL_CLOSED.get(symbol,())
 def enabled():
     return bool(os.environ.get('FUGLE_API_KEY')) and os.environ.get('FUGLE_NONCOMMERCIAL_RANKED_AUTHORIZED')=='1' and os.environ.get('TRAINING_RANKED_INGEST_AUTHORIZED')=='1'
 def prices(row):
@@ -125,13 +128,13 @@ def research_tables(c):
     c.execute("""CREATE TABLE IF NOT EXISTS research_history_audit(
         symbol TEXT,day TEXT,status TEXT,checked INTEGER,PRIMARY KEY(symbol,day))""")
 
-def recent_research_candidates(today=None,limit=250):
+def recent_research_candidates(today=None,limit=250,symbol=None):
     # Calendar candidates, not a claim that every date had a trading session.
     # Actual exchange references must pass before a day can be saved.
     day=(today or dt.datetime.now(s.TZ).date())-dt.timedelta(days=1)
     dates=[]
     while len(dates)<limit:
-        if candidate_market_day(day):dates.append(day.isoformat())
+        if candidate_market_day(day,symbol):dates.append(day.isoformat())
         day-=dt.timedelta(days=1)
     return dates
 
@@ -160,14 +163,15 @@ def persist_complete_research(ref,one,five,daily):
 
 def run_research_batch(max_days=2):
     if not enabled():return {'status':'authorization_required','added':0,'research_added':0}
-    dates=recent_research_candidates()
-    window=set(dates)
+    dates_by_symbol={sym:recent_research_candidates(symbol=sym) for sym in s.CORE}
+    windows={sym:set(dates) for sym,dates in dates_by_symbol.items()}
+    dates=sorted(set().union(*windows.values()),reverse=True)
     with s.connect() as c:
         existing=complete_research_keys(c)
         sparse={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM research_sparse_minutes')} if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_sparse_minutes'").fetchone() else set()
         recent={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM research_history_audit WHERE checked>?',(s.now()-86400,))}
-    counts={sym:sum(k[0]==sym and k[1] in window for k in existing) for sym in s.CORE}
-    candidates=((sym,day) for day in dates for sym in sorted(s.CORE,key=lambda sym:(counts[sym],sym)))
+    counts={sym:sum(k[0]==sym and k[1] in windows[sym] for k in existing) for sym in s.CORE}
+    candidates=((sym,day) for day in dates for sym in sorted(s.CORE,key=lambda sym:(counts[sym],sym)) if day in windows[sym])
     result={'status':'ok','added':0,'research_added':0,'attempted':0,'outcomes':[]}
     for sym,day in candidates:
         key=(sym,day)
@@ -294,7 +298,7 @@ def ranked_candidates(yesterday,counts,existing,tried,days=730):
             if not candidate_market_day(day):continue
             for sym in sorted(pool,key=lambda x:(counts.get(x,0),x)):
                 key=(sym,day.isoformat())
-                if counts.get(sym,0)<50 and key not in existing and key not in tried:yield key
+                if candidate_market_day(day,sym) and counts.get(sym,0)<50 and key not in existing and key not in tried:yield key
 
 def run_auto_batch(max_days=2):
     if not enabled():return {'status':'authorization_required','added':0}
@@ -443,12 +447,13 @@ def export_verified_history():
         complete_days=c.execute('SELECT COUNT(*) FROM research_complete_minutes').fetchone()[0] if has_complete else 0
         full_keys={(r['symbol'],r['day']) for r in c.execute('SELECT q.symbol,q.day FROM questions q JOIN question_limit_checks l ON l.question_id=q.id'+(' UNION SELECT symbol,day FROM research_complete_minutes' if has_complete else ''))}
         recent_window=set(recent_research_candidates())
-        recent_complete={sym:sum(k[0]==sym and k[1] in recent_window for k in full_keys) for sym in sorted(s.CORE)}
+        recent_windows={sym:set(recent_research_candidates(symbol=sym)) for sym in s.CORE}
+        recent_complete={sym:sum(k[0]==sym and k[1] in recent_windows[sym] for k in full_keys) for sym in sorted(s.CORE)}
         recent_daily={sym:0 for sym in sorted(s.CORE)}
         union_query="SELECT symbol,COUNT(*) n FROM (SELECT q.symbol,q.day FROM questions q JOIN question_limit_checks l ON l.question_id=q.id"+(" UNION SELECT symbol,day FROM research_verified_daily" if has_daily else "")+") GROUP BY symbol"
         union={r['symbol']:r['n'] for r in c.execute(union_query)}
         daily_keys={(r['symbol'],r['day']) for r in c.execute('SELECT q.symbol,q.day FROM questions q JOIN question_limit_checks l ON l.question_id=q.id'+(' UNION SELECT symbol,day FROM research_verified_daily' if has_daily else ''))}
-        recent_daily={sym:sum(k[0]==sym and k[1] in recent_window for k in daily_keys) for sym in sorted(s.CORE)}
+        recent_daily={sym:sum(k[0]==sym and k[1] in recent_windows[sym] for k in daily_keys) for sym in sorted(s.CORE)}
     return {'daily_rows':daily_n,'minute_rows':minute_n,'distinct_daily_evidence_by_symbol':union,'distinct_daily_evidence_total':sum(union.values()),'minute_timestamp':'close_stamped','sparse_research_days':sparse_days,'sparse_observed_1m_rows':sparse_n,'sparse_observed_5m_rows':sparse_five_n,'sparse_missing_minutes':sparse_missing,'sparse_timestamp':'start_stamped','research_complete_days':complete_days,'research_complete_1m_rows':complete_one_n,'research_complete_5m_rows':complete_five_n,'research_complete_timestamp':'start_stamped','all_distinct_complete_days':len(full_keys),'core_distinct_complete_days':sum(k[0] in s.CORE for k in full_keys),'recent_candidate_complete_by_symbol':recent_complete,'recent_candidate_daily_by_symbol':recent_daily,'recent_candidate_dates':len(recent_window),'private_storage':True}
 
 def worker():
