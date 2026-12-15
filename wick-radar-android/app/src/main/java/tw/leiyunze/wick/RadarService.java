@@ -351,7 +351,7 @@ public class RadarService extends Service {
      }else{
      lastAccepted.put(id,sample);
      try{DailyVoiceRank.observe(DailyVoiceRank.prefs(this),d,id,p,trade/1000);}catch(Exception e){DailyVoiceRank.writeFailed=true;}
-     r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);
+     r.put("verified",true).put("day",d).put("tradeUs",trade).put("totalUs",totalTime).put("updatedUs",updated);if(Double.isFinite(avg))r.put("avg",avg);if(Double.isFinite(open))r.put("open",open);if(Double.isFinite(sample.prev)&&sample.prev>0)r.put("prevClose",sample.prev);
      WeakSignals.Sample baseline=old.get(id);if(WeakSignals.baselineFresh(baseline,now))r.put("baselineUs",baseline.trade).put("baselineTotalUs",baseline.totalTime).put("baselineUpdatedUs",baseline.updated);int[] scores=WeakSignals.evaluateAt(sample,baseline,now);int yes=0,known=0;JSONArray detail=new JSONArray();
      for(int k=0;k<scores.length;k++){if(scores[k]>=0)known++;if(scores[k]==1)yes++;detail.put(new JSONObject().put("label",WeakSignals.LABELS[k]).put("state",scores[k]));}
      boolean core=scores[0]==1&&scores[1]==1&&scores[2]==1;
