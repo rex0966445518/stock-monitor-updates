@@ -10,10 +10,11 @@ REFERENCE=['symbol','date','open','high','low','close','volume_shares','daily_so
 MANIFEST='/data/ranked_reference.csv'
 # Confirmed exchange closures. Never mark an unknown date closed solely because an API fails.
 # TWSE 115-year calendar: https://www.twse.com.tw/holidaySchedule/holidaySchedule?queryYear=91&response=html
+# Unscheduled typhoon closure 2026-07-10: https://www.cna.com.tw/news/afe/202607090360.aspx
 # Unscheduled typhoon closure 2026-10-23: https://www.sinotrade.com.tw/newweb/AnnouncementPage/?GUID=40b671e2-b134-47b2-b33a-d005b4904a9d
 CONFIRMED_CLOSED_2026=frozenset((
     '2026-01-01','2026-02-12','2026-02-13','2026-02-16','2026-02-17','2026-02-18','2026-02-19','2026-02-20','2026-02-27',
-    '2026-04-03','2026-04-06','2026-05-01','2026-06-19','2026-09-25','2026-09-28','2026-10-09','2026-10-23','2026-10-26','2026-12-25'))
+    '2026-04-03','2026-04-06','2026-05-01','2026-06-19','2026-07-10','2026-09-25','2026-09-28','2026-10-09','2026-10-23','2026-10-26','2026-12-25'))
 # 2025 scheduled cash-market closures (including settlement-only days).
 # https://www.wstock.net/wstock/big5/twholiday.htm
 # https://stock.concords.com.tw/event/event_data_view.aspx?ID=4105
