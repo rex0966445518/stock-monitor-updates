@@ -360,7 +360,13 @@ function holdingChange(row,weeks){
  if(!p||!q||![p.b,p.s,q.b,q.s].every(v=>Number.isInteger(v)&&v>=0&&v<=10000))return null;
  return {big:(p.b-q.b)/100,small:(p.s-q.s)/100,holdingDates:ds};
 }
-const tdccArchive=Object.freeze({"20261120":"https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/147fc2697f3e63cf95e3249b18530777830f27bb/snapshots/2026/2026-11-20.csv","20261127":"https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/ca7c30917ec8002e5e93e18da631e1914249e472/snapshots/2026/2026-11-27.csv"});
+const tdccArchive=Object.freeze({"20261120":"https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/147fc2697f3e63cf95e3249b18530777830f27bb/snapshots/2026/2026-11-20.csv","20261127":"https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/ca7c30917ec8002e5e93e18da631e1914249e472/snapshots/2026/2026-11-27.csv","20261204":"https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/1a7bf43d886dac3e82f9d32114408333fac4a9c9/snapshots/2026/2026-12-04.csv"});
+// Reviewed immutable fallback snapshots; still require full CSV date and schema validation.
+function pinnedArchive(current){
+ if(date(current)!==current)throw Error('集保官方日期無效');
+ const d=Object.keys(tdccArchive).filter(d=>d<current&&d>=daysBack(current,10)&&d<=daysBack(current,3)).sort().at(-1);
+ return d?{d,url:tdccArchive[d]}:null;
+}
 // Resolve the public archive at one immutable Git commit. Never follow URLs
 // from its metadata, and never accept a date outside the existing comparison window.
 const archiveApi='https://api.github.com/repos/wirelessr/tdcc-opendata-archive';
@@ -443,8 +449,8 @@ async function holdings(rows){
     log('取得歷史備份 '+d+' @ '+sha+'，原始資料來源：集保結算所／政府資料開放授權第1版');
    }catch(e){log('自動歷史備份未取得：'+e.message)}
    if(!found){
-    const d=Object.keys(tdccArchive).filter(d=>d<officialDate&&d>=daysBack(officialDate,10)&&d<=daysBack(officialDate,3)).sort().at(-1);
-    if(d)try{w[d]=archiveWeek(await request(tdccArchive[d]),d);origins[d]='TDCC 公開歷史備份（GitHub 固定版本）';log('取得固定歷史備份 '+d+'，原始資料來源：集保結算所／政府資料開放授權第1版')}catch(e){log('固定歷史備份未取得：'+e.message)}
+    const pinned=pinnedArchive(officialDate),d=pinned?.d;
+    if(d)try{w[d]=archiveWeek(await request(pinned.url),d);origins[d]='TDCC 公開歷史備份（GitHub 固定版本）';log('取得固定歷史備份 '+d+'，原始資料來源：集保結算所／政府資料開放授權第1版')}catch(e){log('固定歷史備份未取得：'+e.message)}
    }
   }
  }
@@ -758,4 +764,4 @@ function tab(id){
  if(id==="history"){if(!$('historyDate').value)$('historyDate').value=historyToday();$('historyDate').max=historyToday();readHistory()}
 }
 if(typeof document!=='undefined'){$('red').onchange=syncWick;$('green').onchange=syncWick;for(const input of $('scan').querySelectorAll('input'))input.addEventListener('change',invalidateScanMatches);syncWick();$('scanBtn').onclick=scan;$('apply').onclick=()=>{if(!scanning){render();saveScanRecord('重套篩選')}};$('addAll').onclick=()=>{if(liveWasRunning||scanning)return;const previous=watch;const next={...watch};let count=0;for(const x of matches){if(watchInsert(next,x)==='added')count++}watch=next;try{save()}catch(e){watch=previous;$('addNotice').textContent='無法儲存清單，未新增';syncWatchButtons();return}$('addNotice').textContent='✓ 新增 '+count+' 檔；目前 '+Object.keys(watch).length+' 檔';syncWatchButtons();renderWatch()};$('start').onclick=()=>{if(liveWasRunning)return;if(!monitorPrerequisites())return;let rows=Object.values(watch);Native.startMonitor(JSON.stringify(rows.map(({code,name,m})=>({code,name,m}))))};$('stop').onclick=()=>Native.stopMonitor();$('rankSort').onchange=renderDailyRank;$('rankClose').onclick=refreshRankClose;$('historyLoad').onclick=()=>readHistory();$('historyDate').onchange=()=>readHistory();$('historyMore').onclick=()=>readHistory(false);monitorStatus();liveTimer=setInterval(monitorStatus,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitorStatus()})}
-if(typeof module!=='undefined')module.exports={marketReferenceAnchor,applyForeignHistory,ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,calendarSessions,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,otcMarginDated,fetchOtcMargin,otcCreditFields,fugleQuote,parseHoldings,holdingChange,readHoldingCache,sortMatches,archiveWeek,archiveSha,archiveYears,archiveCandidate,dailySignals,watchInsert,watchKey,WATCH_MAX};
+if(typeof module!=='undefined')module.exports={marketReferenceAnchor,applyForeignHistory,ownershipFields,ownership,applyOwnership,ownershipValue,datedMarketReference,calendarSessions,latestOfficialDate,datedTseRows,reconcileTse,retryableRead,qualify,normalize,quoteFresh,date,n,table,tseMargin,otcMargin,otcMarginDated,fetchOtcMargin,otcCreditFields,fugleQuote,parseHoldings,holdingChange,readHoldingCache,sortMatches,archiveWeek,archiveSha,archiveYears,archiveCandidate,dailySignals,watchInsert,watchKey,WATCH_MAX,pinnedArchive};

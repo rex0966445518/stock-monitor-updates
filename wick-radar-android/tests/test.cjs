@@ -664,3 +664,12 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  }
  console.log(checks+' TPEx positional foreign-row evidence assertions passed (synthetic)');
 }
+
+{
+ const {pinnedArchive}=require('../app/src/main/assets/radar.js');
+ assert.deepEqual(pinnedArchive('20261211'),{d:'20261204',url:'https://raw.githubusercontent.com/wirelessr/tdcc-opendata-archive/1a7bf43d886dac3e82f9d32114408333fac4a9c9/snapshots/2026/2026-12-04.csv'});
+ assert.equal(pinnedArchive('20261204').d,'20261127');
+ assert.equal(pinnedArchive('20261218'),null);
+ assert.throws(()=>pinnedArchive('20261131'));
+ console.log('4 pinned TDCC date-window regression assertions passed (synthetic)');
+}

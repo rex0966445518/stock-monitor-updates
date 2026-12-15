@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');global.window={};global.localStorage={getItem:()=>null};
-const {parseHoldings,holdingChange,normalize,archiveWeek,qualify}=require('../app/src/main/assets/radar.js');
+const {parseHoldings,holdingChange,normalize,archiveWeek,qualify,pinnedArchive}=require('../app/src/main/assets/radar.js');
 const p='/tmp/wick-radar-probe/';
 const get=k=>JSON.parse(fs.readFileSync(p+k+'.json','utf8'));
 const weeks=parseHoldings(fs.readFileSync(p+'tdcc.json','utf8'));
@@ -24,7 +24,7 @@ assert.throws(()=>parseHoldings('bad,data'));
 console.log('TDCC live single-week coverage verified; 7 synthetic comparison/schema assertions passed; not live two-week history');
 
 const historical={};
-for(const d of ['20261120','20261127']){
+for(const d of ['20261120','20261127','20261204']){
  historical[d]=archiveWeek(fs.readFileSync(p+'tdcc_archive_'+d+'.json','utf8'),d);
  assert(Object.keys(historical[d]).length>1000);
 }
@@ -42,6 +42,16 @@ const session=markets[0].d;
 assert.equal(markets[1].d,session,'TDCC integration requires matching verified daily sessions');
 const officialDate=dates.find(x=>x<=session);
 assert(officialDate,'No official TDCC snapshot on or before verified trading session '+session);
+// Independently verify the actual app's pinned fallback, without substituting it for the dynamic gate.
+const pinned=pinnedArchive(officialDate);
+if(pinned&&historical[pinned.d]){
+ const compatible={[officialDate]:weeks[officialDate],[pinned.d]:historical[pinned.d]};
+ for(const {m,rows} of markets){
+  const matches=rows.filter(x=>holdingChange(x,compatible));
+  assert(matches.length>rows.length*.8,'pinned TDCC comparison coverage below 80% '+m);
+  console.log('TDCC pinned fallback actual data',m,session,officialDate,pinned.d,'coverage',matches.length+'/'+rows.length,'dynamic gate remains independent');
+ }
+}
 // Exercise the actual production discovery/request code through a Node transport
 // shim. This is a public-network integration test, not the Android WebView bridge.
 // Keep the pinned snapshots above as regression evidence, but never let them
