@@ -209,6 +209,36 @@ def run_research_batch(max_days=2):
             c.execute('INSERT OR REPLACE INTO research_history_audit VALUES(?,?,?,?)',(sym,day,status,s.now()))
     return result
 
+def run_daily_gap_batch(max_days=2):
+    # Separate daily evidence repair: no minute grid or price-limit requirement.
+    # Existing official cross-source equality, quotas and authorization still apply.
+    result={'status':'ok','added':0,'research_added':0,'daily_added':0,'attempted':0,'outcomes':[]}
+    if not enabled():return dict(result,status='authorization_required')
+    with s.connect() as c:
+        known=complete_research_keys(c)
+        if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_verified_daily'").fetchone():
+            known.update((r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM research_verified_daily'))
+        c.execute('CREATE TABLE IF NOT EXISTS research_daily_gap_audit(symbol TEXT,day TEXT,status TEXT,checked INTEGER,PRIMARY KEY(symbol,day))')
+        recent={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM research_daily_gap_audit WHERE checked>?',(s.now()-86400,))}
+    candidates=sorted(((sym,day) for sym in s.CORE for day in recent_research_candidates(symbol=sym) if (sym,day) not in known and (sym,day) not in recent),key=lambda k:(k[1],k[0]),reverse=True)
+    for sym,day in candidates:
+        if result['attempted']>=max_days:break
+        if result['attempted']:time.sleep(3)
+        result['attempted']+=1
+        try:
+            ref=official_daily_reference(sym,day)
+            daily=fetch_day(sym,day,'D')
+            if not persist_verified_daily(ref,daily):raise ValueError('daily_reference_mismatch')
+            result['daily_added']+=1
+            status='daily_gap_saved'
+        except (PermissionError,RuntimeError,ValueError,KeyError,TypeError,ArithmeticError,OSError) as e:
+            status=str(e) if re_safe(str(e)) else type(e).__name__
+        result['outcomes'].append({'symbol':sym,'date':day,'status':status})
+        if status in ('authorization_required','rate_limit','upstream_429','upstream_403','upstream_503','upstream_502'):break
+        with s.connect() as c:
+            c.execute('INSERT OR REPLACE INTO research_daily_gap_audit VALUES(?,?,?,?)',(sym,day,status,s.now()))
+    return result
+
 def fetch_day(sym,day,tf):
     if not enabled():raise PermissionError('authorization_required')
     with s.connect() as c:
@@ -252,6 +282,20 @@ def named_rows(data,required):
         if all(x in names for x in required):
             return [dict(zip(names,r)) for r in rows if isinstance(r,list) and len(r)==len(names)]
     raise ValueError('official_schema')
+def parse_daily_reference(sym,day,daily):
+    d=dt.date.fromisoformat(day);roc=f'{d.year-1911}/{d.month:02}/{d.day:02}'
+    if not re.search(r'(?<![0-9A-Z])'+re.escape(sym)+r'(?![0-9A-Z])',str(daily.get('title',''))):raise ValueError('official_daily_symbol_mismatch')
+    dr=[r for r in named_rows(daily,['日期','成交股數','開盤價','最高價','最低價','收盤價']) if str(r['日期']).strip()==roc]
+    if len(dr)!=1:raise ValueError('official_row_missing')
+    r=dr[0];vol=dec(r['成交股數'])
+    if vol<=0 or vol!=int(vol):raise ValueError('official_volume')
+    out=dict(symbol=sym,date=day,open=str(dec(r['開盤價'])),high=str(dec(r['最高價'])),low=str(dec(r['最低價'])),close=str(dec(r['收盤價'])),volume_shares=str(int(vol)),daily_source=DAILY_URL)
+    o,h,lo,c=prices(out)
+    if not 0<lo<=min(o,c)<=max(o,c)<=h:raise ValueError('official_ohlc')
+    return out
+def official_daily_reference(sym,day):
+    return parse_daily_reference(sym,day,official_json(DAILY_URL,{'date':day.replace('-',''),'stockNo':sym,'response':'json'}))
+
 def parse_reference(sym,day,daily,limits,limit_url=LIMIT_URL):
     d=dt.date.fromisoformat(day);roc=f'{d.year-1911}/{d.month:02}/{d.day:02}'
     if not report_date_matches(limits,day):raise ValueError('official_limit_date_mismatch')
@@ -477,8 +521,15 @@ def worker():
             # research batch. After the ranked target, research continues.
             research_turn=total>=s.RANKED_TARGET or cycle%4==3
             cycle+=1
-            result=run_research_batch() if research_turn else run_batch()
-            result['mode']='research' if research_turn else 'ranked'
+            if research_turn and total>=s.RANKED_TARGET and cycle%4==1:
+                result=run_daily_gap_batch()
+                if result['attempted'] or result['status']!='ok':
+                    result['mode']='daily_gap'
+                else:
+                    result=run_research_batch();result['mode']='research'
+            else:
+                result=run_research_batch() if research_turn else run_batch()
+                result['mode']='research' if research_turn else 'ranked'
             with s.connect() as c:
                 total,screened,_=s.ranked_counts(c)
                 counts={r['symbol']:r['n'] for r in c.execute('SELECT symbol,COUNT(*) n FROM questions GROUP BY symbol')}

@@ -315,6 +315,41 @@ class Tests(unittest.TestCase):
    with patch.object(ri,'fetch_day',side_effect=[one,five,daily]):
     self.assertEqual(ri.run_batch(manifest)['added'],1)
    self.assertEqual(ri.run_batch(manifest)['added'],0)
+ def test_daily_gap_independent_exact_match_and_dedup(self):
+  import ranked_ingest as ri
+  from unittest.mock import patch
+  day='2026-04-28'
+  report=dict(stat='OK',title='115年04月 2454 個股日成交資訊',fields=['日期','成交股數','開盤價','最高價','最低價','收盤價'],data=[['115/04/28','266,001','100','101','99','100']])
+  daily=[dict(date=day,open=100,high=101,low=99,close=100,volume=266001)]
+  with patch.object(ri,'enabled',return_value=True),patch.object(ri,'recent_research_candidates',return_value=[day]),patch.object(s,'CORE',{'2454'}),patch.object(ri,'official_json',return_value=report) as official,patch.object(ri,'fetch_day',return_value=daily) as fetch,patch.object(ri,'official_reference',side_effect=AssertionError('no limit lookup')):
+   result=ri.run_daily_gap_batch()
+   self.assertEqual((result['daily_added'],result['research_added'],result['added'],result['attempted']),(1,0,0,1))
+   self.assertEqual(result['outcomes'][0]['status'],'daily_gap_saved')
+   official.assert_called_once_with(ri.DAILY_URL,{'date':'20260428','stockNo':'2454','response':'json'})
+   fetch.assert_called_once_with('2454',day,'D')
+   self.assertEqual(ri.run_daily_gap_batch()['attempted'],0)
+  with s.connect() as c:
+   self.assertEqual(c.execute('SELECT COUNT(*) FROM research_verified_daily').fetchone()[0],1)
+   self.assertEqual(c.execute('SELECT COUNT(*) FROM questions').fetchone()[0],0)
+   self.assertEqual(c.execute('SELECT COUNT(*) FROM research_complete_minutes').fetchone()[0],0)
+ def test_daily_gap_mismatch_cooldown_and_authorization(self):
+  import ranked_ingest as ri
+  from unittest.mock import patch
+  day='2026-04-28'
+  report=dict(stat='OK',title='115年04月 2454 個股日成交資訊',fields=['日期','成交股數','開盤價','最高價','最低價','收盤價'],data=[['115/04/28','266,001','100','101','99','100']])
+  daily=[dict(date=day,open=100,high=101,low=99,close=100,volume=266000)]
+  with patch.object(ri,'enabled',return_value=True),patch.object(ri,'recent_research_candidates',return_value=[day]),patch.object(s,'CORE',{'2454'}),patch.object(ri,'official_json',return_value=report),patch.object(ri,'fetch_day',return_value=daily):
+   result=ri.run_daily_gap_batch()
+   self.assertEqual(result['daily_added'],0)
+   self.assertEqual(result['outcomes'][0]['status'],'daily_reference_mismatch')
+   self.assertEqual(ri.run_daily_gap_batch()['attempted'],0)
+  with s.connect() as c:
+   self.assertIsNone(c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_verified_daily'").fetchone())
+   self.assertEqual(c.execute('SELECT COUNT(*) FROM questions').fetchone()[0],0)
+  with patch.object(ri,'enabled',return_value=False),patch.object(ri,'official_json',side_effect=AssertionError('no request')):
+   self.assertEqual(ri.run_daily_gap_batch()['status'],'authorization_required')
+  self.assertRaises(ValueError,ri.parse_daily_reference,'3661',day,report)
+  self.assertRaises(ValueError,ri.parse_daily_reference,'2454','2026-04-29',report)
  def test_ranked_gap_diagnostic_and_separate_verified_daily_archive(self):
   import ranked_ingest as ri
   from unittest.mock import patch
