@@ -96,6 +96,29 @@ class Tests(unittest.TestCase):
    with s.connect() as c:self.assertEqual(c.execute('SELECT COUNT(*) FROM market_day_cache').fetchone()[0],0)
    self.assertEqual(self.req('set_personal_owner',a,csrf=t,owner_account='',admin_password='longpassword123')[0],200)
    self.assertEqual(self.market_api(path,m)[0],403);self.assertEqual(fetch.call_count,1)
+ def test_radar_personal_owner_and_shared_quota(self):
+  from unittest.mock import patch
+  with s.connect() as c:
+   owner=s.add_user(c,'0900000981','Radar owner','longpassword123',1)
+   other=s.add_user(c,'0900000982','Other','longpassword123',1)
+  payload={'symbol':'2330','date':'2026-12-15','market':'TSE','type':'EQUITY','lastTrade':{'price':100,'size':1,'time':1797296400000000},'total':{'tradeVolume':20}}
+  with patch.dict(os.environ,{'FUGLE_MEMBER_DATA_AUTHORIZED':'0','FUGLE_API_KEY':'fixture-only'}),patch.object(s,'radar_fetch',return_value=(200,payload)) as fetch:
+   a,t=self.login('admin');m,_=self.login('0900000981');b,_=self.login('0900000982')
+   self.assertEqual(self.market_api('/api/radar/status')[0],401)
+   self.assertEqual(self.market_api('/api/radar/status',m)[1]['ready'],False)
+   self.assertEqual(self.req('set_personal_owner',a,csrf=t,owner_account='0900000981',owner_confirm='yes',admin_password='longpassword123')[0],200)
+   self.assertEqual(self.market_api('/api/radar/status',m),(200,{'ready':True,'mode':'personal','max_requests_per_minute':12}))
+   self.assertEqual(self.market_api('/api/radar/quote/2330',b)[0],403)
+   self.assertEqual(self.market_api('/api/radar/quote/2330?url=bad',m)[0],400)
+   self.assertEqual(self.market_api('/api/radar/quote/2330',m),(200,payload))
+   self.assertIn('/intraday/quote/2330',fetch.call_args.args[0])
+   self.assertEqual(self.market_api('/api/radar/candles/2330',m)[0],200)
+   self.assertIn('/intraday/candles/2330?timeframe=1&sort=asc',fetch.call_args.args[0])
+   for _ in range(10):self.assertEqual(self.market_api('/api/radar/quote/2330',m)[0],200)
+   self.assertEqual(self.market_api('/api/radar/quote/2330',m)[0],429)
+   self.assertEqual(fetch.call_count,12)
+   self.assertEqual(self.req('set_personal_owner',a,csrf=t,owner_account='',admin_password='longpassword123')[0],200)
+   self.assertEqual(self.market_api('/api/radar/quote/2330',m)[0],403)
  def test_central_cache_overlap_and_two_members(self):
   from unittest.mock import patch
   with s.connect() as c:s.add_user(c,'member2','M2','longpassword123',1)

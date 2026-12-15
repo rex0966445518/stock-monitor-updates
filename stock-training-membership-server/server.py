@@ -85,6 +85,32 @@ def personal_market(url,uid):
 class MarketNoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
 MARKET_OPENER=urllib.request.build_opener(MarketNoRedirect())
+# Radar uses the same explicitly selected personal owner and shared quota.
+# It does not enable member redistribution or persist intraday payloads on the server.
+def radar_owner_ready(c,u):
+    if not usable(u) or u['role']!='member' or not os.environ.get('FUGLE_API_KEY'):return False
+    owner=c.execute('SELECT user_id FROM market_personal_owner WHERE singleton=1').fetchone()
+    return bool(owner and owner['user_id']==u['id'])
+def radar_request(path,query):
+    m=re.fullmatch(r'/api/radar/(quote|candles)/([0-9]{4})',path)
+    if not m or query:raise ValueError('radar route')
+    kind,symbol=m.groups()
+    return 'https://api.fugle.tw/marketdata/v1.0/stock/intraday/'+kind+'/'+symbol+('?timeframe=1&sort=asc' if kind=='candles' else '')
+def radar_fetch(url):
+    # Exact route constructed above; never expose credentials, upstream headers or errors.
+    try:
+        req=urllib.request.Request(url,headers={'X-API-KEY':os.environ['FUGLE_API_KEY'],'Accept':'application/json'})
+        with MARKET_OPENER.open(req,timeout=12) as r:
+            body=r.read(1000001)
+            if len(body)>1000000:return 502,{'error':'response_too_large'}
+            data=json.loads(body)
+            if not isinstance(data,dict):return 502,{'error':'invalid_upstream'}
+            fields=('symbol','name','type','exchange','market','date','timeframe','sort','data','lastTrade','total','avgPrice','openPrice','previousClose','highPrice','lowPrice','lastUpdated','isTrial','isClose','isDelayedOpen','isDelayedClose','isLimitUpHalt','isLimitDownHalt','tradingHalt')
+            return 200,{k:data[k] for k in fields if k in data}
+    except urllib.error.HTTPError as ex:
+        return (429 if ex.code==429 else 404 if ex.code==404 else 403 if ex.code in (401,403) else 502),{'error':'radar_upstream'}
+    except Exception:return 503,{'error':'radar_unavailable'}
+
 def market_request(path,query):
     m=re.fullmatch(r'/api/market/(candles|ticker)/([0-9A-Z]{4,8})',path)
     if not m:raise ValueError('route')
@@ -688,6 +714,25 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/ranked-replay.js':
             with open(os.path.join(os.path.dirname(__file__),'ranked_chart.js'),'rb') as script:raw=script.read()
             self.send_response(200);self.send_header('Content-Type','application/javascript; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);return
+        if path.startswith('/api/radar/'):
+            with connect() as c:
+                u=self.session(c)
+                if not usable(u) or u['role']!='member':return self.send_json({'ready':False,'error':'membership_required'},401)
+                ready=radar_owner_ready(c,u)
+                if path=='/api/radar/status':
+                    if urlsplit(self.path).query:return self.send_json({'error':'invalid_query'},400)
+                    return self.send_json({'ready':ready,'mode':'personal' if ready else 'none','max_requests_per_minute':12 if ready else 0})
+                if not ready:return self.send_json({'error':'radar_not_authorized'},403)
+                try:url=radar_request(path,urlsplit(self.path).query)
+                except ValueError:return self.send_json({'error':'invalid_query'},400)
+                uid=u['id']
+                if not market_quota(c,uid,personal=True):return self.send_json({'error':'rate_limit'},429)
+            code,data=radar_fetch(url)
+            with connect() as c:
+                fresh=self.session(c)
+                if not usable(fresh) or fresh['id']!=uid:return self.send_json({'error':'membership_required'},401)
+                if not radar_owner_ready(c,fresh):return self.send_json({'error':'radar_not_authorized'},403)
+            return self.send_json(data,code)
         if path.startswith('/api/market/'):
             with connect() as c:
                 u=self.session(c)
