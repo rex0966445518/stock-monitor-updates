@@ -437,6 +437,23 @@ class Tests(unittest.TestCase):
    self.assertFalse(ri.candidate_market_day(dt.date.fromisoformat(day)))
   for day in ('2026-10-22','2026-10-27','2026-12-14','2025-10-23'):
    self.assertTrue(ri.candidate_market_day(dt.date.fromisoformat(day)))
+ def test_00631l_split_suspension_window(self):
+  import ranked_ingest as ri
+  day=dt.date(2026,12,15)
+  normal=ri.recent_research_candidates(day,symbol='2454')
+  etf=ri.recent_research_candidates(day,symbol='00631L')
+  self.assertEqual((len(normal),len(etf),len(set(etf))),(250,250,250))
+  self.assertEqual(set(normal)-set(etf),{'2026-03-25','2026-03-26','2026-03-27','2026-03-30'})
+  self.assertEqual(set(etf)-set(normal),{'2025-11-26','2025-11-27','2025-11-28','2025-12-01'})
+  self.assertIn('2026-03-24',etf)
+  self.assertIn('2026-03-31',etf)
+  self.assertFalse(ri.candidate_market_day(dt.date(2026,3,25),'00631L'))
+  self.assertTrue(ri.candidate_market_day(dt.date(2026,3,25),'2454'))
+  counts={sym:50 for sym in s.ranked_symbols()}
+  counts['00631L']=0
+  candidates=list(ri.ranked_candidates(dt.date(2026,3,31),counts,set(),set(),days=8))
+  self.assertIn(('00631L','2026-03-31'),candidates)
+  self.assertNotIn(('00631L','2026-03-25'),candidates)
  def test_ranked_fallback_priority_and_caps(self):
   from unittest.mock import patch
   import ranked_ingest as ri
