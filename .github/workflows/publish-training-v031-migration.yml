@@ -1,0 +1,52 @@
+name: Publish verified V0.31 one-time migration APK
+on:
+  push:
+    branches: [stock-training-membership-preview]
+    paths:
+      - ".github/workflows/publish-training-v031-migration.yml"
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: stock-training-membership-preview-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: stock-training-membership-v0.31-preview
+      BUILD_COMMIT: 14f7e16b92707878932b7cd284865473a80d009e
+      EXPECTED_SHA256: 60d0c99634680a468bc22cce06c35f93ca96072b4615506935d6863beef756a2
+      EXPECTED_CERT: 307fe6128dc3100e9bb02730815b67688ae675ddd1a090e5f9eff10efcc0c088
+    steps:
+      - name: Retrieve previously tested build and verify exact package
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; do not replace it."
+            exit 0
+          fi
+          mkdir -p dist
+          gh run download 49751649739 --repo "$GITHUB_REPOSITORY" --name "$TAG" --dir dist
+          cd dist
+          printf '%s  %s\n' "$EXPECTED_SHA256" "$TAG.apk" | sha256sum --check
+          sha256sum -c SHA256SUMS.txt
+          sdk="$ANDROID_HOME/build-tools/35.0.0"
+          test -x "$sdk/apksigner" || sdkmanager "build-tools;35.0.0"
+          "$sdk/apksigner" verify --verbose "$TAG.apk"
+          cert=$("$sdk/apksigner" verify --print-certs "$TAG.apk" | awk '/certificate SHA-256 digest:/ {print $NF}')
+          test "$cert" = "$EXPECTED_CERT"
+          meta=$("$sdk/aapt" dump badging "$TAG.apk" | sed -n '1p')
+          [[ "$meta" == *"name='tw.ray.stocktraining.membership'"* ]]
+          [[ "$meta" == *"versionCode='31'"* ]]
+          [[ "$meta" == *"versionName='0.31-preview'"* ]]
+      - name: Publish the explicitly authorized clean-install version
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; retained unchanged."
+            exit 0
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$BUILD_COMMIT" --prerelease --title "未來當沖王 V0.31 紅蓮科技版（重新安裝）" --notes "紅光唐僧機器人、霓虹首頁、動態插圖。此為使用者已同意的單次重新安裝版本，與 V0.30 簽章不同，無法直接覆蓋舊版。安裝前請自行確認本機資料不再需要；中央會員資料、正式題庫及排行榜不受此 APK 發行影響。後續固定簽章尚待安全配置，不保證此測試版可直接覆蓋更新。保留 App 原有安全檢查，不強制卸載。" "dist/$TAG.apk" dist/SHA256SUMS.txt
