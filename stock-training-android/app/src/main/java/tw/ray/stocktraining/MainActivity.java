@@ -13,7 +13,7 @@ import java.net.URI;
 import java.util.Collections;
 
 public class MainActivity extends Activity {
- private WebView web; private LinearLayout hero;
+ private WebView web; private LinearLayout hero, tradeMascotBar; private ImageView heroMonk, tradeMonk;
  private static final String SERVER="https://membership-api-production-7cb6fd27.up.railway.app";
  private String origin=SERVER;
  private boolean ready=false,loginChecked=false,atHome=false,checkingPrivate=false;
@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
  private LinearLayout createHero(){
   LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.HORIZONTAL);box.setGravity(android.view.Gravity.CENTER_VERTICAL);box.setPadding(dp(10),dp(10),dp(10),dp(10));
   android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xff2a194d,0xff0a2441,0xff0a1020});bg.setCornerRadius(dp(18));bg.setStroke(dp(1),0xff38cfea);box.setBackground(bg);
-  ImageView monk=new ImageView(this);monk.setImageResource(R.drawable.monk_robot);monk.setScaleType(ImageView.ScaleType.FIT_CENTER);monk.setContentDescription("唐僧機器人");box.addView(monk,new LinearLayout.LayoutParams(dp(104),dp(104)));
+  ImageView monk=MonkMascot.image(this);heroMonk=monk;box.addView(monk,new LinearLayout.LayoutParams(dp(104),dp(104)));
   LinearLayout copy=new LinearLayout(this);copy.setOrientation(LinearLayout.VERTICAL);copy.setPadding(dp(10),0,0,0);
   TextView title=new TextView(this);title.setText("未來當沖王");title.setTextColor(0xffffd67c);title.setTextSize(27);title.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);title.setShadowLayer(dp(5),0,0,0xffc47b20);copy.addView(title);
   TextView sub=new TextView(this);sub.setText("AI 智能操練・短線實戰");sub.setTextColor(0xff63e8ff);sub.setTextSize(13);copy.addView(sub);
@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
   super.onCreate(state);
   getWindow().setStatusBarColor(0xff090f1b);
   LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff101927);
-  hero=createHero();LinearLayout.LayoutParams heroParams=new LinearLayout.LayoutParams(-1,-2);heroParams.setMargins(dp(10),dp(8),dp(10),0);root.addView(hero,heroParams);web=new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,0,1f));setContentView(root);
+  hero=createHero();LinearLayout.LayoutParams heroParams=new LinearLayout.LayoutParams(-1,-2);heroParams.setMargins(dp(10),dp(8),dp(10),0);root.addView(hero,heroParams);tradeMonk=MonkMascot.image(this);tradeMascotBar=MonkMascot.strip(this,tradeMonk,"未來當沖王・正式操盤");tradeMascotBar.setVisibility(View.GONE);root.addView(tradeMascotBar,new LinearLayout.LayoutParams(-1,-2));web=new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,0,1f));setContentView(root);
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(false);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setCacheMode(WebSettings.LOAD_NO_CACHE);s.setSaveFormData(false);WebView.setWebContentsDebuggingEnabled(false);
   CookieManager.getInstance().setAcceptCookie(true);CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
   web.setWebViewClient(new WebViewClient(){
@@ -62,12 +62,12 @@ public class MainActivity extends Activity {
    @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){return same(r.getUrl())?null:blocked();}
    @Override public void onReceivedSslError(WebView w,SslErrorHandler h,android.net.http.SslError e){h.cancel();Toast.makeText(MainActivity.this,"TLS 憑證錯誤，已阻止連線",Toast.LENGTH_LONG).show();}
    @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame()){Toast.makeText(MainActivity.this,"連線失敗，請返回首頁重試",Toast.LENGTH_LONG).show();}}
-   @Override public void onPageStarted(WebView w,String url,android.graphics.Bitmap favicon){if(hero!=null)hero.setVisibility(View.GONE);}
+   @Override public void onPageStarted(WebView w,String url,android.graphics.Bitmap favicon){if(hero!=null)hero.setVisibility(View.GONE);if(tradeMascotBar!=null)tradeMascotBar.setVisibility(View.GONE);MonkMascot.stop(heroMonk);MonkMascot.stop(tradeMonk);}
    @Override public void onPageFinished(WebView w,String url){
     if(!ready||!same(Uri.parse(url)))return;CookieManager.getInstance().flush();
-    w.evaluateJavascript("(function(){return document.getElementById('member-home')?'home':document.querySelector('input[name=login_csrf]')?'login':'other'})()",value->{
+    w.evaluateJavascript("(function(){return document.getElementById('member-home')?'home':document.querySelector('.ranked-trade')?'trade':document.querySelector('input[name=login_csrf]')?'login':'other'})()",value->{
      if(isFinishing()||isDestroyed())return;
-     atHome="\"home\"".equals(value);hero.setVisibility(atHome?View.VISIBLE:View.GONE);brandHome(w);
+     atHome="\"home\"".equals(value);hero.setVisibility(atHome?View.VISIBLE:View.GONE);tradeMascotBar.setVisibility("\"trade\"".equals(value)?View.VISIBLE:View.GONE);MonkMascot.start(heroMonk);MonkMascot.start(tradeMonk);brandHome(w);
      if("\"login\"".equals(value)){loginChecked=false;}
      if(atHome&&!loginChecked){loginChecked=true;AppUpdater.checkAutomatic(MainActivity.this);}
     });
@@ -86,8 +86,8 @@ public class MainActivity extends Activity {
   });}).start();
  }
  private void openHome(){if(!ready)return;web.setVisibility(View.VISIBLE);web.loadUrl(origin+"/");}
- @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
- @Override protected void onPause(){if(web!=null)web.onPause();super.onPause();}
+ @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();MonkMascot.start(heroMonk);MonkMascot.start(tradeMonk);}
+ @Override protected void onPause(){MonkMascot.stop(heroMonk);MonkMascot.stop(tradeMonk);if(web!=null)web.onPause();super.onPause();}
  @Override public void onBackPressed(){if(!atHome&&loginChecked){openHome();return;}new AlertDialog.Builder(this).setMessage("離開會員中心？").setNegativeButton("取消",null).setPositiveButton("離開",(d,w)->finish()).show();}
- @Override protected void onDestroy(){if(web!=null){web.stopLoading();web.destroy();}super.onDestroy();}
+ @Override protected void onDestroy(){MonkMascot.stop(heroMonk);MonkMascot.stop(tradeMonk);if(web!=null){web.stopLoading();web.destroy();}super.onDestroy();}
 }

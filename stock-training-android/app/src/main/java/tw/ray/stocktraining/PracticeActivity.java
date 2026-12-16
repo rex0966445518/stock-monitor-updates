@@ -12,14 +12,14 @@ import java.util.*;
 import javax.net.ssl.HttpsURLConnection;
 
 public class PracticeActivity extends Activity {
- private WebView web; private ValueCallback<Uri[]> picker; private byte[] pending;
+ private WebView web; private android.widget.ImageView practiceMonk; private android.widget.LinearLayout mascotBar; private ValueCallback<Uri[]> picker; private byte[] pending;
  private String HOST,HOME,origin; private long member;
  private volatile long leaseUntil=0; private boolean foreground=false,loaded=false,checking=false; private int generation=0;
  private final Handler gate=new Handler(Looper.getMainLooper());
  private boolean allowed(){return leaseUntil>SystemClock.elapsedRealtime();}
  private final Runnable poll=()->verifyMember();
  private final Runnable deadline=()->{if(!allowed())deny();};
- private void deny(){leaseUntil=0;if(web!=null){web.setVisibility(View.INVISIBLE);web.onPause();}Toast.makeText(this,"會員權限失效或無法確認，返回登入中心。",Toast.LENGTH_LONG).show();finish();}
+ private void deny(){leaseUntil=0;MonkMascot.stop(practiceMonk);if(mascotBar!=null)mascotBar.setVisibility(View.GONE);if(web!=null){web.setVisibility(View.INVISIBLE);web.onPause();}Toast.makeText(this,"會員權限失效或無法確認，返回登入中心。",Toast.LENGTH_LONG).show();finish();}
  private void verifyMember(){
   if(!foreground||checking||isFinishing())return;
   checking=true;final int g=generation;new Thread(()->{MemberAuth.Lease l=MemberAuth.check(origin);runOnUiThread(()->{
@@ -28,19 +28,19 @@ public class PracticeActivity extends Activity {
    if(l==null||l.id!=member){deny();return;}
    leaseUntil=l.until;gate.removeCallbacks(deadline);gate.postDelayed(deadline,Math.max(0,leaseUntil-SystemClock.elapsedRealtime()));
    if(!loaded){loaded=true;web.loadUrl(HOME);}
-   web.onResume();web.setVisibility(View.VISIBLE);
+   web.onResume();web.setVisibility(View.VISIBLE);mascotBar.setVisibility(View.VISIBLE);MonkMascot.start(practiceMonk);
    gate.removeCallbacks(poll);gate.postDelayed(poll,Math.max(100,Math.min(10000,leaseUntil-SystemClock.elapsedRealtime()-1000)));
   });}).start();
  }
  @Override protected void onResume(){super.onResume();foreground=true;generation++;checking=false;verifyMember();}
- @Override protected void onPause(){foreground=false;generation++;checking=false;leaseUntil=0;gate.removeCallbacksAndMessages(null);if(web!=null){web.setVisibility(View.INVISIBLE);web.onPause();}super.onPause();}
+ @Override protected void onPause(){foreground=false;generation++;checking=false;leaseUntil=0;gate.removeCallbacksAndMessages(null);MonkMascot.stop(practiceMonk);if(mascotBar!=null)mascotBar.setVisibility(View.GONE);if(web!=null){web.setVisibility(View.INVISIBLE);web.onPause();}super.onPause();}
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   origin=getIntent().getStringExtra("origin");member=getIntent().getLongExtra("member",0);
   try{if(origin==null||member<=0)throw new IllegalArgumentException();HOST=MemberAuth.privateHost(origin,member);HOME="https://"+HOST+"/index.html";}catch(Exception e){finish();return;}
   getWindow().setStatusBarColor(0xff090f1b);
   getWindow().setNavigationBarColor(0xff090f1b);
-  web=new WebView(this); web.setVisibility(View.INVISIBLE); setContentView(web);
+  android.widget.LinearLayout root=new android.widget.LinearLayout(this);root.setOrientation(android.widget.LinearLayout.VERTICAL);root.setBackgroundColor(0xff090f1b);practiceMonk=MonkMascot.image(this);mascotBar=MonkMascot.strip(this,practiceMonk,"未來當沖王・私人操練");mascotBar.setVisibility(View.GONE);root.addView(mascotBar,new android.widget.LinearLayout.LayoutParams(-1,-2));web=new WebView(this);web.setVisibility(View.INVISIBLE);root.addView(web,new android.widget.LinearLayout.LayoutParams(-1,0,1f));setContentView(root);
   WebSettings s=web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
   s.setAllowFileAccess(false); s.setAllowContentAccess(true); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   WebView.setWebContentsDebuggingEnabled(false);
@@ -105,5 +105,5 @@ public class PracticeActivity extends Activity {
   if(req==102){byte[] bytes=pending;pending=null;if(result==RESULT_OK&&data!=null&&bytes!=null)try(OutputStream out=getContentResolver().openOutputStream(data.getData())){if(out==null)throw new IOException();out.write(bytes);Toast.makeText(this,"CSV 已儲存",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"CSV 儲存失敗",Toast.LENGTH_SHORT).show();}}
  }
  @Override public void onBackPressed(){new AlertDialog.Builder(this).setMessage("離開操練軟件？").setNegativeButton("繼續練習",null).setPositiveButton("離開",(d,w)->finish()).show();}
- @Override protected void onDestroy(){gate.removeCallbacksAndMessages(null);generation++;if(web!=null){web.removeJavascriptInterface("AndroidExport");web.destroy();}super.onDestroy();}
+ @Override protected void onDestroy(){gate.removeCallbacksAndMessages(null);generation++;MonkMascot.stop(practiceMonk);if(web!=null){web.removeJavascriptInterface("AndroidExport");web.destroy();}super.onDestroy();}
 }
