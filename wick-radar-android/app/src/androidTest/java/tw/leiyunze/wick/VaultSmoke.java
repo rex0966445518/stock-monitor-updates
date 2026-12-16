@@ -356,7 +356,7 @@ public final class VaultSmoke extends Instrumentation {
  private void checkUpgradeStorage(boolean write)throws Exception{
   Context c=getTargetContext();
   int version=c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionCode;
-  check(version==(write?232:234),"expected installed version");
+  check(version==(write?232:235),"expected installed version");
   String day="2026-12-10",id="tse_2330";
   long at=java.time.ZonedDateTime.of(2026,12,10,10,0,0,0,QuoteRules.TAIPEI).toInstant().toEpochMilli();
   SharedPreferences rank=DailyVoiceRank.prefs(c),paper=MinuteShort.prefs(c);

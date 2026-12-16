@@ -65,3 +65,11 @@ body:not([data-view="home"]):not([data-view="login"]) .mascot-scene{flex-basis:2
 .neon-hero .mascot-art{aspect-ratio:600/469;mix-blend-mode:normal;mask-image:linear-gradient(90deg,#000 0 82%,transparent 100%)}
 .sha-radar-glow{position:absolute;top:8%;right:4%;width:23%;aspect-ratio:1;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 76%,#28ffd18c 100%);border:1px solid #2cffd866;animation:sweep 3s linear infinite;opacity:.8;box-shadow:0 0 12px #14ffc94d}
 @media(prefers-reduced-motion:reduce){.sha-radar-glow{opacity:.25}}
+
+/* Use the exact chibi Sha Wujing character from the supplied four-mascot art. */
+.neon-hero .mascot-art{aspect-ratio:640/653;max-height:100%;object-fit:contain;mask-image:linear-gradient(90deg,#000 0 90%,transparent 100%)}
+.mascot-scene{align-items:center}
+.sha-radar-glow{top:7%;right:5%;width:24%;animation:sweep 3s linear infinite}
+.sha-scan-beam{position:absolute;inset:5% 3%;pointer-events:none;border-radius:14%;background:linear-gradient(180deg,transparent 44%,#34baff40 49%,#8cf7ffcf 50%,transparent 56%);background-size:100% 200%;opacity:0;animation:shaScan 12s ease-in-out infinite}
+@keyframes shaScan{0%{opacity:0;background-position:0 100%}5%{opacity:.85}22%{opacity:.8;background-position:0 0}27%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.sha-scan-beam{display:none}}
