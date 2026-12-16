@@ -356,20 +356,23 @@ public final class VaultSmoke extends Instrumentation {
  private void checkUpgradeStorage(boolean write)throws Exception{
   Context c=getTargetContext();
   int version=c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionCode;
-  check(version==(write?232:235),"expected installed version");
+  check("tw.leiyunze.wick.pro.preview".equals(c.getPackageName()),"upgrade fixture restricted to isolated preview");
+  check(version==(write?1:2),"expected Pro preview fixture version");
   String day="2026-12-10",id="tse_2330";
   long at=java.time.ZonedDateTime.of(2026,12,10,10,0,0,0,QuoteRules.TAIPEI).toInstant().toEpochMilli();
   SharedPreferences rank=DailyVoiceRank.prefs(c),paper=MinuteShort.prefs(c);
   MonitorHistory hist=MonitorHistory.get(c);
   if(write){
    KeyVault.save(c,FIXTURE);DailyVoiceRank.record(rank,day,id,"upgrade fixture");
-   check(paper.edit().putString(day+"_"+id,"{\"state\":\"closed\",\"entry\":100}").commit(),"paper fixture saved");
+   check(paper.edit().putString(day+"_"+id,"{\"state\":\"closed\",\"entry\":100,\"exit\":99,\"reason\":\"fixture\"}").commit(),"paper fixture saved");
    hist.append(at,"quote",id,new org.json.JSONObject().put("verified",true).put("price",100));
   }else{
    check(FIXTURE.equals(KeyVault.load(c)),"keystore survived upgrade");
    check(new org.json.JSONObject(DailyVoiceRank.snapshot(rank,day)).getJSONArray("rows").getJSONObject(0).getInt("count")==1,"rank survived upgrade");
-   check("closed".equals(MinuteShort.load(paper,day,id).getString("state")),"paper survived upgrade");
-   check(hist.page(day,"quote","2330",0).getJSONArray("rows").length()==1,"history survived upgrade");
+   org.json.JSONObject savedPaper=MinuteShort.load(paper,day,id);
+   check("closed".equals(savedPaper.getString("state"))&&savedPaper.getDouble("entry")==100&&savedPaper.getDouble("exit")==99&&"fixture".equals(savedPaper.getString("reason")),"paper survived upgrade");
+   org.json.JSONArray savedHistory=hist.page(day,"quote","2330",0).getJSONArray("rows");
+   check(savedHistory.length()==1&&savedHistory.getJSONObject(0).getLong("at")==at&&savedHistory.getJSONObject(0).getJSONObject("data").getBoolean("verified")&&savedHistory.getJSONObject(0).getJSONObject("data").getDouble("price")==100,"history survived upgrade");
   }
   android.content.Intent intent=new android.content.Intent(c,MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
   MainActivity a=(MainActivity)startActivitySync(intent);
