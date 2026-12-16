@@ -722,4 +722,15 @@ class Tests(unittest.TestCase):
    home=self.screen_body(m,'/')
    for label in ('私人操練','正式操盤','排行榜','設定'):self.assertIn(label,home)
    self.assertNotIn('rank-first',home)
+ def test_king_neon_login_and_local_mascot(self):
+  code,body,ck=self.req()
+  self.assertEqual(code,200)
+  for label in ('未來當沖王','會員／管理員登入','id="king-login"','/brand/monk_robot.webp','autocomplete="current-password"','name="login_csrf"'):
+   self.assertIn(label,body)
+  self.assertNotIn('V0.30 四大功能首頁',body)
+  self.assertIn('&lt;script&gt;',s.king_login_page('fixture','<script>'))
+  conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5)
+  conn.request('GET','/brand/monk_robot.webp');r=conn.getresponse();raw=r.read()
+  self.assertEqual(r.status,200);self.assertEqual(r.getheader('Content-Type'),'image/webp');self.assertEqual(raw[:4],b'RIFF');self.assertEqual(raw[8:12],b'WEBP');conn.close()
+  self.assertEqual(self.req('login',account='member',password='longpassword123')[0],200)
 if __name__=='__main__':unittest.main(verbosity=2)
