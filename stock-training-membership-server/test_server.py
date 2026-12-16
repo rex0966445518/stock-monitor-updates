@@ -455,6 +455,50 @@ class Tests(unittest.TestCase):
    self.assertEqual((rows[0]['time'],rows[-1]['time'],rows[0]['volume_shares']),('09:00','13:30','1000'))
   with patch.object(ri,'enabled',return_value=False):
    self.assertEqual(ri.run_research_batch()['status'],'authorization_required')
+ def test_old_sparse_recheck_preserves_snapshot_and_promotes_only_complete(self):
+  import ranked_ingest as ri
+  from unittest.mock import patch
+  day='2026-06-01'
+  ref=dict(symbol='2454',date=day,open='100',high='100',low='100',close='100',volume_shares='266001',daily_source='https://example.invalid/daily',limit_status='limited',limit_up='110',limit_down='90',limit_source='https://example.invalid/limit')
+  one=[dict(date=f'{day}T{n//60:02}:{n%60:02}:00+08:00',open=100,high=100,low=100,close=100,volume=1) for n in sorted(s.GRID1)]
+  five=s.derived5(one);daily=[dict(date=day,open=100,high=100,low=100,close=100,volume=266001)]
+  sparse=[r for r in one if 'T09:01:' not in r['date']]
+  sparse_five=[dict(r) for r in five];sparse_five[0]['volume']-=1
+  with patch.object(ri,'enabled',return_value=True),patch.object(ri,'recent_research_candidates',return_value=[day]),patch.object(s,'CORE',{'2454'}):
+   self.assertTrue(ri.persist_sparse_research(ref,sparse,sparse_five,daily))
+   with s.connect() as c:c.execute('UPDATE research_sparse_minutes SET checked=?',(s.now()-8*86400,))
+   with patch.object(ri,'official_reference',return_value=ref),patch.object(ri,'fetch_day',side_effect=[daily,sparse,sparse_five]):
+    result=ri.run_research_batch()
+    self.assertEqual((result['attempted'],result['research_added'],result['sparse_recheck']),(1,0,True))
+    self.assertEqual(result['outcomes'][0]['status'],'research_sparse_still_incomplete')
+   with patch.object(ri,'fetch_day') as fetch:
+    self.assertEqual(ri.run_research_batch()['attempted'],0)
+    fetch.assert_not_called()
+   with s.connect() as c:
+    c.execute('UPDATE research_history_audit SET checked=?',(s.now()-8*86400,))
+    self.assertEqual(c.execute('SELECT COUNT(*) FROM research_sparse_minutes').fetchone()[0],1)
+   with patch.object(ri,'official_reference',return_value=ref),patch.object(ri,'fetch_day',side_effect=[daily,one,five]):
+    result=ri.run_research_batch()
+    self.assertEqual((result['attempted'],result['research_added'],result['added']),(1,1,0))
+   with s.connect() as c:
+    self.assertEqual(c.execute('SELECT COUNT(*) FROM research_sparse_minutes').fetchone()[0],1)
+    self.assertEqual(c.execute('SELECT COUNT(*) FROM research_complete_minutes').fetchone()[0],1)
+    self.assertEqual(c.execute('SELECT COUNT(*) FROM questions').fetchone()[0],0)
+   with patch.object(ri,'fetch_day') as fetch:
+    self.assertEqual(ri.run_research_batch()['attempted'],0)
+    fetch.assert_not_called()
+ def test_daily_volume_delta_diagnostic_does_not_accept_mismatch(self):
+  import ranked_ingest as ri
+  from unittest.mock import patch
+  day='2026-04-28'
+  ref=dict(symbol='2454',date=day,open='100',high='101',low='99',close='100',volume_shares='266001')
+  daily=[dict(date=day,open=100,high=101,low=99,close=100,volume=266000)]
+  with patch.object(ri,'enabled',return_value=True),patch('builtins.print') as log:
+   self.assertFalse(ri.persist_verified_daily(ref,daily))
+   payload=json.loads(log.call_args.args[0].split(' ',1)[1])
+   self.assertEqual(payload['official_volume_shares'],266001)
+   self.assertEqual(payload['volume_delta_shares'],-1)
+   self.assertEqual(payload['mismatch_fields'],['volume_shares'])
  def test_research_recent_calendar_window_and_ranked_dedup(self):
   import ranked_ingest as ri
   from unittest.mock import patch
