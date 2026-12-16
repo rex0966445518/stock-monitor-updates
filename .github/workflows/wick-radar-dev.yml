@@ -74,6 +74,28 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle -p wick-radar-android --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+      - uses: actions/checkout@v4
+        with:
+          ref: c22749ee360d11b3b19186aacc01604226a90788
+          path: upgrade-prior
+          persist-credentials: false
+      - name: Build prior dev33 with the same runner debug certificate
+        run: |
+          set -euo pipefail
+          gradle -p upgrade-prior/wick-radar-android --no-daemon :app:assembleDebug
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          OLD=upgrade-prior/wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
+          NEW=wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
+          "$BT/apksigner" verify --print-certs "$OLD" | grep 'certificate SHA-256 digest:' > "$RUNNER_TEMP/prior-cert"
+          "$BT/apksigner" verify --print-certs "$NEW" | grep 'certificate SHA-256 digest:' > "$RUNNER_TEMP/current-cert"
+          cmp "$RUNNER_TEMP/prior-cert" "$RUNNER_TEMP/current-cert"
+          "$BT/aapt" dump badging "$OLD" | grep "versionCode='232'"
+          "$BT/aapt" dump badging "$NEW" | grep "versionCode='233'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wick-radar-upgrade-prior-fixture-only
+          path: upgrade-prior/wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
       - name: Verify test APK
         run: |
           APK=wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
@@ -82,7 +104,7 @@ jobs:
           sha256sum "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: wick-radar-2.0.0-dev33-test-apk
+          name: wick-radar-2.0.0-dev34-test-apk
           path: wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
@@ -96,12 +118,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: wick-radar-2.0.0-dev33-test-apk
+          name: wick-radar-2.0.0-dev34-test-apk
           path: smoke/app
       - uses: actions/download-artifact@v4
         with:
           name: wick-radar-vault-instrumentation-only
           path: smoke/test
+      - uses: actions/download-artifact@v4
+        with:
+          name: wick-radar-upgrade-prior-fixture-only
+          path: smoke/prior
       - name: Install Android emulator and run real Keystore instrumentation
         shell: bash
         run: |
@@ -153,8 +179,17 @@ jobs:
           fi
           "$ADB" shell getprop ro.build.version.sdk
           "$ADB" shell input keyevent 82
-          "$ADB" install smoke/app/app-debug.apk
+          "$ADB" install smoke/prior/app-debug.apk
           "$ADB" install -t smoke/test/app-debug-androidTest.apk
+          timeout 90 "$ADB" shell am instrument -w -r -e phase upgrade-write tw.leiyunze.wick.test/tw.leiyunze.wick.VaultSmoke | tr -d '\r' | tee "$RUNNER_TEMP/wick-upgrade-write.log"
+          grep -Fx 'INSTRUMENTATION_RESULT: stream=WICK_VAULT_PASS:upgrade-write' "$RUNNER_TEMP/wick-upgrade-write.log"
+          grep -Fx 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/wick-upgrade-write.log"
+          "$ADB" shell am force-stop tw.leiyunze.wick
+          "$ADB" install -r smoke/app/app-debug.apk | tee "$RUNNER_TEMP/wick-upgrade-install.log"
+          grep -Fx Success "$RUNNER_TEMP/wick-upgrade-install.log"
+          timeout 90 "$ADB" shell am instrument -w -r -e phase upgrade-read tw.leiyunze.wick.test/tw.leiyunze.wick.VaultSmoke | tr -d '\r' | tee "$RUNNER_TEMP/wick-upgrade-read.log"
+          grep -Fx 'INSTRUMENTATION_RESULT: stream=WICK_VAULT_PASS:upgrade-read' "$RUNNER_TEMP/wick-upgrade-read.log"
+          grep -Fx 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/wick-upgrade-read.log"
           for phase in write read empty; do
             "$ADB" shell am force-stop tw.leiyunze.wick
             # -r is necessary: pretty output prints only the stream bundle and
@@ -198,6 +233,9 @@ jobs:
           path: |
             ${{ runner.temp }}/wick-avd.log
             ${{ runner.temp }}/wick-emulator.log
+            ${{ runner.temp }}/wick-upgrade-write.log
+            ${{ runner.temp }}/wick-upgrade-install.log
+            ${{ runner.temp }}/wick-upgrade-read.log
             ${{ runner.temp }}/wick-write.log
             ${{ runner.temp }}/wick-read.log
             ${{ runner.temp }}/wick-empty.log

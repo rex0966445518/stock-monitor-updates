@@ -351,13 +351,52 @@ public final class VaultSmoke extends Instrumentation {
    throw new AssertionError("archive bridge public network timeout");
   }finally{runOnMainSync(a::finish);}
  }
+ // Exercise the actual installed prior version, then a higher version of the
+ // same app signed by the same ephemeral CI certificate. Emulator fixtures only.
+ private void checkUpgradeStorage(boolean write)throws Exception{
+  Context c=getTargetContext();
+  int version=c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionCode;
+  check(version==(write?232:233),"expected installed version");
+  String day="2026-12-10",id="tse_2330";
+  long at=java.time.ZonedDateTime.of(2026,12,10,10,0,0,0,QuoteRules.TAIPEI).toInstant().toEpochMilli();
+  SharedPreferences rank=DailyVoiceRank.prefs(c),paper=MinuteShort.prefs(c);
+  MonitorHistory hist=MonitorHistory.get(c);
+  if(write){
+   KeyVault.save(c,FIXTURE);DailyVoiceRank.record(rank,day,id,"upgrade fixture");
+   check(paper.edit().putString(day+"_"+id,"{\"state\":\"closed\",\"entry\":100}").commit(),"paper fixture saved");
+   hist.append(at,"quote",id,new org.json.JSONObject().put("verified",true).put("price",100));
+  }else{
+   check(FIXTURE.equals(KeyVault.load(c)),"keystore survived upgrade");
+   check(new org.json.JSONObject(DailyVoiceRank.snapshot(rank,day)).getJSONArray("rows").getJSONObject(0).getInt("count")==1,"rank survived upgrade");
+   check("closed".equals(MinuteShort.load(paper,day,id).getString("state")),"paper survived upgrade");
+   check(hist.page(day,"quote","2330",0).getJSONArray("rows").length()==1,"history survived upgrade");
+  }
+  android.content.Intent intent=new android.content.Intent(c,MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+  MainActivity a=(MainActivity)startActivitySync(intent);
+  try{
+   boolean ready=false;long deadline=android.os.SystemClock.elapsedRealtime()+10000;
+   while(android.os.SystemClock.elapsedRealtime()<deadline){
+    if("true".equals(evaluate(a,"typeof save==='function' && typeof watch==='object'"))){ready=true;break;}
+    android.os.SystemClock.sleep(200);
+   }
+   check(ready,"upgrade WebView ready");
+   if(write){
+    check("true".equals(evaluate(a,"watch={tse_2330:{code:'2330',name:'fixture',m:'tse',d:'20261210',close:100}};save();JSON.parse(localStorage.getItem('watch')).tse_2330.code==='2330'")),"watch saved");
+    android.os.SystemClock.sleep(1500);
+   }else{
+    check("true".equals(evaluate(a,"watch.tse_2330?.code==='2330' && watch.tse_2330?.close===100")),"watch survived actual replacement");
+    evaluate(a,"watch={};save();true");
+   }
+  }finally{runOnMainSync(a::finish);}
+  if(!write){KeyVault.clear(c);rank.edit().remove(day).commit();paper.edit().remove(day+"_"+id).commit();}
+ }
  @Override public void onStart(){
   Bundle out=new Bundle();String phase=args.getString("phase","");
   String stage="keystore";
   try{
    Context c=getTargetContext();
    SharedPreferences p=c.getSharedPreferences(PREF,Context.MODE_PRIVATE);
-   if("write".equals(phase)){
+   if("upgrade-write".equals(phase)||"upgrade-read".equals(phase)){stage="upgrade-storage";checkUpgradeStorage("upgrade-write".equals(phase));}else if("write".equals(phase)){
     SharedPreferences rankFixture=c.getSharedPreferences("wick_rank_test_fixture",Context.MODE_PRIVATE);
     check(rankFixture.edit().clear().commit(),"rank fixture clear");
     DailyVoiceRank.record(rankFixture,"2026-12-11","tse_2330","A");

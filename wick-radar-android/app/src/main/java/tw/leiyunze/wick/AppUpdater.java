@@ -28,7 +28,7 @@ final class AppUpdater {
    int status=c.getResponseCode();
    if(status==200)return c;
    String loc=c.getHeaderField("Location");c.disconnect();
-   if(status==404)throw new UpdateError("尚未發布固定簽章更新版本");
+   if(status==404)throw new UpdateError("尚未發布固定簽章更新版本；請保留現有 App 及資料，不要解除安裝");
    if((status==301||status==302||status==303||status==307||status==308)&&loc!=null){u=new URL(u,loc);continue;}
    throw new UpdateError("更新來源 HTTP "+status);
   }throw new UpdateError("更新轉址過多");
@@ -73,11 +73,11 @@ final class AppUpdater {
    status="正在驗證套件、版本及簽章";
    PackageInfo candidate=pm.getPackageArchiveInfo(temp.getAbsolutePath(),flags());
    if(candidate==null||!pkg.equals(candidate.packageName)||version(candidate)!=next)throw new UpdateError("APK 套件或版本不符");
-   if(!UpdatePolicy.sameSigner(certs(current),certs(candidate)))throw new UpdateError("APK 簽章不同，已阻止安裝；舊測試版不能直接覆蓋正式簽章版");
+   if(!UpdatePolicy.sameSigner(certs(current),certs(candidate)))throw new UpdateError("APK 簽章不同，已安全停止。請保留現有 App，切勿解除安裝或清除資料；須取得與現有 App 相同簽章的新版。");
    File verified=new File(dir,"WickRadar-"+next+".apk");if(verified.exists()&&!verified.delete())throw new UpdateError("無法更新快取");if(!temp.renameTo(verified))throw new UpdateError("無法保存已驗證 APK");
    status="驗證成功，請確認 Android 安裝畫面";
    Uri uri=Uri.parse("content://"+a.getPackageName()+".verifiedupdates/"+verified.getName());
-   a.runOnUiThread(()->{if(a.isFinishing()||a.isDestroyed())return;if(RadarService.active){show("請先停止監控，再按一鍵更新");return;}try{Intent i=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);i.setClipData(ClipData.newRawUri("APK",uri));a.startActivity(i);}catch(Exception e){show("無法開啟安裝畫面");}});
+   a.runOnUiThread(()->{if(a.isFinishing()||a.isDestroyed())return;if(RadarService.active){show("請先停止監控，再按一鍵更新");return;}try{Intent i=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);i.setClipData(ClipData.newRawUri("APK",uri));new AlertDialog.Builder(a).setTitle("保留資料並更新").setMessage("已驗證套件名稱、版本及相同簽章。將以覆蓋安裝更新，保留本機監控清單、歷史及加密 API。會員會話可能需要重新登入。請勿解除安裝或清除資料。").setNegativeButton("取消",(d,w)->status="已取消更新，原資料不變").setPositiveButton("繼續更新",(d,w)->{if(RadarService.active){show("請先停止監控，再按一鍵更新");return;}try{a.startActivity(i);}catch(Exception e){show("無法開啟安裝畫面；原資料不變");}}).show();}catch(Exception e){show("無法開啟安裝畫面");}});
   }finally{temp.delete();}
  }
 }
