@@ -1,4 +1,4 @@
-import concurrent.futures, json, pathlib, sys, urllib.request, urllib.error, urllib.parse, threading, time, socket, re, subprocess
+import csv, io, concurrent.futures, json, pathlib, sys, urllib.request, urllib.error, urllib.parse, threading, time, socket, re, subprocess
 from decimal import Decimal
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -110,11 +110,58 @@ def fetch(pair):
     if attempt or not retryable(e):return False
     time.sleep(3)
  return False
+# Official catalog https://data.gov.tw/dataset/25036 names this exact CSV.
+# Discovery only: never replace the mandatory OpenAPI master or pass a gate.
+def inspect_otc_master_csv(raw,today):
+ for enc in ('utf-8-sig','cp950'):
+  try:body=raw.decode(enc);break
+  except UnicodeError:continue
+ else:raise ValueError('Unknown CSV encoding')
+ reader=csv.reader(io.StringIO(body,newline=''),strict=True)
+ header=[x.strip() for x in next(reader,[])]
+ keys=['出表日期','公司代號','公司名稱','上櫃日期','已發行普通股數或TDR原股發行股數']
+ if not all(header.count(k)==1 for k in keys):raise ValueError('Official master CSV header mismatch')
+ ix=[header.index(k) for k in keys];seen=set();codes=set();dates=set()
+ for row in reader:
+  if not row or all(not x.strip() for x in row):continue
+  if len(row)!=len(header):raise ValueError('Master CSV row length mismatch')
+  d,code,name,listing,_=(row[i].strip() for i in ix)
+  d=fmt(d)
+  if d>today or fmt(listing)>d or not name or not re.fullmatch(r'[0-9A-Z]{4,6}',code) or code in seen:raise ValueError('Master CSV invalid date, company or duplicate')
+  seen.add(code);dates.add(d)
+  if re.fullmatch(r'[0-9]{4}',code):codes.add(code)
+ if len(dates)!=1 or not codes:raise ValueError('Master CSV missing or mixed dates')
+ return next(iter(dates)),codes,len(seen),enc
+
+def diagnose_otc_master():
+ url='https://mopsfin.twse.com.tw/opendata/t187ap03_O.csv'
+ try:
+  req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 WickRadar/2.0','Accept':'text/csv,*/*'})
+  with urllib.request.urlopen(req,timeout=25) as r:
+   final=urllib.parse.urlparse(r.geturl())
+   if final.scheme!='https' or final.hostname!='mopsfin.twse.com.tw' or final.path!='/opendata/t187ap03_O.csv':raise ValueError('Unexpected CSV response URL')
+   raw=r.read(5000001)
+  if not raw or len(raw)>5000000:raise ValueError('Master CSV response size invalid')
+  today=datetime.now(ZoneInfo('Asia/Taipei')).strftime('%Y%m%d')
+  d,codes,total,enc=inspect_otc_master_csv(raw,today)
+  if len(codes)<100:raise ValueError('Master CSV company coverage too small')
+  print('OTC MASTER CSV diagnostic only: report date',d,'today',today,'encoding',enc,'bytes',len(raw),'unique companies',total,'four-digit companies',len(codes),flush=True)
+  quote=root/'otc_quote.json'
+  if quote.exists():
+   rows=json.loads(quote.read_bytes())
+   session=latest_feed_date(rows,'otc_quote')
+   quoted={str(x.get('SecuritiesCompanyCode','')).strip() for x in rows if fmt(x['Date'])==session}
+   print('OTC MASTER CSV diagnostic only: quote date',session,'matched four-digit companies',len(codes & quoted),'of CSV',len(codes),flush=True)
+  print('OTC MASTER CSV NOT ACCEPTED: independent schema/coverage evidence only, original gate unchanged',flush=True)
+ except Exception as e:
+  print('OTC MASTER CSV diagnostic unavailable:',repr(e),flush=True)
+
 def required(sources, partial_diagnostics=False):
  with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(fetch,sources.items()))
  failed=[k for k,ok in zip(sources,results) if not ok]
  if failed:
   print('Required source unavailable: '+', '.join(failed),flush=True)
+  if 'otc_master' in failed:diagnose_otc_master()
   if partial_diagnostics:
    # Keep missing files missing. The independent checks report every available
    # source, but a fetch failure still fails this integration gate.
@@ -125,6 +172,15 @@ def foreign(m,d):
  return 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&id=&response=json&date='+str(int(d[:4])-1911)+'%2F'+d[4:6]+'%2F'+d[6:]
 def main():
  if '--self-test' in sys.argv:
+  header='出表日期,公司代號,公司名稱,上櫃日期,已發行普通股數或TDR原股發行股數\r\n'
+  row='1151216,1234,"測試,公司",1100101,10000\r\n'
+  assert inspect_otc_master_csv((header+row).encode('utf-8-sig'),'20261216')[:3]==('20261216',{'1234'},1)
+  assert inspect_otc_master_csv((header+row).encode('cp950'),'20261216')[3]=='cp950'
+  for bad in (header,header+row+row,header+row.replace('1151216','1151217'),header+row.replace('1100101','1160101'),header+row+row.replace('1234','4321').replace('1151216','1151215'),header+row.replace(',10000',''),header.replace('公司代號','未知欄')+row):
+   try:inspect_otc_master_csv(bad.encode(),'20261216')
+   except (ValueError,csv.Error):pass
+   else:raise AssertionError('accepted malformed diagnostic master CSV')
+  print('9 official OTC master CSV diagnostic assertions passed (synthetic only)')
   assert sessions([['115/12/01'],['115/12/02'],['115/11/30'],['115/11/27']],'20261201')==['20261201','20261130','20261127']
   assert fmt('1151130')=='20261130'
   assert retryable(TimeoutError())
