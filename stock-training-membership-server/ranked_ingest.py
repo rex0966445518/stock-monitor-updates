@@ -74,8 +74,13 @@ def persist_verified_daily(ref,daily):
     # Independent daily archive, not a formal question. Only exact cross-source matches.
     if not enabled():raise PermissionError('authorization_required')
     if not verified_daily_match(ref,daily):
-        # Field names only: no credentials or raw provider payloads in logs.
-        print('DAILY_REFERENCE_DIAGNOSTIC '+json.dumps({'symbol':ref['symbol'],'date':ref['date'],'mismatch_fields':daily_mismatch_fields(ref,daily)}),flush=True)
+        # Limited numerical diagnostic for private service logs, never raw payloads or credentials.
+        fields=daily_mismatch_fields(ref,daily)
+        diagnostic={'symbol':ref['symbol'],'date':ref['date'],'mismatch_fields':fields}
+        if 'volume_shares' in fields:
+            diagnostic['official_volume_shares']=int(ref['volume_shares'])
+            diagnostic['volume_delta_shares']=int(daily[0]['volume'])-int(ref['volume_shares'])
+        print('DAILY_REFERENCE_DIAGNOSTIC '+json.dumps(diagnostic),flush=True)
         return False
     with s.connect() as c:
         c.execute("""CREATE TABLE IF NOT EXISTS research_verified_daily(symbol TEXT,day TEXT,open TEXT,high TEXT,low TEXT,close TEXT,volume_shares INTEGER,official_source TEXT,fugle_source TEXT,checked INTEGER,quality TEXT,PRIMARY KEY(symbol,day))""")
@@ -177,14 +182,22 @@ def run_research_batch(max_days=2):
     dates=sorted(set().union(*windows.values()),reverse=True)
     with s.connect() as c:
         existing=complete_research_keys(c)
-        sparse={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM research_sparse_minutes')} if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_sparse_minutes'").fetchone() else set()
-        recent={(r['symbol'],r['day']) for r in c.execute('SELECT symbol,day FROM research_history_audit WHERE checked>?',(s.now()-86400,))}
+        sparse_checked={(r['symbol'],r['day']):r['checked'] for r in c.execute('SELECT symbol,day,checked FROM research_sparse_minutes')} if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_sparse_minutes'").fetchone() else {}
+        audit_checked={(r['symbol'],r['day']):r['checked'] for r in c.execute('SELECT symbol,day,checked FROM research_history_audit')}
+    now=s.now()
+    recent={key for key,checked in audit_checked.items() if checked>now-86400}
     counts={sym:sum(k[0]==sym and k[1] in windows[sym] for k in existing) for sym in s.CORE}
-    candidates=((sym,day) for day in dates for sym in sorted(s.CORE,key=lambda sym:(counts[sym],sym)) if day in windows[sym])
-    result={'status':'ok','added':0,'research_added':0,'attempted':0,'outcomes':[]}
+    candidates=[(sym,day) for day in dates for sym in sorted(s.CORE,key=lambda sym:(counts[sym],sym)) if day in windows[sym] and (sym,day) not in existing and (sym,day) not in sparse_checked and (sym,day) not in recent]
+    # Only when fresh dates are exhausted: bounded recheck of one old sparse day.
+    # Preserve original sparse observations; no promotion without the original strict checks.
+    retry=False
+    if not candidates and max_days>0:
+        eligible=[key for key,checked in sparse_checked.items() if key[0] in windows and key[1] in windows[key[0]] and key not in existing and max(checked,audit_checked.get(key,0))<=now-7*86400]
+        if eligible:
+            candidates=[min(eligible,key=lambda key:(max(sparse_checked[key],audit_checked.get(key,0)),counts[key[0]],key))]
+            retry=True
+    result={'status':'ok','added':0,'research_added':0,'attempted':0,'outcomes':[],'sparse_recheck':retry}
     for sym,day in candidates:
-        key=(sym,day)
-        if key in existing or key in sparse or key in recent:continue
         if result['attempted']>=max_days:break
         if result['attempted']:time.sleep(3)
         result['attempted']+=1
@@ -197,6 +210,9 @@ def run_research_batch(max_days=2):
                 n=persist_complete_research(ref,one,five,daily)
                 result['research_added']+=int(n)
                 status='research_complete_saved' if n else 'already_complete'
+            elif retry:
+                # The original sparse snapshot remains unchanged on failed promotion.
+                status='research_sparse_still_incomplete'
             elif persist_sparse_research(ref,one,five,daily):
                 status='research_sparse_saved'
             else:status='incomplete'
