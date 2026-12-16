@@ -723,8 +723,11 @@ function homeMarketFromClose(report,today){
  // Accept only the exact index columns, including the legacy single-table envelope.
  const candidates=Array.isArray(report.tables)?report.tables:report.tables===undefined?[report]:[];
  const keys=["指數","收盤指數","漲跌(+/-)","漲跌點數"],tables=candidates.filter(t=>Array.isArray(t?.fields)&&Array.isArray(t?.data)&&keys.every(k=>t.fields.filter(f=>String(f).trim()===k).length===1));
- if(tables.length!==1)throw Error("指數收盤欄位未驗證");
- const t=tables[0],ix=keys.map(k=>t.fields.findIndex(f=>String(f).trim()===k));
+ // IND contains several price-index tables with identical column names. Select
+ // the unique table containing the exact TAIEX row, not an arbitrary first table.
+ const matching=tables.filter(t=>{const i=t.fields.findIndex(f=>String(f).trim()===keys[0]);return t.data.some(r=>Array.isArray(r)&&String(r[i]).trim()==="發行量加權股價指數")});
+ if(matching.length!==1)throw Error("指數收盤欄位未驗證");
+ const t=matching[0],ix=keys.map(k=>t.fields.findIndex(f=>String(f).trim()===k));
  if(t.date!==undefined&&date(t.date)!==today)throw Error("指數收盤表日期不符");
  if(t.stat!==undefined&&t.stat!=="OK")throw Error("指數收盤表狀態不符");
  const rows=t.data.filter(r=>Array.isArray(r)&&String(r[ix[0]]).trim()==="發行量加權股價指數");
