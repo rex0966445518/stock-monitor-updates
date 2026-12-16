@@ -673,3 +673,25 @@ const {latestOfficialDate}=require('../app/src/main/assets/radar.js');
  assert.throws(()=>pinnedArchive('20261131'));
  console.log('4 pinned TDCC date-window regression assertions passed (synthetic)');
 }
+
+{
+ const {homeMarketFromDaily,homeMarketFromMonthly,homeMarketFromClose,homeMarketFromFiveSeconds,preferHomeMarket}=require('../app/src/main/assets/radar.js');
+ const today='20261216',old='20261215';
+ const daily=[{Date:'1151215',TradeVolume:'9531846684',Transaction:'4457510',TAIEX:'36102.06',Change:'-926.11'}];
+ const previous=homeMarketFromDaily(daily,today);
+ const monthly={stat:'OK',date:'20261216',fields:['日期','成交股數','成交金額','成交筆數','發行量加權股價指數','漲跌點數'],data:[['115/12/15','100','1000','10','36,102.06','-926.11'],['115/12/16','100','1000','10','36,866.52','764.46']]};
+ const newest=homeMarketFromMonthly(monthly,today);
+ assert.equal(newest.index,36866.52);assert.equal(newest.date,today);assert.equal(newest.change.toFixed(2),'764.46');assert.equal(newest.pct.toFixed(2),'2.12');
+ const close={stat:'OK',date:today,tables:[{fields:['指數','收盤指數','漲跌(+/-)','漲跌點數','漲跌百分比(%)'],data:[['寶島股價指數','40000','+','1','1'],['發行量加權股價指數','36,866.52','<p>+</p>','764.46','2.12']]}]};
+ const official=homeMarketFromClose(close,today);assert.equal(official.index,newest.index);assert.equal(official.change.toFixed(2),'764.46');
+ assert.throws(()=>homeMarketFromClose({...close,date:old},today));
+ const five={stat:'OK',date:today,title:'115年12月16日 每5秒指數統計',fields:['時間','發行量加權股價指數'],data:[['09:00:00','36,102.06'],['13:29:55','36,877.02'],['13:30:00','36,866.52']]};
+ const fallback=homeMarketFromFiveSeconds(five,today,previous);assert.equal(fallback.index,36866.52);assert.equal(fallback.change.toFixed(2),'764.46');
+ assert.equal(homeMarketFromFiveSeconds(five,today,null).change,null);
+ assert.throws(()=>homeMarketFromFiveSeconds({...five,date:old},today,previous));
+ assert.throws(()=>homeMarketFromFiveSeconds({...five,title:'115年12月15日 每5秒指數統計'},today,previous));
+ assert.throws(()=>homeMarketFromFiveSeconds({...five,data:five.data.slice(0,2)},today,previous));
+ assert.throws(()=>homeMarketFromFiveSeconds({...five,data:[...five.data,['13:30:00','1']]},today,previous));
+ assert.equal(preferHomeMarket(previous,fallback),fallback);assert.equal(preferHomeMarket(fallback,previous),fallback);assert.equal(preferHomeMarket(fallback,newest),newest);assert.equal(preferHomeMarket(official,fallback),official);
+ console.log('Home index date, source priority, closing time and stale fallback assertions passed (fixture only)');
+}
