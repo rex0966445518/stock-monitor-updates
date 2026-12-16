@@ -718,11 +718,15 @@ function homeMarketFromMonthly(report,today){
  return homeIndexSnapshot(dates[0],index,byDate.get(dates[1])??(change!==null&&index-change>0?index-change:null),"FMTQIK 指定月");
 }
 function homeMarketFromClose(report,today){
- if(date(today)!==today||report?.stat!=="OK"||date(report.date)!==today||!Array.isArray(report.tables))throw Error("指數收盤日期未驗證");
- const keys=["指數","收盤指數","漲跌(+/-)","漲跌點數"],tables=report.tables.filter(t=>Array.isArray(t?.fields)&&Array.isArray(t?.data)&&keys.every(k=>t.fields.filter(f=>String(f).trim()===k).length===1));
+ if(date(today)!==today||report?.stat!=="OK"||date(report.date)!==today)throw Error("指數收盤日期未驗證");
+ // The official price-index selector is IND, not market summary MS.
+ // Accept only the exact index columns, including the legacy single-table envelope.
+ const candidates=Array.isArray(report.tables)?report.tables:report.tables===undefined?[report]:[];
+ const keys=["指數","收盤指數","漲跌(+/-)","漲跌點數"],tables=candidates.filter(t=>Array.isArray(t?.fields)&&Array.isArray(t?.data)&&keys.every(k=>t.fields.filter(f=>String(f).trim()===k).length===1));
  if(tables.length!==1)throw Error("指數收盤欄位未驗證");
  const t=tables[0],ix=keys.map(k=>t.fields.findIndex(f=>String(f).trim()===k));
  if(t.date!==undefined&&date(t.date)!==today)throw Error("指數收盤表日期不符");
+ if(t.stat!==undefined&&t.stat!=="OK")throw Error("指數收盤表狀態不符");
  const rows=t.data.filter(r=>Array.isArray(r)&&String(r[ix[0]]).trim()==="發行量加權股價指數");
  if(rows.length!==1||!ix.every(i=>i<rows[0].length))throw Error("加權指數未驗證");
  const r=rows[0],index=n(r[ix[1]]),sign=String(r[ix[2]]).replace(/<[^>]*>/g,"").trim(),delta=n(r[ix[3]]);
@@ -775,8 +779,9 @@ async function refreshHomeMarket(){
    tryRead(dailyReferenceUrl,raw=>homeMarketFromDaily(raw,today)),
    tryRead("https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date="+today,raw=>homeMarketFromMonthly(raw,today))
   ]);
-  if(closed&&weekday!==0&&weekday!==6&&homeMarket?.date!==today){
-   await tryRead("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&type=MS&date="+today,raw=>homeMarketFromClose(raw,today));
+  if(closed&&weekday!==0&&weekday!==6&&(homeMarket?.date!==today||homeMarket.source==="每5秒指數 13:30")){
+   await tryRead("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&type=IND&date="+today,raw=>homeMarketFromClose(raw,today));
+   if(homeMarket?.source!=="MI_INDEX 收盤"||homeMarket.date!==today)await tryRead("https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&type=IND&date="+today,raw=>homeMarketFromClose(raw,today));
    if(homeMarket?.date!==today)await tryRead("https://www.twse.com.tw/exchangeReport/MI_5MINS_INDEX?response=json&date="+today,raw=>homeMarketFromFiveSeconds(raw,today,homeMarket));
   }
  }finally{homeMarketBusy=false;if(memberAllowed())updateHome(null,false)}

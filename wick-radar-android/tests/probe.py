@@ -189,6 +189,41 @@ def main():
    else:raise AssertionError('accepted invalid cross-month market reference')
   print('8 cross-month market-reference assertions passed (synthetic)')
   return
+ if '--home-index' in sys.argv:
+  today=datetime.now(ZoneInfo('Asia/Taipei')).strftime('%Y%m%d')
+  local=datetime.now(ZoneInfo('Asia/Taipei'))
+  # This diagnostic exercises the actual JS parser against official bytes,
+  # independently of the monthly turnover / individual-stock gate.
+  if local.hour*60+local.minute<810 or local.weekday()>=5:
+   print('Home index current-day close not yet expected; no live assertion',flush=True)
+   return
+  urls=[
+   'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&type=IND&date='+today,
+   'https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&type=IND&date='+today,
+  ]
+  script=r"""
+const fs=require('fs'),{homeMarketFromClose,homeMarketFromDaily}=require(process.argv[1]);
+const raw=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),day=process.argv[3];
+const value=homeMarketFromClose(raw,day);
+const referencePath='/tmp/wick-radar-probe/market_reference.json';
+if(fs.existsSync(referencePath)){
+ const ref=homeMarketFromDaily(JSON.parse(fs.readFileSync(referencePath,'utf8')),day);
+ if(ref.date===value.date&&Math.abs(ref.index-value.index)>.005)throw Error('Independent official index mismatch');
+}
+console.log('HOME INDEX actual official JSON accepted',JSON.stringify(value));
+"""
+  for i,url in enumerate(urls):
+   name='home_index_ind_'+str(i)
+   if fetch((name,url)):
+    result=subprocess.run(['node','-e',script,str(pathlib.Path(__file__).resolve().parents[1]/'app/src/main/assets/radar.js'),str(root/(name+'.json')),today],check=False,timeout=20)
+    if result.returncode==0:return
+  print('HOME INDEX current-day official JSON NOT VERIFIED; not physical Android acceptance',flush=True)
+  # No assumption that every weekday is a trading session. If the independent
+  # official reference already confirms today, the missing index is a failure.
+  ref=root/'market_reference.json'
+  if ref.exists() and latest_feed_date(json.loads(ref.read_bytes()),'market_reference')==today:
+   sys.exit('Current official trading session confirmed but home index JSON unavailable')
+  return
  if '--holdings' in sys.argv:required(holdings);return
  if '--chips' not in sys.argv and '--optional' not in sys.argv:
   required(mandatory)

@@ -29,6 +29,9 @@ jobs:
         run: |
           python3 wick-radar-android/tests/probe.py
           node wick-radar-android/tests/live.cjs
+      - name: Home index official IND response verification
+        if: ${{ !cancelled() && steps.daily.outcome == 'success' }}
+        run: python3 wick-radar-android/tests/probe.py --home-index
       - name: Three-day foreign and credit balance integration
         run: |
           python3 wick-radar-android/tests/probe.py --chips
@@ -79,7 +82,7 @@ jobs:
           sha256sum "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: wick-radar-2.0.0-dev32-test-apk
+          name: wick-radar-2.0.0-dev33-test-apk
           path: wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
@@ -93,7 +96,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: wick-radar-2.0.0-dev32-test-apk
+          name: wick-radar-2.0.0-dev33-test-apk
           path: smoke/app
       - uses: actions/download-artifact@v4
         with:
