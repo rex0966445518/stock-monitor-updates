@@ -65,9 +65,9 @@ public class MainActivity extends Activity {
    @Override public void onPageStarted(WebView w,String url,android.graphics.Bitmap favicon){if(hero!=null)hero.setVisibility(View.GONE);if(tradeMascotBar!=null)tradeMascotBar.setVisibility(View.GONE);MonkMascot.stop(heroMonk);MonkMascot.stop(tradeMonk);}
    @Override public void onPageFinished(WebView w,String url){
     if(!ready||!same(Uri.parse(url)))return;CookieManager.getInstance().flush();
-    w.evaluateJavascript("(function(){return document.getElementById('member-home')?'home':document.querySelector('.ranked-trade')?'trade':document.querySelector('input[name=login_csrf]')?'login':'other'})()",value->{
+    w.evaluateJavascript("(function(){return document.getElementById('king-member-home')?'server-home':document.getElementById('member-home')?'home':document.querySelector('.ranked-trade')?'trade':document.querySelector('input[name=login_csrf]')?'login':'other'})()",value->{
      if(isFinishing()||isDestroyed())return;
-     atHome="\"home\"".equals(value);hero.setVisibility(atHome?View.VISIBLE:View.GONE);tradeMascotBar.setVisibility("\"trade\"".equals(value)?View.VISIBLE:View.GONE);MonkMascot.start(heroMonk);MonkMascot.start(tradeMonk);brandHome(w);
+     atHome="\"home\"".equals(value)||"\"server-home\"".equals(value);hero.setVisibility("\"home\"".equals(value)?View.VISIBLE:View.GONE);tradeMascotBar.setVisibility("\"trade\"".equals(value)?View.VISIBLE:View.GONE);MonkMascot.start(heroMonk);MonkMascot.start(tradeMonk);brandHome(w);
      if("\"login\"".equals(value)){loginChecked=false;}
      if(atHome&&!loginChecked){loginChecked=true;AppUpdater.checkAutomatic(MainActivity.this);}
     });

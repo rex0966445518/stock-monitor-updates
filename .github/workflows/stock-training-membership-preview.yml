@@ -77,18 +77,26 @@ jobs:
           meta=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "dist/$RELEASE_TAG.apk" | head -n 1)
           [[ "$meta" == *"name='tw.ray.stocktraining.membership'"* ]]
           [[ "$meta" == *"versionCode='${{ steps.version.outputs.code }}'"* ]]
-      - name: Require same signing identity as installed V0.30 release
+      - name: Determine compatible release channel
+        id: channel
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/previous-training"
-          gh release download stock-training-membership-v0.30-preview --pattern 'stock-training-membership-v0.30-preview.apk' --dir "$RUNNER_TEMP/previous-training" --repo "$GITHUB_REPOSITORY"
+          gh release download stock-training-membership-v0.31-preview --pattern 'stock-training-membership-v0.31-preview.apk' --dir "$RUNNER_TEMP/previous-training" --repo "$GITHUB_REPOSITORY"
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-          old=$("$signer" verify --print-certs "$RUNNER_TEMP/previous-training/stock-training-membership-v0.30-preview.apk" | awk '/certificate SHA-256 digest:/ {print $NF}' | sort)
+          old=$("$signer" verify --print-certs "$RUNNER_TEMP/previous-training/stock-training-membership-v0.31-preview.apk" | awk '/certificate SHA-256 digest:/ {print $NF}' | sort)
           new=$("$signer" verify --print-certs dist/"$RELEASE_TAG.apk" | awk '/certificate SHA-256 digest:/ {print $NF}' | sort)
-          test -n "$old" && test "$old" = "$new" || { echo 'Signing mismatch: do not uninstall or publish an incompatible update.'; exit 1; }
-      - name: Publish separate preview
+          test -n "$old" && test -n "$new"
+          if [ "$old" = "$new" ]; then
+            echo "compatible=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "compatible=false" >> "$GITHUB_OUTPUT"
+            echo "Signing differs. Only an explicitly labelled fresh-install test release can be published, outside the automatic updater tag pattern."
+          fi
+      - name: Publish compatible one-click update
+        if: steps.channel.outputs.compatible == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -96,5 +104,22 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "This version is already published. Increase versionCode and versionName to release the next update."
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "未來當沖王 V$RELEASE_VERSION" --notes "GitHub 一鍵更新。沿用 V0.30 套件與簽章，覆蓋安裝保留資料。請勿解除安裝或清除資料。版本來源：$GITHUB_SHA" dist/*
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "未來當沖王 V$RELEASE_VERSION" --notes "GitHub 一鍵更新。沿用 V0.31 套件與簽章，覆蓋安裝保留資料。請勿解除安裝或清除資料。版本來源：$GITHUB_SHA" dist/*
           fi
+      - name: Publish V0.32 fresh-install test only, never as an automatic update
+        if: steps.channel.outputs.compatible == 'false' && steps.version.outputs.code == '32'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="stock-training-membership-v0.32-clean-install"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Existing release retained"
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "未來當沖王 V0.32（獨立安裝測試版）" --notes "唐僧連續關節動畫由伺服器提供，修正新版首頁辨識及自動版本檢查。此版與 V0.31 簽章不相容，故不會出現在一鍵更新清單中。既有使用者可保留 V0.31，直接重開 App 使用新版動畫，不必解除安裝。新安裝者可使用此 APK。未完成固定簽章配置前不保證後續覆蓋更新。" dist/*
+          fi
+      - name: Require configured compatible signing for future versions
+        if: steps.channel.outputs.compatible == 'false' && steps.version.outputs.code != '32'
+        run: |
+          echo 'No compatible signing identity: release blocked.'
+          exit 1
