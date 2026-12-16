@@ -202,6 +202,7 @@ def main():
    'https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&type=IND&date='+today,
   ]
   script=r"""
+global.window={};global.localStorage={getItem:()=>null};
 const fs=require('fs'),{homeMarketFromClose,homeMarketFromDaily}=require(process.argv[1]);
 const raw=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),day=process.argv[3];
 const value=homeMarketFromClose(raw,day);

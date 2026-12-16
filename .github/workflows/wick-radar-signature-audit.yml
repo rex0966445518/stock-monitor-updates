@@ -21,9 +21,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49744412656
-          name: wick-radar-2.0.0-dev34-test-apk
-          path: apk34
+          run-id: 49751274395
+          name: wick-radar-2.0.0-dev36-test-apk
+          path: apk36
       - name: Compare exact distributed APK signing certificates
         shell: bash
         run: |
@@ -33,17 +33,77 @@ jobs:
             SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
             "$SDKMANAGER" --sdk_root="$ANDROID_HOME" 'build-tools;35.0.0'
           fi
-          for version in 31 34; do
+          for version in 31 36; do
             apk="apk$version/app-debug.apk"
             test -f "$apk"
             "$BT/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' | sort > "cert$version.txt"
             test -s "cert$version.txt"
             "$BT/aapt" dump badging "$apk" | grep '^package:'
           done
-          if cmp -s cert31.txt cert34.txt; then
+          if cmp -s cert31.txt cert36.txt; then
             echo 'WICK_ACTUAL_APK_SIGNER_MATCH' | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo 'WICK_ACTUAL_APK_SIGNER_MISMATCH: in-place upgrade must be blocked' | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           echo 'Audit only; no release, key extraction or user device acceptance.'
+
+  signing_readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49575776389
+          name: wick-radar-2.0.0-dev31-test-apk
+          path: apk31
+      - name: Check configured persistent signer without exposing secrets
+        shell: bash
+        env:
+          WICK_KEYSTORE_B64: ${{ secrets.WICK_RADAR_KEYSTORE_B64 }}
+          WICK_STORE_PASS: ${{ secrets.WICK_RADAR_STORE_PASSWORD }}
+          WICK_KEY_ALIAS: ${{ secrets.WICK_RADAR_KEY_ALIAS }}
+          WICK_KEY_PASS: ${{ secrets.WICK_RADAR_KEY_PASSWORD }}
+          WICK_CERT_SHA256: ${{ secrets.WICK_RADAR_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for v in WICK_KEYSTORE_B64 WICK_STORE_PASS WICK_KEY_ALIAS WICK_KEY_PASS WICK_CERT_SHA256; do
+            if [ -z "${!v}" ]; then
+              echo "WICK_SIGNING_CONFIG_MISSING: $v"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo 'WICK_ORIGINAL_SIGNER_NOT_AVAILABLE_FROM_CONFIG' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -x "$BT/apksigner" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" 'build-tools;35.0.0'
+          fi
+          umask 077
+          WORK="$(mktemp -d "$RUNNER_TEMP/wick-signer-audit.XXXXXXXX")"
+          trap 'rm -rf "$WORK"' EXIT
+          printf '%s' "$WICK_KEYSTORE_B64" | base64 -d > "$WORK/key"
+          "$BT/apksigner" verify --print-certs apk31/app-debug.apk | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' | sort > "$WORK/original"
+          test -s "$WORK/original"
+          if ! "$BT/apksigner" sign --ks "$WORK/key" --ks-key-alias "$WICK_KEY_ALIAS" --ks-pass env:WICK_STORE_PASS --key-pass env:WICK_KEY_PASS --out "$WORK/signed.apk" apk31/app-debug.apk >/dev/null 2>&1; then
+            echo 'WICK_SIGNING_CONFIG_UNUSABLE' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          "$BT/apksigner" verify --print-certs "$WORK/signed.apk" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' | sort > "$WORK/configured"
+          test -s "$WORK/configured"
+          printf '%s\n' "$WICK_CERT_SHA256" | tr '[:upper:]' '[:lower:]' > "$WORK/pin"
+          if ! cmp -s "$WORK/pin" "$WORK/configured"; then
+            echo 'WICK_CONFIGURED_SIGNER_PIN_MISMATCH' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if ! cmp -s "$WORK/original" "$WORK/configured"; then
+            echo 'WICK_CONFIGURED_SIGNER_DIFFERS_FROM_DEV31' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo 'WICK_ORIGINAL_SIGNER_AVAILABLE_AND_VERIFIED' | tee -a "$GITHUB_STEP_SUMMARY"
+          echo 'Audit only: no key or signed APK uploaded; no release published.'
