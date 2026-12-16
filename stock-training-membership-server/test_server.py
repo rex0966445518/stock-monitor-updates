@@ -725,12 +725,22 @@ class Tests(unittest.TestCase):
  def test_king_neon_login_and_local_mascot(self):
   code,body,ck=self.req()
   self.assertEqual(code,200)
-  for label in ('未來當沖王','會員／管理員登入','id="king-login"','/brand/monk_robot.webp','autocomplete="current-password"','name="login_csrf"'):
+  for label in ('未來當沖王','id="king-login"','/brand/monk_trade_loop.webp','autocomplete="current-password"','name="login_csrf"','placeholder="手機號碼"','模擬動畫・非實際獲利'):
    self.assertIn(label,body)
-  self.assertNotIn('V0.30 四大功能首頁',body)
+  for label in ('<header class="brand">','會員／管理員登入','手機號碼／admin','管理員請輸入 admin','V0.30 四大功能首頁'):
+   self.assertNotIn(label,body)
   self.assertIn('&lt;script&gt;',s.king_login_page('fixture','<script>'))
   conn=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=5)
-  conn.request('GET','/brand/monk_robot.webp');r=conn.getresponse();raw=r.read()
+  conn.request('GET','/brand/monk_trade_loop.webp');r=conn.getresponse();raw=r.read()
   self.assertEqual(r.status,200);self.assertEqual(r.getheader('Content-Type'),'image/webp');self.assertEqual(raw[:4],b'RIFF');self.assertEqual(raw[8:12],b'WEBP');conn.close()
+  # Parse actual RIFF chunks; verify six animation frames and infinite looping.
+  pos=12;frames=[];loop=None
+  while pos+8<=len(raw):
+   name=raw[pos:pos+4];size=int.from_bytes(raw[pos+4:pos+8],'little');payload=raw[pos+8:pos+8+size]
+   self.assertEqual(len(payload),size)
+   if name==b'ANMF':frames.append(int.from_bytes(payload[12:15],'little'))
+   if name==b'ANIM':loop=int.from_bytes(payload[4:6],'little')
+   pos+=8+size+(size%2)
+  self.assertEqual(frames,[900,650,800,800,1000,1400]);self.assertEqual(loop,0)
   self.assertEqual(self.req('login',account='member',password='longpassword123')[0],200)
 if __name__=='__main__':unittest.main(verbosity=2)
