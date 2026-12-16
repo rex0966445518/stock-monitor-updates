@@ -70,7 +70,7 @@ final class AppUpdater {
   new Thread(()->{try{
     Release r=find(version(a.getPackageManager().getPackageInfo(a.getPackageName(),0)));
     a.runOnUiThread(()->{busy=false;if(a.isFinishing()||a.isDestroyed())return;if(p!=null)p.dismiss();if(r==null){if(automatic)return;new AlertDialog.Builder(a).setTitle("版本檢查").setMessage("目前已是最新版本 "+currentVersion(a)).setPositiveButton("確定",null).show();return;}
-     new AlertDialog.Builder(a).setTitle("發現新版 "+r.tag.substring(PREFIX.length())).setMessage("目前版本 "+currentVersion(a)+"。下載後會檢查檔案及簽章，符合才交由 Android 安裝。").setNegativeButton("取消",null).setPositiveButton("下載並安裝",(d,w)->download(a,r)).show();});
+     new AlertDialog.Builder(a).setTitle("發現新版 "+r.tag.substring(PREFIX.length())).setMessage("目前版本 "+currentVersion(a)+"。下載後驗證檔案、套件及原簽章，僅允許覆蓋安裝以保留資料。簽章不符請勿解除安裝。").setNegativeButton("取消",null).setPositiveButton("下載並安裝",(d,w)->download(a,r)).show();});
    }catch(Exception e){a.runOnUiThread(()->{busy=false;if(!a.isFinishing()&&!a.isDestroyed()){if(p!=null)p.dismiss();if(!automatic)Toast.makeText(a,"檢查更新失敗，請稍後重試。",Toast.LENGTH_LONG).show();}});}
   }).start();
  }
