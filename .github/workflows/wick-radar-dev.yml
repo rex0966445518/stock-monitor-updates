@@ -90,7 +90,7 @@ jobs:
           "$BT/apksigner" verify --print-certs "$NEW" | grep 'certificate SHA-256 digest:' > "$RUNNER_TEMP/current-cert"
           cmp "$RUNNER_TEMP/prior-cert" "$RUNNER_TEMP/current-cert"
           "$BT/aapt" dump badging "$OLD" | grep "versionCode='232'"
-          "$BT/aapt" dump badging "$NEW" | grep "versionCode='233'"
+          "$BT/aapt" dump badging "$NEW" | grep "versionCode='234'"
       - uses: actions/upload-artifact@v4
         with:
           name: wick-radar-upgrade-prior-fixture-only
@@ -102,9 +102,21 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK"
           sha256sum "$APK"
+          # Verify the exact uploaded artwork is inside the built APK, not just present in source.
+          python3 - "$APK" <<'PY'
+          import sys, zipfile, hashlib
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              html = z.read('assets/index.html').decode()
+              assert 'src="sha_wujing.webp"' in html and 'src="mascot.webp"' not in html
+              assert hashlib.sha256(z.read('assets/sha_wujing.webp')).hexdigest() == 'a11c236ed302869dbf1a6dcd727715b4c2556211a13da45f868c0f00c1d6327b'
+              matches = [n for n in z.namelist() if n.startswith('res/') and n.endswith('.webp') and hashlib.sha256(z.read(n)).hexdigest() == 'e6efbbfe4497b813c718cb34b83235a02a31f1972f06658d2ac02f0ecb323578']
+              assert len(matches) == 1, 'launcher artwork missing'
+              print('WICK_SHA_WUJING_APK_ASSETS_VERIFIED')
+          PY
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | grep -E 'android:(icon|roundIcon)'
       - uses: actions/upload-artifact@v4
         with:
-          name: wick-radar-2.0.0-dev34-test-apk
+          name: wick-radar-2.0.0-dev35-test-apk
           path: wick-radar-android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
@@ -118,7 +130,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: wick-radar-2.0.0-dev34-test-apk
+          name: wick-radar-2.0.0-dev35-test-apk
           path: smoke/app
       - uses: actions/download-artifact@v4
         with:

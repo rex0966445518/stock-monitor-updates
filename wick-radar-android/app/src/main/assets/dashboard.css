@@ -60,3 +60,8 @@ body:not([data-view="home"]):not([data-view="login"]) .mascot-action,body:not([d
 body:not([data-view="home"]):not([data-view="login"]) .mascot-scene{flex-basis:25%}
 @media(max-width:350px){#memberNav{gap:6px}.tile-arrow{display:none}.radar-flex{display:block}.radar-disc{width:62%;margin:auto}.radar-numbers div{padding:3px 0}.hero-brand .demo-note{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.scan-phase{opacity:1}.mascot-glass{opacity:1}.mascot-laugh,.celebrate-coins{opacity:0}}
+
+/* Sha Wujing original uploaded artwork, with an ornamental radar pulse. */
+.neon-hero .mascot-art{aspect-ratio:600/469;mix-blend-mode:normal;mask-image:linear-gradient(90deg,#000 0 82%,transparent 100%)}
+.sha-radar-glow{position:absolute;top:8%;right:4%;width:23%;aspect-ratio:1;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 76%,#28ffd18c 100%);border:1px solid #2cffd866;animation:sweep 3s linear infinite;opacity:.8;box-shadow:0 0 12px #14ffc94d}
+@media(prefers-reduced-motion:reduce){.sha-radar-glow{opacity:.25}}
