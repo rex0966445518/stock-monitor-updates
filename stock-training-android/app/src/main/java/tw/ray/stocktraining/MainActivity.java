@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
  private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  private LinearLayout createHero(){
   LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.HORIZONTAL);box.setGravity(android.view.Gravity.CENTER_VERTICAL);box.setPadding(dp(10),dp(10),dp(10),dp(10));
-  android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xff2a194d,0xff0a2441,0xff0a1020});bg.setCornerRadius(dp(18));bg.setStroke(dp(1),0xff38cfea);box.setBackground(bg);
+  android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xff43152e,0xff221338,0xff0a1020});bg.setCornerRadius(dp(18));bg.setStroke(dp(1),0xff38cfea);box.setBackground(bg);
   ImageView monk=MonkMascot.image(this);heroMonk=monk;box.addView(monk,new LinearLayout.LayoutParams(dp(104),dp(104)));
   LinearLayout copy=new LinearLayout(this);copy.setOrientation(LinearLayout.VERTICAL);copy.setPadding(dp(10),0,0,0);
   TextView title=new TextView(this);title.setText("未來當沖王");title.setTextColor(0xffffd67c);title.setTextSize(27);title.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);title.setShadowLayer(dp(5),0,0,0xffc47b20);copy.addView(title);
