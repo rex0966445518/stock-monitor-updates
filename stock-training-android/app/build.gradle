@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
  namespace 'tw.ray.stocktraining'
  compileSdk 35
- defaultConfig { applicationId 'tw.ray.stocktraining.membership'; minSdk 26; targetSdk 34; versionCode 32; versionName '0.32-preview' }
+ defaultConfig { applicationId 'tw.ray.stocktraining.membership'; minSdk 26; targetSdk 34; versionCode 33; versionName '0.33-preview' }
  def stableStore = System.getenv('TRAINING_SIGNING_STORE_FILE')
  if (stableStore) {
    signingConfigs {
@@ -17,3 +17,13 @@ android {
  }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
+
+tasks.register('verifyMonkAnimation') {
+ doLast {
+   def animation = file('src/main/assets/monk-trading-v033.gif')
+   if (!animation.isFile()) throw new GradleException('Missing approved V0.33 GIF asset')
+   def digest = java.security.MessageDigest.getInstance('SHA-256').digest(animation.bytes).encodeHex().toString()
+   if (digest != '36055f26da12f42d03707554c58241905c73908245fd48bc0cf264a8c314b469') throw new GradleException('V0.33 animation checksum mismatch')
+ }
+}
+tasks.named('preBuild').configure { dependsOn('verifyMonkAnimation') }

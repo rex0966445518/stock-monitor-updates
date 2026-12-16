@@ -59,7 +59,14 @@ public class MainActivity extends Activity {
     if("/app/about".equals(path)){new AlertDialog.Builder(MainActivity.this).setTitle("關於版本及作者").setMessage("未來當沖王 "+AppUpdater.currentVersion(MainActivity.this)+"\n作者：雷允澤\n非營利免費會員操練").setPositiveButton("關閉",null).show();return true;}
     return false;
    }
-   @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){return same(r.getUrl())?null:blocked();}
+   @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
+    Uri u=r.getUrl();if(!same(u))return blocked();
+    if("/__native_assets/monk-trading-v033.gif".equals(u.getPath()) && u.getQuery()==null && "GET".equals(r.getMethod()) && !r.isForMainFrame()){
+     try{return new WebResourceResponse("image/gif",null,200,"OK",Collections.singletonMap("Cache-Control","no-store"),getAssets().open("monk-trading-v033.gif"));}
+     catch(java.io.IOException e){return blocked();}
+    }
+    return null;
+   }
    @Override public void onReceivedSslError(WebView w,SslErrorHandler h,android.net.http.SslError e){h.cancel();Toast.makeText(MainActivity.this,"TLS 憑證錯誤，已阻止連線",Toast.LENGTH_LONG).show();}
    @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame()){Toast.makeText(MainActivity.this,"連線失敗，請返回首頁重試",Toast.LENGTH_LONG).show();}}
    @Override public void onPageStarted(WebView w,String url,android.graphics.Bitmap favicon){if(hero!=null)hero.setVisibility(View.GONE);if(tradeMascotBar!=null)tradeMascotBar.setVisibility(View.GONE);MonkMascot.stop(heroMonk);MonkMascot.stop(tradeMonk);}
