@@ -35,7 +35,7 @@ jobs:
           test -n "$CERT_SHA256"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/pro-run.json"
           jq -e '.path == ".github/workflows/wick-radar-pro.yml" and .head_branch == "main" and .event == "workflow_dispatch" and .conclusion == "success"' "$RUNNER_TEMP/pro-run.json" >/dev/null
-          gh run view "$RUN_ID" --json jobs | jq -e '.jobs | any(.name=="signed_candidate" and .conclusion=="success") and any(.name=="candidate_smoke" and .conclusion=="success") and any(.name=="data" and .conclusion=="success")' >/dev/null
+          gh run view "$RUN_ID" --json jobs | jq -e '.jobs | any(.name=="signed_candidate" and .conclusion=="success") and any(.name=="candidate_smoke" and .conclusion=="success") and any(.name=="data" and .conclusion=="success") and any(.name=="preview" and .conclusion=="success") and any(.name=="coexist" and .conclusion=="success") and any(.name=="preview_upgrade" and .conclusion=="success")' >/dev/null
           mkdir candidate
           gh run download "$RUN_ID" -n wick-radar-pro-fixed-signature-candidate-NOT-PUBLISHED -D candidate
           BT="$ANDROID_HOME/build-tools/35.0.0"
@@ -69,4 +69,17 @@ jobs:
           gh release download "$TAG" -p WickRadarPro.apk -p wick-radar-pro-update.json -D downloaded
           cmp candidate/WickRadarPro.apk downloaded/WickRadarPro.apk
           cmp candidate/wick-radar-pro-update.json downloaded/wick-radar-pro-update.json
-          echo 'Verified dedicated Pro GitHub update channel published.'
+          # The app has no GitHub access token. Verify the same anonymous URLs
+          # that its updater will use, not only the authenticated gh download.
+          mkdir anonymous
+          BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          for asset in WickRadarPro.apk wick-radar-pro-update.json; do
+            curl --disable --fail --silent --show-error --location \
+              --proto '=https' --proto-redir '=https' --connect-timeout 15 \
+              --max-time 120 --retry 3 --retry-delay 2 \
+              "$BASE/$asset" --output "anonymous/$asset"
+            cmp "candidate/$asset" "anonymous/$asset"
+          done
+          python3 wick-radar-pro-android/tests/package_update.py --apk anonymous/WickRadarPro.apk --sdk-tools "$BT" --expected-cert "$CERT_SHA256" --minimum-version "$MIN" --output anonymous/verified.json
+          diff <(jq -S . anonymous/verified.json) <(jq -S . anonymous/wick-radar-pro-update.json)
+          echo 'Verified dedicated Pro GitHub update channel published; anonymous APK and JSON downloads match candidate.'
