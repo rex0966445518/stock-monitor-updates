@@ -1,4 +1,4 @@
-name: Future Daytrade King V0.31 Branding and Safe Update
+name: Future Daytrade King - GitHub one-click update
 on:
   push:
     branches: [stock-training-membership-preview]
@@ -7,6 +7,9 @@ on:
       - "stock-training-android/test-practice.cjs"
       - ".github/workflows/stock-training-membership-preview.yml"
   workflow_dispatch:
+concurrency:
+  group: stock-training-membership-preview-release
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -22,6 +25,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Resolve release version from Android build configuration
+        id: version
+        run: |
+          set -euo pipefail
+          file=stock-training-android/app/build.gradle
+          code=$(sed -nE "s/.*versionCode[[:space:]]+([0-9]+).*/\1/p" "$file")
+          version=$(sed -nE "s/.*versionName[[:space:]]+'([^']+)'.*/\1/p" "$file")
+          [[ "$code" =~ ^[0-9]{1,5}$ ]] && (( code > 30 ))
+          test "$version" = "0.$code-preview"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "tag=stock-training-membership-v0.$code-preview" >> "$GITHUB_OUTPUT"
+          echo "RELEASE_TAG=stock-training-membership-v0.$code-preview" >> "$GITHUB_ENV"
+          echo "RELEASE_VERSION=0.$code" >> "$GITHUB_ENV"
       - name: SDK
         run: |
           test -d "$ANDROID_HOME/platforms/android-35" || sdkmanager "platforms;android-35"
@@ -46,15 +62,21 @@ jobs:
       - name: Verify APK
         run: |
           mkdir -p dist
-          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk dist/stock-training-membership-v0.31-preview.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/stock-training-membership-v0.31-preview.apk
+          cp stock-training-android/app/build/outputs/apk/debug/app-debug.apk dist/"$RELEASE_TAG.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/"$RELEASE_TAG.apk"
           cd dist
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: stock-training-membership-v0.31-preview
+          name: ${{ steps.version.outputs.tag }}
           path: dist/
           if-no-files-found: error
+      - name: Verify package and version metadata
+        run: |
+          set -euo pipefail
+          meta=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "dist/$RELEASE_TAG.apk" | head -n 1)
+          [[ "$meta" == *"name='tw.ray.stocktraining.membership'"* ]]
+          [[ "$meta" == *"versionCode='${{ steps.version.outputs.code }}'"* ]]
       - name: Require same signing identity as installed V0.30 release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,15 +86,15 @@ jobs:
           gh release download stock-training-membership-v0.30-preview --pattern 'stock-training-membership-v0.30-preview.apk' --dir "$RUNNER_TEMP/previous-training" --repo "$GITHUB_REPOSITORY"
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           old=$("$signer" verify --print-certs "$RUNNER_TEMP/previous-training/stock-training-membership-v0.30-preview.apk" | awk '/certificate SHA-256 digest:/ {print $NF}' | sort)
-          new=$("$signer" verify --print-certs dist/stock-training-membership-v0.31-preview.apk | awk '/certificate SHA-256 digest:/ {print $NF}' | sort)
+          new=$("$signer" verify --print-certs dist/"$RELEASE_TAG.apk" | awk '/certificate SHA-256 digest:/ {print $NF}' | sort)
           test -n "$old" && test "$old" = "$new" || { echo 'Signing mismatch: do not uninstall or publish an incompatible update.'; exit 1; }
       - name: Publish separate preview
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=stock-training-membership-v0.31-preview
+          tag="$RELEASE_TAG"
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Existing release retained"
+            echo "This version is already published. Increase versionCode and versionName to release the next update."
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "未來當沖王 V0.31 唐僧機器人・霓虹首頁" --notes "Brand refresh, Tang monk robot icon, neon four-card home, safe in-place update. Same package and signing identity as V0.30 required; no data reset. Never uninstall to force updates." dist/*
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "未來當沖王 V$RELEASE_VERSION" --notes "GitHub 一鍵更新。沿用 V0.30 套件與簽章，覆蓋安裝保留資料。請勿解除安裝或清除資料。版本來源：$GITHUB_SHA" dist/*
           fi
