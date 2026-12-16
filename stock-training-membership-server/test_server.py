@@ -743,4 +743,14 @@ class Tests(unittest.TestCase):
    pos+=8+size+(size%2)
   self.assertEqual(frames,[900,650,800,800,1000,1400]);self.assertEqual(loop,0)
   self.assertEqual(self.req('login',account='member',password='longpassword123')[0],200)
+ def test_home_trading_loop_preserves_navigation(self):
+  ck,_=self.login('member')
+  body=self.screen_body(ck,'/')
+  self.assertIn('id="king-home-banner"',body)
+  self.assertIn('id="king-member-home"',body)
+  self.assertNotIn('id="member-home"',body)
+  self.assertEqual(body.count('src="/brand/monk_trade_loop.webp"'),1)
+  for path in ('/app/private','/?screen=trade','/?screen=rankings','/?screen=settings','/app/update'):
+   self.assertIn('href="'+path+'"',body)
+  self.assertIn('模擬動畫・非實際獲利',body)
 if __name__=='__main__':unittest.main(verbosity=2)
