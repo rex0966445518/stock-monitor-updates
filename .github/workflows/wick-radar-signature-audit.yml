@@ -1,0 +1,49 @@
+name: Wick radar existing APK signer audit
+on:
+  push:
+    paths:
+      - '.github/workflows/wick-radar-signature-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49575776389
+          name: wick-radar-2.0.0-dev31-test-apk
+          path: apk31
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49744412656
+          name: wick-radar-2.0.0-dev34-test-apk
+          path: apk34
+      - name: Compare exact distributed APK signing certificates
+        shell: bash
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -x "$BT/apksigner" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" 'build-tools;35.0.0'
+          fi
+          for version in 31 34; do
+            apk="apk$version/app-debug.apk"
+            test -f "$apk"
+            "$BT/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' | sort > "cert$version.txt"
+            test -s "cert$version.txt"
+            "$BT/aapt" dump badging "$apk" | grep '^package:'
+          done
+          if cmp -s cert31.txt cert34.txt; then
+            echo 'WICK_ACTUAL_APK_SIGNER_MATCH' | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'WICK_ACTUAL_APK_SIGNER_MISMATCH: in-place upgrade must be blocked' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo 'Audit only; no release, key extraction or user device acceptance.'
