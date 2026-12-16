@@ -183,24 +183,29 @@ def run_research_batch(max_days=2):
     with s.connect() as c:
         existing=complete_research_keys(c)
         sparse_checked={(r['symbol'],r['day']):r['checked'] for r in c.execute('SELECT symbol,day,checked FROM research_sparse_minutes')} if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_sparse_minutes'").fetchone() else {}
-        audit_checked={(r['symbol'],r['day']):r['checked'] for r in c.execute('SELECT symbol,day,checked FROM research_history_audit')}
+        audit={(r['symbol'],r['day']):(r['checked'],r['status']) for r in c.execute('SELECT symbol,day,checked,status FROM research_history_audit')}
+    audit_checked={key:record[0] for key,record in audit.items()}
     now=s.now()
     recent={key for key,checked in audit_checked.items() if checked>now-86400}
     counts={sym:sum(k[0]==sym and k[1] in windows[sym] for k in existing) for sym in s.CORE}
-    candidates=[(sym,day) for day in dates for sym in sorted(s.CORE,key=lambda sym:(counts[sym],sym)) if day in windows[sym] and (sym,day) not in existing and (sym,day) not in sparse_checked and (sym,day) not in recent]
-    # Only when fresh dates are exhausted: bounded recheck of one old sparse day.
-    # Preserve original sparse observations; no promotion without the original strict checks.
-    retry=False
-    if not candidates and max_days>0:
-        eligible=[key for key,checked in sparse_checked.items() if key[0] in windows and key[1] in windows[key[0]] and key not in existing and max(checked,audit_checked.get(key,0))<=now-7*86400]
-        if eligible:
-            candidates=[min(eligible,key=lambda key:(max(sparse_checked[key],audit_checked.get(key,0)),counts[key[0]],key))]
-            retry=True
-    result={'status':'ok','added':0,'research_added':0,'attempted':0,'outcomes':[],'sparse_recheck':retry}
+    fresh=[(sym,day) for day in dates for sym in sorted(s.CORE,key=lambda sym:(counts[sym],sym)) if day in windows[sym] and (sym,day) not in existing and (sym,day) not in sparse_checked and (sym,day) not in recent]
+    # Reserve at most one slot for sparse recheck, including when fresh dates remain.
+    # First recheck after one day; subsequent failures cool down for seven days.
+    pending=[key for key in sparse_checked if key[0] in windows and key[1] in windows[key[0]] and key not in existing]
+    def last_checked(key):
+        return max(sparse_checked[key],audit_checked.get(key,0))
+    def cooldown(key):
+        return (1 if key not in audit or audit[key][1]=='research_sparse_saved' else 7)*86400
+    eligible=[key for key in pending if last_checked(key)<=now-cooldown(key)]
+    retry_key=min(eligible,key=lambda key:(counts[key[0]],last_checked(key),key)) if eligible and max_days>0 else None
+    candidates=([retry_key]+fresh if retry_key else fresh)
+    result={'status':'ok','added':0,'research_added':0,'attempted':0,'outcomes':[],'sparse_recheck':False,'fresh_candidates':len(fresh),'sparse_pending':len(pending),'sparse_eligible':len(eligible)}
     for sym,day in candidates:
+        retry=(sym,day)==retry_key
         if result['attempted']>=max_days:break
         if result['attempted']:time.sleep(3)
         result['attempted']+=1
+        if retry:result['sparse_recheck']=True
         try:
             ref=official_reference(sym,day)
             daily=fetch_day(sym,day,'D')

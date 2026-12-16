@@ -487,6 +487,31 @@ class Tests(unittest.TestCase):
    with patch.object(ri,'fetch_day') as fetch:
     self.assertEqual(ri.run_research_batch()['attempted'],0)
     fetch.assert_not_called()
+ def test_sparse_recheck_reserves_one_slot_alongside_fresh(self):
+  import ranked_ingest as ri
+  from unittest.mock import patch
+  day='2026-06-01';fresh='2026-06-02'
+  ref=dict(symbol='2454',date=day,open='100',high='100',low='100',close='100',volume_shares='266001',daily_source='https://example.invalid/daily',limit_status='limited',limit_up='110',limit_down='90',limit_source='https://example.invalid/limit')
+  one=[dict(date=f'{day}T{n//60:02}:{n%60:02}:00+08:00',open=100,high=100,low=100,close=100,volume=1) for n in sorted(s.GRID1)]
+  five=s.derived5(one);daily=[dict(date=day,open=100,high=100,low=100,close=100,volume=266001)]
+  sparse=[r for r in one if 'T09:01:' not in r['date']]
+  sparse_five=[dict(r) for r in five];sparse_five[0]['volume']-=1
+  with patch.object(ri,'enabled',return_value=True),patch.object(ri,'recent_research_candidates',return_value=[fresh,day]),patch.object(s,'CORE',{'2454'}):
+   self.assertTrue(ri.persist_sparse_research(ref,sparse,sparse_five,daily))
+   with s.connect() as c:
+    ri.research_tables(c)
+    old=s.now()-2*86400
+    c.execute('UPDATE research_sparse_minutes SET checked=?',(old,))
+    c.execute('INSERT INTO research_history_audit VALUES(?,?,?,?)',('2454',day,'research_sparse_saved',old))
+   with patch.object(ri,'official_reference',side_effect=[ref,ValueError('official_limit_unavailable')]),patch.object(ri,'fetch_day',side_effect=[daily,sparse,sparse_five]),patch.object(ri.time,'sleep'):
+    result=ri.run_research_batch(max_days=2)
+   self.assertEqual((result['attempted'],result['research_added'],result['sparse_recheck']),(2,0,True))
+   self.assertEqual([x['date'] for x in result['outcomes']],[day,fresh])
+   self.assertEqual(result['outcomes'][0]['status'],'research_sparse_still_incomplete')
+   with patch.object(ri,'fetch_day') as fetch:
+    result=ri.run_research_batch()
+    self.assertEqual((result['attempted'],result['sparse_eligible']),(0,0))
+    fetch.assert_not_called()
  def test_daily_volume_delta_diagnostic_does_not_accept_mismatch(self):
   import ranked_ingest as ri
   from unittest.mock import patch
