@@ -159,22 +159,30 @@ def diagnose_otc_master():
  except Exception as e:
   print('OTC MASTER CSV diagnostic unavailable:',repr(e),flush=True)
 
-def required(sources, partial_diagnostics=False):
+def required(sources, defer_failure=False):
  with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(fetch,sources.items()))
  failed=[k for k,ok in zip(sources,results) if not ok]
  if failed:
   print('Required source unavailable: '+', '.join(failed),flush=True)
   if 'otc_master' in failed:diagnose_otc_master()
-  if partial_diagnostics:
-   # Keep missing files missing. The independent checks report every available
-   # source, but a fetch failure still fails this integration gate.
-   subprocess.run(['node',str(pathlib.Path(__file__).with_name('chips.cjs'))],check=False,timeout=60)
-  sys.exit(1)
+  if not defer_failure:sys.exit(1)
+ return failed
 def foreign(m,d):
  if m=='tse':return 'https://www.twse.com.tw/rwd/zh/fund/T86?response=json&selectType=ALLBUT0999&date='+d
  return 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&id=&response=json&date='+str(int(d[:4])-1911)+'%2F'+d[4:6]+'%2F'+d[6:]
 def main():
  if '--self-test' in sys.argv:
+  # A single unavailable required source must not suppress the independent
+  # ownership and dated-credit fetches; mandatory failures still fail closed.
+  from unittest.mock import patch
+  with patch(__name__+'.fetch',side_effect=lambda pair:pair[0]=='available'):
+   sample={'available':'fixture','missing':'fixture'}
+   assert required(sample,defer_failure=True)==['missing']
+   assert required({'available':'fixture'},defer_failure=True)==[]
+   try:required(sample)
+   except SystemExit as exc:assert exc.code==1
+   else:raise AssertionError('mandatory failure did not fail closed')
+  print('3 independent fetch failure policy assertions passed (mock only)')
   header='出表日期,公司代號,公司名稱,上櫃日期,已發行普通股數或TDR原股發行股數\r\n'
   row='1151216,1234,"測試,公司",1100101,10000\r\n'
   assert inspect_otc_master_csv((header+row).encode('utf-8-sig'),'20261216')[:3]==('20261216',{'1234'},1)
@@ -365,7 +373,7 @@ console.log('HOME INDEX actual official JSON accepted',JSON.stringify(value));
  for i,day in enumerate(dates):
   for m in ('tse','otc'):sources[m+'_foreign'+('_'+day if i else '')]=foreign(m,day)
  (root/'dates.json').write_text(json.dumps(dates))
- required(sources,partial_diagnostics=True)
+ failed_sources=required(sources,defer_failure=True)
  # Diagnose delayed TPEx credit snapshots with the official dated report.
  # Candidate evidence only: never substitute an unverified schema or date.
  try:
@@ -566,5 +574,11 @@ console.log('OTC FOREIGN SUMMARY not accepted: exact foreign excluding dealers, 
   else:
    print('OWNERSHIP unknown response schema',flush=True)
   print('OWNERSHIP not accepted: separate date, field, units, master coverage and duplicate checks required',flush=True)
+ # Report all independent sources before failing a mandatory fetch. Missing
+ # input files are never synthesized, and chips.cjs still enforces its gates.
+ if failed_sources:
+  print('Required sources still unavailable after independent diagnostics: '+', '.join(failed_sources),flush=True)
+  subprocess.run(['node',str(pathlib.Path(__file__).with_name('chips.cjs'))],check=False,timeout=60)
+  sys.exit(1)
  if '--optional' in sys.argv:required(holdings)
 if __name__=='__main__':main()
