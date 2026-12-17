@@ -12,6 +12,7 @@ public final class VaultSmoke extends Instrumentation {
  private static final String SECOND="replacement-fixture-not-a-real-key";
  private Bundle args;
  private String archiveStage="not-started";
+ private String upgradeStage="not-started";
  @Override public void onCreate(Bundle arguments){super.onCreate(arguments);args=arguments;start();}
  private static void check(boolean ok,String why){if(!ok)throw new AssertionError(why);}
 
@@ -355,6 +356,7 @@ public final class VaultSmoke extends Instrumentation {
  // same app signed by the same ephemeral CI certificate. Emulator fixtures only.
  private void checkUpgradeStorage(boolean write)throws Exception{
   Context c=getTargetContext();
+  upgradeStage="package-version";
   int version=c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionCode;
   check("tw.leiyunze.wick.pro.preview".equals(c.getPackageName()),"upgrade fixture restricted to isolated preview");
   check(version==(write?1:2),"expected Pro preview fixture version");
@@ -363,20 +365,29 @@ public final class VaultSmoke extends Instrumentation {
   SharedPreferences rank=DailyVoiceRank.prefs(c),paper=MinuteShort.prefs(c);
   MonitorHistory hist=MonitorHistory.get(c);
   if(write){
-   KeyVault.save(c,FIXTURE);DailyVoiceRank.record(rank,day,id,"upgrade fixture");
+   upgradeStage="key-write";KeyVault.save(c,FIXTURE);
+   upgradeStage="rank-write";DailyVoiceRank.record(rank,day,id,"upgrade fixture");
+   upgradeStage="paper-write";
    check(paper.edit().putString(day+"_"+id,"{\"state\":\"closed\",\"entry\":100,\"exit\":99,\"reason\":\"fixture\"}").commit(),"paper fixture saved");
+   upgradeStage="history-write";
    hist.append(at,"quote",id,new org.json.JSONObject().put("verified",true).put("price",100));
   }else{
+   upgradeStage="key-read";
    check(FIXTURE.equals(KeyVault.load(c)),"keystore survived upgrade");
+   upgradeStage="rank-read";
    check(new org.json.JSONObject(DailyVoiceRank.snapshot(rank,day)).getJSONArray("rows").getJSONObject(0).getInt("count")==1,"rank survived upgrade");
+   upgradeStage="paper-read";
    org.json.JSONObject savedPaper=MinuteShort.load(paper,day,id);
    check("closed".equals(savedPaper.getString("state"))&&savedPaper.getDouble("entry")==100&&savedPaper.getDouble("exit")==99&&"fixture".equals(savedPaper.getString("reason")),"paper survived upgrade");
+   upgradeStage="history-read";
    org.json.JSONArray savedHistory=hist.page(day,"quote","2330",0).getJSONArray("rows");
    check(savedHistory.length()==1&&savedHistory.getJSONObject(0).getLong("at")==at&&savedHistory.getJSONObject(0).getJSONObject("data").getBoolean("verified")&&savedHistory.getJSONObject(0).getJSONObject("data").getDouble("price")==100,"history survived upgrade");
   }
+  upgradeStage="webview-start";
   android.content.Intent intent=new android.content.Intent(c,MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
   MainActivity a=(MainActivity)startActivitySync(intent);
   try{
+   upgradeStage="webview-ready";
    boolean ready=false;long deadline=android.os.SystemClock.elapsedRealtime()+10000;
    while(android.os.SystemClock.elapsedRealtime()<deadline){
     if("true".equals(evaluate(a,"typeof save==='function' && typeof watch==='object'"))){ready=true;break;}
@@ -384,13 +395,17 @@ public final class VaultSmoke extends Instrumentation {
    }
    check(ready,"upgrade WebView ready");
    if(write){
+    upgradeStage="watch-write";
     check("true".equals(evaluate(a,"watch={tse_2330:{code:'2330',name:'fixture',m:'tse',d:'20261210',close:100}};save();JSON.parse(localStorage.getItem('watch')).tse_2330.code==='2330'")),"watch saved");
     android.os.SystemClock.sleep(1500);
    }else{
+    upgradeStage="watch-read";
     check("true".equals(evaluate(a,"watch.tse_2330?.code==='2330' && watch.tse_2330?.close===100")),"watch survived actual replacement");
+    upgradeStage="watch-cleanup";
     evaluate(a,"watch={};save();true");
    }
   }finally{runOnMainSync(a::finish);}
+  upgradeStage="fixture-cleanup";
   if(!write){KeyVault.clear(c);rank.edit().remove(day).commit();paper.edit().remove(day+"_"+id).commit();}
  }
  @Override public void onStart(){
@@ -511,9 +526,10 @@ public final class VaultSmoke extends Instrumentation {
    // preferences, request URLs, credentials or any live payload.
    StringBuilder detail=new StringBuilder("WICK_VAULT_FAIL:").append(phase).append(":").append(e.getClass().getSimpleName()).append("\nWICK_FAILURE_STAGE:").append(stage).append("\n");
    if("archive-bridge".equals(stage))detail.append("WICK_ARCHIVE_STAGE:").append(archiveStage).append("\n");
+   if("upgrade-storage".equals(stage))detail.append("WICK_UPGRADE_STAGE:").append(upgradeStage).append("\n");
    for(Throwable failure=e;failure!=null;failure=failure.getCause()){
     for(StackTraceElement frame:failure.getStackTrace()){
-     if(VaultSmoke.class.getName().equals(frame.getClassName())){
+     if(VaultSmoke.class.getName().equals(frame.getClassName())&&!("upgrade-storage".equals(stage)&&"check".equals(frame.getMethodName()))){
       detail.append("WICK_FAILURE_LOCATION:").append(frame.getMethodName()).append(":").append(frame.getLineNumber()).append("\n");break;
      }
     }
