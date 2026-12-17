@@ -18,15 +18,18 @@ holdings={
 }
 locks={}
 guard=threading.Lock()
-def fmt(value):
+def fmt(value, *, listing=False):
  s=str(value).strip()
- compact=re.fullmatch(r'([0-9]{3}|[0-9]{4})([0-9]{2})([0-9]{2})',s)
- separated=re.fullmatch(r'([0-9]{3}|[0-9]{4})([./-])([0-9]{1,2})\2([0-9]{1,2})',s)
+ # Listing dates can predate 2000 and use two-digit ROC years. Keep
+ # trading/report date validation unchanged; the exception is listing-only.
+ year_pattern=r'([0-9]{2,4})' if listing else r'([0-9]{3,4})'
+ compact=re.fullmatch(year_pattern+r'([0-9]{2})([0-9]{2})',s)
+ separated=re.fullmatch(year_pattern+r'([./-])([0-9]{1,2})\2([0-9]{1,2})',s)
  if compact:y,m,d=compact.groups()
  elif separated:y,_,m,d=separated.groups()
  else:raise ValueError('invalid date format')
- year=int(y)+(1911 if len(y)==3 else 0)
- if not 2000<=year<=2099:raise ValueError('invalid date year')
+ year=int(y)+(1911 if len(y)<4 else 0)
+ if not (1989 if listing else 2000)<=year<=2099:raise ValueError('invalid date year')
  return datetime(year,int(m),int(d)).strftime('%Y%m%d')
 def latest_feed_date(rows,name):
  if not isinstance(rows,list) or not rows:raise ValueError(name+' empty or invalid feed')
@@ -84,7 +87,7 @@ def trading_calendar(report,d,previous=None):
 def sessions(rows,d):
  return sorted({fmt(r[0]) for r in rows if fmt(r[0])<=d},reverse=True)[:3]
 def retryable(e):
- if isinstance(e,urllib.error.HTTPError):return e.code in (500,502,503,504,520)
+ if isinstance(e,urllib.error.HTTPError):return e.code in (500,502,503,504,520,525)
  if isinstance(e,urllib.error.URLError):return isinstance(e.reason,(TimeoutError,socket.timeout,ConnectionResetError,ConnectionRefusedError))
  return isinstance(e,(TimeoutError,ConnectionResetError,ConnectionRefusedError))
 def fetch(pair):
@@ -127,7 +130,7 @@ def inspect_otc_master_csv(raw,today):
   if len(row)!=len(header):raise ValueError('Master CSV row length mismatch')
   d,code,name,listing,_=(row[i].strip() for i in ix)
   d=fmt(d)
-  if d>today or fmt(listing)>d or not name or not re.fullmatch(r'[0-9A-Z]{4,6}',code) or code in seen:raise ValueError('Master CSV invalid date, company or duplicate')
+  if d>today or fmt(listing,listing=True)>d or not name or not re.fullmatch(r'[0-9A-Z]{4,6}',code) or code in seen:raise ValueError('Master CSV invalid date, company or duplicate')
   seen.add(code);dates.add(d)
   if re.fullmatch(r'[0-9]{4}',code):codes.add(code)
  if len(dates)!=1 or not codes:raise ValueError('Master CSV missing or mixed dates')
@@ -180,7 +183,14 @@ def main():
    try:inspect_otc_master_csv(bad.encode(),'20261216')
    except (ValueError,csv.Error):pass
    else:raise AssertionError('accepted malformed diagnostic master CSV')
-  print('9 official OTC master CSV diagnostic assertions passed (synthetic only)')
+  # Historical listing dates are independent of the current report date.
+  for listed in ('850101','0850101','19960101','85/1/1'):
+   assert inspect_otc_master_csv((header+row.replace('1100101',listed)).encode(),'20261216')[:3]==('20261216',{'1234'},1)
+  for listed in ('770101','850230','19960230','1160101'):
+   try:inspect_otc_master_csv((header+row.replace('1100101',listed)).encode(),'20261216')
+   except ValueError:pass
+   else:raise AssertionError('accepted invalid listing date')
+  print('17 official OTC master CSV diagnostic assertions passed (synthetic only)')
   assert sessions([['115/12/01'],['115/12/02'],['115/11/30'],['115/11/27']],'20261201')==['20261201','20261130','20261127']
   assert fmt('1151130')=='20261130'
   assert retryable(TimeoutError())
@@ -190,10 +200,12 @@ def main():
   assert not retryable(urllib.error.HTTPError('',429,'',{},None))
   assert not retryable(urllib.error.HTTPError('',403,'',{},None))
   assert retryable(urllib.error.HTTPError('',520,'',{},None))
+  assert retryable(urllib.error.HTTPError('',525,'',{},None))
+  assert not retryable(urllib.error.HTTPError('',526,'',{},None))
   assert fmt('115/12/2')=='20261202'
   assert fmt('2024-02-29')=='20240229'
   assert fmt('2026.12.02')=='20261202'
-  for malformed in ('prefix20261202','2026/12-02','20260229','20261131','19991231','202612020',''):
+  for malformed in ('prefix20261202','2026/12-02','20260229','20261131','19991231','850101','202612020',''):
    try:fmt(malformed)
    except ValueError:pass
    else:raise AssertionError('accepted malformed date')
