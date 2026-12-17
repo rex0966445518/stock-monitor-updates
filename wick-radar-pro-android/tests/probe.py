@@ -87,9 +87,13 @@ def trading_calendar(report,d,previous=None):
 def sessions(rows,d):
  return sorted({fmt(r[0]) for r in rows if fmt(r[0])<=d},reverse=True)[:3]
 def retryable(e):
- if isinstance(e,urllib.error.HTTPError):return e.code in (500,502,503,504,520,525)
+ if isinstance(e,urllib.error.HTTPError):return e.code in (500,502,503,504,520,522,525)
  if isinstance(e,urllib.error.URLError):return isinstance(e.reason,(TimeoutError,socket.timeout,ConnectionResetError,ConnectionRefusedError))
  return isinstance(e,(TimeoutError,ConnectionResetError,ConnectionRefusedError))
+def retry_delay(e):
+ # Cloudflare documents 522 as an origin timeout; allow one retry after
+ # at least 120 seconds, without changing TLS or retrying auth/rate errors.
+ return 120 if isinstance(e,urllib.error.HTTPError) and e.code==522 else 3
 def fetch(pair):
  name,url=pair
  path=root/(name+'.json')
@@ -111,7 +115,7 @@ def fetch(pair):
    except Exception as e:
     print(name,'attempt',attempt+1,'FAILED',repr(e),flush=True)
     if attempt or not retryable(e):return False
-    time.sleep(3)
+    time.sleep(retry_delay(e))
  return False
 # Official catalog https://data.gov.tw/dataset/25036 names this exact CSV.
 # Discovery only: never replace the mandatory OpenAPI master or pass a gate.
@@ -209,6 +213,9 @@ def main():
   assert not retryable(urllib.error.HTTPError('',403,'',{},None))
   assert retryable(urllib.error.HTTPError('',520,'',{},None))
   assert retryable(urllib.error.HTTPError('',525,'',{},None))
+  assert retryable(urllib.error.HTTPError('',522,'',{},None))
+  assert retry_delay(urllib.error.HTTPError('',522,'',{},None))==120
+  assert retry_delay(TimeoutError())==3
   assert not retryable(urllib.error.HTTPError('',526,'',{},None))
   assert fmt('115/12/2')=='20261202'
   assert fmt('2024-02-29')=='20240229'
