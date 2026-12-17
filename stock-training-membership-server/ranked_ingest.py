@@ -211,7 +211,15 @@ def run_research_batch(max_days=2):
             daily=fetch_day(sym,day,'D')
             if not persist_verified_daily(ref,daily):raise ValueError('daily_reference_mismatch')
             one=fetch_day(sym,day,'1');five=fetch_day(sym,day,'5')
-            if s.market_quality(one,'1')=='grid_complete_structural' and s.market_quality(five,'5')=='grid_complete_structural':
+            one_quality=s.market_quality(one,'1');five_quality=s.market_quality(five,'5')
+            if one_quality!='grid_complete_structural' or five_quality!='grid_complete_structural':
+                # Private diagnostic only; no raw OHLCV, credentials or synthetic candles.
+                # A diagnostic failure must not alter the existing acceptance rules.
+                try:
+                    print('RESEARCH_GAP_DIAGNOSTIC '+json.dumps({'symbol':sym,'date':day,'retry':retry,'one_quality':one_quality,'five_quality':five_quality,'one':minute_gap_diagnostic(one,'1'),'five':minute_gap_diagnostic(five,'5'),'bucket_evidence':sparse_bucket_evidence(one,five)},ensure_ascii=False),flush=True)
+                except (ValueError,KeyError,TypeError,ArithmeticError) as exc:
+                    print('RESEARCH_GAP_DIAGNOSTIC_ERROR '+type(exc).__name__,flush=True)
+            if one_quality=='grid_complete_structural' and five_quality=='grid_complete_structural':
                 n=persist_complete_research(ref,one,five,daily)
                 result['research_added']+=int(n)
                 status='research_complete_saved' if n else 'already_complete'
