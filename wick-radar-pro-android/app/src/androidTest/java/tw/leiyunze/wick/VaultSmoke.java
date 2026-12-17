@@ -277,11 +277,31 @@ public final class VaultSmoke extends Instrumentation {
  // Exercise the shipped WebView, JavascriptInterface and native HTTPS path.
  // Public TDCC data only; no real API key, no trading signal or device claim.
  private String evaluate(MainActivity a,String js) throws Exception {
+  return evaluate(a,js,4000,false);
+ }
+ private String evaluate(MainActivity a,String js,long timeoutMs,boolean readinessProbe) throws Exception {
   java.util.concurrent.CountDownLatch done=new java.util.concurrent.CountDownLatch(1);
   java.util.concurrent.atomic.AtomicReference<String> result=new java.util.concurrent.atomic.AtomicReference<>();
   runOnMainSync(()->a.web.evaluateJavascript(js,value->{result.set(value);done.countDown();}));
-  check(done.await(4,java.util.concurrent.TimeUnit.SECONDS),"WebView evaluation timeout");
+  if(!done.await(timeoutMs,java.util.concurrent.TimeUnit.MILLISECONDS)){
+   // Only the side-effect-free readiness probe may retry a missing renderer callback.
+   // Actual writes and retention reads must still receive a callback or fail.
+   check(readinessProbe,"WebView evaluation timeout");
+   return null;
+  }
   return result.get();
+ }
+ private void awaitUpgradeWebView(MainActivity a)throws Exception{
+  long deadline=android.os.SystemClock.elapsedRealtime()+30000;
+  while(android.os.SystemClock.elapsedRealtime()<deadline){
+   long remaining=deadline-android.os.SystemClock.elapsedRealtime();
+   if(remaining<=0)break;
+   String value=evaluate(a,"document.readyState==='complete' && typeof save==='function' && typeof watch==='object'",Math.min(4000L,remaining),true);
+   if("true".equals(value))return;
+   remaining=deadline-android.os.SystemClock.elapsedRealtime();
+   if(remaining>0)android.os.SystemClock.sleep(Math.min(200L,remaining));
+  }
+  check(false,"upgrade WebView readiness timed out");
  }
  // On a clean API 34 install without -g, exercise the actual OS permission
  // denial and real foreground-service start, not a mocked permission result.
@@ -388,12 +408,7 @@ public final class VaultSmoke extends Instrumentation {
   MainActivity a=(MainActivity)startActivitySync(intent);
   try{
    upgradeStage="webview-ready";
-   boolean ready=false;long deadline=android.os.SystemClock.elapsedRealtime()+10000;
-   while(android.os.SystemClock.elapsedRealtime()<deadline){
-    if("true".equals(evaluate(a,"typeof save==='function' && typeof watch==='object'"))){ready=true;break;}
-    android.os.SystemClock.sleep(200);
-   }
-   check(ready,"upgrade WebView ready");
+   awaitUpgradeWebView(a);
    if(write){
     upgradeStage="watch-write";
     check("true".equals(evaluate(a,"watch={tse_2330:{code:'2330',name:'fixture',m:'tse',d:'20261210',close:100}};save();JSON.parse(localStorage.getItem('watch')).tse_2330.code==='2330'")),"watch saved");
