@@ -1,0 +1,23 @@
+name: Stock training research diagnostics CI
+on:
+  push:
+    branches: [stock-training-research-diagnostics-20261218]
+    paths:
+      - 'stock-training-membership-server/**'
+      - '.github/workflows/stock-training-research-diagnostics-ci.yml'
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: stock-training-membership-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run diagnostic and existing integration tests against temporary SQLite
+        run: python -m unittest -v test_server
