@@ -61,6 +61,21 @@ def sparse_bucket_evidence(one,five):
             result['matching_sparse_buckets']+=1;result['matching_sparse_missing_minutes']+=missing
         else:result['complete_matching_buckets']+=1
     return result
+def emit_research_gap(symbol,day,status,one,five):
+    # Diagnostic only: never alter admission decisions or print raw payloads.
+    try:
+        payload={'symbol':symbol,'date':day,'status':status,
+                 'one':minute_gap_diagnostic(one,'1'),
+                 'five':minute_gap_diagnostic(five,'5'),
+                 'bucket_evidence':sparse_bucket_evidence(one,five)}
+        print('RESEARCH_GAP_DIAGNOSTIC '+json.dumps(payload),flush=True)
+    except Exception as exc:
+        try:
+            print('RESEARCH_GAP_DIAGNOSTIC_ERROR '+json.dumps(
+                {'symbol':symbol,'date':day,'error_type':type(exc).__name__}),flush=True)
+        except Exception:
+            pass
+
 def verified_daily_match(ref,daily):
     return (len(daily)==1 and daily[0]['date']==ref['date']
             and prices(daily[0])==prices(ref) and int(daily[0]['volume'])==int(ref['volume_shares']))
@@ -221,6 +236,8 @@ def run_research_batch(max_days=2):
             elif persist_sparse_research(ref,one,five,daily):
                 status='research_sparse_saved'
             else:status='incomplete'
+            if status in ('incomplete','research_sparse_still_incomplete'):
+                emit_research_gap(sym,day,status,one,five)
         except (PermissionError,RuntimeError,ValueError,KeyError,TypeError,ArithmeticError,OSError) as e:
             status=str(e) if re_safe(str(e)) else type(e).__name__
         result['outcomes'].append({'symbol':sym,'date':day,'status':status})
