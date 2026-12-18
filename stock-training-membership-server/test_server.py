@@ -750,4 +750,39 @@ class Tests(unittest.TestCase):
   for path in ('/app/private','/?screen=trade','/?screen=rankings','/?screen=settings','/app/update'):
    self.assertIn('href="'+path+'"',body)
   self.assertIn('模擬動畫・非實際獲利',body)
+ def test_research_gap_logs_fresh_failure_and_keeps_question_bank(self):
+  import ranked_ingest as ri
+  import contextlib,io
+  from unittest.mock import patch
+  day='2026-01-08'
+  sym='3661'
+  ref=dict(symbol=sym,date=day,open='100',high='100',low='100',close='100',volume_shares='266001',daily_source='https://example.invalid/daily',limit_status='limited',limit_up='110',limit_down='90',limit_source='https://example.invalid/limit')
+  one=[dict(date=f'{day}T{n//60:02}:{n%60:02}:00+08:00',open=100,high=100,low=100,close=100,volume=1) for n in sorted(s.GRID1)]
+  five=s.derived5(one)
+  sparse=[r for r in one if 'T09:01:' not in r['date']]
+  daily=[dict(date=day,open=100,high=100,low=100,close=100,volume=266001)]
+  out=io.StringIO()
+  with patch.object(ri,'enabled',return_value=True),patch.object(ri,'recent_research_candidates',return_value=[day]),patch.object(s,'CORE',{sym}),patch.object(ri,'official_reference',return_value=ref),patch.object(ri,'fetch_day',side_effect=[daily,sparse,five]),contextlib.redirect_stdout(out):
+   result=ri.run_research_batch(max_days=1)
+  self.assertEqual((result['attempted'],result['added'],result['research_added']),(1,0,0))
+  self.assertEqual(result['outcomes'][0]['status'],'incomplete')
+  lines=[line for line in out.getvalue().splitlines() if line.startswith('RESEARCH_GAP_DIAGNOSTIC ')]
+  self.assertEqual(len(lines),1)
+  payload=json.loads(lines[0].split(' ',1)[1])
+  self.assertEqual((payload['symbol'],payload['date'],payload['one']['missing_times']),(sym,day,['09:01']))
+  self.assertEqual(payload['bucket_evidence']['volume_mismatch_buckets'],1)
+  with s.connect() as c:
+   self.assertEqual(c.execute('SELECT COUNT(*) FROM questions').fetchone()[0],0)
+   self.assertEqual(c.execute('SELECT COUNT(*) FROM research_complete_minutes').fetchone()[0],0)
+   self.assertEqual(c.execute('SELECT status FROM research_history_audit WHERE symbol=? AND day=?',(sym,day)).fetchone()[0],'incomplete')
+ def test_research_gap_diagnostic_failure_is_redacted(self):
+  import ranked_ingest as ri
+  import contextlib,io
+  from unittest.mock import patch
+  out=io.StringIO()
+  with patch.object(ri,'minute_gap_diagnostic',side_effect=ValueError('synthetic-sensitive-marker')),contextlib.redirect_stdout(out):
+   ri.emit_research_gap('3661','2026-01-08','incomplete',[],[])
+  self.assertNotIn('synthetic-sensitive-marker',out.getvalue())
+  self.assertTrue(out.getvalue().startswith('RESEARCH_GAP_DIAGNOSTIC_ERROR '))
+  self.assertEqual(json.loads(out.getvalue().split(' ',1)[1])['error_type'],'ValueError')
 if __name__=='__main__':unittest.main(verbosity=2)
