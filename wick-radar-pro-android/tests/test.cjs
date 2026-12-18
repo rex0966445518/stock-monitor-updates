@@ -16,11 +16,12 @@ assert.equal(qualify(flat,{...onlyVolume,red:true}),'no');
 assert.equal(sortMatches([{...flat,code:'1111',ratio:1,v:1000001},{...flat,code:'2222',ratio:0,v:2000000}],onlyVolume)[0].code,'2222');
 console.log('12 optional-filter regression assertions passed');
 const {retryableRead,retryReadDelay}=require('../app/src/main/assets/radar.js');
-for(const msg of ['逾時','Read timed out','HTTP 503','HTTP 520','HTTP 522','Connection reset'])assert(retryableRead(Error(msg)));
-for(const msg of ['HTTP 429','HTTP 403','HTTP 401','HTTP 404','HTTP 521','禁止網址','資料過大'])assert(!retryableRead(Error(msg)));
+for(const msg of ['逾時','Read timed out','HTTP 503','HTTP 520','HTTP 522','HTTP 525','Connection reset'])assert(retryableRead(Error(msg)));
+for(const msg of ['HTTP 429','HTTP 403','HTTP 401','HTTP 404','HTTP 521','HTTP 526','SSLHandshakeException: certificate validation failed','禁止網址','資料過大'])assert(!retryableRead(Error(msg)));
 assert.equal(retryReadDelay(Error('HTTP 522')),120000);
 assert.equal(retryReadDelay(Error('HTTP 503')),3000);
-console.log('15 read-retry policy assertions passed; bounded 522 backoff; no retry of auth/rate/validation errors');
+assert.equal(retryReadDelay(Error('HTTP 525')),3000);
+console.log('19 read-retry policy assertions passed; bounded HTTP 522/525 retries; no retry of auth/rate/certificate validation errors');
 
 const {dailySignals}=require('../app/src/main/assets/radar.js');
 const weak={o:100,h:101,l:95,c:96,v:1500000,ratio:1/6,multiple:.25};
