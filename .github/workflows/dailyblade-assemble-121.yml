@@ -1,0 +1,33 @@
+name: Assemble DailyBlade v1.2.1 signed APK
+on:
+  push:
+    branches: [dailyblade-release-v1.2.1]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: github.repository == 'rex0966445518/stock-monitor-updates'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify six APK pieces and stage the signed binary as a Git blob
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import base64, hashlib, json, os, urllib.request
+          api = "https://api.github.com/repos/rex0966445518/stock-monitor-updates/git/blobs"
+          ids = ["62f06715372cffb5ee8a4000df7f1fab564cac57","bea0c2c44299b93d9d20dcd115536e50a41f6684","c070aac665bef7279111aea7f16ddd1a5f674b90","a638af6f58719b69a0bea2ec4ab1d596a25e5d93","06e13cb9c204dc0da7f0d5265e45a9baa219be4c","068c187868ed4f657b00ba4dc68da54b815ea73a"]
+          def blob(suffix, data=None):
+              headers = {"Authorization":"Bearer " + os.environ["GH_TOKEN"], "Content-Type":"application/json", "Accept":"application/vnd.github+json"}
+              req = urllib.request.Request(api+suffix, data=data, headers=headers)
+              with urllib.request.urlopen(req, timeout=110) as response:
+                  return json.load(response)
+          apk = b"".join(base64.b64decode(blob("/"+part)["content"]) for part in ids)
+          if len(apk) != 47643698 or hashlib.sha256(apk).hexdigest() != "a53635ee52a78d7ed84cd2f8d2e6a82b1686f017e42fcc077e88bdcbe0075db6":
+              raise SystemExit("Release checksum mismatch")
+          body = json.dumps({"encoding":"base64","content":base64.b64encode(apk).decode("ascii")}).encode()
+          sha = blob("",body)["sha"]
+          if sha != "c2c92bb19097197de47370a29f1390bb2fee1505":
+              raise SystemExit("Unexpected APK blob")
+          print("Verified and assembled DailyBlade-v1.2.1.apk",sha)
