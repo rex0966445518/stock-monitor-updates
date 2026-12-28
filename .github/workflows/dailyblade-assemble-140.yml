@@ -1,0 +1,46 @@
+name: Assemble DailyBlade v1.4.0 signed APK
+on:
+  push:
+    branches: [dailyblade-release-v1.4.0]
+    paths:
+      - '.github/workflows/dailyblade-assemble-140.yml'
+      - 'dailyblade/assembly-1.4.0/**'
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: github.repository == 'rex0966445518/stock-monitor-updates'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            dailyblade
+      - name: Verify signed APK and push only the assembled package to the staging branch
+        shell: bash
+        run: |
+          set -eu
+          apk=dailyblade/DailyBlade-v1.4.0.apk
+          test ! -e "$apk"
+          python3 - <<'PY'
+          import hashlib, pathlib
+          def read_checked(name, expected):
+              data=pathlib.Path(name).read_bytes()
+              if hashlib.sha256(data).hexdigest()!=expected:
+                  raise SystemExit("Invalid assembly input")
+              return data
+          parts=[read_checked('dailyblade/assembly-1.4.0/update-v140.bin','863fe54c4d3ef4857962f7163af7084321c2c76c734b4b1ad085ec6458d35630'),
+                 read_checked('dailyblade/DailyBlade-v1.3.0.apk','d210eb48a8d105b1882fce57a518bb620b0e497cd42386ad3bf3e86fb3f6d9d4')]
+          ranges=[[0,0,1800],[1,1800,92580],[0,1800,16204],[1,103900,21227],[0,18004,53217],[1,178344,657403],[0,71221,13257],[1,849004,16700],[0,84478,8560],[1,874264,19299],[0,93038,1149],[1,894692,57753],[0,94187,22235],[1,974228,22046],[0,116422,62],[1,996336,45386],[0,116484,10270],[1,1051992,24692],[0,126754,56],[1,1076740,22362],[0,126810,58],[1,1099160,391606],[0,126868,13810],[1,1504576,46862],[0,140678,58],[1,1551496,48030],[0,140736,58],[1,1599584,25602],[0,140794,9358],[1,1634544,20966],[0,150152,62],[1,1655572,59032],[0,150214,56],[1,1714660,31936],[0,150270,56],[1,1746652,30896],[0,150326,60],[1,1777608,29094],[0,150386,58],[1,1806760,40430],[0,150444,58],[1,1847248,44326],[0,150502,62],[1,1891636,24378],[0,150564,58],[1,1916072,22432],[0,150622,60],[1,1938564,16736],[0,150682,60],[1,1955360,47890],[0,150742,529746],[1,2003308,21088],[0,680488,29567],[1,2053653,128812],[0,710055,83],[1,2182548,44768],[0,710138,76],[1,2227392,3518780],[0,710214,86],[1,5746258,44255],[0,710300,79],[1,5790592,3488135],[0,710379,91],[1,9278818,44708],[0,710470,84],[1,9323610,3150169],[0,710554,89],[1,12473868,42688],[0,710643,82],[1,12516638,3253940],[0,710725,72],[1,15770652,32903907],[0,710797,21020]]
+          with open('dailyblade/DailyBlade-v1.4.0.apk','xb') as out:
+              for source, start, length in ranges:
+                  out.write(parts[source][start:start+length])
+          PY
+          echo "dbd257dd407a0b61a738f32c37993453efd7d3ffdd010e371deab53c8bd4e85f  $apk" | sha256sum -c -
+          test "$(git hash-object "$apk")" = "f3589d191d24f684f1b9e6b7f753ee7e225f4636"
+          git add -f --sparse -- "$apk"
+          test "$(git diff --name-only --cached)" = "$apk"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Verify and stage signed DailyBlade v1.4.0"
+          git push origin HEAD:refs/heads/dailyblade-release-v1.4.0
