@@ -1,9 +1,9 @@
 {
   "packageName": "tw.rex.tonekeep.queue",
-  "versionCode": 2,
-  "versionName": "0.2.0",
-  "apk": "ToneKeep-Queue-v0.2.0.apk",
-  "sha256": "92f011991572746312ed554aded49e4b3502dcc17e6213ade003b7b1e7ff891b",
-  "size": 152201,
-  "notes": "新增多筆網址佇列、重複檢查、分享加入和通知列加網址。每筆連結需確認授權。支援本機影片批次匯出及一鍵更新。"
+  "versionCode": 3,
+  "versionName": "0.3.0",
+  "apk": "ToneKeep-Queue-v0.3.0.apk",
+  "sha256": "614d4e8df5209da05fa24605ed3b588fefa51693a74fb3f01cee77b1ca3bf09c",
+  "size": 238217,
+  "notes": "新增音樂播放器與背景播放。開啟 AI 自動找詞後，可比對歌名、歌手、版本和曲長。支援逐行同步、點歌詞跳播、手動編輯、校時、草稿、還原與 LRC／TXT 匯入。"
 }
