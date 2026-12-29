@@ -1,0 +1,9 @@
+{
+  "packageName": "tw.rex.tonekeep.queue",
+  "versionCode": 2,
+  "versionName": "0.2.0",
+  "apk": "ToneKeep-Queue-v0.2.0.apk",
+  "sha256": "92f011991572746312ed554aded49e4b3502dcc17e6213ade003b7b1e7ff891b",
+  "size": 152201,
+  "notes": "新增多筆網址佇列、重複檢查、分享加入和通知列加網址。每筆連結需確認授權。支援本機影片批次匯出及一鍵更新。"
+}
