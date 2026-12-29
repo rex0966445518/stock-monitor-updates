@@ -1,8 +1,8 @@
 {
   "packageName": "tw.rex.dailyblade.legion",
-  "versionCode": 11,
-  "versionName": "1.7.0",
-  "file": "DailyBlade-v1.7.0.apk",
+  "versionCode": 12,
+  "versionName": "1.7.1",
+  "file": "DailyBlade-v1.7.1.apk",
   "size": 52590679,
-  "sha256": "6a3ee20c9632d9f901801e84c751cc33c0d664cea1dd9106e0c07be871dd3c25"
+  "sha256": "62f2dba05d947d68b8ac732126681f78a226bc64c3046b09e1e8c365ba05257c"
 }
