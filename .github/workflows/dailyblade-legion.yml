@@ -1,0 +1,111 @@
+name: DailyBlade Legion - verify and publish
+on:
+  push:
+    branches: [main, 'dailyblade-legion-publish-v*']
+    paths:
+      - '.github/workflows/dailyblade-legion.yml'
+      - '.github/dailyblade-legion/**'
+      - 'dailyblade-legion-candidate/**'
+      - 'dailyblade-legion/latest.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dailyblade-legion-releases
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'rex0966445518/stock-monitor-updates' && (github.ref == 'refs/heads/main' || (github.event_name == 'push' && github.actor == github.repository_owner && startsWith(github.ref_name, 'dailyblade-legion-publish-v')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      base: ${{ steps.verify.outputs.base }}
+      digest: ${{ steps.verify.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            .github/dailyblade-legion
+            dailyblade-legion
+      - if: github.ref != 'refs/heads/main'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: input
+          persist-credentials: false
+          sparse-checkout: dailyblade-legion-candidate
+      - id: verify
+        name: Check signed APK, current version and saved game compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          export BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -x "$BUILD_TOOLS/apksigner" ]]; then
+            export BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f -printf '%h\n' | sort -V | tail -1)"
+          fi
+          test -x "$BUILD_TOOLS/apksigner"
+          ci=.github/dailyblade-legion
+          before=$(python3 "$ci/release.py" check)
+          after=$before
+          if [[ "$GITHUB_REF_NAME" != main ]]; then
+            mv input/dailyblade-legion-candidate .
+            file=$(python3 "$ci/release.py" assemble "$GITHUB_REF_NAME")
+            after="dailyblade-legion/$file"
+          fi
+          python3 -m venv "$RUNNER_TEMP/legionenv"
+          py="$RUNNER_TEMP/legionenv/bin/python"
+          "$py" -m pip install --disable-pip-version-check -q playwright==1.55.0
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          test -x "$CHROMIUM_PATH"
+          "$py" "$ci/progress.py" "$before" "$after"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum "$after" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref_name, 'dailyblade-legion-publish-v') && github.actor == github.repository_owner
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      BASE: ${{ needs.verify.outputs.base }}
+      EXPECTED: ${{ needs.verify.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          sparse-checkout: |
+            .github/dailyblade-legion
+            dailyblade-legion
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: input
+          persist-credentials: false
+          sparse-checkout: dailyblade-legion-candidate
+      - name: Publish only the tested pair in a single fast-forward commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASE"
+          export BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -x "$BUILD_TOOLS/apksigner" ]]; then
+            export BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f -printf '%h\n' | sort -V | tail -1)"
+          fi
+          test -x "$BUILD_TOOLS/apksigner"
+          mv input/dailyblade-legion-candidate .
+          file=$(python3 .github/dailyblade-legion/release.py assemble "$GITHUB_REF_NAME")
+          apk="dailyblade-legion/$file"
+          meta=dailyblade-legion/latest.json
+          test "$(sha256sum "$apk" | cut -d' ' -f1)" = "$EXPECTED"
+          git add --sparse -f -- "$apk" "$meta"
+          diff -u <(printf '%s\n' "$apk" "$meta" | LC_ALL=C sort) <(git diff --name-only --cached | LC_ALL=C sort)
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "DailyBlade Legion $file"
+          git push origin HEAD:refs/heads/main
+          for item in "$apk" "$meta"; do
+            url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)/$item"
+            curl --fail --silent --show-error --location --retry 4 --retry-all-errors --max-time 120 "$url" -o "$RUNNER_TEMP/legion-check"
+            cmp "$RUNNER_TEMP/legion-check" "$item"
+          done
