@@ -1,9 +1,9 @@
 {
   "packageName": "tw.tonekeep.pocketplus",
-  "versionCode": 5,
-  "versionName": "1.0.4",
-  "apk": "ToneKeep-Plus-v1.0.4.apk",
-  "sha256": "86b8859951c0d5eeb66b564bd3de42e3ec86ad4c295d221cb85f24ed4f110ddc",
-  "size": 307953,
-  "notes": "同步歌詞可在「看全文」提前或延後，每次 0.1 秒，長按調整 1 秒。每首歌自動記住時間，反白與點選跳播一起對齊，可一鍵歸零。"
+  "versionCode": 6,
+  "versionName": "1.0.5",
+  "apk": "ToneKeep-Plus-v1.0.5.apk",
+  "sha256": "d99f85131248845c8759caf48c1e03819699b417531d1a9eca5ee744b3da730b",
+  "size": 324337,
+  "notes": "同步歌詞自動往上捲動，正在唱的那句放大置中。關閉螢幕或切換 App 後繼續播放，可從媒體控制列暫停、繼續與切歌。新增迷你播放器、音樂庫搜尋、我的最愛、最近播放、下一首插播及睡眠定時。"
 }
