@@ -1,0 +1,9 @@
+{
+  "packageName": "tw.tonekeep.pocketplus",
+  "versionCode": 4,
+  "versionName": "1.0.3",
+  "apk": "ToneKeep-Plus-v1.0.3.apk",
+  "sha256": "9eb2c328d51fac0d50c0ea4d7bd34388e5ba91261e8d1cf801da34534bf7fc18",
+  "size": 307953,
+  "notes": "新增 MP3 重新命名與舊音檔載入、動態唱盤、單曲、循環、依序與兩種隨機播放，支援 AI 歌詞搜尋。"
+}
