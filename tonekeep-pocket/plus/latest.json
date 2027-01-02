@@ -1,9 +1,9 @@
 {
   "packageName": "tw.tonekeep.pocketplus",
-  "versionCode": 4,
-  "versionName": "1.0.3",
-  "apk": "ToneKeep-Plus-v1.0.3.apk",
-  "sha256": "9eb2c328d51fac0d50c0ea4d7bd34388e5ba91261e8d1cf801da34534bf7fc18",
+  "versionCode": 5,
+  "versionName": "1.0.4",
+  "apk": "ToneKeep-Plus-v1.0.4.apk",
+  "sha256": "86b8859951c0d5eeb66b564bd3de42e3ec86ad4c295d221cb85f24ed4f110ddc",
   "size": 307953,
-  "notes": "新增 MP3 重新命名與舊音檔載入、動態唱盤、單曲、循環、依序與兩種隨機播放，支援 AI 歌詞搜尋。"
+  "notes": "同步歌詞可在「看全文」提前或延後，每次 0.1 秒，長按調整 1 秒。每首歌自動記住時間，反白與點選跳播一起對齊，可一鍵歸零。"
 }
