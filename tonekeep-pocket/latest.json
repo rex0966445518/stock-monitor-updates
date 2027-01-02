@@ -1,0 +1,9 @@
+{
+  "packageName": "tw.tonekeep.pocket",
+  "versionCode": 3,
+  "versionName": "1.0.2",
+  "apk": "ToneKeep-Pocket-v1.0.2.apk",
+  "sha256": "8c06ba1f981a6fc07fad8a79050dea52f21d82e244a8f1e5fe7df11eb5dfa8c4",
+  "size": 275185,
+  "notes": "新增首頁「一鍵更新」，可查看新版內容和下載進度。安裝前會核對檔案、版本及簽章，保留已完成的 MP3、處理紀錄與緩衝播放功能。"
+}
